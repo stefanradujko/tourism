@@ -5,7 +5,7 @@ import NumBeds from "./num-beds";
 import Price from "./price";
 import PropertyType from "./property-type";
 import { CheckboxOptions, Variable } from "../utils";
-import { Button, Card, CardContent, Divider } from "@mui/material";
+import { Button, Card, CardContent, Divider, Typography } from "@mui/material";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import React from "react";
 
@@ -76,7 +76,7 @@ export default function Filters() {
     return (
         <form onSubmit={(event) => { handleSubmit(event) }}>
             <Card>
-                Filteri
+                <Typography> Filteri</Typography>
                 <CardContent>
                     <Price price={new Variable<number[]>(price, setPrice)} />
                     <Divider />
