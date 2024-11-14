@@ -1,0 +1,46 @@
+{
+  "properties": [
+    {
+      "id": 1,
+      "name": "property1",
+      "price": "100",
+      "stars": "3"
+    },
+    {
+      "id": 2,
+      "name": "property2",
+      "price": "10",
+      "stars": "1"
+    },
+    {
+      "id": 3,
+      "name": "property3",
+      "price": "60",
+      "stars": "4"
+    },
+    {
+      "id": 4,
+      "name": "property4",
+      "price": "200",
+      "stars": "5"
+    },
+    {
+      "id": 5,
+      "name": "property5",
+      "price": "100",
+      "stars": "4"
+    },
+    {
+      "id": 6,
+      "name": "property6",
+      "price": "400",
+      "stars": "5"
+    },
+    {
+      "id": 7,
+      "name": "property7",
+      "price": "70",
+      "stars": "3"
+    }
+  ]
+}
