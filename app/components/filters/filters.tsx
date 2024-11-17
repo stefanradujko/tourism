@@ -75,7 +75,7 @@ export default function Filters() {
 
     return (
         <form onSubmit={(event) => { handleSubmit(event) }}>
-            <Card>
+            <Card sx={{ minWidth: "300px" }}>
                 <Typography> Filteri</Typography>
                 <CardContent>
                     <Price price={new Variable<number[]>(price, setPrice)} />
