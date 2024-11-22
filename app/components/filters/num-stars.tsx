@@ -1,5 +1,5 @@
-import { Box, Rating } from "@mui/material";
 import { Variable } from "../utils";
+import { Box, Rating } from "@mui/material";
 
 const starLabels: { [index: number]: string } = {
     1: "1+",

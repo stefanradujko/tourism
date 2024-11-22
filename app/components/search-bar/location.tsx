@@ -1,5 +1,5 @@
-import { Autocomplete, TextField } from "@mui/material";
 import { Variable } from "../utils";
+import { Autocomplete, TextField } from "@mui/material";
 
 export default function Location({ locations, chosenLocation }: { locations: string[], chosenLocation: Variable<string> }) {
     const handleSubmit = (location: string | null): void => {

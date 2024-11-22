@@ -1,12 +1,11 @@
-import { Slider } from "@mui/material";
 import { Variable } from "../utils";
+import { Slider } from "@mui/material";
 
 function valuetext(value: number) {
     return `${value}$`;
 }
 
 export default function Price({ price }: { price: Variable<number[]> }) {
-
     return (
         <Slider
             value={price.get}
