@@ -1,18 +1,48 @@
 "use client"
 
+import Checkboxes from "./checkboxes";
 import NumStars from "./num-stars";
-import NumBeds from "./num-beds";
 import Price from "./price";
-import PropertyType from "./property-type";
 import { CheckboxOptions, Variable } from "../utils";
 import { Button, Card, CardContent, Divider, Typography } from "@mui/material";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import React from "react";
 
 export default function Filters() {
-    const [oneBed, setOneBed] = React.useState<boolean>(true)
-    const [twoBeds, setTwoBeds] = React.useState<boolean>(true)
-    const [threeBeds, setThreeBeds] = React.useState<boolean>(true)
+    const params = new URLSearchParams(useSearchParams());
+    const pathname = usePathname()
+
+    const paramFiveDays: string = params.get("fiveDays") || "true"
+    const paramTenDays: string = params.get("tenDays") || "true"
+    const paramOneBed: string = params.get("oneBed") || "true"
+    const paramTwoBeds: string = params.get("twoBeds") || "true"
+    const paramThreeBeds: string = params.get("threeBeds") || "true"
+    const paramAppartment: string = params.get("appartment") || "true"
+    const paramHotel: string = params.get("hotel") || "true"
+    const paramBusTransport: string = params.get("bus") || "true"
+    const paramOwnTransport: string = params.get("own") || "true"
+    const paramNumStars: string = params.get("stars") || "1"
+    const paramPriceFrom: string = params.get("priceFrom") || "10"
+    const paramPriceTo: string = params.get("priceTo") || "10000"
+
+    const [fiveDays, setFiveDays] = React.useState<boolean>(paramFiveDays == "true")
+    const [tenDays, setTenDays] = React.useState<boolean>(paramTenDays == "true")
+    const numDaysOptions: CheckboxOptions[] = [
+        {
+            name: "5",
+            isChecked: fiveDays,
+            setChecked: setFiveDays
+        },
+        {
+            name: "10",
+            isChecked: tenDays,
+            setChecked: setTenDays
+        },
+    ]
+
+    const [oneBed, setOneBed] = React.useState<boolean>(paramOneBed == "true")
+    const [twoBeds, setTwoBeds] = React.useState<boolean>(paramTwoBeds == "true")
+    const [threeBeds, setThreeBeds] = React.useState<boolean>(paramThreeBeds == "true")
     const numBedsOptions: CheckboxOptions[] = [
         {
             name: "1",
@@ -31,8 +61,8 @@ export default function Filters() {
         },
     ]
 
-    const [appartment, setAppartment] = React.useState<boolean>(true)
-    const [hotel, setHotel] = React.useState<boolean>(true)
+    const [appartment, setAppartment] = React.useState<boolean>(paramAppartment == "true")
+    const [hotel, setHotel] = React.useState<boolean>(paramHotel == "true")
     const propertyTypeOptions: CheckboxOptions[] = [
         {
             name: "Apartman",
@@ -46,31 +76,48 @@ export default function Filters() {
         },
     ]
 
-    const [numStars, setNumStars] = React.useState<number>(1)
+    const [busTransport, setBus] = React.useState<boolean>(paramBusTransport == "true")
+    const [ownTransport, setOwn] = React.useState<boolean>(paramOwnTransport == "true")
+    const transportationOptions: CheckboxOptions[] = [
+        {
+            name: "Organizovani prevoz",
+            isChecked: busTransport,
+            setChecked: setBus
+        },
+        {
+            name: "Sopstveni prevoz",
+            isChecked: ownTransport,
+            setChecked: setOwn
+        },
+    ]
 
-    const [price, setPrice] = React.useState<number[]>([10, 10000]);
+    const [numStars, setNumStars] = React.useState<number>(parseInt(paramNumStars))
 
-    const searchParams = useSearchParams()
-    const pathname = usePathname()
+    const [price, setPrice] = React.useState<number[]>([parseInt(paramPriceFrom), parseInt(paramPriceTo)]);
+
     const { replace } = useRouter()
-
     const handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
-        const params = new URLSearchParams(searchParams);
+        event.preventDefault()
 
         params.set("priceFrom", price[0].toString())
         params.set("priceTo", price[1].toString())
+
+        params.set("fiveDays", String(fiveDays))
+        params.set("tenDays", String(tenDays))
 
         params.set("appartmant", String(appartment))
         params.set("hotel", String(hotel))
 
         params.set("oneBed", String(oneBed))
-        params.set("twoBed", String(twoBeds))
-        params.set("threeBed", String(threeBeds))
+        params.set("twoBeds", String(twoBeds))
+        params.set("threeBeds", String(threeBeds))
+
+        params.set("bus", String(busTransport))
+        params.set("own", String(ownTransport))
 
         params.set("stars", numStars.toString())
 
         replace(`${pathname}?${params.toString()}`)
-        event.preventDefault()
     }
 
     return (
@@ -78,13 +125,17 @@ export default function Filters() {
             <Card sx={{ minWidth: "300px" }}>
                 <Typography> Filteri</Typography>
                 <CardContent>
-                    <Price price={new Variable<number[]>(price, setPrice)} />
+                    <Price price={new Variable(price, setPrice)} />
                     <Divider />
-                    <PropertyType options={propertyTypeOptions} />
+                    <Checkboxes options={numDaysOptions} />
                     <Divider />
-                    <NumBeds options={numBedsOptions} />
+                    <Checkboxes options={propertyTypeOptions} />
                     <Divider />
-                    <NumStars numStars={new Variable<number>(numStars, setNumStars)} />
+                    <Checkboxes options={numBedsOptions} />
+                    <Divider />
+                    <Checkboxes options={transportationOptions} />
+                    <Divider />
+                    <NumStars numStars={new Variable(numStars, setNumStars)} />
                 </CardContent>
                 <Button type="submit" >
                     submit
