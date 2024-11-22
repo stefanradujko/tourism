@@ -17,3 +17,10 @@ export class Variable<T> {
         this.set = set
     }
 }
+
+export function handleClickAway(setOpen: React.Dispatch<React.SetStateAction<boolean>>): void {
+    setOpen(false)
+}
+export function openPopover(setOpen: React.Dispatch<React.SetStateAction<boolean>>): void {
+    setOpen((prev) => !prev)
+}
