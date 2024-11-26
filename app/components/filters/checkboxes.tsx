@@ -1,4 +1,4 @@
-import { CheckboxOptions } from "../utils";
+import { CheckboxOptions } from "../../lib/utils";
 import { Checkbox, FormControlLabel, FormGroup } from "@mui/material";
 
 export default function Checkboxes({ options }: { options: CheckboxOptions[] }) {

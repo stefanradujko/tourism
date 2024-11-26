@@ -1,43 +1,29 @@
 import { Box, Button, Card, CardContent, ClickAwayListener } from "@mui/material"
-import { handleClickAway, openPopover, Variable } from "../utils"
+import { handleClickAway, openPopover, Variable } from "../../lib/utils"
 import React from "react"
 
-export default function People({ adults, children }: { adults: Variable<number>, children: Variable<number> }) {
+export default function People({ numPeople }: { numPeople: Variable<number> }) {
     const [open, setOpen] = React.useState(false)
 
-    const changeAdults = (value: number) => {
+    const changePeople = (value: number): void => {
         if (value >= 1 && value < 10)
-            adults.set(value)
-    }
-
-    const changeChildren = (value: number) => {
-        if (value >= 0 && value < 10)
-            children.set(value)
+            numPeople.set(value)
     }
 
     return (
         <ClickAwayListener onClickAway={() => handleClickAway(setOpen)}>
             <Box sx={{ position: 'relative' }}>
                 <Button variant="outlined" onClick={() => openPopover(setOpen)}>
-                    <div>Odrasli</div>
-                    <div>{adults.get}</div>
-                    <div>Deca</div>
-                    <div>{children.get}</div>
+                    <div>Broj ljudi</div>
+                    <div>{numPeople.get}</div>
                 </Button>
                 {open &&
                     <Card sx={{ minWidth: 230, position: 'absolute' }} variant="outlined">
                         <CardContent>
                             <div >
-                                Odrasli
-                                <Button variant="outlined" onClick={() => changeAdults(adults.get + 1)}>+</Button>
-                                {adults.get}
-                                <Button variant="outlined" onClick={() => changeAdults(adults.get - 1)}>-</Button>
-                            </div>
-                            <div>
-                                Deca
-                                <Button variant="outlined" onClick={() => changeChildren(children.get + 1)}>+</Button>
-                                {children.get}
-                                <Button variant="outlined" onClick={() => changeChildren(children.get - 1)}>-</Button>
+                                <Button variant="outlined" onClick={() => changePeople(numPeople.get + 1)}>+</Button>
+                                {numPeople.get}
+                                <Button variant="outlined" onClick={() => changePeople(numPeople.get - 1)}>-</Button>
                             </div>
                         </CardContent>
                     </Card>

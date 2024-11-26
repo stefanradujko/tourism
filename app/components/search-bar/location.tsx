@@ -1,4 +1,4 @@
-import { Variable } from "../utils";
+import { Variable } from "../../lib/utils";
 import { Autocomplete, TextField } from "@mui/material";
 
 export default function Location({ locations, chosenLocation }: { locations: string[], chosenLocation: Variable<string> }) {

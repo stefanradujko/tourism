@@ -3,16 +3,12 @@ import Filters from "../components/filters/filters"
 import Properties from "../properties/properties"
 import Pages from "./pages";
 import Sorting from "./sorting";
+import { SearchParams } from "../lib/utils";
 
 export default async function SearchResults(props: {
-    searchParams?: Promise<{
-        sortBy?: string;
-        page?: string;
-    }>;
+    searchParams: Promise<SearchParams> | undefined
 }) {
     const searchParams = await props.searchParams;
-    const sortBy = searchParams?.sortBy || '';
-    const currentPage = Number(searchParams?.page) || 1;
 
     return (
         <div className="grid grid-rows-[100px_1fr] mt-5">
@@ -24,7 +20,7 @@ export default async function SearchResults(props: {
                     <Filters />
                 </div>
                 <div className="justify-self-center">
-                    <Properties sortBy={sortBy} page={currentPage} />
+                    <Properties params={searchParams} />
                     <Pages totalPages={10} />
                 </div>
                 <div className="justify-self-start">

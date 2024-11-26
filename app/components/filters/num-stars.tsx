@@ -1,4 +1,4 @@
-import { Variable } from "../utils";
+import { Variable } from "../../lib/utils";
 import { Box, Rating } from "@mui/material";
 
 const starLabels: { [index: number]: string } = {

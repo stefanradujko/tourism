@@ -3,7 +3,7 @@
 import Checkboxes from "./checkboxes";
 import NumStars from "./num-stars";
 import Price from "./price";
-import { CheckboxOptions, Variable } from "../utils";
+import { CheckboxOptions, Variable } from "../../lib/utils";
 import { Button, Card, CardContent, Divider, Typography } from "@mui/material";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import React from "react";
@@ -11,6 +11,7 @@ import React from "react";
 export default function Filters() {
     const params = new URLSearchParams(useSearchParams());
     const pathname = usePathname()
+    const { replace } = useRouter()
 
     const paramFiveDays: string = params.get("fiveDays") || "true"
     const paramTenDays: string = params.get("tenDays") || "true"
@@ -19,8 +20,8 @@ export default function Filters() {
     const paramThreeBeds: string = params.get("threeBeds") || "true"
     const paramAppartment: string = params.get("appartment") || "true"
     const paramHotel: string = params.get("hotel") || "true"
-    const paramBusTransport: string = params.get("bus") || "true"
-    const paramOwnTransport: string = params.get("own") || "true"
+    const paramBusTransport: string = params.get("busTransport") || "true"
+    const paramOwnTransport: string = params.get("ownTransport") || "true"
     const paramNumStars: string = params.get("stars") || "1"
     const paramPriceFrom: string = params.get("priceFrom") || "10"
     const paramPriceTo: string = params.get("priceTo") || "10000"
@@ -76,18 +77,18 @@ export default function Filters() {
         },
     ]
 
-    const [busTransport, setBus] = React.useState<boolean>(paramBusTransport == "true")
-    const [ownTransport, setOwn] = React.useState<boolean>(paramOwnTransport == "true")
+    const [busTransport, setBusTransport] = React.useState<boolean>(paramBusTransport == "true")
+    const [ownTransport, setOwnTransport] = React.useState<boolean>(paramOwnTransport == "true")
     const transportationOptions: CheckboxOptions[] = [
         {
             name: "Organizovani prevoz",
             isChecked: busTransport,
-            setChecked: setBus
+            setChecked: setBusTransport
         },
         {
             name: "Sopstveni prevoz",
             isChecked: ownTransport,
-            setChecked: setOwn
+            setChecked: setOwnTransport
         },
     ]
 
@@ -95,7 +96,6 @@ export default function Filters() {
 
     const [price, setPrice] = React.useState<number[]>([parseInt(paramPriceFrom), parseInt(paramPriceTo)]);
 
-    const { replace } = useRouter()
     const handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
         event.preventDefault()
 
@@ -105,15 +105,17 @@ export default function Filters() {
         params.set("fiveDays", String(fiveDays))
         params.set("tenDays", String(tenDays))
 
-        params.set("appartmant", String(appartment))
-        params.set("hotel", String(hotel))
+        if (appartment)
+            params.set("appartment", "appartment")
+        if (hotel)
+            params.set("hotel", "hotel")
 
         params.set("oneBed", String(oneBed))
         params.set("twoBeds", String(twoBeds))
         params.set("threeBeds", String(threeBeds))
 
-        params.set("bus", String(busTransport))
-        params.set("own", String(ownTransport))
+        params.set("busTransport", String(busTransport))
+        params.set("ownTransport", String(ownTransport))
 
         params.set("stars", numStars.toString())
 

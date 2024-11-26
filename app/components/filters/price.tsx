@@ -1,4 +1,4 @@
-import { Variable } from "../utils";
+import { Variable } from "../../lib/utils";
 import { Slider } from "@mui/material";
 
 function valuetext(value: number) {
