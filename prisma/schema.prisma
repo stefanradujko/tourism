@@ -1,0 +1,73 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// enum PropertyType {
+//   APARTMENT
+//   HOTEL
+// }
+
+// model Display {
+//   id        String   @id @default(uuid())
+//   country   String
+//   location  String
+//   startDate DateTime
+//   numPeople Int
+// propertyName String
+// propertyId   String
+// price        Int
+// image Image
+// }
+
+model Property {
+  id          String  @id @default(uuid())
+  name        String
+  country     String
+  location    String
+  description String
+  type        String
+  stars       Int
+  images      Image[]
+  tour        Tour[]
+}
+
+model Room {
+  id             Int    @id @default(autoincrement())
+  name           String
+  pricePerPerson Int
+  numDoubleBeds  Int
+  numSingleBeds  Int
+  numSofaBeds    Int
+  tourId         Int
+  tour           Tour   @relation(fields: [tourId], references: [id])
+}
+
+model Tour {
+  id          Int      @id @default(autoincrement())
+  agency      String
+  startDate   DateTime
+  numDays     Int
+  transport   String
+  description String
+  propertyId  String
+  property    Property @relation(fields: [propertyId], references: [id])
+  Room        Room[]
+}
+
+model Image {
+  id         Int      @id @default(autoincrement())
+  imageUrl   String
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id])
+}
