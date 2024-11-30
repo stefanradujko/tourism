@@ -18,20 +18,8 @@ datasource db {
 //   HOTEL
 // }
 
-// model Display {
-//   id        String   @id @default(uuid())
-//   country   String
-//   location  String
-//   startDate DateTime
-//   numPeople Int
-// propertyName String
-// propertyId   String
-// price        Int
-// image Image
-// }
-
 model Property {
-  id          String  @id @default(uuid())
+  id          String  @id @default(cuid())
   name        String
   country     String
   location    String
@@ -39,30 +27,48 @@ model Property {
   type        String
   stars       Int
   images      Image[]
-  tour        Tour[]
+  rooms       Room[]
+  tours       Tour[]
 }
 
 model Room {
-  id             Int    @id @default(autoincrement())
-  name           String
-  pricePerPerson Int
-  numDoubleBeds  Int
-  numSingleBeds  Int
-  numSofaBeds    Int
-  tourId         Int
-  tour           Tour   @relation(fields: [tourId], references: [id])
+  id            String   @id @default(cuid())
+  name          String
+  numPeople     Int
+  numDoubleBeds Int
+  numSingleBeds Int
+  numSofaBeds   Int
+  propertyId    String
+  property      Property @relation(fields: [propertyId], references: [id])
+  price         Price?
 }
 
 model Tour {
-  id          Int      @id @default(autoincrement())
-  agency      String
+  id          String   @id @default(cuid())
   startDate   DateTime
   numDays     Int
   transport   String
   description String
+  agencyId    String
+  agency      Agency   @relation(fields: [agencyId], references: [id])
   propertyId  String
   property    Property @relation(fields: [propertyId], references: [id])
-  Room        Room[]
+  price       Price[]
+}
+
+model Price {
+  id             String @id @default(cuid())
+  pricePerPerson Int
+  roomId         String @unique
+  room           Room   @relation(fields: [roomId], references: [id])
+  tourId         String
+  tour           Tour   @relation(fields: [tourId], references: [id])
+}
+
+model Agency {
+  id    String @id @default(cuid())
+  name  String
+  tours Tour[]
 }
 
 model Image {
