@@ -17,10 +17,10 @@ export default function Sorting() {
         <Box>
             <FormControl fullWidth>
                 <InputLabel id="sortLabel">Sort</InputLabel>
-                <Select labelId="sortLabel" defaultValue={"datum"} onChange={(event) => handleSort(event.target.value as string)}>
-                    <MenuItem value="datum">Datum</MenuItem>
-                    <MenuItem value="cena">Cena</MenuItem>
-                    <MenuItem value="broj zvezdica">Broj zvezdica</MenuItem>
+                <Select labelId="sortLabel" defaultValue={"date"} onChange={(event) => handleSort(event.target.value as string)}>
+                    <MenuItem value="date">Datum</MenuItem>
+                    <MenuItem value="price">Cena</MenuItem>
+                    <MenuItem value="numStars">Broj zvezdica</MenuItem>
                 </Select>
             </FormControl>
         </Box>
