@@ -38,22 +38,31 @@ export type SearchParams = {
     oneBed: string | undefined
     twoBeds: string | undefined
     threeBeds: string | undefined
-    busTransport: string | undefined
+    organizedTransport: string | undefined
     ownTransport: string | undefined
     stars: string | undefined
     sortBy: string | undefined
     page: string | undefined
 }
 
-export class Property {
-    id: number;
-    name: string;
-    price: number;
+export type Post = {
+    id: string
+    name: string
+    location: string
+    startDate: Date
+    minPrice: number
+    maxPrice: number
     stars: number;
-    constructor(id: number, name: string, price: number, stars: number) {
-        this.id = id;
-        this.name = name;
-        this.price = price;
-        this.stars = stars;
-    }
+}
+
+export type Tour = {
+    id: string,
+    location: string,
+    description: string,
+    type: string
+    stars: number
+    startDate: Date,
+    transport: string,
+    pricePerPerson: number
+    roomName: string,
 }

@@ -20,7 +20,7 @@ export default function Filters() {
     const paramThreeBeds: string = params.get("threeBeds") || "true"
     const paramAppartment: string = params.get("appartment") || "true"
     const paramHotel: string = params.get("hotel") || "true"
-    const paramBusTransport: string = params.get("busTransport") || "true"
+    const paramOrganizedTransport: string = params.get("organizedTransport") || "true"
     const paramOwnTransport: string = params.get("ownTransport") || "true"
     const paramNumStars: string = params.get("stars") || "1"
     const paramPriceFrom: string = params.get("priceFrom") || "10"
@@ -77,13 +77,13 @@ export default function Filters() {
         },
     ]
 
-    const [busTransport, setBusTransport] = React.useState<boolean>(paramBusTransport == "true")
+    const [organizedTransport, setOrganizedTransport] = React.useState<boolean>(paramOrganizedTransport == "true")
     const [ownTransport, setOwnTransport] = React.useState<boolean>(paramOwnTransport == "true")
     const transportationOptions: CheckboxOptions[] = [
         {
             name: "Organizovani prevoz",
-            isChecked: busTransport,
-            setChecked: setBusTransport
+            isChecked: organizedTransport,
+            setChecked: setOrganizedTransport
         },
         {
             name: "Sopstveni prevoz",
@@ -105,16 +105,14 @@ export default function Filters() {
         params.set("fiveDays", String(fiveDays))
         params.set("tenDays", String(tenDays))
 
-        if (appartment)
-            params.set("appartment", "appartment")
-        if (hotel)
-            params.set("hotel", "hotel")
+        params.set("appartment", String(appartment))
+        params.set("hotel", String(hotel))
 
         params.set("oneBed", String(oneBed))
         params.set("twoBeds", String(twoBeds))
         params.set("threeBeds", String(threeBeds))
 
-        params.set("busTransport", String(busTransport))
+        params.set("organizedTransport", String(organizedTransport))
         params.set("ownTransport", String(ownTransport))
 
         params.set("stars", numStars.toString())
