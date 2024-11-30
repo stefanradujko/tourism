@@ -1,6 +1,9 @@
+import { Prisma } from "@prisma/client";
 import prisma from "../lib/db";
-import { SearchParams } from "../lib/utils";
-import { Property } from "../lib/utils"
+import { Post, SearchParams } from "../lib/utils";
+import Link from "next/link";
+import { Button } from "@mui/material";
+import Posts from "./posts";
 
 // const compareByPrice = (first: Property, second: Property) => {
 //     if (Number(first.price) > Number(second.price))
@@ -22,64 +25,46 @@ import { Property } from "../lib/utils"
 
 // properties.sort(compareFunctions.get(params?.sortBy))
 export default async function Properties({ params }: { params: SearchParams | undefined }) {
-    const paramLocation: string | undefined = params?.location
-    const paramStartDate: string | undefined = params?.startDate
-    const paramNumPeople: string | undefined = params?.numPeople
-    if (!paramLocation || !paramStartDate || !paramNumPeople) {
+    if (!params?.location || !params?.startDate || !params?.numPeople) {
         return
     }
-    const paramAppartment = params?.appartment
-    const paramHotel = params?.hotel
-    const paramStars = parseInt(params?.stars || "1")
+    //sql injection?
+    const paramLocation: string = params.location
+    const paramStartDate: Date = new Date(params.startDate)
+    const paramNumPeople: number = parseInt(params.numPeople)
 
-    const res = await prisma.property.findMany({
-        where: {
-            OR: [
-                {
-                    country: paramLocation
-                },
-                {
-                    location: paramLocation
-                },
-                //needed?
-                {
-                    name: paramLocation
-                }
-            ],
-            OR: [
-                {
-                    type: paramAppartment
-                },
-                {
-                    type: paramHotel
-                }
-            ],
-            stars: {
-                gte: paramStars
-            },
-            // price: {
-            //     gte: parseInt(params?.priceFrom || "10"),
-            //     lte: parseInt(params?.priceTo || "10000")
-            // }
-        }
-    })
+    const paramAppartment: string = !params.appartment || params.appartment == "true" ? "appartment" : ""
+    const paramHotel: string = !params.hotel || params.hotel == "true" ? "hotel" : ""
+    const paramFiveDays: number = !params.fiveDays || params.fiveDays == "true" ? 5 : 0
+    const paramTenDays: number = !params.tenDays || params.tenDays == "true" ? 10 : 0
+    const paramOrganizedTransport: string = !params.organizedTransport || params.organizedTransport == "true" ? "organized" : ""
+    const paramOwnTransport: string = !params.ownTransport || params.ownTransport == "true" ? "own" : ""
+    const paramStars: number = parseInt(params.stars || "1")
+    const paramPriceFrom: number = parseInt(params.priceFrom || "10")
+    const paramPriceTo: number = parseInt(params.priceTo || "10000")
+    const paramPage: number = parseInt(params.page || "1")
+    const paramSortBy: string = params.sortBy || "date"
+
+    let orderBy: Prisma.Sql = Prisma.sql`ORDER BY startDate ASC`
+    if (paramSortBy == "price")
+        orderBy = Prisma.sql`ORDER BY minPrice ASC`
+    else if (paramSortBy == "stars")
+        orderBy = Prisma.sql`ORDER BY stars DESC`
+
+    const res: Post[] = await prisma.$queryRaw`
+    SELECT Property.id, Property.name, Property.location, MIN(Tour.startDate) as startDate, MIN(Price.pricePerPerson) AS minPrice, MAX(Price.pricePerPerson) AS maxPrice, Property.stars 
+    FROM Property 
+    INNER JOIN Tour ON Property.id=Tour.propertyId
+    INNER JOIN Room ON  Property.id=Room.propertyId
+    INNER JOIN Price ON Room.id=Price.roomId
+    WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation}) AND Tour.startDate>${paramStartDate} AND Room.numPeople=${paramNumPeople} AND Price.pricePerPerson>=${paramPriceFrom} AND Price.pricePerPerson<=${paramPriceTo} AND Tour.numDays IN (${paramFiveDays},${paramTenDays}) AND Property.type IN (${paramAppartment},${paramHotel}) AND Tour.transport IN (${paramOrganizedTransport},${paramOwnTransport}) AND Property.stars>=${paramStars}
+    GROUP BY Property.id
+    ${orderBy}
+    LIMIT 10*${paramPage - 1},10
+    `
     console.log(res)
+
     return (
-        <div>
-            <ul>
-                {res.map((property) => {
-                    return <li key={property.id}>
-                        <div>
-                            Name:
-                            {property.name}
-                        </div>
-                        <div>
-                            Stars:
-                            {property.stars}
-                        </div>
-                    </li>
-                })}
-            </ul>
-        </div>
+        <Posts posts={res} />
     );
 }
