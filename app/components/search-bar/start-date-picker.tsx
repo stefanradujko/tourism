@@ -9,10 +9,19 @@ import React from 'react';
 export default function StartDatePicker({ date }: { date: Variable<Dayjs | null> }) {
     return (
         <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="sr">
-            <DatePicker
+            <DatePicker sx={{
+                '& .MuiInputLabel-root': {
+                    fontWeight: 'bold',
+                    color: 'purple',
+                    marginTop: '0.26rem'
+                },
+                '& .MuiInputAdornment-root .MuiSvgIcon-root': {
+                    color: 'rgb(145, 28, 150)'
+                },
+            }}
                 value={date.get}
                 onChange={(newDate) => date.set(newDate)}
-                label="Izaberite najraniji datum polaska"
+                label="Najraniji datum polaska"
                 disablePast
             />
         </LocalizationProvider>

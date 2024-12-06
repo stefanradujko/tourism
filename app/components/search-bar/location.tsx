@@ -1,17 +1,27 @@
 import { Variable } from "../../lib/utils";
 import { Autocomplete, TextField } from "@mui/material";
 
-export default function Location({ locations, chosenLocation }: { locations: string[], chosenLocation: Variable<string> }) {
+export default function Location({ locations, chosenLocation }: { locations: string[], chosenLocation: Variable<string | null> }) {
     const handleSubmit = (location: string | null): void => {
-        location == null ? chosenLocation.set(chosenLocation.get) : chosenLocation.set(location)
+        chosenLocation.set(location)
     }
 
     return (
-        <Autocomplete sx={{ minWidth: 200 }}
+        <Autocomplete className="w-44" sx={{
+            '& .MuiInputLabel-root': {
+                fontWeight: 'bold',
+                color: 'purple',
+                marginTop: '-0.1rem'
+            },
+            '& .MuiInputLabel-root.MuiInputLabel-shrink': {
+                marginTop: '0.26rem'
+            },
+        }}
             onChange={(_event, value) => handleSubmit(value)}
+            value={chosenLocation.get}
             disablePortal
             options={locations}
-            renderInput={(params) => <TextField {...params} label={chosenLocation.get} />}
+            renderInput={(params) => <TextField {...params} label="Lokacija" />}
         />
     );
 }
