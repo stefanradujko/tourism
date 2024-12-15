@@ -1,11 +1,15 @@
+import { ReactElement } from "react"
+
 export class CheckboxOptions {
     name: string
     isChecked: boolean
     setChecked: React.Dispatch<React.SetStateAction<boolean>>
-    constructor(name: string, isChecked: boolean, setChecked: React.Dispatch<React.SetStateAction<boolean>>) {
+    icon: ReactElement
+    constructor(name: string, isChecked: boolean, setChecked: React.Dispatch<React.SetStateAction<boolean>>, icon: ReactElement) {
         this.name = name
         this.isChecked = isChecked
         this.setChecked = setChecked
+        this.icon = icon
     }
 }
 
