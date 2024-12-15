@@ -32,9 +32,9 @@ export default function SearchBar() {
     const handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
         event.preventDefault()
 
-        // let yesterday = new Date()
-        // yesterday.setDate(yesterday.getDate() - 1)
-        if (startDate == null || location == null) {
+        let yesterday = new Date()
+        yesterday.setDate(yesterday.getDate() - 1)
+        if (startDate == null || startDate <= dayjs(yesterday) || location == null) {
             setAlert(true)
             return
         }

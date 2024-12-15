@@ -14,7 +14,7 @@ export default function Location({ locations, chosenLocation }: { locations: str
                 marginTop: '-0.1rem'
             },
             '& .MuiInputLabel-root.MuiInputLabel-shrink': {
-                marginTop: '0.26rem'
+                marginTop: '0.34rem'
             },
         }}
             onChange={(_event, value) => handleSubmit(value)}
