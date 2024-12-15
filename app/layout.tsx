@@ -6,7 +6,7 @@ import { lightGreen, purple } from "@mui/material/colors";
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html>
-      <body>
+      <body className="bg-gray-50">
         <AppRouterCacheProvider>
           {children}
         </AppRouterCacheProvider>
