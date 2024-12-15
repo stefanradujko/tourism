@@ -15,9 +15,12 @@ export default function NumStars({ numStars }: { numStars: Variable<number> }) {
     }
 
     return (
-        <div>
-            <Rating value={numStars.get} onChange={(_event, value: number | null) => handleSubmit(value)} />
-            <Box>{starLabels[numStars.get]}</Box>
+        <div className="pt-2 pb-2 flex justify-center ">
+            <Rating
+                value={numStars.get}
+                onChange={(_event, value: number | null) => handleSubmit(value)}
+            />
+            <Box className="ml-4">{starLabels[numStars.get]}</Box>
         </div>
     );
 }

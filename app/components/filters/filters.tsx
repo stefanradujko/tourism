@@ -4,9 +4,17 @@ import Checkboxes from "./checkboxes";
 import NumStars from "./num-stars";
 import Price from "./price";
 import { CheckboxOptions, Variable } from "../../lib/utils";
-import { Button, Card, CardContent, Divider, Typography } from "@mui/material";
+import { Button, Card, CardContent, createTheme, Divider, ThemeProvider, Typography } from "@mui/material";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import React from "react";
+import { purple } from "@mui/material/colors";
+import ApartmentIcon from '@mui/icons-material/Apartment';
+import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
+import HolidayVillageIcon from '@mui/icons-material/HolidayVillage';
+import DateRangeIcon from '@mui/icons-material/DateRange';
+import FilterListIcon from '@mui/icons-material/FilterList';
 
 export default function Filters() {
     const params = new URLSearchParams(useSearchParams());
@@ -30,37 +38,39 @@ export default function Filters() {
     const [tenDays, setTenDays] = React.useState<boolean>(paramTenDays == "true")
     const numDaysOptions: CheckboxOptions[] = [
         {
-            name: "5",
+            name: "5 dana",
             isChecked: fiveDays,
-            setChecked: setFiveDays
+            setChecked: setFiveDays,
+            icon: <DateRangeIcon />
         },
         {
-            name: "10",
+            name: "10 dana",
             isChecked: tenDays,
-            setChecked: setTenDays
+            setChecked: setTenDays,
+            icon: <CalendarMonthIcon />
         },
     ]
 
-    const [oneBed, setOneBed] = React.useState<boolean>(paramOneBed == "true")
-    const [twoBeds, setTwoBeds] = React.useState<boolean>(paramTwoBeds == "true")
-    const [threeBeds, setThreeBeds] = React.useState<boolean>(paramThreeBeds == "true")
-    const numBedsOptions: CheckboxOptions[] = [
-        {
-            name: "1",
-            isChecked: oneBed,
-            setChecked: setOneBed
-        },
-        {
-            name: "2",
-            isChecked: twoBeds,
-            setChecked: setTwoBeds
-        },
-        {
-            name: "3",
-            isChecked: threeBeds,
-            setChecked: setThreeBeds
-        },
-    ]
+    // const [oneBed, setOneBed] = React.useState<boolean>(paramOneBed == "true")
+    // const [twoBeds, setTwoBeds] = React.useState<boolean>(paramTwoBeds == "true")
+    // const [threeBeds, setThreeBeds] = React.useState<boolean>(paramThreeBeds == "true")
+    // const numBedsOptions: CheckboxOptions[] = [
+    //     {
+    //         name: "1",
+    //         isChecked: oneBed,
+    //         setChecked: setOneBed
+    //     },
+    //     {
+    //         name: "2",
+    //         isChecked: twoBeds,
+    //         setChecked: setTwoBeds
+    //     },
+    //     {
+    //         name: "3",
+    //         isChecked: threeBeds,
+    //         setChecked: setThreeBeds
+    //     },
+    // ]
 
     const [appartment, setAppartment] = React.useState<boolean>(paramAppartment == "true")
     const [hotel, setHotel] = React.useState<boolean>(paramHotel == "true")
@@ -68,12 +78,14 @@ export default function Filters() {
         {
             name: "Apartman",
             isChecked: appartment,
-            setChecked: setAppartment
+            setChecked: setAppartment,
+            icon: <HolidayVillageIcon />
         },
         {
             name: "Hotel",
             isChecked: hotel,
-            setChecked: setHotel
+            setChecked: setHotel,
+            icon: <ApartmentIcon />
         },
     ]
 
@@ -81,14 +93,16 @@ export default function Filters() {
     const [ownTransport, setOwnTransport] = React.useState<boolean>(paramOwnTransport == "true")
     const transportationOptions: CheckboxOptions[] = [
         {
-            name: "Organizovani prevoz",
+            name: "Organizovan",
             isChecked: organizedTransport,
-            setChecked: setOrganizedTransport
+            setChecked: setOrganizedTransport,
+            icon: <DirectionsBusIcon />
         },
         {
-            name: "Sopstveni prevoz",
+            name: "Sopstven",
             isChecked: ownTransport,
-            setChecked: setOwnTransport
+            setChecked: setOwnTransport,
+            icon: <DirectionsCarIcon />
         },
     ]
 
@@ -108,9 +122,9 @@ export default function Filters() {
         params.set("appartment", String(appartment))
         params.set("hotel", String(hotel))
 
-        params.set("oneBed", String(oneBed))
-        params.set("twoBeds", String(twoBeds))
-        params.set("threeBeds", String(threeBeds))
+        // params.set("oneBed", String(oneBed))
+        // params.set("twoBeds", String(twoBeds))
+        // params.set("threeBeds", String(threeBeds))
 
         params.set("organizedTransport", String(organizedTransport))
         params.set("ownTransport", String(ownTransport))
@@ -120,27 +134,61 @@ export default function Filters() {
         replace(`${pathname}?${params.toString()}`)
     }
 
+    const theme = createTheme({
+        palette: {
+            primary: {
+                main: purple[500],
+                dark: purple[400]
+            },
+        },
+        // components: {
+        //     MuiFormLabel: {
+        //         styleOverrides: {
+        //             root: {
+        //                 fontSize: 8,
+        //             }
+        //         }
+        //     },
+        // fontFamily: [
+        // ].join(','),
+        // },
+    })
+
+    const filters: [string, React.JSX.Element][] = [
+        ["Cena", < Price price={new Variable(price, setPrice)} />],
+        ["Dužina putovanja", <Checkboxes options={numDaysOptions} />],
+        ["Način transporta", <Checkboxes options={transportationOptions} />],
+        ["Tip smeštaja", <Checkboxes options={propertyTypeOptions} />],
+        ["Broj zvezdica smeštaja", <NumStars numStars={new Variable(numStars, setNumStars)} />]]
+
+
     return (
-        <form onSubmit={(event) => { handleSubmit(event) }}>
-            <Card sx={{ minWidth: "300px" }}>
-                <Typography> Filteri</Typography>
-                <CardContent>
-                    <Price price={new Variable(price, setPrice)} />
-                    <Divider />
-                    <Checkboxes options={numDaysOptions} />
-                    <Divider />
-                    <Checkboxes options={propertyTypeOptions} />
-                    <Divider />
-                    <Checkboxes options={numBedsOptions} />
-                    <Divider />
-                    <Checkboxes options={transportationOptions} />
-                    <Divider />
-                    <NumStars numStars={new Variable(numStars, setNumStars)} />
-                </CardContent>
-                <Button type="submit" >
-                    submit
-                </Button>
-            </Card>
+        <form className="relative" onSubmit={(event) => { handleSubmit(event) }}>
+            <ThemeProvider theme={theme}>
+                <Card className="flex border border-stone-600 pl-1" >
+                    <CardContent className="mr-1">
+                        <div className="text-center font-bold text-xl mb-1">
+                            Filteri
+                        </div>
+                        {filters.map((filter) => {
+                            return <div key={filter[0]}>
+                                <Divider className="pt-1" />
+                                <div className="text-center font-semibold pt-2 pb-1">
+                                    {filter[0]}
+                                </div>
+                                {filter[1]}
+                            </div>
+                        })}
+                    </CardContent>
+                    <Button
+                        // size="small"
+                        // sx={{ position: "absolute", top: "0%", right: 0, height: "100%", minWidth: 0, width: "38px" }}
+                        sx={{ minWidth: "0", width: "40px" }}
+                        type="submit" variant="contained">
+                        <FilterListIcon />
+                    </Button>
+                </Card>
+            </ThemeProvider>
         </form>
     );
 }
