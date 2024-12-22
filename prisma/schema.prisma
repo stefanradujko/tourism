@@ -68,6 +68,7 @@ model Price {
 model Agency {
   id    String @id @default(cuid())
   name  String
+  logo  String
   tours Tour[]
 }
 
