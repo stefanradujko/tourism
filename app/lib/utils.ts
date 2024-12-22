@@ -52,11 +52,16 @@ export type SearchParams = {
 export type Post = {
     id: string
     name: string
+    type: string
+    stars: number
+    country: string
     location: string
-    startDate: Date
+    minStartDate: BigInt
+    maxStartDate: BigInt
     minPrice: number
     maxPrice: number
-    stars: number;
+    agency: string
+    imageUrl: string
 }
 
 export type Tour = {

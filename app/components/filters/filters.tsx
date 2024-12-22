@@ -159,7 +159,7 @@ export default function Filters() {
         ["Dužina putovanja", <Checkboxes options={numDaysOptions} />],
         ["Način transporta", <Checkboxes options={transportationOptions} />],
         ["Tip smeštaja", <Checkboxes options={propertyTypeOptions} />],
-        ["Broj zvezdica smeštaja", <NumStars numStars={new Variable(numStars, setNumStars)} />]]
+        ["Zvezdice smeštaja", <NumStars numStars={new Variable(numStars, setNumStars)} />]]
 
 
     return (
@@ -183,7 +183,7 @@ export default function Filters() {
                     <Button
                         // size="small"
                         // sx={{ position: "absolute", top: "0%", right: 0, height: "100%", minWidth: 0, width: "38px" }}
-                        sx={{ minWidth: "0", width: "40px" }}
+                        sx={{ borderTopLeftRadius: 0, borderBottomLeftRadius: 0, minWidth: "0", width: "40px" }}
                         type="submit" variant="contained">
                         <FilterListIcon />
                     </Button>

@@ -75,7 +75,7 @@ export default function SearchBar() {
     })
     return (
         <form onSubmit={(event) => { handleSubmit(event) }}>
-            <div className="flex shadow-md rounded-2xl p-1 bg-stone-600">
+            <div className="flex shadow-md rounded-2xl p-1 bg-stone-700">
                 <ThemeProvider theme={theme}>
                     <div className="shadow rounded rounded-l-xl bg-white hover:bg-stone-100">
                         <Location locations={locations} chosenLocation={new Variable(location, setLocation)} />

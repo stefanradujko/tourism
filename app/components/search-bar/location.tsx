@@ -11,10 +11,10 @@ export default function Location({ locations, chosenLocation }: { locations: str
             '& .MuiInputLabel-root': {
                 fontWeight: 'bold',
                 color: 'purple',
-                marginTop: '-0.1rem'
+                marginTop: '-1px'
             },
             '& .MuiInputLabel-root.MuiInputLabel-shrink': {
-                marginTop: '0.34rem'
+                marginTop: '6px'
             },
         }}
             onChange={(_event, value) => handleSubmit(value)}

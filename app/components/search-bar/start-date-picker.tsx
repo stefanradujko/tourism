@@ -13,7 +13,7 @@ export default function StartDatePicker({ date }: { date: Variable<Dayjs | null>
                 '& .MuiInputLabel-root': {
                     fontWeight: 'bold',
                     color: 'purple',
-                    marginTop: '0.34rem'
+                    marginTop: '6px'
                 },
                 '& .MuiInputAdornment-root .MuiSvgIcon-root': {
                     color: 'rgb(145, 28, 150)'
