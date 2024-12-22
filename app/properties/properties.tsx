@@ -33,8 +33,8 @@ export default async function Properties({ params }: { params: SearchParams | un
     const paramStartDate: Date = new Date(params.startDate)
     const paramNumPeople: number = parseInt(params.numPeople)
 
-    const paramAppartment: string = !params.appartment || params.appartment == "true" ? "appartment" : ""
-    const paramHotel: string = !params.hotel || params.hotel == "true" ? "hotel" : ""
+    const paramAppartment: string = !params.appartment || params.appartment == "true" ? "Appartment" : ""
+    const paramHotel: string = !params.hotel || params.hotel == "true" ? "Hotel" : ""
     const paramFiveDays: number = !params.fiveDays || params.fiveDays == "true" ? 5 : 0
     const paramTenDays: number = !params.tenDays || params.tenDays == "true" ? 10 : 0
     const paramOrganizedTransport: string = !params.organizedTransport || params.organizedTransport == "true" ? "organized" : ""
@@ -52,9 +52,11 @@ export default async function Properties({ params }: { params: SearchParams | un
         orderBy = Prisma.sql`ORDER BY stars DESC`
 
     const res: Post[] = await prisma.$queryRaw`
-    SELECT Property.id, Property.name, Property.location, MIN(Tour.startDate) as startDate, MIN(Price.pricePerPerson) AS minPrice, MAX(Price.pricePerPerson) AS maxPrice, Property.stars 
+    SELECT Property.id, Property.name, Property.type, Property.stars, Property.country, Property.location, MIN(Tour.startDate) as minStartDate, MAX(Tour.startDate) as maxStartDate, MIN(Price.pricePerPerson) AS minPrice, MAX(Price.pricePerPerson) AS maxPrice, Agency.name as agency, Image.imageUrl
     FROM Property 
+    INNER JOIN Image ON Property.id=Image.propertyId
     INNER JOIN Tour ON Property.id=Tour.propertyId
+    INNER JOIN Agency ON Agency.id=Tour.agencyId
     INNER JOIN Room ON  Property.id=Room.propertyId
     INNER JOIN Price ON Room.id=Price.roomId
     WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation}) AND Tour.startDate>${paramStartDate} AND Room.numPeople=${paramNumPeople} AND Price.pricePerPerson>=${paramPriceFrom} AND Price.pricePerPerson<=${paramPriceTo} AND Tour.numDays IN (${paramFiveDays},${paramTenDays}) AND Property.type IN (${paramAppartment},${paramHotel}) AND Tour.transport IN (${paramOrganizedTransport},${paramOwnTransport}) AND Property.stars>=${paramStars}
