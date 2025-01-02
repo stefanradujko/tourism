@@ -21,8 +21,8 @@ export default function People({ numPeople }: { numPeople: Variable<number> }) {
                     <HailIcon sx={{ color: "rgb(145, 28, 150)" }} />
                 </Button>
                 {open &&
-                    <Card className="absolute mt-1 z-50" variant="outlined">
-                        <CardContent className=" grid grid-cols-[120px_40px_40px_40px] justify-items-center place-items-center">
+                    <Card className="absolute -left-24 mt-1 z-50 shadow-md" variant="outlined">
+                        <CardContent className="grid grid-cols-[120px_40px_40px_40px] justify-items-center place-items-center">
                             <div className="justify-self-start">
                                 Broj Osoba:
                             </div>

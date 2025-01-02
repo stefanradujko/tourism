@@ -12,7 +12,7 @@ export default function Checkboxes({ options }: { options: CheckboxOptions[] }) 
                         <FormControlLabel
                             checked={option.isChecked}
                             onChange={(_event, checked) => option.setChecked(checked)}
-                            label=<div className="grid grid-cols-[120px_80px]">
+                            label=<div className="grid grid-cols-[120px_60px]">
                                 <div className="ml-2">
                                     {option.name}
                                 </div>

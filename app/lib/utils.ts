@@ -13,6 +13,17 @@ export class CheckboxOptions {
     }
 }
 
+export class SelectOptions {
+    value: string
+    label: string
+    icon: ReactElement
+    constructor(value: string, label: string, icon: ReactElement) {
+        this.value = value
+        this.label = label
+        this.icon = icon
+    }
+}
+
 export class Variable<T> {
     get: T
     set: React.Dispatch<React.SetStateAction<T>>

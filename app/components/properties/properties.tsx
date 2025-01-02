@@ -1,29 +1,8 @@
 import { Prisma } from "@prisma/client";
-import prisma from "../lib/db";
-import { Post, SearchParams } from "../lib/utils";
-import Link from "next/link";
-import { Button } from "@mui/material";
+import prisma from "../../lib/db";
+import { Post, SearchParams } from "../../lib/utils";
 import Posts from "./posts";
 
-// const compareByPrice = (first: Property, second: Property) => {
-//     if (Number(first.price) > Number(second.price))
-//         return 1
-//     return -1
-// }
-
-// const compareByStars = (first: Property, second: Property) => {
-//     if (Number(first.stars) < Number(second.stars))
-//         return 1
-//     return -1
-// }
-
-// const compareFunctions = new Map()
-// compareFunctions.set("cena", compareByPrice)
-// compareFunctions.set("broj zvezdica", compareByStars)
-// compareFunctions.set("podrazumevano", undefined)
-// compareFunctions.set("", undefined)
-
-// properties.sort(compareFunctions.get(params?.sortBy))
 export default async function Properties({ params }: { params: SearchParams | undefined }) {
     if (!params?.location || !params?.startDate || !params?.numPeople) {
         return
@@ -45,10 +24,10 @@ export default async function Properties({ params }: { params: SearchParams | un
     const paramPage: number = parseInt(params.page || "1")
     const paramSortBy: string = params.sortBy || "date"
 
-    let orderBy: Prisma.Sql = Prisma.sql`ORDER BY startDate ASC`
+    let orderBy: Prisma.Sql = Prisma.sql`ORDER BY minStartDate ASC`
     if (paramSortBy == "price")
         orderBy = Prisma.sql`ORDER BY minPrice ASC`
-    else if (paramSortBy == "stars")
+    else if (paramSortBy == "numStars")
         orderBy = Prisma.sql`ORDER BY stars DESC`
 
     const res: Post[] = await prisma.$queryRaw`

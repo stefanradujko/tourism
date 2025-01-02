@@ -46,7 +46,7 @@ export default function Price({ price }: { price: Variable<number[]> }) {
                     }}
                     size="small">
                 </TextField>
-                <div className="font-bold ml-3 mr-3">
+                <div className="font-bold ml-2 mr-2">
                     -
                 </div>
                 <TextField
@@ -69,7 +69,7 @@ export default function Price({ price }: { price: Variable<number[]> }) {
                     size="small" >
                 </TextField>
             </div>
-            <Slider className="max-w-52 mt-8 justify-self-center mr-2"
+            <Slider className="max-w-44 mt-8 justify-self-center mr-2"
                 value={price.get}
                 onChange={(_event, value: number | number[]) => setPriceSlider(value as number[])}
                 step={10}
