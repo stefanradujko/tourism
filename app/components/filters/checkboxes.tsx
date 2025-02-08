@@ -1,7 +1,5 @@
 import { CheckboxOptions } from "../../lib/utils";
 import { Checkbox, FormControlLabel, FormGroup } from "@mui/material";
-import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
-import DirectionsBusOutlinedIcon from '@mui/icons-material/DirectionsBusOutlined';
 
 export default function Checkboxes({ options }: { options: CheckboxOptions[] }) {
     return (

@@ -7,7 +7,7 @@ import { CheckboxOptions, Variable } from "../../lib/utils";
 import { Button, Card, CardContent, createTheme, Divider, ThemeProvider } from "@mui/material";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect } from "react";
-import { purple } from "@mui/material/colors";
+import { pink } from "@mui/material/colors";
 import ApartmentIcon from '@mui/icons-material/Apartment';
 import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
@@ -25,9 +25,9 @@ export default function Filters() {
 
     const paramFiveDays: string = params.get("fiveDays") || "true"
     const paramTenDays: string = params.get("tenDays") || "true"
-    const paramOneBed: string = params.get("oneBed") || "true"
-    const paramTwoBeds: string = params.get("twoBeds") || "true"
-    const paramThreeBeds: string = params.get("threeBeds") || "true"
+    // const paramOneBed: string = params.get("oneBed") || "true"
+    // const paramTwoBeds: string = params.get("twoBeds") || "true"
+    // const paramThreeBeds: string = params.get("threeBeds") || "true"
     const paramAppartment: string = params.get("appartment") || "true"
     const paramHotel: string = params.get("hotel") || "true"
     const paramOrganizedTransport: string = params.get("organizedTransport") || "true"
@@ -139,8 +139,8 @@ export default function Filters() {
     const theme = createTheme({
         palette: {
             primary: {
-                main: purple[500],
-                dark: purple[400]
+                main: pink[800],
+                dark: pink[700]
             },
         },
         // components: {
@@ -151,18 +151,19 @@ export default function Filters() {
         //             }
         //         }
         //     },
-        // fontFamily: [
-        // ].join(','),
-        // },
+        typography: {
+            fontFamily: [
+            ].join(','),
+        },
     })
 
-    const filters: [string, React.JSX.Element][] = [
-        ["Poređaj po", <Sorting />],
-        ["Cena", < Price price={new Variable(price, setPrice)} />],
-        ["Dužina putovanja", <Checkboxes options={numDaysOptions} />],
-        ["Način transporta", <Checkboxes options={transportationOptions} />],
-        ["Tip smeštaja", <Checkboxes options={propertyTypeOptions} />],
-        ["Zvezdice smeštaja", <NumStars numStars={new Variable(numStars, setNumStars)} />]]
+    const filters: React.JSX.Element[] = [
+        <Sorting key="Poređaj po" />,
+        <Price price={new Variable(price, setPrice)} key="Cena" />,
+        <Checkboxes options={numDaysOptions} key="Dužina putovanja" />,
+        <Checkboxes options={transportationOptions} key="Način transporta" />,
+        <Checkboxes options={propertyTypeOptions} key="Tip smeštaja" />,
+        <NumStars numStars={new Variable(numStars, setNumStars)} key="Zvezdice smeštaja" />]
 
     const [showFilter, setShowFilter] = React.useState<boolean>(true)
 
@@ -185,26 +186,28 @@ export default function Filters() {
                 </div>
                 {showFilter &&
                     <form onSubmit={(event) => { handleSubmit(event) }}>
-                        <Card className="absolute lg:static flex border border-stone-600" >
-                            <CardContent className="">
+                        <Card className="absolute lg:static flex border border-secondary" >
+                            <CardContent >
                                 <div className="text-center font-bold text-xl mb-1">
                                     Filteri
                                 </div>
                                 {filters.map((filter) => {
-                                    return <div key={filter[0]}>
-                                        <Divider className="pt-1" />
+                                    return <div key={filter.key}>
+                                        <Divider className="mt-1 bg-primary" />
                                         <div className="text-center font-semibold pt-2 pb-1">
-                                            {filter[0]}
+                                            {filter.key}
                                         </div>
-                                        {filter[1]}
+                                        {filter}
                                     </div>
                                 })}
+                                <div className="grid justify-items-center mt-3">
+                                    <Button
+                                        sx={{ width: "220px" }}
+                                        type="submit" variant="contained">
+                                        <FilterListIcon />
+                                    </Button>
+                                </div>
                             </CardContent>
-                            <Button
-                                sx={{ borderTopLeftRadius: 0, borderBottomLeftRadius: 0, minWidth: "0", width: "40px" }}
-                                type="submit" variant="contained">
-                                <FilterListIcon />
-                            </Button>
                         </Card>
                     </form>}
             </div>
