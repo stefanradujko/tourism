@@ -10,6 +10,7 @@ import dayjs, { Dayjs } from "dayjs";
 import React, { useEffect } from "react";
 import SearchIcon from '@mui/icons-material/Search';
 import { pink } from "@mui/material/colors"
+import next from "next"
 
 export default function SearchBar() {
     const [alert, setAlert] = React.useState<boolean>(false)
@@ -32,7 +33,7 @@ export default function SearchBar() {
 
     useEffect(() => {
         const fetchLocations = async () => {
-            const response = await fetch("http://localhost:3000/api/locations")
+            const response = await fetch("http://localhost:3000/api/locations", { cache: "force-cache" })
             setLocations(await response.json())
         }
         fetchLocations()
