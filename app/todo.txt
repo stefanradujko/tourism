@@ -1,5 +1,4 @@
 google maps
-sql injection
 animations
 karakteristike soba i hotela
 
