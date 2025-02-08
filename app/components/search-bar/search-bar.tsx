@@ -4,12 +4,12 @@ import Location from "./location"
 import People from "./people"
 import StartDatePicker from "./start-date-picker"
 import { Variable } from "../../lib/utils"
-import { Alert, Button, createTheme, Snackbar, ThemeProvider } from "@mui/material";
+import { Alert, Button, createTheme, ThemeProvider } from "@mui/material";
 import { useRouter, useSearchParams } from "next/navigation";
 import dayjs, { Dayjs } from "dayjs";
-import React from "react";
-import { purple } from "@mui/material/colors"
+import React, { useEffect } from "react";
 import SearchIcon from '@mui/icons-material/Search';
+import { pink } from "@mui/material/colors"
 
 export default function SearchBar() {
     const [alert, setAlert] = React.useState<boolean>(false)
@@ -18,21 +18,30 @@ export default function SearchBar() {
     const router = useRouter()
 
     const paramLocation: string | null = params.get("location")
-    const paramStartDate: string | null = params.get("startDate") || new Date().toString()
+    const paramStartDate: string | null = params.get("startDate")
     const paramNumPeople: string = params.get("numPeople") || '2'
 
     const [location, setLocation] = React.useState<string | null>(paramLocation)
-    const [startDate, setStartDate] = React.useState<Dayjs | null>(dayjs(paramStartDate))
+    const [startDate, setStartDate] = React.useState<Dayjs | null>(null)
     const [numPeople, setNumPeople] = React.useState<number>(parseInt(paramNumPeople))
-    const locations = [
-        "Greece",
-        "Egypt",
-    ]
+    const [locations, setLocations] = React.useState<string[]>([])
+
+    useEffect(() => {
+        setStartDate(dayjs(paramStartDate || new Date()))
+    }, [paramStartDate])
+
+    useEffect(() => {
+        const fetchLocations = async () => {
+            const response = await fetch("http://localhost:3000/api/locations")
+            setLocations(await response.json())
+        }
+        fetchLocations()
+    }, [])
 
     const handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
         event.preventDefault()
 
-        let yesterday = new Date()
+        const yesterday = new Date()
         yesterday.setDate(yesterday.getDate() - 1)
         if (startDate == null || startDate <= dayjs(yesterday) || location == null) {
             setAlert(true)
@@ -44,14 +53,14 @@ export default function SearchBar() {
         params.set("startDate", startDate.format('DD.MMMM.YYYY'))
         params.set("numPeople", String(numPeople))
 
-        router.push(`/search-results?${params.toString()}`)
+        router.push(`/pages/search-results?${params.toString()}`)
     }
 
     const theme = createTheme({
         palette: {
             primary: {
-                main: purple[500],
-                dark: purple[400]
+                main: pink[800],
+                dark: pink[700]
             },
         },
         typography: {
@@ -61,21 +70,11 @@ export default function SearchBar() {
             fontFamily: [
             ].join(','),
         },
-        components: {
-            MuiOutlinedInput: {
-                styleOverrides: {
-                    root: {
-                        '.MuiOutlinedInput-notchedOutline': {
-                            border: 0
-                        },
-                    },
-                }
-            },
-        }
     })
+
     return (
         <form onSubmit={(event) => { handleSubmit(event) }}>
-            <div className="flex shadow-md rounded-2xl p-1 bg-stone-800 z-50">
+            <div className="flex shadow-md rounded-2xl p-1 bg-secondary z-50">
                 <ThemeProvider theme={theme}>
                     <div className="shadow rounded rounded-l-xl bg-white hover:bg-stone-100">
                         <Location locations={locations} chosenLocation={new Variable(location, setLocation)} />

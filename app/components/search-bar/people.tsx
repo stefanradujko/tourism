@@ -1,4 +1,4 @@
-import { Box, Button, Card, CardContent, ClickAwayListener, IconButton, Typography } from "@mui/material"
+import { Box, Button, Card, CardContent, ClickAwayListener, IconButton } from "@mui/material"
 import { handleClickAway, openPopover, Variable } from "../../lib/utils"
 import React from "react"
 import HailIcon from '@mui/icons-material/Hail';
@@ -18,10 +18,10 @@ export default function People({ numPeople }: { numPeople: Variable<number> }) {
             <Box className="relative h-full">
                 <Button className="h-full hover:bg-inherit" onClick={() => openPopover(setOpen)}>
                     <div className="mr-1 text-gray-700 text-lg">{numPeople.get}</div>
-                    <HailIcon sx={{ color: "rgb(145, 28, 150)" }} />
+                    <HailIcon />
                 </Button>
                 {open &&
-                    <Card className="absolute -left-24 mt-1 z-50 shadow-md" variant="outlined">
+                    <Card className="absolute -left-24 mt-1 shadow-md" variant="outlined">
                         <CardContent className="grid grid-cols-[120px_40px_40px_40px] justify-items-center place-items-center">
                             <div className="justify-self-start">
                                 Broj Osoba:
