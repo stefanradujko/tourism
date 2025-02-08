@@ -3,7 +3,7 @@
 import { Pagination } from "@mui/material";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-export default function Pages({ totalPages }: { totalPages: number }) {
+export default function Paging({ totalPages }: { totalPages: number }) {
     const params = new URLSearchParams(useSearchParams());
     const pathname = usePathname()
     const { replace } = useRouter()

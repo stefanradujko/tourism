@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 import prisma from "../../lib/db";
 import { Post, SearchParams } from "../../lib/utils";
-import Posts from "./posts";
+import PropertiesStyle from "./properties-style";
 
 export default async function Properties({ params }: { params: SearchParams | undefined }) {
     if (!params?.location || !params?.startDate || !params?.numPeople) {
@@ -24,28 +24,44 @@ export default async function Properties({ params }: { params: SearchParams | un
     const paramPage: number = parseInt(params.page || "1")
     const paramSortBy: string = params.sortBy || "date"
 
+    const endDate: Date = new Date(paramStartDate)
+    endDate.setDate(paramStartDate.getDate() + 60)
+
     let orderBy: Prisma.Sql = Prisma.sql`ORDER BY minStartDate ASC`
     if (paramSortBy == "price")
         orderBy = Prisma.sql`ORDER BY minPrice ASC`
     else if (paramSortBy == "numStars")
         orderBy = Prisma.sql`ORDER BY stars DESC`
 
-    const res: Post[] = await prisma.$queryRaw`
+    const numPosts: { count: bigint }[] = await prisma.$queryRaw`
+    SELECT COUNT(*) AS count
+    FROM (
+        SELECT Property.id
+        FROM Property 
+        INNER JOIN Agency ON Agency.id=Property.agencyId
+        INNER JOIN Image ON Property.id=Image.propertyId
+        INNER JOIN Tour ON Property.id=Tour.propertyId
+        INNER JOIN Room ON  Property.id=Room.propertyId
+        INNER JOIN Price ON Room.id=Price.roomId
+        WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation}) AND Tour.startDate>${paramStartDate} AND Tour.startDate<${endDate} AND Room.numPeople=${paramNumPeople} AND Price.pricePerPerson>=${paramPriceFrom} AND Price.pricePerPerson<=${paramPriceTo} AND Tour.numDays IN (${paramFiveDays},${paramTenDays}) AND Property.type IN (${paramAppartment},${paramHotel}) AND Tour.transport IN (${paramOrganizedTransport},${paramOwnTransport}) AND Property.stars>=${paramStars}
+        GROUP BY Property.id ) 
+    `
+
+    const posts: Post[] = await prisma.$queryRaw`
     SELECT Property.id, Property.name, Property.type, Property.stars, Property.country, Property.location, MIN(Tour.startDate) as minStartDate, MAX(Tour.startDate) as maxStartDate, MIN(Price.pricePerPerson) AS minPrice, MAX(Price.pricePerPerson) AS maxPrice, Agency.name as agency, Image.imageUrl
     FROM Property 
+    INNER JOIN Agency ON Agency.id=Property.agencyId
     INNER JOIN Image ON Property.id=Image.propertyId
     INNER JOIN Tour ON Property.id=Tour.propertyId
-    INNER JOIN Agency ON Agency.id=Tour.agencyId
     INNER JOIN Room ON  Property.id=Room.propertyId
     INNER JOIN Price ON Room.id=Price.roomId
-    WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation}) AND Tour.startDate>${paramStartDate} AND Room.numPeople=${paramNumPeople} AND Price.pricePerPerson>=${paramPriceFrom} AND Price.pricePerPerson<=${paramPriceTo} AND Tour.numDays IN (${paramFiveDays},${paramTenDays}) AND Property.type IN (${paramAppartment},${paramHotel}) AND Tour.transport IN (${paramOrganizedTransport},${paramOwnTransport}) AND Property.stars>=${paramStars}
+    WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation}) AND Tour.startDate>${paramStartDate} AND Tour.startDate<${endDate} AND Room.numPeople=${paramNumPeople} AND Price.pricePerPerson>=${paramPriceFrom} AND Price.pricePerPerson<=${paramPriceTo} AND Tour.numDays IN (${paramFiveDays},${paramTenDays}) AND Property.type IN (${paramAppartment},${paramHotel}) AND Tour.transport IN (${paramOrganizedTransport},${paramOwnTransport}) AND Property.stars>=${paramStars}
     GROUP BY Property.id
     ${orderBy}
     LIMIT 10*${paramPage - 1},10
     `
-    console.log(res)
 
     return (
-        <Posts posts={res} />
+        <PropertiesStyle posts={posts} location={params.location} numPeople={params.numPeople} startDate={params.startDate} numPages={Number(numPosts[0].count) / 10} />
     );
 }
