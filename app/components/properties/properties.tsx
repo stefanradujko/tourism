@@ -7,7 +7,6 @@ export default async function Properties({ params }: { params: SearchParams | un
     if (!params?.location || !params?.startDate || !params?.numPeople) {
         return
     }
-    //sql injection?
     const paramLocation: string = params.location
     const paramStartDate: Date = new Date(params.startDate)
     const paramNumPeople: number = parseInt(params.numPeople)
