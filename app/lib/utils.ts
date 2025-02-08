@@ -1,4 +1,6 @@
 import { ReactElement } from "react"
+import { ClassValue, clsx } from "clsx";
+import { twMerge } from "tailwind-merge";
 
 export class CheckboxOptions {
     name: string
@@ -27,7 +29,7 @@ export class SelectOptions {
 export class Variable<T> {
     get: T
     set: React.Dispatch<React.SetStateAction<T>>
-    constructor(get: any, set: React.Dispatch<React.SetStateAction<T>>) {
+    constructor(get: T, set: React.Dispatch<React.SetStateAction<T>>) {
         this.get = get
         this.set = set
     }
@@ -38,6 +40,17 @@ export function handleClickAway(setOpen: React.Dispatch<React.SetStateAction<boo
 }
 export function openPopover(setOpen: React.Dispatch<React.SetStateAction<boolean>>): void {
     setOpen((prev) => !prev)
+}
+
+export function cn(...inputs: ClassValue[]) {
+    return twMerge(clsx(inputs));
+}
+
+export type PropertyParams = {
+    id: string | undefined
+    location: string | undefined
+    startDate: string | undefined
+    numPeople: string | undefined
 }
 
 export type SearchParams = {
@@ -67,22 +80,46 @@ export type Post = {
     stars: number
     country: string
     location: string
-    minStartDate: BigInt
-    maxStartDate: BigInt
+    minStartDate: bigint
+    maxStartDate: bigint
     minPrice: number
     maxPrice: number
     agency: string
     imageUrl: string
 }
 
-export type Tour = {
-    id: string,
-    location: string,
-    description: string,
+export type Property = {
+    id: string
+    name: string
+    country: string
+    location: string
+    description: string
     type: string
     stars: number
-    startDate: Date,
-    transport: string,
+    agencyName: string
+    agencyLogoUrl: string
+}
+
+export type Tour = {
+    id: string
+    // name:string
+    startDate: Date
+    numDays: number
+    transport: string
+    description: string
+}
+
+export type Room = {
+    id: string
+    tourId: string
+    name: string
+    numSingleBeds: number
+    numDoubleBeds: number
+    numSofaBeds: number
     pricePerPerson: number
-    roomName: string,
+}
+
+export type Image = {
+    id: string
+    imageUrl: string
 }
