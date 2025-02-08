@@ -5,7 +5,6 @@ import PropertyDetailsStyle from "./property-details-style";
 export default async function PropertyDetails({ searchParams }: { searchParams: Promise<PropertyParams> }) {
     const params = await searchParams
     const id: string = params.id!
-    // const location: string = params.location!
     const startDate: Date = new Date(params.startDate!)
     const numPeople: number = parseInt(params.numPeople!)
 

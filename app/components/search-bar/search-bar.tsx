@@ -13,6 +13,13 @@ import { pink } from "@mui/material/colors"
 import next from "next"
 
 export default function SearchBar() {
+    useEffect(() => {
+        const fetchLocations = async () => {
+            const response = await fetch("http://localhost:3000/api/locations")
+            setLocations(await response.json())
+        }
+        fetchLocations()
+    }, [])
     const [alert, setAlert] = React.useState<boolean>(false)
 
     const params = new URLSearchParams(useSearchParams());
@@ -31,13 +38,6 @@ export default function SearchBar() {
         setStartDate(dayjs(paramStartDate || new Date()))
     }, [paramStartDate])
 
-    useEffect(() => {
-        const fetchLocations = async () => {
-            const response = await fetch("http://localhost:3000/api/locations", { cache: "force-cache" })
-            setLocations(await response.json())
-        }
-        fetchLocations()
-    }, [])
 
     const handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
         event.preventDefault()

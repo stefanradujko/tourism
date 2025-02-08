@@ -10,7 +10,10 @@ const dbCountries: { country: string }[] = await prisma.$queryRaw`
     `
 
 export async function GET() {
+    console.log("call")
     const locations = dbLocations.map((entry: { location: string }) => { return entry.location })
     const countries = dbCountries.map((entry: { country: string }) => { return entry.country })
-    return Response.json(countries.concat(locations))
+    const response = Response.json(countries.concat(locations))
+    response.headers.set('Cache-Control', 'public, max-age=60*60*24, stale-while-revalidate=60');
+    return response
 }
