@@ -1,9 +1,7 @@
-error handling
-loading ui
 google maps
-fetch locations from server
-return num pages
 sql injection
 animations
+karakteristike soba i hotela
 
+promeni lokaciju filtera za mobilni
 stranice agencija
