@@ -25,9 +25,6 @@ export default function Filters() {
 
     const paramFiveDays: string = params.get("fiveDays") || "true"
     const paramTenDays: string = params.get("tenDays") || "true"
-    // const paramOneBed: string = params.get("oneBed") || "true"
-    // const paramTwoBeds: string = params.get("twoBeds") || "true"
-    // const paramThreeBeds: string = params.get("threeBeds") || "true"
     const paramAppartment: string = params.get("appartment") || "true"
     const paramHotel: string = params.get("hotel") || "true"
     const paramOrganizedTransport: string = params.get("organizedTransport") || "true"
@@ -52,27 +49,6 @@ export default function Filters() {
             icon: <CalendarMonthIcon />
         },
     ]
-
-    // const [oneBed, setOneBed] = React.useState<boolean>(paramOneBed == "true")
-    // const [twoBeds, setTwoBeds] = React.useState<boolean>(paramTwoBeds == "true")
-    // const [threeBeds, setThreeBeds] = React.useState<boolean>(paramThreeBeds == "true")
-    // const numBedsOptions: CheckboxOptions[] = [
-    //     {
-    //         name: "1",
-    //         isChecked: oneBed,
-    //         setChecked: setOneBed
-    //     },
-    //     {
-    //         name: "2",
-    //         isChecked: twoBeds,
-    //         setChecked: setTwoBeds
-    //     },
-    //     {
-    //         name: "3",
-    //         isChecked: threeBeds,
-    //         setChecked: setThreeBeds
-    //     },
-    // ]
 
     const [appartment, setAppartment] = React.useState<boolean>(paramAppartment == "true")
     const [hotel, setHotel] = React.useState<boolean>(paramHotel == "true")
@@ -124,10 +100,6 @@ export default function Filters() {
         params.set("appartment", String(appartment))
         params.set("hotel", String(hotel))
 
-        // params.set("oneBed", String(oneBed))
-        // params.set("twoBeds", String(twoBeds))
-        // params.set("threeBeds", String(threeBeds))
-
         params.set("organizedTransport", String(organizedTransport))
         params.set("ownTransport", String(ownTransport))
 
@@ -143,16 +115,9 @@ export default function Filters() {
                 dark: pink[700]
             },
         },
-        // components: {
-        //     MuiFormLabel: {
-        //         styleOverrides: {
-        //             root: {
-        //                 fontSize: 8,
-        //             }
-        //         }
-        //     },
         typography: {
             fontFamily: [
+                'Newsreader'
             ].join(','),
         },
     })
@@ -186,13 +151,13 @@ export default function Filters() {
                 </div>
                 {showFilter &&
                     <form onSubmit={(event) => { handleSubmit(event) }}>
-                        <Card className="absolute lg:static flex border border-secondary" >
+                        <Card className="absolute lg:static flex border border-stone-400" >
                             <CardContent >
                                 <div className="text-center font-bold text-xl mb-1">
                                     Filteri
                                 </div>
-                                {filters.map((filter) => {
-                                    return <div key={filter.key}>
+                                {filters.map((filter, i) => {
+                                    return <div key={i}>
                                         <Divider className="mt-1 bg-primary" />
                                         <div className="text-center font-semibold pt-2 pb-1">
                                             {filter.key}
@@ -202,8 +167,10 @@ export default function Filters() {
                                 })}
                                 <div className="grid justify-items-center mt-3">
                                     <Button
-                                        sx={{ width: "220px" }}
-                                        type="submit" variant="contained">
+                                        sx={{ width: "200px" }}
+                                        type="submit"
+                                        variant="contained"
+                                        className="hover:scale-105 transition-all duration-200 ease-out">
                                         <FilterListIcon />
                                     </Button>
                                 </div>

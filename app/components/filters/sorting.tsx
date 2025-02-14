@@ -52,11 +52,7 @@ export default function Sorting() {
                     sx={{
                         '& .MuiSelect-select': {
                             paddingTop: '20px',
-                            paddingBottom: '15px'
-                        },
-                        '.MuiSelect-outlined': {
-                            border: '1px solid',
-                            borderColor: 'rgb(68, 64, 60)'
+                            paddingBottom: '15px',
                         },
                     }}
                     disableUnderline
@@ -72,7 +68,7 @@ export default function Sorting() {
                                 <div className="justify-self-center">
                                     {option.icon}
                                 </div>
-                                <div className="justify-self-start">
+                                <div className="justify-self-start font-newsreader">
                                     {option.label}
                                 </div>
                             </div>

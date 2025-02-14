@@ -10,16 +10,15 @@ export default function Checkboxes({ options }: { options: CheckboxOptions[] }) 
                         <FormControlLabel
                             checked={option.isChecked}
                             onChange={(_event, checked) => option.setChecked(checked)}
-                            label=<div className="grid grid-cols-[120px_60px]">
-                                <div className="ml-2">
+                            label=<div className="grid grid-cols-[100px_60px] hover:text-primary hover:underline">
+                                <div>
                                     {option.name}
                                 </div>
                                 <div className="justify-self-end">
                                     {option.icon}
                                 </div>
                             </div>
-                            control={<Checkbox
-                                sx={{ marginLeft: "14px", color: "primary", '&.Mui-checked': { color: "primary" } }}
+                            control={<Checkbox sx={{ marginLeft: "16px", color: "primary", '&.Mui-checked': { color: "primary" } }}
                             />}
                         />
                     </li>

@@ -1,19 +1,27 @@
+import React from "react";
 import { Variable } from "../../lib/utils";
 import { InputAdornment, Slider, TextField } from "@mui/material";
 
 function valuetext(value: number) {
-    return `${value}$`;
+    return `${value}€`;
 }
 
 export default function Price({ price }: { price: Variable<number[]> }) {
+    const [isError, setIsError] = React.useState(false)
+
     const setPriceText = (from: number, to: number): void => {
         if (isNaN(from) || isNaN(to)) {
+            setIsError(true)
             return
         }
         if (from <= to && from >= 10 && from <= 3000 && to >= 10 && to <= 3000) {
             price.set([from, to])
+            setIsError(false)
+            return
         }
+        setIsError(true)
     }
+
     const setPriceSlider = (value: number[]): void => {
         price.set(value)
         const textFieldFrom = document.getElementById('from') as HTMLInputElement;
@@ -21,6 +29,7 @@ export default function Price({ price }: { price: Variable<number[]> }) {
         if (textFieldFrom && textFieldTo) {
             textFieldFrom.value = value[0].toString()
             textFieldTo.value = value[1].toString()
+            setIsError(false)
         }
     }
 
@@ -37,13 +46,14 @@ export default function Price({ price }: { price: Variable<number[]> }) {
                             }
                         }
                     }}
-                    label="Od"
-                    onChange={(event) => setPriceText(parseInt(event.target.value), price.get[1])}
                     slotProps={{
                         input: {
                             startAdornment: <InputAdornment position="start">€</InputAdornment>,
                         },
                     }}
+                    label="Od"
+                    onChange={(event) => setPriceText(parseInt(event.target.value), price.get[1])}
+                    error={isError}
                     size="small">
                 </TextField>
                 <div className="font-bold ml-2 mr-2">
@@ -59,13 +69,14 @@ export default function Price({ price }: { price: Variable<number[]> }) {
                             }
                         }
                     }}
-                    label="Do"
-                    onChange={(event) => setPriceText(price.get[0], parseInt(event.target.value))}
                     slotProps={{
                         input: {
                             startAdornment: <InputAdornment position="start">€</InputAdornment>,
                         },
                     }}
+                    label="Do"
+                    error={isError}
+                    onChange={(event) => setPriceText(price.get[0], parseInt(event.target.value))}
                     size="small" >
                 </TextField>
             </div>
