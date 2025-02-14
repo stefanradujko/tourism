@@ -15,8 +15,8 @@ export default async function Properties({ params }: { params: SearchParams | un
     const paramHotel: string = !params.hotel || params.hotel == "true" ? "Hotel" : ""
     const paramFiveDays: number = !params.fiveDays || params.fiveDays == "true" ? 5 : 0
     const paramTenDays: number = !params.tenDays || params.tenDays == "true" ? 10 : 0
-    const paramOrganizedTransport: string = !params.organizedTransport || params.organizedTransport == "true" ? "organized" : ""
-    const paramOwnTransport: string = !params.ownTransport || params.ownTransport == "true" ? "own" : ""
+    const paramOrganizedTransport: string = !params.organizedTransport || params.organizedTransport == "true" ? "Organizovan" : ""
+    const paramOwnTransport: string = !params.ownTransport || params.ownTransport == "true" ? "Sopstven" : ""
     const paramStars: number = parseInt(params.stars || "1")
     const paramPriceFrom: number = parseInt(params.priceFrom || "10")
     const paramPriceTo: number = parseInt(params.priceTo || "10000")
@@ -47,7 +47,7 @@ export default async function Properties({ params }: { params: SearchParams | un
     `
 
     const posts: Post[] = await prisma.$queryRaw`
-    SELECT Property.id, Property.name, Property.type, Property.stars, Property.country, Property.location, MIN(Tour.startDate) as minStartDate, MAX(Tour.startDate) as maxStartDate, MIN(Price.pricePerPerson) AS minPrice, MAX(Price.pricePerPerson) AS maxPrice, Agency.name as agency, Image.imageUrl
+    SELECT Property.id, Property.name, Property.type, Property.stars, Property.country, Property.location, Property.restaurant, Property.gym, Property.parking, Property.spa, MIN(Tour.startDate) as minStartDate, MAX(Tour.startDate) as maxStartDate, MIN(Price.pricePerPerson) AS minPrice, MAX(Price.pricePerPerson) AS maxPrice, Agency.logoUrl as agencyLogoUrl, Image.imageUrl
     FROM Property 
     INNER JOIN Agency ON Agency.id=Property.agencyId
     INNER JOIN Image ON Property.id=Image.propertyId
