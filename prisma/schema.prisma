@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -28,10 +22,13 @@ model Property {
   description String
   type        String
   stars       Int
-  breakfast   Boolean
+  restaurant  Boolean
+  gym         Boolean
   parking     Boolean
   spa         Boolean
+  pool        Boolean
   wifi        Boolean
+  // pets Boolean
   agencyId    String
   agency      Agency  @relation(fields: [agencyId], references: [id])
   images      Image[]
@@ -40,32 +37,33 @@ model Property {
 }
 
 model Room {
-  id            String  @id @default(cuid())
-  name          String
-  numPeople     Int
-  numDoubleBeds Int
-  numSingleBeds Int
-  numSofaBeds   Int
-  tv            Boolean
-  balcony       Boolean
-  airCondition  Boolean
-  fridge        Boolean
-  oven          Boolean
-  smoking       Boolean
-
-  roomService Boolean
-  propertyId  String
-  property    Property @relation(fields: [propertyId], references: [id])
-  price       Price[]
+  id              String   @id @default(cuid())
+  name            String
+  numPeople       Int
+  numDoubleBeds   Int
+  numSingleBeds   Int
+  numSofaBeds     Int
+  tv              Boolean
+  balcony         Boolean
+  airCondition    Boolean
+  fridge          Boolean
+  kitchen         Boolean
+  view            Boolean
+  privateBathroom Boolean
+  smoking         Boolean
+  propertyId      String
+  property        Property @relation(fields: [propertyId], references: [id])
+  price           Price[]
 }
 
 model Tour {
   id          String   @id @default(cuid())
   name        String
   startDate   DateTime
+  description String
   numDays     Int
   transport   String
-  description String
+  breakfast   Boolean
   propertyId  String
   property    Property @relation(fields: [propertyId], references: [id])
   price       Price[]
