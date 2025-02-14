@@ -26,6 +26,26 @@ export class SelectOptions {
     }
 }
 
+export class PropertyIcon {
+    enabled: boolean
+    label: string
+    icon: ReactElement
+    constructor(enabled: boolean, label: string, icon: ReactElement) {
+        this.enabled = enabled
+        this.label = label
+        this.icon = icon
+    }
+}
+
+export class TourIcon {
+    label: string
+    icon: ReactElement
+    constructor(label: string, icon: ReactElement) {
+        this.label = label
+        this.icon = icon
+    }
+}
+
 export class Variable<T> {
     get: T
     set: React.Dispatch<React.SetStateAction<T>>
@@ -80,11 +100,15 @@ export type Post = {
     stars: number
     country: string
     location: string
+    restaurant: boolean
+    gym: boolean
+    parking: boolean
+    spa: boolean
     minStartDate: bigint
     maxStartDate: bigint
     minPrice: number
     maxPrice: number
-    agency: string
+    agencyLogoUrl: string
     imageUrl: string
 }
 
@@ -96,7 +120,12 @@ export type Property = {
     description: string
     type: string
     stars: number
-    agencyName: string
+    restaurant: boolean
+    gym: boolean
+    parking: boolean
+    spa: boolean
+    wifi: boolean
+    agencyPhone: string
     agencyLogoUrl: string
 }
 
@@ -106,6 +135,7 @@ export type Tour = {
     startDate: Date
     numDays: number
     transport: string
+    breakfast: boolean
     description: string
 }
 
@@ -116,6 +146,13 @@ export type Room = {
     numSingleBeds: number
     numDoubleBeds: number
     numSofaBeds: number
+    tv: boolean
+    balcony: boolean
+    airCondition: boolean
+    fridge: boolean
+    kitchen: boolean
+    wifi: boolean
+    privateBathroom: boolean
     pricePerPerson: number
 }
 
