@@ -8,8 +8,11 @@ export default async function PropertyDetails({ searchParams }: { searchParams: 
     const startDate: Date = new Date(params.startDate!)
     const numPeople: number = parseInt(params.numPeople!)
 
+    const endDate: Date = new Date(startDate)
+    endDate.setDate(startDate.getDate() + 60)
+
     const property: Property[] = await prisma.$queryRaw`
-    SELECT Property.id, Property.name, Property.country, Property.location, Property.description, Property.type, Property.stars, Agency.name as agencyName, Agency.logoUrl as agencyLogoUrl
+    SELECT Property.id, Property.name, Property.country, Property.location, Property.description, Property.type, Property.stars, Property.restaurant, Property.gym, Property.parking, Property.spa, Agency.phone as agencyPhone, Agency.logoUrl as agencyLogoUrl
     FROM Property
     INNER JOIN Agency on Agency.id=Property.agencyId
     WHERE Property.id=${id}
@@ -22,13 +25,13 @@ export default async function PropertyDetails({ searchParams }: { searchParams: 
     `
 
     const tours: Tour[] = await prisma.$queryRaw`
-    SELECT Tour.id, Tour.startDate, Tour.numDays, Tour.transport, Tour.description
+    SELECT Tour.id, Tour.startDate, Tour.numDays, Tour.transport, Tour.breakfast, Tour.description
     FROM Tour
-    WHERE Tour.propertyId=${id} AND Tour.startDate>${startDate} 
+    WHERE Tour.propertyId=${id} AND Tour.startDate>${startDate} AND Tour.startDate< ${endDate}
     `
 
     const rooms: Room[] = await prisma.$queryRaw`
-    SELECT Price.id, Price.tourId, Room.name, Room.numSingleBeds, Room.numDoubleBeds, Room.numSofaBeds, Price.pricePerPerson
+    SELECT Price.id, Price.tourId, Room.name, Room.numSingleBeds, Room.numDoubleBeds, Room.numSofaBeds, Room.tv, Room.balcony, Room.airCondition, Room.fridge, Room.kitchen, Room.privateBathroom, Price.pricePerPerson
     FROM Room
     INNER JOIN Price ON Room.id=Price.roomId
     WHERE Room.propertyId=${id} AND Room.numPeople=${numPeople}

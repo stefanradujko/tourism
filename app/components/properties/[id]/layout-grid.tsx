@@ -19,7 +19,7 @@ export const LayoutGrid = ({ images, colSpan }: { images: Image[], colSpan: numb
   };
 
   return (
-    <div className="w-full h-full grid grid-cols-4 max-w-7xl mx-auto gap-3 relative">
+    <div className="w-full h-full grid grid-cols-4 mx-auto gap-3 relative">
       {images.map((image, i) => (
         <div key={i} className={"col-span-" + colSpan[i]}>
           <motion.div
