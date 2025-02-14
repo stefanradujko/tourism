@@ -1,6 +1,6 @@
 "use client"
 
-import { Property, Room, Tour, Image as DbImage, Variable, TourIcon, PropertyIcon } from "@/app/lib/utils";
+import { Property, Room, Tour, Image, Variable, TourIcon, PropertyIcon } from "@/app/lib/utils";
 import TourTable from "./tour-table";
 import { Divider, Rating, Tooltip } from "@mui/material";
 import { LayoutGrid } from "./layout-grid";
@@ -13,14 +13,13 @@ import BrunchDiningIcon from '@mui/icons-material/BrunchDining';
 import FitnessCenterRoundedIcon from '@mui/icons-material/FitnessCenterRounded';
 import LocalParkingIcon from '@mui/icons-material/LocalParking';
 import SpaIcon from '@mui/icons-material/Spa';
-import Image from 'next/image';
 
 const generateColSpan = (): number[] => {
     return [1, 2, 1, 2, 2, 1, 2, 1]
 }
 
 
-export default function PropertyDetailsStyle({ property, images, tours, rooms }: { property: Property, images: DbImage[], tours: Tour[], rooms: Room[] }) {
+export default function PropertyDetailsStyle({ property, images, tours, rooms }: { property: Property, images: Image[], tours: Tour[], rooms: Room[] }) {
     const [currentTour, setCurrentTour] = React.useState<number>(0)
 
     const tourIcons: TourIcon[] = [
@@ -72,7 +71,7 @@ export default function PropertyDetailsStyle({ property, images, tours, rooms }:
                     </div>
                     <div className="grid grid-flow-col justify-between items-center">
                         <div>
-                            <Image src={'/' + property.agencyLogoUrl} alt="Logo agencije" className="h-8" />
+                            <img src={'/' + property.agencyLogoUrl} className="h-8" />
                         </div>
                         <div>
                             {property.agencyPhone}

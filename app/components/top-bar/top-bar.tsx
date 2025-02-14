@@ -1,7 +1,6 @@
 import Link from "next/link";
 import SearchBar from "../search-bar/search-bar";
 import { Suspense } from "react";
-import Image from 'next/image'
 
 export default function TopBar() {
     return (
@@ -10,7 +9,7 @@ export default function TopBar() {
                 <div className="grid grid-flow-col group-hover/topbar:bg-primary transition-all duration-300 ease-linear">
                     <Link href="/" className="group/button relative w-32 px-10 hover:bg-white transition-all duration-300 ease-in">
                         <span className="absolute bottom-0 left-0 w-0 h-1 bg-primary transition-all duration-1000 group-hover/button:w-full"></span>
-                        <Image src="/logo.svg" alt="Logo" className="h-full" />
+                        <img src="/logo.svg" alt="Logo" className="h-full" />
                     </Link>
                     {/* <div className="group/button relative w-32 flex items-center justify-center hover:bg-white hover:text-primary transition-all duration-300 ease-in">
                         <span className="absolute bottom-0 left-0 w-0 h-1 bg-primary transition-all duration-1000 group-hover/button:w-full"></span>
