@@ -75,20 +75,21 @@ export default function SearchBar() {
 
     return (
         <form onSubmit={(event) => { handleSubmit(event) }}>
-            <div className="flex shadow-md rounded-2xl p-1 bg-secondary z-50">
+            <div className="flex rounded-2xl p-1 bg-secondary z-50 gap-1">
                 <ThemeProvider theme={theme}>
                     <div className="shadow rounded rounded-l-xl bg-white hover:bg-stone-100">
                         <Location locations={locations} chosenLocation={new Variable(location, setLocation)} />
                     </div>
-                    <div className="shadow rounded bg-white hover:bg-stone-100 ml-1 ">
+                    <div className="shadow rounded bg-white hover:bg-stone-100">
                         <StartDatePicker date={new Variable(startDate, setStartDate)} />
                     </div>
-                    <div className="shadow rounded bg-white hover:bg-stone-100 ml-1">
+                    <div className="shadow rounded bg-white hover:bg-stone-100">
                         <People numPeople={new Variable(numPeople, setNumPeople)} />
                     </div>
-                    <div className="ml-1">
+                    <div>
                         <Button
                             sx={{ height: "100%", borderTopLeftRadius: 5, borderBottomLeftRadius: 5, borderTopRightRadius: 14, borderBottomRightRadius: 14 }}
+                            className="hover:text-secondary"
                             variant="contained"
                             type="submit">
                             <SearchIcon />

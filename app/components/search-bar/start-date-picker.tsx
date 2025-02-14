@@ -13,6 +13,9 @@ export default function StartDatePicker({ date }: { date: Variable<Dayjs | null>
             <DatePicker
                 className="w-40 2xl:w-44"
                 sx={{
+                    '& .MuiInputBase-root:hover': {
+                        backgroundColor: 'rgba(194, 24, 91, 0.03)',
+                    },
                     '& .MuiInputLabel-root': {
                         fontWeight: 'bold',
                         color: pink[800],

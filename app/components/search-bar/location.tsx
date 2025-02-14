@@ -5,7 +5,10 @@ import { Autocomplete, TextField } from "@mui/material";
 export default function Location({ locations, chosenLocation }: { locations: string[], chosenLocation: Variable<string | null> }) {
     return (
         <div className="flex w-full">
-            <Autocomplete className="w-32 2xl:w-44" sx={{
+            <Autocomplete className="w-32 xl:w-44" sx={{
+                '& .MuiAutocomplete-inputRoot:hover': {
+                    backgroundColor: 'rgba(194, 24, 91, 0.03)',
+                },
                 '& .MuiInputLabel-root': {
                     fontWeight: 'bold',
                     color: pink[800],

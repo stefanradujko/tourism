@@ -16,7 +16,7 @@ export default function People({ numPeople }: { numPeople: Variable<number> }) {
     return (
         <ClickAwayListener onClickAway={() => handleClickAway(setOpen)}>
             <Box className="relative h-full">
-                <Button className="h-full hover:bg-inherit" onClick={() => openPopover(setOpen)}>
+                <Button className="h-full" onClick={() => openPopover(setOpen)}>
                     <div className="mr-1 text-gray-700 text-lg">{numPeople.get}</div>
                     <HailIcon />
                 </Button>
