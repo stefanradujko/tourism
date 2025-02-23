@@ -1,9 +1,9 @@
-import { Post } from "../../lib/utils";
+import { PropertyPost } from "../../lib/utils";
 import { Card, CardActionArea, CardContent, CardMedia, Rating } from "@mui/material";
 import dayjs from "dayjs";
 import Paging from "./paging";
 
-export default function PropertiesStyle({ posts, location, numPeople, startDate, numPages }: { posts: Post[], location: string, numPeople: string, startDate: string, numPages: number }) {
+export default function PropertiesStyle({ posts, location, numPeople, startDate, numPages }: { posts: PropertyPost[], location: string, numPeople: string, startDate: string, numPages: number }) {
 
     return (
         <div className="grid grid-rows-[1fr_60px] w-full">

@@ -35,25 +35,25 @@ export default function PropertyDetailsStyle({ property, images, tours, rooms }:
         { enabled: property.spa == true, icon: <SpaIcon />, label: "Spa centar" },
     ]
 
-    useEffect(() => {
-        window.addEventListener('scroll', function () {
-            const scrollElement = document.getElementById('scrollElement')
-            const scrollPosition = window.scrollY
+    // useEffect(() => {
+    //     window.addEventListener('scroll', function () {
+    //         const scrollElement = document.getElementById('scrollElement')
+    //         const scrollPosition = window.scrollY
 
-            if (scrollPosition > 300 && scrollPosition <= 950) {
-                scrollElement!.style.backgroundColor = 'rgb(168 162 158)'
-            }
-            else if (scrollPosition > 950) {
-                scrollElement!.style.backgroundColor = 'rgb(87 83 78)'
-            } else {
-                scrollElement!.style.backgroundColor = 'rgb(245 245 244)'
-            }
-        })
-    }, [])
+    //         if (scrollPosition > 300 && scrollPosition <= 950) {
+    //             scrollElement!.style.backgroundColor = 'rgb(168 162 158)'
+    //         }
+    //         else if (scrollPosition > 950) {
+    //             scrollElement!.style.backgroundColor = 'rgb(87 83 78)'
+    //         } else {
+    //             scrollElement!.style.backgroundColor = 'rgb(245 245 244)'
+    //         }
+    //     })
+    // }, [])
 
     return (
-        <div className="grid gap-14 p-12 bg-white bg-stone">
-            <div className="grid md:grid-cols-3 gap-8 pt-4">
+        <div className="grid gap-14 p-5 sm:p-12 sm:pb-16 bg-white bg-stone">
+            <div className="grid md:grid-cols-3 gap-8">
                 <div className="flex flex-col gap-4">
                     <div className="text-2xl font-bold flex items-center gap-2 mb-3">
                         {property.name}

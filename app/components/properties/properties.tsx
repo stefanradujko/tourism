@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import prisma from "../../lib/db";
-import { Post, SearchParams } from "../../lib/utils";
+import { PropertyPost, SearchParams } from "../../lib/utils";
 import PropertiesStyle from "./properties-style";
 
 export default async function Properties({ params }: { params: SearchParams | undefined }) {
@@ -46,7 +46,7 @@ export default async function Properties({ params }: { params: SearchParams | un
         GROUP BY Property.id ) 
     `
 
-    const posts: Post[] = await prisma.$queryRaw`
+    const posts: PropertyPost[] = await prisma.$queryRaw`
     SELECT Property.id, Property.name, Property.type, Property.stars, Property.country, Property.location, Property.restaurant, Property.gym, Property.parking, Property.spa, MIN(Tour.startDate) as minStartDate, MAX(Tour.startDate) as maxStartDate, MIN(Price.pricePerPerson) AS minPrice, MAX(Price.pricePerPerson) AS maxPrice, Agency.logoUrl as agencyLogoUrl, Image.imageUrl
     FROM Property 
     INNER JOIN Agency ON Agency.id=Property.agencyId
