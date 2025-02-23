@@ -133,26 +133,26 @@ export default function Filters() {
     const [showFilter, setShowFilter] = React.useState<boolean>(true)
 
     useEffect(() => {
-        if (window.innerWidth < 1024)
+        if (window.innerWidth < 640)
             setShowFilter(false)
     }, [])
 
     return (
         <ThemeProvider theme={theme}>
             <div className="relative">
-                <div className="block lg:hidden mb-1">
+                <div className="sm:hidden bg-white w-screen p-3 border-t border-border">
                     <Button
-                        sx={{ height: '50px' }}
+                        className="w-full"
                         variant="contained"
                         onClick={() => setShowFilter(!showFilter)}
                     >
-                        <TuneIcon />
+                        <TuneIcon className="text-white my-1" />
                     </Button>
                 </div>
                 {showFilter &&
                     <form onSubmit={(event) => { handleSubmit(event) }}>
-                        <Card className="absolute lg:static flex border border-stone-400" >
-                            <CardContent >
+                        <Card className="fixed sm:static inset-3 bottom-16 border border-border grid sm:block px-2 justify-center">
+                            <CardContent className="overflow-auto sm:overflow-hidden max-h-screen sm:max-h-auto w-screen sm:w-auto grid justify-center">
                                 <div className="text-center font-bold text-xl mb-1">
                                     Filteri
                                 </div>
@@ -167,11 +167,10 @@ export default function Filters() {
                                 })}
                                 <div className="grid justify-items-center mt-3">
                                     <Button
-                                        sx={{ width: "200px" }}
                                         type="submit"
                                         variant="contained"
-                                        className="hover:scale-105 transition-all duration-200 ease-out">
-                                        <FilterListIcon />
+                                        className="hover:scale-105 w-full">
+                                        <FilterListIcon className="my-1" />
                                     </Button>
                                 </div>
                             </CardContent>
