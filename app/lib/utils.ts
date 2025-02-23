@@ -55,6 +55,11 @@ export class Variable<T> {
     }
 }
 
+export function sleep(ms: number): Promise<void> {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+
 export function handleClickAway(setOpen: React.Dispatch<React.SetStateAction<boolean>>): void {
     setOpen(false)
 }
@@ -93,7 +98,7 @@ export type SearchParams = {
     page: string | undefined
 }
 
-export type Post = {
+export type PropertyPost = {
     id: string
     name: string
     type: string
@@ -154,6 +159,16 @@ export type Room = {
     wifi: boolean
     privateBathroom: boolean
     pricePerPerson: number
+}
+
+export type Agency = {
+    id: string
+    name: string
+    description: string
+    phone: string
+    email: string
+    website: string
+    logoUrl: string
 }
 
 export type Image = {
