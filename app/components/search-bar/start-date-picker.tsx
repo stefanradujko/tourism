@@ -11,25 +11,25 @@ export default function StartDatePicker({ date }: { date: Variable<Dayjs | null>
     return (
         <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="sr">
             <DatePicker
-                className="w-40 2xl:w-44"
                 sx={{
-                    '& .MuiInputBase-root:hover': {
-                        backgroundColor: 'rgba(194, 24, 91, 0.03)',
+                    '& .MuiInputBase-input': {
+                        fontSize: '19px',
+                        transform: 'translateY(2px)',
                     },
                     '& .MuiInputLabel-root': {
                         fontWeight: 'bold',
+                        fontSize: '19px',
                         color: pink[800],
-                        marginTop: '6px'
+                    },
+                    '& .MuiInputLabel-root.MuiInputLabel-shrink': {
+                        marginTop: '8px',
                     },
                     '& .MuiInputAdornment-root .MuiSvgIcon-root': {
                         color: pink[800]
                     },
                     '& .MuiOutlinedInput-root': {
-                        '&:hover fieldset': {
-                            borderColor: 'transparent',
-                        },
-                        '&.Mui-focused fieldset': {
-                            borderColor: 'transparent',
+                        '& fieldset': {
+                            border: 'none',
                         },
                     },
                 }}

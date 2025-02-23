@@ -10,7 +10,6 @@ import dayjs, { Dayjs } from "dayjs";
 import React, { useEffect } from "react";
 import SearchIcon from '@mui/icons-material/Search';
 import { pink } from "@mui/material/colors"
-import next from "next"
 
 export default function SearchBar() {
     useEffect(() => {
@@ -75,34 +74,34 @@ export default function SearchBar() {
 
     return (
         <form onSubmit={(event) => { handleSubmit(event) }}>
-            <div className="flex rounded-2xl p-1 bg-secondary z-50 gap-1">
-                <ThemeProvider theme={theme}>
-                    <div className="shadow rounded rounded-l-xl bg-white hover:bg-stone-100">
+            <ThemeProvider theme={theme}>
+                <div className="flex-row sm:flex rounded-3xl bg-white z-50 shadow-md w-max sm:w-full">
+                    <div className="sm:w-44 rounded-3xl hover:bg-stone-200 p-1">
                         <Location locations={locations} chosenLocation={new Variable(location, setLocation)} />
                     </div>
-                    <div className="shadow rounded bg-white hover:bg-stone-100">
+                    <div className="sm:w-48 rounded-3xl hover:bg-stone-200 p-1">
                         <StartDatePicker date={new Variable(startDate, setStartDate)} />
                     </div>
-                    <div className="shadow rounded bg-white hover:bg-stone-100">
+                    <div className="rounded-3xl hover:bg-stone-200 p-1">
                         <People numPeople={new Variable(numPeople, setNumPeople)} />
                     </div>
-                    <div>
+                    <div className="p-1">
                         <Button
-                            sx={{ height: "100%", borderTopLeftRadius: 5, borderBottomLeftRadius: 5, borderTopRightRadius: 14, borderBottomRightRadius: 14 }}
-                            className="hover:text-secondary"
+                            sx={{ borderRadius: '25px', boxShadow: 'none', '&:hover': { boxShadow: 'none' } }}
+                            className="h-12 sm:h-full w-full sm:w-14 hover:scale-105"
                             variant="contained"
                             type="submit">
                             <SearchIcon />
                         </Button>
                     </div>
-                </ThemeProvider>
-            </div>
+                </div>
+            </ThemeProvider>
             {alert && <Alert
                 severity="warning"
                 color="error"
                 onClose={() => setAlert(false)}
             >
-                <b>Niste uneli sve podatke!</b>
+                <b>Unesite lokaciju i datum u budućnosti!</b>
             </Alert>}
         </form >
     );
