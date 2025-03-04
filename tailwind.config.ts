@@ -21,13 +21,28 @@ export default {
 				newsreader: ['Newsreader'],
 			},
 			keyframes: {
+				fadeIn: {
+					'0%': { opacity: '0' },
+					'100%': { opacity: '1' }
+				},
 				fadeInSlideIn: {
 					'0%': { opacity: '0', transform: 'translateY(1rem) translateX(-50%)' },
 					'100%': { opacity: '1', transform: 'translateY(0) translateX(-50%)' },
 				},
+				'slide-left': {
+					'0%': { transform: 'translateX(100%)' },
+					'100%': { transform: 'translateX(0)' }
+				},
+				'slide-right': {
+					'0%': { transform: 'translateX(-100%)' },
+					'100%': { transform: 'translateX(0)' }
+				},
 			},
 			animation: {
-				fadeInSlideIn: 'fadeInSlideIn 0.5s ease-out forwards',
+				fadeIn: 'fadeIn 0.5s ease-in',
+				fadeInSlideIn: 'fadeInSlideIn 0.5s ease-out',
+				'slide-left': 'slide-left 0.5s ease-out',
+				'slide-right': 'slide-right 0.5s ease-out',
 			},
 		}
 	},
