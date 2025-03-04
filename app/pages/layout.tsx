@@ -5,11 +5,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <div className="grid grid-rows-[105px_1fr_140px]">
       <TopBar />
-      <div id="scrollElement" className="grid auto-cols-fr grid-flow-col bg-stone-100 min-h-screen transition-colors duration-500 ease-in-out p-3 lg:p-0">
+      <div className="grid auto-cols-fr grid-flow-col bg-stone-100 min-h-screen transition-colors duration-500 ease-in-out p-3 lg:p-0">
         <div className="hidden lg:block">
 
         </div>
-        <div className="col-span-6 2xl:col-span-4">
+        <div className="col-span-8 2xl:col-span-4">
           {children}
         </div>
         <div className="hidden lg:block">
