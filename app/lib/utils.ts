@@ -1,4 +1,4 @@
-import { ReactElement } from "react"
+import { createContext, ReactElement, useState } from "react"
 import { ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -84,8 +84,7 @@ export type SearchParams = {
     numPeople: string | undefined
     priceFrom: string | undefined
     priceTo: string | undefined
-    fiveDays: string | undefined
-    tenDays: string | undefined
+    numDays: string | undefined
     appartment: string | undefined
     hotel: string | undefined
     oneBed: string | undefined
