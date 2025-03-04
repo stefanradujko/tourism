@@ -1,8 +1,14 @@
 import { pink } from "@mui/material/colors";
 import { Variable } from "../../lib/utils";
-import { Autocomplete, TextField } from "@mui/material";
+import { Autocomplete, Popper, styled, TextField } from "@mui/material";
 
 export default function Location({ locations, chosenLocation }: { locations: string[], chosenLocation: Variable<string | null> }) {
+    const StyledPopper = styled(Popper)({
+        '& .MuiAutocomplete-paper': {
+            borderRadius: '0.5rem',
+        },
+    })
+
     return (
         <Autocomplete sx={{
             '& .MuiInputBase-input': {
@@ -27,6 +33,7 @@ export default function Location({ locations, chosenLocation }: { locations: str
             value={chosenLocation.get}
             disablePortal
             options={locations}
+            PopperComponent={StyledPopper}
             renderInput={(params) => <TextField {...params} label="Lokacija" />}
         />
     );

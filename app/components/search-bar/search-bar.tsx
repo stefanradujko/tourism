@@ -10,6 +10,7 @@ import dayjs, { Dayjs } from "dayjs";
 import React, { useEffect } from "react";
 import SearchIcon from '@mui/icons-material/Search';
 import { pink } from "@mui/material/colors"
+import { baseParams, setBaseParams } from "@/app/lib/base-params"
 
 export default function SearchBar() {
     useEffect(() => {
@@ -24,19 +25,29 @@ export default function SearchBar() {
     const params = new URLSearchParams(useSearchParams());
     const router = useRouter()
 
-    const paramLocation: string | null = params.get("location")
-    const paramStartDate: string | null = params.get("startDate")
-    const paramNumPeople: string = params.get("numPeople") || '2'
+    let paramLocation: string | null = null
+    let paramStartDate: string | null = null
+    let paramNumPeople: string | null = null
+
+    if (baseParams) {
+        paramLocation = baseParams.location
+        paramStartDate = baseParams.startDate
+        paramNumPeople = baseParams.numPeople
+    }
+    else {
+        paramLocation = params.get("location")
+        paramStartDate = params.get("startDate")
+        paramNumPeople = params.get("numPeople")
+    }
 
     const [location, setLocation] = React.useState<string | null>(paramLocation)
     const [startDate, setStartDate] = React.useState<Dayjs | null>(null)
-    const [numPeople, setNumPeople] = React.useState<number>(parseInt(paramNumPeople))
+    const [numPeople, setNumPeople] = React.useState<number>(parseInt(paramNumPeople || "2"))
     const [locations, setLocations] = React.useState<string[]>([])
 
     useEffect(() => {
         setStartDate(dayjs(paramStartDate || new Date()))
     }, [paramStartDate])
-
 
     const handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
         event.preventDefault()
@@ -52,6 +63,8 @@ export default function SearchBar() {
         params.set("location", location)
         params.set("startDate", startDate.format('DD.MMMM.YYYY'))
         params.set("numPeople", String(numPeople))
+
+        setBaseParams(location, startDate.format('DD.MMMM.YYYY'), String(numPeople))
 
         router.push(`/pages/search-results?${params.toString()}`)
     }
@@ -85,10 +98,11 @@ export default function SearchBar() {
                     <div className="rounded-3xl hover:bg-stone-200 p-1">
                         <People numPeople={new Variable(numPeople, setNumPeople)} />
                     </div>
-                    <div className="p-1">
+                    <div className="p-1 transition-transform duration-100 ease-linear hover:scale-105 active:scale-95">
                         <Button
                             sx={{ borderRadius: '25px', boxShadow: 'none', '&:hover': { boxShadow: 'none' } }}
-                            className="h-12 sm:h-full w-full sm:w-14 hover:scale-105"
+                            className="h-12 sm:h-full w-full sm:w-14"
+                            disableTouchRipple
                             variant="contained"
                             type="submit">
                             <SearchIcon />

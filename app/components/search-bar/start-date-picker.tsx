@@ -6,10 +6,16 @@ import { Dayjs } from 'dayjs';
 import "dayjs/locale/sr";
 import React from 'react';
 import { pink } from '@mui/material/colors';
+import { GlobalStyles } from '@mui/material';
 
 export default function StartDatePicker({ date }: { date: Variable<Dayjs | null> }) {
     return (
         <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="sr">
+            <GlobalStyles styles={{
+                '.MuiPickersPopper-root .MuiPaper-root': {
+                    borderRadius: '0.5rem'
+                },
+            }} />
             <DatePicker
                 sx={{
                     '& .MuiInputBase-input': {
