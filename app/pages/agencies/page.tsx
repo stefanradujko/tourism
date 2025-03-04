@@ -1,4 +1,4 @@
-import AgenciesServer from "@/app/components/agencies/agencies";
+import AgenciesServer from "@/app/api/agencies/agencies";
 import { Suspense } from "react";
 import { MultiStepLoader } from "../loader";
 import { Card } from "@mui/material";
