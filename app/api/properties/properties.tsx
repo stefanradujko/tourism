@@ -13,10 +13,10 @@ export default async function Properties({ params }: { params: SearchParams | un
 
     const paramAppartment: string = !params.appartment || params.appartment == "true" ? "Appartment" : ""
     const paramHotel: string = !params.hotel || params.hotel == "true" ? "Hotel" : ""
-    const paramFiveDays: number = !params.fiveDays || params.fiveDays == "true" ? 5 : 0
-    const paramTenDays: number = !params.tenDays || params.tenDays == "true" ? 10 : 0
+    const paramNumDays: number | null = !params.numDays || params.numDays == "Sve" ? null : parseInt(params.numDays)
     const paramOrganizedTransport: string = !params.organizedTransport || params.organizedTransport == "true" ? "Organizovan" : ""
     const paramOwnTransport: string = !params.ownTransport || params.ownTransport == "true" ? "Sopstven" : ""
+    const paramAllTransport: string = params.organizedTransport == "true" && params.ownTransport == "true" ? "Organizovan i Sopstven" : ""
     const paramStars: number = parseInt(params.stars || "1")
     const paramPriceFrom: number = parseInt(params.priceFrom || "10")
     const paramPriceTo: number = parseInt(params.priceTo || "10000")
@@ -42,7 +42,7 @@ export default async function Properties({ params }: { params: SearchParams | un
         INNER JOIN Tour ON Property.id=Tour.propertyId
         INNER JOIN Room ON  Property.id=Room.propertyId
         INNER JOIN Price ON Room.id=Price.roomId
-        WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation}) AND Tour.startDate>${paramStartDate} AND Tour.startDate<${endDate} AND Room.numPeople=${paramNumPeople} AND Price.pricePerPerson>=${paramPriceFrom} AND Price.pricePerPerson<=${paramPriceTo} AND Tour.numDays IN (${paramFiveDays},${paramTenDays}) AND Property.type IN (${paramAppartment},${paramHotel}) AND Tour.transport IN (${paramOrganizedTransport},${paramOwnTransport}) AND Property.stars>=${paramStars}
+        WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation}) AND Tour.startDate>${paramStartDate} AND Tour.startDate<${endDate} AND Room.numPeople=${paramNumPeople} AND Price.pricePerPerson>=${paramPriceFrom} AND Price.pricePerPerson<=${paramPriceTo} AND (${paramNumDays} IS NULL OR Tour.numDays=${paramNumDays}) AND Property.type IN (${paramAppartment},${paramHotel}) AND Tour.transport IN (${paramOrganizedTransport},${paramOwnTransport},${paramAllTransport}) AND Property.stars>=${paramStars}
         GROUP BY Property.id ) 
     `
 
@@ -54,7 +54,7 @@ export default async function Properties({ params }: { params: SearchParams | un
     INNER JOIN Tour ON Property.id=Tour.propertyId
     INNER JOIN Room ON  Property.id=Room.propertyId
     INNER JOIN Price ON Room.id=Price.roomId
-    WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation}) AND Tour.startDate>${paramStartDate} AND Tour.startDate<${endDate} AND Room.numPeople=${paramNumPeople} AND Price.pricePerPerson>=${paramPriceFrom} AND Price.pricePerPerson<=${paramPriceTo} AND Tour.numDays IN (${paramFiveDays},${paramTenDays}) AND Property.type IN (${paramAppartment},${paramHotel}) AND Tour.transport IN (${paramOrganizedTransport},${paramOwnTransport}) AND Property.stars>=${paramStars}
+    WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation}) AND Tour.startDate>${paramStartDate} AND Tour.startDate<${endDate} AND Room.numPeople=${paramNumPeople} AND Price.pricePerPerson>=${paramPriceFrom} AND Price.pricePerPerson<=${paramPriceTo} AND (${paramNumDays} IS NULL OR Tour.numDays=${paramNumDays})  AND Property.type IN (${paramAppartment},${paramHotel}) AND Tour.transport IN (${paramOrganizedTransport},${paramOwnTransport},${paramAllTransport}) AND Property.stars>=${paramStars}
     GROUP BY Property.id
     ${orderBy}
     LIMIT 10*${paramPage - 1},10

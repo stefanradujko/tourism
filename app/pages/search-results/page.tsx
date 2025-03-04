@@ -1,5 +1,5 @@
 import Filters from "@/app/components/filters/filters";
-import Properties from "@/app/components/properties/properties";
+import Properties from "@/app/api/properties/properties";
 import { SearchParams } from "@/app/lib/utils";
 import { Card } from "@mui/material";
 import { Suspense } from "react";

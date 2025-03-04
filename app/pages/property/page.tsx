@@ -1,4 +1,4 @@
-import PropertyDetails from "@/app/components/properties/[id]/property-details"
+import PropertyDetails from "@/app/api/properties/[id]/property-details"
 import { PropertyParams } from "@/app/lib/utils";
 import { Suspense } from "react";
 
