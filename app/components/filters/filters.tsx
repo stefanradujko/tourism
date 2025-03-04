@@ -3,17 +3,15 @@
 import Checkboxes from "./checkboxes";
 import NumStars from "./num-stars";
 import Price from "./price";
-import { CheckboxOptions, SelectOptions, Variable } from "../../lib/utils";
+import { CheckboxOptions, Variable } from "../../lib/utils";
 import { Button, createTheme, Divider, ThemeProvider } from "@mui/material";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect } from "react";
 import { pink } from "@mui/material/colors";
 import ApartmentIcon from '@mui/icons-material/Apartment';
 import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
-import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
 import HolidayVillageIcon from '@mui/icons-material/HolidayVillage';
-import DateRangeIcon from '@mui/icons-material/DateRange';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import TuneIcon from '@mui/icons-material/Tune';
 import Sorting from "./sorting";

@@ -42,7 +42,7 @@ export default function AgenciesStyle({ agencies }: { agencies: Agency[] }) {
                         onClick={() => expandCard(i)}
                         title={agency.name}
                         description={agency.description.substring(0, 100) + "..."}
-                        header={<img src={"/" + agency.logoUrl} className="h-full w-full object-fill rounded-t-lg" />}
+                        header={<img src={"/" + agency.logoUrl} className="h-full w-full object-fill rounded-t-lg" alt={agency.name} />}
                         className={"border border-stone-300 cursor-pointer"}
                     />
                 ))}

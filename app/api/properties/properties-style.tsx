@@ -1,9 +1,8 @@
 import { PropertyPost } from "../../lib/utils";
-import { Card, CardActionArea, CardContent, CardMedia, Link, Rating } from "@mui/material";
+import { CardContent, CardMedia, Link, Rating } from "@mui/material";
 import dayjs from "dayjs";
 import Paging from "./paging";
 import LocationOnIcon from '@mui/icons-material/LocationOn';
-import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 
 export default function PropertiesStyle({ posts, location, numPeople, startDate, numPages }: { posts: PropertyPost[], location: string, numPeople: string, startDate: string, numPages: number }) {
     return (
