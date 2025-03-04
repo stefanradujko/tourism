@@ -1,5 +1,5 @@
 import { Variable } from "../../lib/utils";
-import { Box, Rating } from "@mui/material";
+import { Rating } from "@mui/material";
 
 const starLabels: { [index: number]: string } = {
     1: "1+",
@@ -15,12 +15,14 @@ export default function NumStars({ numStars }: { numStars: Variable<number> }) {
     }
 
     return (
-        <div className="pt-2 pb-2 flex justify-center ">
-            <Rating
-                value={numStars.get}
-                onChange={(_event, value: number | null) => handleSubmit(value)}
-            />
-            <Box className="ml-4">{starLabels[numStars.get]}</Box>
+        <div className="flex justify-center gap-3 -mt-1 text-gray-800 font-semibold">
+            <div className="flex items-center">
+                <Rating
+                    value={numStars.get}
+                    onChange={(_event, value: number | null) => handleSubmit(value)}
+                />
+            </div>
+            <div className="pt-1">{starLabels[numStars.get]}</div>
         </div>
     );
 }

@@ -1,32 +1,15 @@
 "use client"
 
-import { createTheme, FormControl, MenuItem, Select, ThemeProvider } from "@mui/material";
-import { purple } from "@mui/material/colors";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import EventAvailableIcon from '@mui/icons-material/EventAvailable';
 import PaymentIcon from '@mui/icons-material/Payment';
 import StarHalfIcon from '@mui/icons-material/StarHalf';
 import { SelectOptions } from "@/app/lib/utils";
+import { useEffect, useRef, useState } from "react";
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 
 export default function Sorting() {
-    const params = new URLSearchParams(useSearchParams());
-    const pathname = usePathname()
-    const { replace } = useRouter()
-
-    const handleSort = (value: string): void => {
-        params.set("sortBy", value)
-        replace(`${pathname}?${params.toString()}`)
-    }
-
-    const theme = createTheme({
-        palette: {
-            primary: {
-                main: purple[500],
-                dark: purple[400]
-            },
-        },
-    })
-
     const sortingOptions: SelectOptions[] = [
         {
             value: "date",
@@ -45,37 +28,59 @@ export default function Sorting() {
         },
     ]
 
+    const params = new URLSearchParams(useSearchParams());
+    const pathname = usePathname()
+    const { replace } = useRouter()
+    const [isOpen, setIsOpen] = useState<boolean>(false);
+    const [selectedOption, setSelectedOption] = useState<SelectOptions>(sortingOptions[0]);
+    const dropdownRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+                setIsOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    const handleSort = (value: SelectOptions): void => {
+        setSelectedOption(value);
+        setIsOpen(false);
+        params.set("sortBy", value.value)
+        replace(`${pathname}?${params.toString()}`)
+    }
+
     return (
-        <ThemeProvider theme={theme}>
-            <FormControl fullWidth>
-                <Select
-                    sx={{
-                        '& .MuiSelect-select': {
-                            paddingTop: '20px',
-                            paddingBottom: '15px',
-                        },
-                    }}
-                    disableUnderline
-                    variant="standard"
-                    className="bg-white"
-                    labelId="sortLabel"
-                    defaultValue={"date"}
-                    onChange={(event) => handleSort(event.target.value as string)}
-                >
-                    {sortingOptions.map((option: SelectOptions) => {
-                        return <MenuItem key={option.value} value={option.value}>
-                            <div className="grid grid-cols-[50px_1fr]">
-                                <div className="justify-self-center">
-                                    {option.icon}
-                                </div>
-                                <div className="justify-self-start font-newsreader">
-                                    {option.label}
-                                </div>
-                            </div>
-                        </MenuItem>
-                    })}
-                </Select>
-            </FormControl>
-        </ThemeProvider>
+        <div className="relative w-full text-gray-800" ref={dropdownRef}>
+            <button
+                onClick={() => setIsOpen(!isOpen)}
+                className="w-full py-3 px-4 bg-white border border-stone-200 rounded-lg hover:border-primary 
+                    hover:shadow-lg hover:text-primary transition-all duration-100 flex items-center justify-between"
+            >
+                {isOpen ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
+                {selectedOption.label}
+                {selectedOption.icon}
+            </button>
+
+            {isOpen && (
+                <div className="absolute z-10 w-full mt-1 bg-white border border-stone-200 rounded-lg shadow-lg">
+                    {sortingOptions.map((option: SelectOptions) => (
+                        <button
+                            key={option.value}
+                            onClick={() => handleSort(option)}
+                            className={`w-full px-4 py-2 flex items-center justify-between hover:bg-gray-50 
+                                first:rounded-t-lg last:rounded-b-lg
+                                ${selectedOption.value == option.value ? 'bg-pink-50 hover:bg-pink-100' : ''}`}
+                        >
+                            {option.label}
+                            {option.icon}
+                        </button>
+                    ))}
+                </div>
+            )}
+        </div>
     );
 }

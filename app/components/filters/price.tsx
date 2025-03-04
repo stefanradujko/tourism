@@ -1,6 +1,7 @@
 import React from "react";
 import { Variable } from "../../lib/utils";
 import { InputAdornment, Slider, TextField } from "@mui/material";
+import { pink } from "@mui/material/colors";
 
 function valuetext(value: number) {
     return `${value}€`;
@@ -34,16 +35,26 @@ export default function Price({ price }: { price: Variable<number[]> }) {
     }
 
     return (
-        <div className="grid grid-rows-[60px_70px] justify-center ">
+        <div className="grid gap-2 justify-center text-gray-800">
             <div className="flex items-center">
                 <TextField
                     id="from"
-                    className="max-w-24"
+                    className="max-w-24 hover:shadow-lg"
                     sx={{
                         '& .MuiOutlinedInput-root': {
+                            borderRadius: '0.5rem',
                             '& fieldset': {
-                                borderColor: 'black'
+                                borderColor: 'rgb(229 229 229)'
+                            },
+                            '&:hover fieldset': {
+                                borderColor: pink[800]
                             }
+                        },
+                        '& .MuiInputLabel-root': {
+                            color: 'rgb(31 41 55)',
+                        },
+                        '&:hover .MuiInputLabel-root': {
+                            color: pink[800]
                         }
                     }}
                     slotProps={{
@@ -61,12 +72,22 @@ export default function Price({ price }: { price: Variable<number[]> }) {
                 </div>
                 <TextField
                     id="to"
-                    className="max-w-24"
+                    className="max-w-24 hover:shadow-lg"
                     sx={{
                         '& .MuiOutlinedInput-root': {
+                            borderRadius: '0.5rem',
                             '& fieldset': {
-                                borderColor: 'black'
+                                borderColor: 'rgb(229 229 229)'
+                            },
+                            '&:hover fieldset': {
+                                borderColor: pink[800]
                             }
+                        },
+                        '& .MuiInputLabel-root': {
+                            color: 'rgb(31 41 55)',
+                        },
+                        '&:hover .MuiInputLabel-root': {
+                            color: pink[800]
                         }
                     }}
                     slotProps={{

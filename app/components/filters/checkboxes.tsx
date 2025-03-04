@@ -3,14 +3,14 @@ import { Checkbox, FormControlLabel, FormGroup } from "@mui/material";
 
 export default function Checkboxes({ options }: { options: CheckboxOptions[] }) {
     return (
-        <FormGroup>
+        <div className="space-y-2">
             {options.map((option) => {
-                return <div key={option.name} className="border border-stone-700 mb-2">
+                return <div key={option.name} className="text-gray-800 border border-stone-200 rounded-lg hover:border-primary hover:text-primary hover:shadow-lg transition-all duration-100 py-1">
                     <FormControlLabel
                         checked={option.isChecked}
                         onChange={(_event, checked) => option.setChecked(checked)}
-                        label=<div className="grid grid-cols-[100px_60px] hover:text-primary">
-                            <div>
+                        label=<div className="grid grid-cols-[120px_40px]">
+                            <div className="justify-self-center">
                                 {option.name}
                             </div>
                             <div className="justify-self-end">
@@ -22,6 +22,6 @@ export default function Checkboxes({ options }: { options: CheckboxOptions[] }) 
                     />
                 </div>
             })}
-        </FormGroup>
+        </div>
     );
 }

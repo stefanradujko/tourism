@@ -3,8 +3,8 @@
 import Checkboxes from "./checkboxes";
 import NumStars from "./num-stars";
 import Price from "./price";
-import { CheckboxOptions, Variable } from "../../lib/utils";
-import { Button, Card, CardContent, createTheme, Divider, ThemeProvider } from "@mui/material";
+import { CheckboxOptions, SelectOptions, Variable } from "../../lib/utils";
+import { Button, createTheme, Divider, ThemeProvider } from "@mui/material";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect } from "react";
 import { pink } from "@mui/material/colors";
@@ -17,14 +17,14 @@ import DateRangeIcon from '@mui/icons-material/DateRange';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import TuneIcon from '@mui/icons-material/Tune';
 import Sorting from "./sorting";
+import NumDays from "./num-days";
 
 export default function Filters() {
     const params = new URLSearchParams(useSearchParams());
     const pathname = usePathname()
     const { replace } = useRouter()
 
-    const paramFiveDays: string = params.get("fiveDays") || "true"
-    const paramTenDays: string = params.get("tenDays") || "true"
+    const paramNumDays: string = params.get("numDays") || ""
     const paramAppartment: string = params.get("appartment") || "true"
     const paramHotel: string = params.get("hotel") || "true"
     const paramOrganizedTransport: string = params.get("organizedTransport") || "true"
@@ -33,22 +33,16 @@ export default function Filters() {
     const paramPriceFrom: string = params.get("priceFrom") || "10"
     const paramPriceTo: string = params.get("priceTo") || "10000"
 
-    const [fiveDays, setFiveDays] = React.useState<boolean>(paramFiveDays == "true")
-    const [tenDays, setTenDays] = React.useState<boolean>(paramTenDays == "true")
-    const numDaysOptions: CheckboxOptions[] = [
-        {
-            name: "5 dana",
-            isChecked: fiveDays,
-            setChecked: setFiveDays,
-            icon: <DateRangeIcon />
-        },
-        {
-            name: "10 dana",
-            isChecked: tenDays,
-            setChecked: setTenDays,
-            icon: <CalendarMonthIcon />
-        },
-    ]
+    const [numDaysOptions, setNumDaysOptions] = React.useState<string[]>([])
+    // setNumDaysOptions(numDaysOptions)
+    const [numDays, setNumDays] = React.useState<string>(paramNumDays || "Sve")
+    useEffect(() => {
+        const fetchNumDays = async () => {
+            const response = await fetch("http://localhost:3000/api/num-days")
+            setNumDaysOptions(["Sve", ...await response.json()])
+        }
+        fetchNumDays()
+    }, [])
 
     const [appartment, setAppartment] = React.useState<boolean>(paramAppartment == "true")
     const [hotel, setHotel] = React.useState<boolean>(paramHotel == "true")
@@ -94,8 +88,7 @@ export default function Filters() {
         params.set("priceFrom", price[0].toString())
         params.set("priceTo", price[1].toString())
 
-        params.set("fiveDays", String(fiveDays))
-        params.set("tenDays", String(tenDays))
+        params.set("numDays", numDays)
 
         params.set("appartment", String(appartment))
         params.set("hotel", String(hotel))
@@ -107,9 +100,9 @@ export default function Filters() {
 
         replace(`${pathname}?${params.toString()}`)
     }
-
     const theme = createTheme({
         palette: {
+
             primary: {
                 main: pink[800],
                 dark: pink[700]
@@ -125,7 +118,7 @@ export default function Filters() {
     const filters: React.JSX.Element[] = [
         <Sorting key="Poređaj po" />,
         <Price price={new Variable(price, setPrice)} key="Cena" />,
-        <Checkboxes options={numDaysOptions} key="Dužina putovanja" />,
+        <NumDays numDaysOptions={numDaysOptions} numDays={new Variable(numDays, setNumDays)} key="Dužina putovanja" />,
         <Checkboxes options={transportationOptions} key="Način transporta" />,
         <Checkboxes options={propertyTypeOptions} key="Tip smeštaja" />,
         <NumStars numStars={new Variable(numStars, setNumStars)} key="Zvezdice smeštaja" />]
@@ -151,30 +144,37 @@ export default function Filters() {
                 </div>
                 {showFilter &&
                     <form onSubmit={(event) => { handleSubmit(event) }}>
-                        <Card className="fixed sm:static inset-3 bottom-16 border border-border grid sm:block px-2 justify-center">
-                            <CardContent className="overflow-auto sm:overflow-hidden max-h-screen sm:max-h-auto w-screen sm:w-auto grid justify-center">
-                                <div className="text-center font-bold text-xl mb-1">
+                        <div className="fixed sm:static inset-3 bottom-16 border border-border grid sm:block px-2 justify-center bg-white rounded-lg shadow-lg">
+                            <div className="overflow-auto sm:overflow-hidden max-h-screen sm:max-h-auto w-screen sm:w-auto grid justify-center gap-3 p-4">
+                                <div className="text-center font-bold text-xl">
+                                    <FilterListIcon className="text-primary mb-1 mr-1" />
                                     Filteri
                                 </div>
+                                <Divider className="bg-primary" />
                                 {filters.map((filter, i) => {
-                                    return <div key={i}>
-                                        <Divider className="mt-1 bg-primary" />
-                                        <div className="text-center font-semibold pt-2 pb-1">
+                                    return <div key={i} className="flex flex-col items-center">
+                                        <div className="text-center font-semibold mb-3">
                                             {filter.key}
                                         </div>
                                         {filter}
                                     </div>
                                 })}
-                                <div className="grid justify-items-center mt-3">
+                                <div className="mt-2 transition-transform duration-100 ease-linear hover:scale-105 active:scale-95">
                                     <Button
                                         type="submit"
                                         variant="contained"
-                                        className="hover:scale-105 w-full">
-                                        <FilterListIcon className="my-1" />
+                                        className="w-full"
+                                        disableTouchRipple
+                                        sx={{ borderRadius: '0.5rem' }}
+                                    >
+                                        <div className="py-1">
+                                            <FilterListIcon fontSize="small" className="mb-1 mr-1" />
+                                            Primeni filtere
+                                        </div>
                                     </Button>
                                 </div>
-                            </CardContent>
-                        </Card>
+                            </div>
+                        </div>
                     </form>}
             </div>
         </ThemeProvider>
