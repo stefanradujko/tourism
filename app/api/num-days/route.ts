@@ -5,12 +5,12 @@ import prisma from "../../lib/db";
 export async function GET() {
     try {
         const dbNumDays: { numDays: number }[] = await prisma.$queryRaw`
-        SELECT DISTINCT 'numDays'
+        SELECT DISTINCT "numDays"
         FROM Tour
-        ORDER BY 'numDays' ASC
+        ORDER BY "numDays" ASC
         `
 
-        const numDays = dbNumDays.map((entry: { numDays: number }) => entry.numDays)
+        const numDays: number[] = dbNumDays.map((entry: { numDays: number }) => entry.numDays)
 
         return NextResponse.json(numDays, { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=60' } });
     } catch (error) {

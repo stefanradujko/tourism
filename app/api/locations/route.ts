@@ -17,8 +17,8 @@ export async function GET() {
             `
         ]);
 
-        const locations = dbLocations.map((entry: { location: string }) => entry.location);
-        const countries = dbCountries.map((entry: { country: string }) => entry.country);
+        const locations: string[] = dbLocations.map((entry: { location: string }) => entry.location);
+        const countries: string[] = dbCountries.map((entry: { country: string }) => entry.country);
 
         return NextResponse.json(countries.concat(locations), { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=60' } });
     } catch (error) {

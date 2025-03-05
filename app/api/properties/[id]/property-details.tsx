@@ -5,16 +5,17 @@ import { notFound } from 'next/navigation';
 
 export default async function PropertyDetails({ searchParams }: { searchParams: Promise<PropertyParams> }) {
     const params = await searchParams
-    const id: string = params.id!
-    const startDate: Date = new Date(params.startDate!)
-    const numPeople: number = parseInt(params.numPeople!)
 
-    // Validate date and numPeople
-    if (isNaN(startDate.getTime())) {
-        throw new Error('Invalid start date');
+    if (!params.id || !params.startDate || !params.numPeople) {
+        return <></>
     }
-    if (isNaN(numPeople) || numPeople < 1) {
-        throw new Error('Invalid number of people');
+
+    const id: string = params.id
+    const startDate: Date = new Date(params.startDate)
+    const numPeople: number = parseInt(params.numPeople)
+
+    if (isNaN(startDate.getTime()) || isNaN(numPeople) || numPeople < 1) {
+        return <></>
     }
 
     const endDate: Date = new Date(startDate)
@@ -45,7 +46,7 @@ export default async function PropertyDetails({ searchParams }: { searchParams: 
                 AND Tour."startDate"<${endDate}
             `,
             prisma.$queryRaw<Room[]>`
-                SELECT Price.id, Price.tourId, Room.name, Room."numSingleBeds", 
+                SELECT Price.id, Price."tourId", Room.name, Room."numSingleBeds", 
                        Room."numDoubleBeds", Room."numSofaBeds", Room.tv, Room.balcony, 
                        Room."airCondition", Room.fridge, Room.kitchen, Room."privateBathroom", 
                        Price."pricePerPerson"
@@ -68,7 +69,7 @@ export default async function PropertyDetails({ searchParams }: { searchParams: 
             />
         );
     } catch (error) {
-        console.error('Error in PropertyDetails:', error);
-        throw error; // Let Next.js error boundary handle it
+        console.error('Error in PropertyDetails:', error)
+        throw error
     }
 }

@@ -16,6 +16,9 @@ export default function SearchBar() {
     useEffect(() => {
         const fetchLocations = async () => {
             const response = await fetch("http://localhost:3000/api/locations")
+            if (!response.ok) {
+                throw new Error(await response.statusText)
+            }
             setLocations(await response.json())
         }
         fetchLocations()

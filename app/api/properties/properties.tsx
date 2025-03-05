@@ -5,19 +5,15 @@ import PropertiesStyle from "./properties-style";
 
 export default async function Properties({ params }: { params: SearchParams | undefined }) {
     if (!params?.location || !params?.startDate || !params?.numPeople) {
-        return null;
+        return <></>;
     }
 
     const paramLocation: string = params.location
     const paramStartDate: Date = new Date(params.startDate)
     const paramNumPeople: number = parseInt(params.numPeople)
 
-    // Validate date and numPeople
-    if (isNaN(paramStartDate.getTime())) {
-        throw new Error('Invalid start date');
-    }
-    if (isNaN(paramNumPeople) || paramNumPeople < 1) {
-        throw new Error('Invalid number of people');
+    if (isNaN(paramStartDate.getTime()) || isNaN(paramNumPeople) || paramNumPeople < 1) {
+        return <></>
     }
 
     const paramAppartment: string = !params.appartment || params.appartment == "true" ? "Appartment" : ""
@@ -107,7 +103,7 @@ export default async function Properties({ params }: { params: SearchParams | un
             />
         );
     } catch (error) {
-        console.error('Error in Properties:', error);
-        throw error; // Let Next.js error boundary handle it
+        console.error('Error in Properties:', error)
+        throw error
     }
 }

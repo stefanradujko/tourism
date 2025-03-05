@@ -37,6 +37,9 @@ export default function Filters() {
     useEffect(() => {
         const fetchNumDays = async () => {
             const response = await fetch("http://localhost:3000/api/num-days")
+            if (!response.ok) {
+                throw new Error(await response.statusText)
+            }
             setNumDaysOptions(["Sve", ...await response.json()])
         }
         fetchNumDays()
