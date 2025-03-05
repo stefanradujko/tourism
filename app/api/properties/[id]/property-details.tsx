@@ -69,7 +69,7 @@ export default async function PropertyDetails({ searchParams }: { searchParams: 
             />
         );
     } catch (error) {
-        console.error('Error in PropertyDetails:', error)
+        console.error('Error in PropertyDetails: ' + error)
         throw error
     }
 }

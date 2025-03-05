@@ -18,7 +18,7 @@ export default async function Properties({ params }: { params: SearchParams | un
 
     const paramAppartment: string = !params.appartment || params.appartment == "true" ? "Appartment" : ""
     const paramHotel: string = !params.hotel || params.hotel == "true" ? "Hotel" : ""
-    // const paramNumDays: number | null = !params.numDays || params.numDays == "Sve" ? null : parseInt(params.numDays)
+    const paramNumDays: number | null = !params.numDays || params.numDays == "Sve" ? null : parseInt(params.numDays)
     const paramOrganizedTransport: string = !params.organizedTransport || params.organizedTransport == "true" ? "Organizovan" : ""
     const paramOwnTransport: string = !params.ownTransport || params.ownTransport == "true" ? "Sopstven" : ""
     const paramAllTransport: string = params.organizedTransport == "true" && params.ownTransport == "true" ? "Organizovan i Sopstven" : ""
@@ -31,7 +31,6 @@ export default async function Properties({ params }: { params: SearchParams | un
     const endDate: Date = new Date(paramStartDate)
     endDate.setDate(paramStartDate.getDate() + 60)
 
-    // AND (${paramNumDays} IS NULL OR Tour."numDays"=${paramNumDays}) 
     try {
         let orderBy: Prisma.Sql = Prisma.sql`ORDER BY "minStartDate" ASC`
         if (paramSortBy == "price")
@@ -57,6 +56,7 @@ export default async function Properties({ params }: { params: SearchParams | un
                     AND Price."pricePerPerson">=${paramPriceFrom} 
                     AND Price."pricePerPerson"<=${paramPriceTo} 
                     AND Property.type IN (${paramAppartment},${paramHotel}) 
+                    AND (${paramNumDays}::integer IS NULL OR Tour."numDays"=${paramNumDays}::integer) 
                     AND Tour.transport IN (${paramOrganizedTransport},${paramOwnTransport},${paramAllTransport}) 
                     AND Property.stars>=${paramStars}
                     GROUP BY Property.id
@@ -85,6 +85,7 @@ export default async function Properties({ params }: { params: SearchParams | un
                 AND Price."pricePerPerson">=${paramPriceFrom} 
                 AND Price."pricePerPerson"<=${paramPriceTo} 
                 AND Property.type IN (${paramAppartment},${paramHotel}) 
+                AND (${paramNumDays}::integer IS NULL OR Tour."numDays"=${paramNumDays}::integer) 
                 AND Tour.transport IN (${paramOrganizedTransport},${paramOwnTransport},${paramAllTransport}) 
                 AND Property.stars>=${paramStars}
                 GROUP BY Property.id
@@ -103,7 +104,7 @@ export default async function Properties({ params }: { params: SearchParams | un
             />
         );
     } catch (error) {
-        console.error('Error in Properties:', error)
+        console.error('Error in Properties: ' + error)
         throw error
     }
 }
