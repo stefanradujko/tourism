@@ -1,9 +1,9 @@
 sredi db semu
 mape
+boje
+naznaka 2 meseca unapred
 midjourney
 seo
-naznaka 2 meseca unapred ili polazak datum do
-boje
 
 refactoring
 first/last minute

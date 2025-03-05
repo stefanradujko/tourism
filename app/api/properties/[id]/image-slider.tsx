@@ -65,10 +65,10 @@ export default function ImageSlider({ images }: { images: Image[] }) {
             </div>
             <div className={`relative grid grid-cols-${visibleThumbnails} mt-4 rounded-lg overflow-hidden`}>
                 <div
-                    className={`absolute h-14 sm:h-20 xl:h-24 border-4 border-gray-700 transition-transform duration-300 ease-in-out
+                    className={`absolute h-14 sm:h-20 xl:h-24 border-4 border-gray-300 transition-transform duration-300 ease-in-out
                          ${currentIndex === thumbnailStartIndex ? 'rounded-l-lg' : currentIndex === thumbnailStartIndex + visibleThumbnails - 1 ? 'rounded-r-lg' : ''}`}
                     style={{
-                        transform: `translateX(${(currentIndex - thumbnailStartIndex) * 100}%)`,
+                        transform: `translateX(${(currentIndex - thumbnailStartIndex) * 100 - 0.2}%)`,
                         width: `${100 / visibleThumbnails}%`
                     }}
                 />
