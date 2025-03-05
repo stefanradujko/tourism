@@ -3,7 +3,7 @@ import Properties from "@/app/api/properties/properties";
 import { SearchParams } from "@/app/lib/utils";
 import { Card } from "@mui/material";
 import { Suspense } from "react";
-import { MultiStepLoader } from "../loader";
+import { MultiStepLoader } from "./loader";
 
 export default async function SearchResults(props: {
     searchParams: Promise<SearchParams> | undefined
