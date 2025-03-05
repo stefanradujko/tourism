@@ -13,7 +13,7 @@ datasource db {
 // }
 
 model Property {
-  id          String  @id @default(cuid())
+  id          String  @id
   name        String
   country     String
   location    String
@@ -30,34 +30,28 @@ model Property {
   wifi        Boolean
   // pets Boolean
   agencyId    String
-  agency      Agency  @relation(fields: [agencyId], references: [id])
-  images      Image[]
-  rooms       Room[]
-  tours       Tour[]
 }
 
 model Room {
-  id              String   @id @default(cuid())
+  id              String  @id
   name            String
   numPeople       Int
-  numDoubleBeds   Int
   numSingleBeds   Int
+  numDoubleBeds   Int
   numSofaBeds     Int
   tv              Boolean
   balcony         Boolean
   airCondition    Boolean
   fridge          Boolean
   kitchen         Boolean
-  view            Boolean
   privateBathroom Boolean
-  smoking         Boolean
+  // view            Boolean
+  // smoking         Boolean
   propertyId      String
-  property        Property @relation(fields: [propertyId], references: [id])
-  price           Price[]
 }
 
 model Tour {
-  id          String   @id @default(cuid())
+  id          String   @id
   name        String
   startDate   DateTime
   description String
@@ -65,33 +59,27 @@ model Tour {
   transport   String
   breakfast   Boolean
   propertyId  String
-  property    Property @relation(fields: [propertyId], references: [id])
-  price       Price[]
 }
 
 model Price {
-  id             String @id @default(cuid())
+  id             String @id
   pricePerPerson Int
   roomId         String
-  room           Room   @relation(fields: [roomId], references: [id])
   tourId         String
-  tour           Tour   @relation(fields: [tourId], references: [id])
 }
 
 model Agency {
-  id          String     @id @default(cuid())
+  id          String @id
   name        String
   description String
   phone       String
   email       String
   website     String
   logoUrl     String
-  properties  Property[]
 }
 
 model Image {
-  id         String   @id @default(cuid())
+  id         String @id
   imageUrl   String
   propertyId String
-  property   Property @relation(fields: [propertyId], references: [id])
 }
