@@ -7,7 +7,7 @@ export default function ImageSlider({ images }: { images: Image[] }) {
     const [currentIndex, setCurrentIndex] = useState(0);
     const [thumbnailStartIndex, setThumbnailStartIndex] = useState(0);
     const [slideDirection, setSlideDirection] = useState<'left' | 'right' | undefined>(undefined);
-    const visibleThumbnails = 5;
+    const visibleThumbnails = images.length > 5 ? 5 : images.length;
 
     const handlePrev = () => {
         setSlideDirection('right');
@@ -63,11 +63,14 @@ export default function ImageSlider({ images }: { images: Image[] }) {
                     <KeyboardArrowRightIcon />
                 </button>
             </div>
-            <div className="relative grid grid-flow-col mt-4 rounded-lg overflow-hidden">
+            <div className={`relative grid grid-cols-${visibleThumbnails} mt-4 rounded-lg overflow-hidden`}>
                 <div
-                    className={`absolute h-14 sm:h-20 xl:h-24 w-1/5 border-4 border-gray-700  transition-transform duration-300 ease-in-out
+                    className={`absolute h-14 sm:h-20 xl:h-24 border-4 border-gray-700 transition-transform duration-300 ease-in-out
                          ${currentIndex === thumbnailStartIndex ? 'rounded-l-lg' : currentIndex === thumbnailStartIndex + visibleThumbnails - 1 ? 'rounded-r-lg' : ''}`}
-                    style={{ transform: `translateX(${(currentIndex - thumbnailStartIndex) * 100}%)`, }}
+                    style={{
+                        transform: `translateX(${(currentIndex - thumbnailStartIndex) * 100}%)`,
+                        width: `${100 / visibleThumbnails}%`
+                    }}
                 />
                 {images.slice(thumbnailStartIndex, thumbnailStartIndex + visibleThumbnails).map((image, index) => (
                     <button
