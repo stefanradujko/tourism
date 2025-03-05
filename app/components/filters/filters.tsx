@@ -146,7 +146,7 @@ export default function Filters() {
                 {showFilter &&
                     <form onSubmit={(event) => { handleSubmit(event) }}>
                         <div className="fixed sm:static inset-3 bottom-16 border border-border grid sm:block px-2 justify-center bg-white rounded-lg shadow-lg">
-                            <div className="overflow-auto sm:overflow-hidden max-h-screen sm:max-h-auto w-screen sm:w-auto grid justify-center gap-3 p-4">
+                            <div className="overflow-auto sm:overflow-hidden max-h-screen sm:max-h-full w-screen sm:w-auto grid justify-center gap-3 p-4">
                                 <div className="text-center font-bold text-xl">
                                     <FilterListIcon className="text-primary mb-1 mr-1" />
                                     Filteri

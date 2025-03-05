@@ -25,7 +25,7 @@ export default function TourTable({ tours, rooms, currentTour }: { tours: Tour[]
 
     return (
         <div>
-            <div className="flex flex-wrap gap-4 mb-5">
+            <div className="flex flex-wrap gap-4 mb-10">
                 {tours.map((tour, index) => (
                     <button
                         key={index}

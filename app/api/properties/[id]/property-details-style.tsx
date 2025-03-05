@@ -83,7 +83,7 @@ export default function PropertyDetailsStyle({ property, images, tours, rooms }:
                 <TourTable tours={tours} rooms={rooms} currentTour={new Variable<number>(currentTour, setCurrentTour)} />
             </div>
             <div className="flex flex-col sm:flex-row xl:px-24 gap-10 xl:gap-16">
-                <div className="flex justify-evenly sm:flex-col items-center justify-self-start">
+                <div className="flex justify-evenly sm:flex-col items-center justify-self-start gap-4">
                     {tourIcons.map((tourIcon, i) => {
                         return (
                             <Tooltip key={i} title={tourIcon.label}>
@@ -95,12 +95,7 @@ export default function PropertyDetailsStyle({ property, images, tours, rooms }:
                     })}
                 </div>
                 <div className="text-gray-700 leading-relaxed">
-                    {tours[currentTour].description.split('.').map((sentence, index, array) => (
-                        sentence.trim() && <React.Fragment key={index}>
-                            {sentence.trim()}.
-                            {index < array.length - 2 && <br />}
-                        </React.Fragment>
-                    ))}
+                    {tours[currentTour].description}
                 </div>
             </div>
         </div>
