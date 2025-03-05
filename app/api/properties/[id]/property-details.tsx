@@ -29,18 +29,18 @@ export default async function PropertyDetails({ searchParams }: { searchParams: 
                        Agency."logoUrl" as "agencyLogoUrl"
                 FROM Property
                 INNER JOIN Agency on Agency.id=Property."agencyId"
-                WHERE Property.id=${id}
+                WHERE Property.id=${id}::uuid
             `,
             prisma.$queryRaw<Image[]>`
                 SELECT Image.id,Image."imageUrl"
                 FROM Image
-                WHERE Image."propertyId"=${id}
+                WHERE Image."propertyId"=${id}::uuid
             `,
             prisma.$queryRaw<Tour[]>`
                 SELECT Tour.id, Tour."startDate", Tour."numDays", Tour.transport, 
                        Tour.breakfast, Tour.description
                 FROM Tour
-                WHERE Tour."propertyId"=${id} 
+                WHERE Tour."propertyId"=${id}::uuid
                 AND Tour."startDate">${startDate} 
                 AND Tour."startDate"<${endDate}
             `,
@@ -51,7 +51,7 @@ export default async function PropertyDetails({ searchParams }: { searchParams: 
                        Price."pricePerPerson"
                 FROM Room
                 INNER JOIN Price ON Room.id=Price."roomId"
-                WHERE Room."propertyId"=${id} AND Room."numPeople"=${numPeople}
+                WHERE Room."propertyId"=${id}::uuid AND Room."numPeople"=${numPeople}
             `
         ]);
 
