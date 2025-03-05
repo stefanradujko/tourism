@@ -1,11 +1,12 @@
-sredi agencije
 sredi db semu
 mape
 midjourney
 seo
-live
+boje
+refactoring
 
-promeni lokaciju filtera za mobilni
+first/last minute
+
 login
 komentari
 

@@ -1,18 +1,28 @@
 import prisma from "../../lib/db";
-
-const dbLocations: { location: string }[] = await prisma.$queryRaw`
-    SELECT DISTINCT Property.location
-    FROM Property 
-    `
-const dbCountries: { country: string }[] = await prisma.$queryRaw`
-    SELECT DISTINCT Property.country
-    FROM Property 
-    `
+import { NextResponse } from "next/server";
 
 export async function GET() {
-    const locations = dbLocations.map((entry: { location: string }) => { return entry.location })
-    const countries = dbCountries.map((entry: { country: string }) => { return entry.country })
-    const response = Response.json(countries.concat(locations))
-    response.headers.set('Cache-Control', 'public, max-age=60*60*24, stale-while-revalidate=60');
-    return response
+    try {
+        // Execute both queries in parallel
+        const [dbLocations, dbCountries] = await Promise.all([
+            prisma.$queryRaw<{ location: string }[]>`
+                SELECT DISTINCT location
+                FROM Property
+                ORDER BY location
+            `,
+            prisma.$queryRaw<{ country: string }[]>`
+                SELECT DISTINCT country
+                FROM Property
+                ORDER BY country
+            `
+        ]);
+
+        const locations = dbLocations.map((entry: { location: string }) => entry.location);
+        const countries = dbCountries.map((entry: { country: string }) => entry.country);
+
+        return NextResponse.json(countries.concat(locations), { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=60' } });
+    } catch (error) {
+        console.error('Error fetching locations:', error);
+        return NextResponse.json({ error: 'Failed to fetch locations' }, { status: 500 });
+    }
 }
