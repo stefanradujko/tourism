@@ -22,7 +22,7 @@ export default async function Properties({ params }: { params: SearchParams | un
 
     const paramAppartment: string = !params.appartment || params.appartment == "true" ? "Appartment" : ""
     const paramHotel: string = !params.hotel || params.hotel == "true" ? "Hotel" : ""
-    const paramNumDays: number | null = !params.numDays || params.numDays == "Sve" ? null : parseInt(params.numDays)
+    // const paramNumDays: number | null = !params.numDays || params.numDays == "Sve" ? null : parseInt(params.numDays)
     const paramOrganizedTransport: string = !params.organizedTransport || params.organizedTransport == "true" ? "Organizovan" : ""
     const paramOwnTransport: string = !params.ownTransport || params.ownTransport == "true" ? "Sopstven" : ""
     const paramAllTransport: string = params.organizedTransport == "true" && params.ownTransport == "true" ? "Organizovan i Sopstven" : ""
