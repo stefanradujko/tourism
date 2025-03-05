@@ -4,7 +4,7 @@ import AgenciesStyle from "./agencies-style";
 
 export default async function Agencies() {
     const agencies: Agency[] = await prisma.$queryRaw`
-    SELECT id, name, description, phone, email, website, 'logoUrl'
+    SELECT id, name, description, phone, email, website, "logoUrl"
     FROM Agency
     `
 

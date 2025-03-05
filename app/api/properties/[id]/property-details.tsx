@@ -25,33 +25,33 @@ export default async function PropertyDetails({ searchParams }: { searchParams: 
             prisma.$queryRaw<Property[]>`
                 SELECT Property.id, Property.name, Property.country, Property.location, 
                        Property.description, Property.type, Property.stars, Property.restaurant, 
-                       Property.gym, Property.parking, Property.spa, Agency.phone as 'agencyPhone', 
-                       Agency.'logoUrl' as 'agencyLogoUrl'
+                       Property.gym, Property.parking, Property.spa, Agency.phone as "agencyPhone", 
+                       Agency."logoUrl" as "agencyLogoUrl"
                 FROM Property
-                INNER JOIN Agency on Agency.id=Property.'agencyId'
+                INNER JOIN Agency on Agency.id=Property."agencyId"
                 WHERE Property.id=${id}
             `,
             prisma.$queryRaw<Image[]>`
-                SELECT Image.id,Image.'imageUrl'
+                SELECT Image.id,Image."imageUrl"
                 FROM Image
-                WHERE Image.'propertyId'=${id}
+                WHERE Image."propertyId"=${id}
             `,
             prisma.$queryRaw<Tour[]>`
-                SELECT Tour.id, Tour.'startDate', Tour.'numDays', Tour.transport, 
+                SELECT Tour.id, Tour."startDate", Tour."numDays", Tour.transport, 
                        Tour.breakfast, Tour.description
                 FROM Tour
-                WHERE Tour.'propertyId'=${id} 
-                AND Tour.'startDate'>${startDate} 
-                AND Tour.'startDate'<${endDate}
+                WHERE Tour."propertyId"=${id} 
+                AND Tour."startDate">${startDate} 
+                AND Tour."startDate"<${endDate}
             `,
             prisma.$queryRaw<Room[]>`
-                SELECT Price.id, Price.tourId, Room.name, Room.'numSingleBeds', 
-                       Room.'numDoubleBeds', Room.'numSofaBeds', Room.tv, Room.balcony, 
-                       Room.'airCondition', Room.fridge, Room.kitchen, Room.'privateBathroom', 
-                       Price.'pricePerPerson'
+                SELECT Price.id, Price.tourId, Room.name, Room."numSingleBeds", 
+                       Room."numDoubleBeds", Room."numSofaBeds", Room.tv, Room.balcony, 
+                       Room."airCondition", Room.fridge, Room.kitchen, Room."privateBathroom", 
+                       Price."pricePerPerson"
                 FROM Room
-                INNER JOIN Price ON Room.id=Price.'roomId'
-                WHERE Room.'propertyId'=${id} AND Room.'numPeople'=${numPeople}
+                INNER JOIN Price ON Room.id=Price."roomId"
+                WHERE Room."propertyId"=${id} AND Room."numPeople"=${numPeople}
             `
         ]);
 
