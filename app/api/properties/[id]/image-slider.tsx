@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft';
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 import { Image } from "@/app/lib/utils";
+import NextImage from 'next/image';
 
 export default function ImageSlider({ images }: { images: Image[] }) {
     const [currentIndex, setCurrentIndex] = useState(0);
@@ -42,7 +43,7 @@ export default function ImageSlider({ images }: { images: Image[] }) {
         <div>
             <div className="relative rounded-lg bg-stone-300 overflow-hidden">
                 <div className="relative w-full h-64 md:h-80">
-                    <img
+                    <NextImage
                         key={currentIndex}
                         src={"/" + images[currentIndex].imageUrl}
                         alt=""
@@ -79,7 +80,7 @@ export default function ImageSlider({ images }: { images: Image[] }) {
                         onClick={() => handleThumbnailClick(thumbnailStartIndex + index)}
                         className="h-14 sm:h-20 xl:h-24 overflow-hidden"
                     >
-                        <img src={"/" + image.imageUrl} alt="" className="w-full h-full object-cover" />
+                        <NextImage src={"/" + image.imageUrl} alt="" className="w-full h-full object-cover" />
                     </button>
                 ))}
             </div>

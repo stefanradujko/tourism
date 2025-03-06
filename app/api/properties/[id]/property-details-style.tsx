@@ -1,6 +1,6 @@
 "use client"
 
-import { Property, Room, Tour, Image, Variable, TourIcon, PropertyIcon } from "@/app/lib/utils";
+import { Property, Room, Tour, Variable, Image, TourIcon, PropertyIcon } from "@/app/lib/utils";
 import TourTable from "./tour-table";
 import { Divider, Rating } from "@mui/material";
 import React, { useState } from "react";
@@ -15,6 +15,7 @@ import SpaIcon from '@mui/icons-material/Spa';
 import ImageSlider from "./image-slider";
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import PhoneIcon from '@mui/icons-material/Phone';
+import NextImage from "next/image";
 
 export default function PropertyDetailsStyle({ property, images, tours, rooms }: { property: Property, images: Image[], tours: Tour[], rooms: Room[] }) {
     const [currentTour, setCurrentTour] = React.useState<number>(0)
@@ -51,7 +52,7 @@ export default function PropertyDetailsStyle({ property, images, tours, rooms }:
                         </div>
                     </div>
                     <div className="grid grid-flow-col justify-between items-center bg-gray-50 p-4 rounded-lg">
-                        <img src={'/' + property.agencyLogoUrl} className="h-8" alt={`${property.name} logo`} />
+                        <NextImage src={'/' + property.agencyLogoUrl} className="h-8" alt={`${property.name} logo`} />
                         <div className="flex items-center gap-2 text-gray-700">
                             <PhoneIcon fontSize="small" className="text-primary" />
                             {property.agencyPhone}

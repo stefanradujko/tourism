@@ -56,7 +56,7 @@ export default function TourTable({ tours, rooms, currentTour }: { tours: Tour[]
                             return (
                                 <tr key={i} className="hover:bg-gray-50">
                                     <td className="p-3">
-                                        <div className="text-lg text-primary font-medium"> {room.name}</div>
+                                        <div className="text-lg text-primary font-medium mb-1"> {room.name}</div>
                                         <div className="ml-6 flex flex-wrap min-w-40 gap-2 text-sm">
                                             {room.tv && <div className="flex items-center gap-1"><PersonalVideoIcon />TV</div>}
                                             {room.balcony && <div className="flex items-center gap-1"><BalconyIcon />Terasa</div>}

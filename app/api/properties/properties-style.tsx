@@ -3,6 +3,7 @@ import { CardContent, CardMedia, Link, Rating } from "@mui/material";
 import dayjs from "dayjs";
 import Paging from "./paging";
 import LocationOnIcon from '@mui/icons-material/LocationOn';
+import Image from "next/image";
 
 export default function PropertiesStyle({ posts, location, numPeople, startDate, numPages }: { posts: PropertyPost[], location: string, numPeople: string, startDate: string, numPages: number }) {
     return (
@@ -45,7 +46,7 @@ export default function PropertiesStyle({ posts, location, numPeople, startDate,
                                                 </span>
                                             </div>
                                             <div>
-                                                <img src={'/' + post.agencyLogoUrl} className="h-8 object-contain" alt="Agency logo" />
+                                                <Image src={'/' + post.agencyLogoUrl} className="h-8 object-contain" alt="Agency logo" />
                                             </div>
                                         </div>
 

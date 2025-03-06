@@ -6,6 +6,7 @@ import React, { useEffect, useRef } from "react";
 import PhoneIcon from '@mui/icons-material/Phone';
 import MailIcon from '@mui/icons-material/Mail';
 import LanguageIcon from '@mui/icons-material/Language';
+import Image from "next/image";
 
 export default function AgenciesStyle({ agencies }: { agencies: Agency[] }) {
     const [expandedCard, setExpandedCard] = React.useState<number | null>(null)
@@ -42,7 +43,7 @@ export default function AgenciesStyle({ agencies }: { agencies: Agency[] }) {
                         onClick={() => expandCard(i)}
                         title={agency.name}
                         description={agency.description.substring(0, 100) + "..."}
-                        header={<img src={"/" + agency.logoUrl} className="h-full w-full object-fill rounded-t-lg" alt={agency.name} />}
+                        header={<Image src={"/" + agency.logoUrl} className="h-full w-full object-fill rounded-t-lg" alt={agency.name} />}
                         className={"border border-stone-300 cursor-pointer"}
                     />
                 ))}
@@ -54,7 +55,11 @@ export default function AgenciesStyle({ agencies }: { agencies: Agency[] }) {
                 >
                     <div className="text-lg">✕</div>
                 </button>
-                <img className="object-fill w-full h-32 sm:h-48 rounded-t-lg" src={"/" + agencies[expandedCard].logoUrl} alt={agencies[expandedCard].name}
+                <Image className="object-fill w-full h-32 sm:h-48 rounded-t-lg"
+                    src={"/" + agencies[expandedCard].logoUrl}
+                    alt={agencies[expandedCard].name}
+                    width={10}
+                    height={10}
                 />
                 <div className="font-bold text-3xl"> {agencies[expandedCard].name} </div>
                 <div className="flex gap-5 flex-wrap">
