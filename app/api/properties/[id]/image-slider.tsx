@@ -63,12 +63,13 @@ export default function ImageSlider({ images }: { images: Image[] }) {
                     <KeyboardArrowRightIcon />
                 </button>
             </div>
-            <div className={`relative grid grid-cols-${visibleThumbnails} mt-4 rounded-lg overflow-hidden`}>
+            <div className={`relative mt-4 rounded-lg overflow-hidden grid gap-1`}
+                style={{ gridTemplateColumns: `repeat(${visibleThumbnails}, minmax(0, 1fr))` }}>
                 <div
                     className={`absolute h-14 sm:h-20 xl:h-24 border-4 border-gray-300 transition-transform duration-300 ease-in-out
                          ${currentIndex === thumbnailStartIndex ? 'rounded-l-lg' : currentIndex === thumbnailStartIndex + visibleThumbnails - 1 ? 'rounded-r-lg' : ''}`}
                     style={{
-                        transform: `translateX(${(currentIndex - thumbnailStartIndex) * 100 - 0.2}%)`,
+                        transform: `translateX(${(currentIndex - thumbnailStartIndex) * 100}%)`,
                         width: `${100 / visibleThumbnails}%`
                     }}
                 />

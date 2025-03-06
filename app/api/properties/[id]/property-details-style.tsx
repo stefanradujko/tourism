@@ -2,8 +2,8 @@
 
 import { Property, Room, Tour, Image, Variable, TourIcon, PropertyIcon } from "@/app/lib/utils";
 import TourTable from "./tour-table";
-import { Divider, Rating, Tooltip } from "@mui/material";
-import React from "react";
+import { Divider, Rating } from "@mui/material";
+import React, { useState } from "react";
 import RestaurantRoundedIcon from '@mui/icons-material/RestaurantRounded';
 import NoMealsRoundedIcon from '@mui/icons-material/NoMealsRounded';
 import DirectionsBusRoundedIcon from '@mui/icons-material/DirectionsBusRounded';
@@ -18,6 +18,7 @@ import PhoneIcon from '@mui/icons-material/Phone';
 
 export default function PropertyDetailsStyle({ property, images, tours, rooms }: { property: Property, images: Image[], tours: Tour[], rooms: Room[] }) {
     const [currentTour, setCurrentTour] = React.useState<number>(0)
+    const [activeTooltip, setActiveTooltip] = useState<number | null>(null);
 
     const tourIcons: TourIcon[] = [
         { icon: tours[currentTour].transport == "Organizovan" ? <DirectionsBusRoundedIcon /> : <DirectionsCarRoundedIcon />, label: tours[currentTour].transport == "Organizovan" ? "Organizovan prevoz" : "Sopstveni prevoz" },
@@ -86,15 +87,25 @@ export default function PropertyDetailsStyle({ property, images, tours, rooms }:
                 <div className="flex justify-evenly sm:flex-col items-center justify-self-start gap-4">
                     {tourIcons.map((tourIcon, i) => {
                         return (
-                            <Tooltip key={i} title={tourIcon.label}>
+                            <div
+                                key={i}
+                                className="relative"
+                                onMouseEnter={() => setActiveTooltip(i)}
+                                onMouseLeave={() => setActiveTooltip(null)}
+                            >
                                 <div className="w-12 h-12 flex items-center justify-center text-white bg-primary rounded-lg hover:scale-105 transition-all duration-200 ease-linear shadow-lg cursor-default">
                                     {tourIcon.icon}
                                 </div>
-                            </Tooltip>
+                                {activeTooltip === i && (
+                                    <div className="w-max border border-border absolute top-14 left-1/2 -translate-x-1/2 bg-white text-gray-700 px-3 py-2 rounded-lg shadow-md z-50 text-sm">
+                                        {tourIcon.label}
+                                    </div>
+                                )}
+                            </div>
                         )
                     })}
                 </div>
-                <div className="text-gray-700 leading-relaxed">
+                <div className="text-gray-700 leading-relaxed -my-2">
                     {tours[currentTour].description}
                 </div>
             </div>

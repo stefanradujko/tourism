@@ -16,7 +16,7 @@ export default function PropertiesStyle({ posts, location, numPeople, startDate,
                             <div className="grid md:grid-cols-3">
                                 <CardMedia
                                     image={"/" + post.imageUrl}
-                                    className="h-40 md:h-full object-cover rounded-l-lg"
+                                    className="h-40 md:h-full object-cover rounded-t-lg md:rounded-tr-none md:rounded-l-lg"
                                 />
                                 <CardContent className="md:col-span-2 p-6">
                                     <div className="flex flex-col gap-2">

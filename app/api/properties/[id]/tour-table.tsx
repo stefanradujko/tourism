@@ -30,7 +30,7 @@ export default function TourTable({ tours, rooms, currentTour }: { tours: Tour[]
                     <button
                         key={index}
                         onClick={() => handleTabClick(index)}
-                        className={`px-4 py-3 rounded-lg shadow-md 
+                        className={`p-4 rounded-lg shadow-md 
                             ${currentTour.get === index
                                 ? 'bg-primary text-white transition-colors duration-500 ease-out'
                                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
