@@ -47,6 +47,8 @@ export default function ImageSlider({ images }: { images: Image[] }) {
                         key={currentIndex}
                         src={"/" + images[currentIndex].imageUrl}
                         alt=""
+                        width={500}
+                        height={300}
                         className={`absolute w-full h-full object-contain transition-all duration-500 ease-out ${slideDirection === 'left' ? 'animate-slide-left' : slideDirection === 'right' ? 'animate-slide-right' : ''
                             }`}
                     />
@@ -80,7 +82,12 @@ export default function ImageSlider({ images }: { images: Image[] }) {
                         onClick={() => handleThumbnailClick(thumbnailStartIndex + index)}
                         className="h-14 sm:h-20 xl:h-24 overflow-hidden"
                     >
-                        <NextImage src={"/" + image.imageUrl} alt="" className="w-full h-full object-cover" />
+                        <NextImage
+                            src={"/" + image.imageUrl} alt=""
+                            className="w-full h-full object-cover"
+                            width={80}
+                            height={50}
+                        />
                     </button>
                 ))}
             </div>

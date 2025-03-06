@@ -52,7 +52,13 @@ export default function PropertyDetailsStyle({ property, images, tours, rooms }:
                         </div>
                     </div>
                     <div className="grid grid-flow-col justify-between items-center bg-gray-50 p-4 rounded-lg">
-                        <NextImage src={'/' + property.agencyLogoUrl} className="h-8" alt={`${property.name} logo`} />
+                        <NextImage
+                            className="h-8"
+                            src={'/' + property.agencyLogoUrl}
+                            alt={`${property.name} logo`}
+                            width={30}
+                            height={30}
+                        />
                         <div className="flex items-center gap-2 text-gray-700">
                             <PhoneIcon fontSize="small" className="text-primary" />
                             {property.agencyPhone}

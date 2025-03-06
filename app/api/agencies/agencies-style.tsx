@@ -6,7 +6,7 @@ import React, { useEffect, useRef } from "react";
 import PhoneIcon from '@mui/icons-material/Phone';
 import MailIcon from '@mui/icons-material/Mail';
 import LanguageIcon from '@mui/icons-material/Language';
-import Image from "next/image";
+import NextImage from "next/image";
 
 export default function AgenciesStyle({ agencies }: { agencies: Agency[] }) {
     const [expandedCard, setExpandedCard] = React.useState<number | null>(null)
@@ -43,23 +43,29 @@ export default function AgenciesStyle({ agencies }: { agencies: Agency[] }) {
                         onClick={() => expandCard(i)}
                         title={agency.name}
                         description={agency.description.substring(0, 100) + "..."}
-                        header={<Image src={"/" + agency.logoUrl} className="h-full w-full object-fill rounded-t-lg" alt={agency.name} />}
+                        header={<NextImage
+                            src={"/" + agency.logoUrl}
+                            className="h-full w-full object-fill rounded-t-lg"
+                            alt={agency.name}
+                            width={100}
+                            height={50}
+                        />}
                         className={"border border-stone-300 cursor-pointer"}
                     />
                 ))}
             </BentoGrid>
-            {expandedCard != null && <div className="w-[90%] max-w-xl h-fit max-h-[95%] sm:max-h-[80%] fixed top-4 sm:top-32 overflow-auto rounded-xl bg-white p-6 left-1/2 -translate-x-1/2 animate-fadeInSlideIn text-gray-700 space-y-5">
+            {expandedCard != null && <div className="w-[90%] max-w-xl h-fit max-h-[95%] sm:max-h-[80%] fixed top-4 sm:top-32 overflow-auto rounded-xl bg-white p-6 left-1/2 -translate-x-1/2 animate-fadeInSlideIn text-gray-700 grid gap-5">
                 <button
                     className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors duration-200"
                     onClick={() => setExpandedCard(null)}
                 >
                     <div className="text-lg">✕</div>
                 </button>
-                <Image className="object-fill w-full h-32 sm:h-48 rounded-t-lg"
+                <NextImage className="object-fill w-full h-32 sm:h-48 rounded-t-lg"
                     src={"/" + agencies[expandedCard].logoUrl}
                     alt={agencies[expandedCard].name}
-                    width={10}
-                    height={10}
+                    width={200}
+                    height={100}
                 />
                 <div className="font-bold text-3xl"> {agencies[expandedCard].name} </div>
                 <div className="flex gap-5 flex-wrap">
