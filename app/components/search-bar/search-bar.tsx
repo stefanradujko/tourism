@@ -15,7 +15,7 @@ import { baseParams, setBaseParams } from "@/app/lib/base-params"
 export default function SearchBar() {
     useEffect(() => {
         const fetchLocations = async () => {
-            const response = await fetch("http://localhost:3000/api/locations")
+            const response = await fetch("/api/locations")
             if (!response.ok) {
                 throw new Error(await response.statusText)
             }

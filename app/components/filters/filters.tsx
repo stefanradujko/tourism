@@ -36,7 +36,7 @@ export default function Filters() {
     const [numDays, setNumDays] = React.useState<string>(paramNumDays || "Sve")
     useEffect(() => {
         const fetchNumDays = async () => {
-            const response = await fetch("http://localhost:3000/api/num-days")
+            const response = await fetch("/api/num-days")
             if (!response.ok) {
                 throw new Error(await response.statusText)
             }
