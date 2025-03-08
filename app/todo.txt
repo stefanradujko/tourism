@@ -1,12 +1,11 @@
 sredi db semu
 mape
 boje
-naznaka 2 meseca unapred
 midjourney
 seo
+first/last minute
 
 refactoring
-first/last minute
 
 login
 komentari

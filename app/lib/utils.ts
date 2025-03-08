@@ -82,6 +82,7 @@ export type SearchParams = {
     location: string | undefined
     startDate: string | undefined
     numPeople: string | undefined
+    agency: string | undefined
     priceFrom: string | undefined
     priceTo: string | undefined
     numDays: string | undefined

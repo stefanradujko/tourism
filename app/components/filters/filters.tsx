@@ -3,7 +3,7 @@
 import Checkboxes from "./checkboxes";
 import NumStars from "./num-stars";
 import Price from "./price";
-import { CheckboxOptions, Variable } from "../../lib/utils";
+import { CheckboxOptions, SelectOptions, Variable } from "../../lib/utils";
 import { Button, createTheme, Divider, ThemeProvider } from "@mui/material";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect } from "react";
@@ -16,13 +16,15 @@ import FilterListIcon from '@mui/icons-material/FilterList';
 import TuneIcon from '@mui/icons-material/Tune';
 import Sorting from "./sorting";
 import NumDays from "./num-days";
+import Agencies from "./agencies";
 
 export default function Filters() {
     const params = new URLSearchParams(useSearchParams());
     const pathname = usePathname()
     const { replace } = useRouter()
 
-    const paramNumDays: string = params.get("numDays") || ""
+    const paramNumDays: string = params.get("numDays") || "Sve"
+    const paramAgency: string = params.get("agency") || "Sve"
     const paramAppartment: string = params.get("appartment") || "true"
     const paramHotel: string = params.get("hotel") || "true"
     const paramOrganizedTransport: string = params.get("organizedTransport") || "true"
@@ -32,9 +34,16 @@ export default function Filters() {
     const paramPriceTo: string = params.get("priceTo") || "10000"
 
     const [numDaysOptions, setNumDaysOptions] = React.useState<string[]>([])
-    // setNumDaysOptions(numDaysOptions)
-    const [numDays, setNumDays] = React.useState<string>(paramNumDays || "Sve")
+    const [numDays, setNumDays] = React.useState<string>(paramNumDays)
+
+    const [agencyOptions, setAgencyOptions] = React.useState<{ name: string, logoUrl: string }[]>([])
+    const [agency, setAgency] = React.useState<{ name: string, logoUrl: string }>({ name: "Sve", logoUrl: "logo.svg" })
+
     useEffect(() => {
+        if (window.innerWidth < 640) {
+            setShowFilter(false)
+        }
+
         const fetchNumDays = async () => {
             const response = await fetch("/api/num-days")
             if (!response.ok) {
@@ -43,6 +52,19 @@ export default function Filters() {
             setNumDaysOptions(["Sve", ...await response.json()])
         }
         fetchNumDays()
+
+        const fetchAgencyLogos = async () => {
+            const response = await fetch("/api/agencies")
+            if (!response.ok) {
+                throw new Error(await response.statusText)
+            }
+            const agencies = [{ name: "Sve", logoUrl: "logo.svg" }]
+            agencies.push(...await response.json())
+
+            setAgencyOptions(agencies)
+            setAgency({ name: paramAgency, logoUrl: agencies.find((option: { name: string, logoUrl: string }) => option.name == paramAgency)?.logoUrl || "" })
+        }
+        fetchAgencyLogos()
     }, [])
 
     const [appartment, setAppartment] = React.useState<boolean>(paramAppartment == "true")
@@ -91,6 +113,8 @@ export default function Filters() {
 
         params.set("numDays", numDays)
 
+        params.set("agency", agency.name)
+
         params.set("appartment", String(appartment))
         params.set("hotel", String(hotel))
 
@@ -120,16 +144,12 @@ export default function Filters() {
         <Sorting key="Poređaj po" />,
         <Price price={new Variable(price, setPrice)} key="Cena" />,
         <NumDays numDaysOptions={numDaysOptions} numDays={new Variable(numDays, setNumDays)} key="Dužina putovanja" />,
+        <Agencies agencyOptions={agencyOptions} agency={new Variable(agency, setAgency)} key="Agencija" />,
         <Checkboxes options={transportationOptions} key="Način transporta" />,
         <Checkboxes options={propertyTypeOptions} key="Tip smeštaja" />,
         <NumStars numStars={new Variable(numStars, setNumStars)} key="Zvezdice smeštaja" />]
 
     const [showFilter, setShowFilter] = React.useState<boolean>(true)
-
-    useEffect(() => {
-        if (window.innerWidth < 640)
-            setShowFilter(false)
-    }, [])
 
     return (
         <ThemeProvider theme={theme}>

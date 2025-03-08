@@ -44,18 +44,18 @@ export default function TourTable({ tours, rooms, currentTour }: { tours: Tour[]
                 <table className="text-gray-600">
                     <tbody>
                         <tr className="bg-gray-50 border-b border-stone-200">
-                            <th className="text-left p-3 font-medium">Soba</th>
-                            <th className="text-center p-3 font-medium">Br. bračnih kreveta</th>
-                            <th className="text-center p-3 font-medium">Br. standardnih kreveta</th>
-                            <th className="text-center p-3 font-medium">Br. pomoćnih ležaja</th>
-                            <th className="text-center p-3 font-medium">Cena po osobi</th>
+                            <th className="text-left p-2 sm:p-3 font-medium">Soba</th>
+                            <th className="text-center p-2 sm:p-3 font-medium w-32">Br. bračnih kreveta</th>
+                            <th className="text-center p-2 sm:p-3 font-medium w-32">Br. standardnih kreveta</th>
+                            <th className="text-center p-2 sm:p-3 font-medium w-32">Br. pomoćnih ležaja</th>
+                            <th className="text-center p-2 sm:p-3 font-medium w-32">Cena po osobi</th>
                         </tr>
                         {rooms.map((room, i) => {
                             if (room.tourId != tours[currentTour.get].id)
                                 return null;
                             return (
                                 <tr key={i} className="hover:bg-gray-50">
-                                    <td className="p-3">
+                                    <td className="p-2 sm:p-3">
                                         <div className="text-lg text-primary font-medium mb-1"> {room.name}</div>
                                         <div className="ml-6 flex flex-wrap min-w-40 gap-2 text-sm">
                                             {room.tv && <div className="flex items-center gap-1"><PersonalVideoIcon />TV</div>}
@@ -66,22 +66,22 @@ export default function TourTable({ tours, rooms, currentTour }: { tours: Tour[]
                                             {room.privateBathroom && <div className="flex items-center gap-1"><BathtubOutlinedIcon />Privatno kupatilo</div>}
                                         </div>
                                     </td>
-                                    <td className="p-3">
-                                        <div className="flex justify-center gap-1.5 font-medium">
+                                    <td className="">
+                                        <div className="flex justify-center items-center gap-1.5 font-medium">
                                             {room.numDoubleBeds}x<BedOutlinedIcon className="text-primary" />
                                         </div>
                                     </td>
-                                    <td className="p-3">
-                                        <div className="flex justify-center gap-1 font-medium">
+                                    <td className="">
+                                        <div className="flex justify-center items-center gap-1 font-medium">
                                             {room.numSingleBeds}x<SingleBedOutlinedIcon className="text-primary" />
                                         </div>
                                     </td>
-                                    <td className="p-3">
-                                        <div className="flex justify-center gap-1.5 font-medium">
+                                    <td className="">
+                                        <div className="flex justify-center items-center gap-1.5 font-medium">
                                             {room.numSofaBeds}x<ChairOutlinedIcon className="text-primary" />
                                         </div>
                                     </td>
-                                    <td className="p-3">
+                                    <td className="">
                                         <div className="flex justify-center gap-1 font-medium text-xl items-center">
                                             <div className="mt-1">{room.pricePerPerson}</div><EuroIcon fontSize="small" className="text-primary" />
                                         </div>

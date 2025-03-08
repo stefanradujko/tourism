@@ -19,6 +19,7 @@ export default async function Properties({ params }: { params: SearchParams | un
     const paramAppartment: string = !params.appartment || params.appartment == "true" ? "Appartment" : ""
     const paramHotel: string = !params.hotel || params.hotel == "true" ? "Hotel" : ""
     const paramNumDays: number | null = !params.numDays || params.numDays == "Sve" ? null : parseInt(params.numDays)
+    const paramAgency: string | null = !params.agency || params.agency == "Sve" ? null : params.agency
     const paramOrganizedTransport: string = !params.organizedTransport || params.organizedTransport == "true" ? "Organizovan" : ""
     const paramOwnTransport: string = !params.ownTransport || params.ownTransport == "true" ? "Sopstven" : ""
     const paramAllTransport: string = params.organizedTransport == "true" && params.ownTransport == "true" ? "Organizovan i Sopstven" : ""
@@ -57,6 +58,7 @@ export default async function Properties({ params }: { params: SearchParams | un
                     AND Price."pricePerPerson"<=${paramPriceTo} 
                     AND Property.type IN (${paramAppartment},${paramHotel}) 
                     AND (${paramNumDays}::integer IS NULL OR Tour."numDays"=${paramNumDays}::integer) 
+                    AND (${paramAgency}::text IS NULL OR Agency.name=${paramAgency}::text)
                     AND Tour.transport IN (${paramOrganizedTransport},${paramOwnTransport},${paramAllTransport}) 
                     AND Property.stars>=${paramStars}
                     GROUP BY Property.id
@@ -86,6 +88,7 @@ export default async function Properties({ params }: { params: SearchParams | un
                 AND Price."pricePerPerson"<=${paramPriceTo} 
                 AND Property.type IN (${paramAppartment},${paramHotel}) 
                 AND (${paramNumDays}::integer IS NULL OR Tour."numDays"=${paramNumDays}::integer) 
+                AND (${paramAgency}::text IS NULL OR Agency.name=${paramAgency}::text)
                 AND Tour.transport IN (${paramOrganizedTransport},${paramOwnTransport},${paramAllTransport}) 
                 AND Property.stars>=${paramStars}
                 GROUP BY Property.id
