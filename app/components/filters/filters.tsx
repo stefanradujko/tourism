@@ -3,7 +3,7 @@
 import Checkboxes from "./checkboxes";
 import NumStars from "./num-stars";
 import Price from "./price";
-import { CheckboxOptions, SelectOptions, Variable } from "../../lib/utils";
+import { CheckboxOptions, Variable } from "../../lib/utils";
 import { Button, createTheme, Divider, ThemeProvider } from "@mui/material";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect } from "react";
@@ -37,7 +37,7 @@ export default function Filters() {
     const [numDays, setNumDays] = React.useState<string>(paramNumDays)
 
     const [agencyOptions, setAgencyOptions] = React.useState<{ name: string, logoUrl: string }[]>([])
-    const [agency, setAgency] = React.useState<{ name: string, logoUrl: string }>({ name: "Sve", logoUrl: "logo.svg" })
+    const [agency, setAgency] = React.useState<{ name: string, logoUrl: string }>({ name: "Sve", logoUrl: "argus_logo.png" })
 
     useEffect(() => {
         if (window.innerWidth < 640) {
@@ -58,7 +58,7 @@ export default function Filters() {
             if (!response.ok) {
                 throw new Error(await response.statusText)
             }
-            const agencies = [{ name: "Sve", logoUrl: "logo.svg" }]
+            const agencies = [{ name: "Sve", logoUrl: "argus_logo.png" }]
             agencies.push(...await response.json())
 
             setAgencyOptions(agencies)

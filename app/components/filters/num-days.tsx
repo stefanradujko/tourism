@@ -33,7 +33,7 @@ export default function NumDays({ numDaysOptions, numDays }: { numDaysOptions: s
             >
                 {isOpen ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
                 {numDays.get}
-                <CalendarMonthIcon />
+                <CalendarMonthIcon sx={{ width: "40px" }} />
             </button>
 
             {isOpen && (

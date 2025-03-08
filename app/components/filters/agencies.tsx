@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import { Variable } from "@/app/lib/utils";
-import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import NextImage from "next/image";
 
 export default function Agencies({ agencyOptions, agency }: { agencyOptions: { name: string, logoUrl: string }[], agency: Variable<{ name: string, logoUrl: string }> }) {
     const [isOpen, setIsOpen] = useState<boolean>(false);
@@ -33,7 +33,7 @@ export default function Agencies({ agencyOptions, agency }: { agencyOptions: { n
             >
                 {isOpen ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
                 {agency.get.name}
-                {agency.get.logoUrl && <img src={"/" + agency.get?.logoUrl} alt={agency.get?.name} className="h-6" />}
+                <NextImage src={"/" + agency.get?.logoUrl} alt={agency.get.name} className="h-6" width={40} height={25} />
             </button>
 
             {isOpen && (
@@ -47,7 +47,7 @@ export default function Agencies({ agencyOptions, agency }: { agencyOptions: { n
                                 ${agency.get.name == option.name ? 'bg-pink-50 hover:bg-pink-100' : ''}`}
                         >
                             {option.name}
-                            {option.logoUrl && <img src={"/" + option.logoUrl} alt={option.name} className="h-6" />}
+                            <NextImage src={"/" + option.logoUrl} alt={option.name} className="h-6" width={40} height={25} />
                         </button>
                     ))}
                 </div>
