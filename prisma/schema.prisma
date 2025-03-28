@@ -8,65 +8,106 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-// enum PropertyType {
-//   APARTMENT
-//   HOTEL
-// }
+enum PropertyType {
+  APARTMENT
+  HOTEL
+  SHIP
+}
+
+enum MealPlan {
+  BREAKFAST
+  HALF_BOARD
+  FULL_BOARD
+  ALL_INCLUSIVE
+}
+
+enum Offer {
+  STANDARD
+  FIRST_MINUTE
+  LAST_MINUTE
+  CRUISE
+}
+
+enum Transport {
+  ORGANIZED
+  OWN
+  ALL
+}
+
+enum Role {
+  VENDOR
+  USER
+}
 
 model Property {
-  id          String  @id
-  name        String
-  country     String
-  location    String
+  id             String       @id
+  name           String
+  country        String
+  location       String
   // address     String
   // mapsCoordinates String
-  description String
-  type        String
-  stars       Int
-  restaurant  Boolean
-  gym         Boolean
-  parking     Boolean
-  spa         Boolean
-  pool        Boolean
-  wifi        Boolean
-  // pets Boolean
-  agencyId    String
+  description    Json
+  additionalInfo Json
+  type           PropertyType
+  stars          Int
+  restaurant     Boolean
+  bar            Boolean
+  gym            Boolean
+  parking        Boolean
+  spa            Boolean
+  pool           Boolean
+  wifi           Boolean
+  beach          Boolean
+  skiTrack       Boolean
+  games          Boolean
+  agencyId       String
 }
 
 model Room {
-  id              String  @id
-  name            String
-  numPeople       Int
-  numSingleBeds   Int
-  numDoubleBeds   Int
-  numSofaBeds     Int
-  tv              Boolean
-  balcony         Boolean
-  airCondition    Boolean
-  fridge          Boolean
-  kitchen         Boolean
-  privateBathroom Boolean
-  // view            Boolean
-  // smoking         Boolean
-  propertyId      String
+  id                   String  @id
+  name                 String
+  numSingleBeds        Int
+  numDoubleBeds        Int
+  numSofaBeds          Int
+  size                 Int
+  balcony              Boolean
+  airCondition         Boolean
+  fridge               Boolean
+  kitchen              Boolean
+  privateBathroom      Boolean
+  tv                   Boolean
+  propertyId           String
+  numRequiredAdults    Int
+  numOptionalPeople    Int
+  onlyOptionalChildren Boolean
 }
 
 model Tour {
-  id          String   @id
-  name        String
-  startDate   DateTime
-  description String
-  numDays     Int
-  transport   String
-  breakfast   Boolean
-  propertyId  String
+  id         String    @id
+  offer      Offer
+  startDate  DateTime
+  numDays    Int
+  transport  Transport
+  mealPlan   MealPlan
+  propertyId String
+  discount   Float?
 }
 
-model Price {
-  id             String @id
-  pricePerPerson Int
-  roomId         String
-  tourId         String
+model Children_Price {
+  id      String @id
+  roomId  String
+  tourId  String
+  ageFrom Int
+  ageTo   Int
+  price   Int
+}
+
+model Adult_Price {
+  id              String @id
+  roomId          String
+  tourId          String
+  basePrice       Int
+  additionalPrice Int
 }
 
 model Agency {
@@ -77,10 +118,18 @@ model Agency {
   email       String
   website     String
   logoUrl     String
+  userId      String
 }
 
 model Image {
   id         String @id
   imageUrl   String
   propertyId String
+}
+
+model User {
+  id       String @id
+  email    String @unique
+  password String
+  role     Role
 }
