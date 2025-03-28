@@ -31,8 +31,6 @@ export default function AgenciesStyle({ agencies }: { agencies: Agency[] }) {
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
-    agencies[0].email = "asfasfafsasfafsasfasf"
-    agencies[0].website = "aaaaaaaaaaasfasfafsasfafsasfasf"
 
     return (
         <div className="relative" ref={dropdownRef}>
