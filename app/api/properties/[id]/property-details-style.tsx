@@ -13,25 +13,65 @@ import FitnessCenterRoundedIcon from '@mui/icons-material/FitnessCenterRounded';
 import LocalParkingIcon from '@mui/icons-material/LocalParking';
 import SpaIcon from '@mui/icons-material/Spa';
 import ImageSlider from "./image-slider";
+import DownhillSkiingRoundedIcon from '@mui/icons-material/DownhillSkiingRounded';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import PhoneIcon from '@mui/icons-material/Phone';
 import NextImage from "next/image";
+import WifiRoundedIcon from '@mui/icons-material/WifiRounded';
+import LocalBarRoundedIcon from '@mui/icons-material/LocalBarRounded';
+import BeachAccessRoundedIcon from '@mui/icons-material/BeachAccessRounded';
+import CommuteIcon from '@mui/icons-material/Commute';
+import PoolIcon from '@mui/icons-material/Pool';
+
+function RichTextContent({ content }: { content: any }) {
+    if (!content) return null;
+
+    const renderNode = (node: any) => {
+        switch (node.type) {
+            case 'paragraph':
+                return <p className="mb-4">{node.content?.map(renderNode)}</p>;
+            case 'text':
+                return node.text;
+            case 'bulletList':
+                return <ul className="list-disc pl-4 mb-4">{node.content?.map(renderNode)}</ul>;
+            case 'orderedList':
+                return <ol className="list-decimal pl-4 mb-4">{node.content?.map(renderNode)}</ol>;
+            case 'listItem':
+                return <li className="mb-2">{node.content?.map(renderNode)}</li>;
+            case 'heading':
+                return <h2 className="text-xl font-semibold mb-4">{node.content?.map(renderNode)}</h2>;
+            default:
+                return null;
+        }
+    };
+
+    return (
+        <div className="prose max-w-none">
+            {content.content?.map(renderNode)}
+        </div>
+    );
+}
 
 export default function PropertyDetailsStyle({ property, images, tours, rooms }: { property: Property, images: Image[], tours: Tour[], rooms: Room[] }) {
     const [currentTour, setCurrentTour] = React.useState<number>(0)
     const [activeTooltip, setActiveTooltip] = useState<number | null>(null);
 
     const tourIcons: TourIcon[] = [
-        { icon: tours[currentTour].transport == "Organizovan" ? <DirectionsBusRoundedIcon /> : <DirectionsCarRoundedIcon />, label: tours[currentTour].transport == "Organizovan" ? "Organizovan prevoz" : "Sopstveni prevoz" },
+        { icon: tours[currentTour].transport == "ORGANIZED" ? <DirectionsBusRoundedIcon /> : tours[currentTour].transport == "OWN" ? <DirectionsCarRoundedIcon /> : <CommuteIcon />, label: (tours[currentTour].transport == "ORGANIZED" ? "Organizovan" : tours[currentTour].transport == "OWN" ? "Sopstven" : "Organizovan i sopstven") + " prevoz" },
         { icon: <div className="font-bold text-center">{tours[currentTour].numDays}</div>, label: tours[currentTour].numDays + " dana" },
-        { icon: tours[currentTour].breakfast ? <RestaurantRoundedIcon /> : <NoMealsRoundedIcon />, label: tours[currentTour].breakfast ? "Doručak" : "Bez doručka" }
+        { icon: tours[currentTour].mealPlan == "BREAKFAST" ? <RestaurantRoundedIcon /> : tours[currentTour].mealPlan == "HALF_BOARD" ? <RestaurantRoundedIcon /> : tours[currentTour].mealPlan == "FULL_BOARD" ? <RestaurantRoundedIcon /> : <NoMealsRoundedIcon />, label: tours[currentTour].mealPlan == "BREAKFAST" ? "Doručak" : tours[currentTour].mealPlan == "HALF_BOARD" ? "Polupansion" : tours[currentTour].mealPlan == "FULL_BOARD" ? "Pun Pansion" : "All Inclusive" }
     ]
 
     const propertyIcons: PropertyIcon[] = [
-        { enabled: property.restaurant == true, icon: <BrunchDiningIcon />, label: "Restoran" },
-        { enabled: property.gym == true, icon: <FitnessCenterRoundedIcon />, label: "Teretana" },
-        { enabled: property.parking == true, icon: <LocalParkingIcon />, label: "Parking" },
-        { enabled: property.spa == true, icon: <SpaIcon />, label: "Spa centar" },
+        { enabled: property.beach == true, icon: <BeachAccessRoundedIcon fontSize="small" />, label: "Sopstena Plaža" },
+        { enabled: property.skiTrack == true, icon: <DownhillSkiingRoundedIcon fontSize="small" />, label: "Na Stazi" },
+        { enabled: property.parking == true, icon: <LocalParkingIcon fontSize="small" />, label: "Parking" },
+        { enabled: property.spa == true, icon: <SpaIcon fontSize="small" />, label: "Spa Centar" },
+        { enabled: property.pool == true, icon: <PoolIcon fontSize="small" />, label: "Bazen" },
+        { enabled: property.gym == true, icon: <FitnessCenterRoundedIcon fontSize="small" />, label: "Teretana" },
+        { enabled: property.wifi == true, icon: <WifiRoundedIcon fontSize="small" />, label: "Wifi" },
+        { enabled: property.restaurant == true, icon: <BrunchDiningIcon fontSize="small" />, label: "Restoran" },
+        { enabled: property.bar == true, icon: <LocalBarRoundedIcon fontSize="small" />, label: "Bar" },
     ]
 
     return (
@@ -48,10 +88,10 @@ export default function PropertyDetailsStyle({ property, images, tours, rooms }:
                             <span>{property.location} · {property.country}</span>
                         </div>
                         <div className="px-3 py-1 bg-gray-100 rounded-full text-sm">
-                            {property.type}
+                            {property.type == "APARTMENT" ? "Apartman" : property.type == "HOTEL" ? "Hotel" : "Brod"}
                         </div>
                     </div>
-                    <div className="grid grid-flow-col justify-between items-center bg-gray-50 p-4 rounded-lg">
+                    <div className="bg-gray-50 p-4 rounded-lg">
                         <NextImage
                             className="h-8"
                             src={'/' + property.agencyLogoUrl}
@@ -59,10 +99,6 @@ export default function PropertyDetailsStyle({ property, images, tours, rooms }:
                             width={30}
                             height={30}
                         />
-                        <div className="flex items-center gap-2 text-gray-700">
-                            <PhoneIcon fontSize="small" className="text-primary" />
-                            {property.agencyPhone}
-                        </div>
                     </div>
                     <div>
                         Mape
@@ -74,12 +110,12 @@ export default function PropertyDetailsStyle({ property, images, tours, rooms }:
             </div>
             <Divider />
             <div className="xl:px-24 text-gray-700 leading-relaxed -my-2">
-                {property.description}
+                <RichTextContent content={property.description} />
             </div>
             <div className="flex flex-wrap gap-3 justify-center">
                 {propertyIcons.map((propertyIcon, i) => {
                     return propertyIcon.enabled && (
-                        <div key={i} className="border flex items-center gap-2 p-3 border-stone-200 rounded-lg shadow-lg hover:shadow-inner transition-shadow duration-1000 cursor-default">
+                        <div key={i} className="border flex items-center gap-2 p-2.5 border-stone-200 rounded-lg shadow-md text-sm">
                             <div className="text-primary">{propertyIcon.icon}</div>
                             <div className="text-gray-700">{propertyIcon.label}</div>
                         </div>
@@ -112,9 +148,9 @@ export default function PropertyDetailsStyle({ property, images, tours, rooms }:
                         )
                     })}
                 </div>
-                <div className="text-gray-700 leading-relaxed -my-2">
-                    {tours[currentTour].description}
-                </div>
+                {/* <div className="text-gray-700 leading-relaxed -my-2">
+                    <RichTextContent content={property.additionalInfo} />
+                </div> */}
             </div>
         </div>
     );

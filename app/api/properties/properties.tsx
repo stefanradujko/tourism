@@ -4,25 +4,33 @@ import { PropertyPost, SearchParams } from "../../lib/utils";
 import PropertiesStyle from "./properties-style";
 
 export default async function Properties({ params }: { params: SearchParams | undefined }) {
-    if (!params?.location || !params?.startDate || !params?.numPeople) {
+    if (!params?.offer || !params?.location || !params?.startDate || !params?.numAdults) {
         return <></>;
     }
 
     const paramLocation: string = params.location
     const paramStartDate: Date = new Date(params.startDate)
-    const paramNumPeople: number = parseInt(params.numPeople)
+    const paramNumAdults: number = parseInt(params.numAdults)
 
-    if (isNaN(paramStartDate.getTime()) || isNaN(paramNumPeople) || paramNumPeople < 1) {
+    if (isNaN(paramStartDate.getTime()) || isNaN(paramNumAdults) || paramNumAdults < 1) {
         return <></>
     }
 
-    const paramAppartment: string = !params.appartment || params.appartment == "true" ? "Appartment" : ""
-    const paramHotel: string = !params.hotel || params.hotel == "true" ? "Hotel" : ""
+    const paramChildren: number[] = params.children?.split(',').map(Number) || []
+    for (let child of paramChildren) {
+        if (isNaN(child) || child < 0 || child > 14) {
+            return <></>
+        }
+    }
+
+    const paramOffer: string = (params.offer || "STANDARD")
+    const paramAppartment: string = !params.appartment || params.appartment == "true" ? "APARTMENT" : ""
+    const paramHotel: string = !params.hotel || params.hotel == "true" ? "HOTEL" : ""
     const paramNumDays: number | null = !params.numDays || params.numDays == "Sve" ? null : parseInt(params.numDays)
     const paramAgency: string | null = !params.agency || params.agency == "Sve" ? null : params.agency
-    const paramOrganizedTransport: string = !params.organizedTransport || params.organizedTransport == "true" ? "Organizovan" : ""
-    const paramOwnTransport: string = !params.ownTransport || params.ownTransport == "true" ? "Sopstven" : ""
-    const paramAllTransport: string = params.organizedTransport == "true" && params.ownTransport == "true" ? "Organizovan i Sopstven" : ""
+    const paramOrganizedTransport: string = !params.organizedTransport || params.organizedTransport == "true" ? "ORGANIZED" : ""
+    const paramOwnTransport: string = !params.ownTransport || params.ownTransport == "true" ? "OWN" : ""
+    const paramAllTransport: string = paramOrganizedTransport == "ORGANIZED" && paramOwnTransport == "OWN" ? "ALL" : ""
     const paramStars: number = parseInt(params.stars || "1")
     const paramPriceFrom: number = parseInt(params.priceFrom || "10")
     const paramPriceTo: number = parseInt(params.priceTo || "10000")
@@ -41,57 +49,162 @@ export default async function Properties({ params }: { params: SearchParams | un
 
         const [numPosts, posts] = await Promise.all([
             prisma.$queryRaw<{ count: bigint }[]>`
-                SELECT COUNT(*) AS count
-                FROM (
-                    SELECT Property.id
+                WITH RoomPriceCalculation AS (
+                    SELECT 
+                        Property.id as "propertyId",
+                        Room.id as "roomId",
+                        Tour.id as "tourId",
+                        Tour."startDate",
+                        Tour.discount,
+                        CEIL((
+                            -- Base price for required adults (multiply by number of required adults)
+                            (SELECT ap."basePrice" FROM Adult_Price ap WHERE ap."roomId" = Room.id AND ap."tourId" = Tour.id) * Room."numRequiredAdults"
+                            +
+                            -- Additional price for extra adults (if allowed and needed)
+                            CASE 
+                                WHEN Room."onlyOptionalChildren" = false AND ${paramNumAdults} > Room."numRequiredAdults" 
+                                THEN (SELECT ap."additionalPrice" FROM Adult_Price ap WHERE ap."roomId" = Room.id AND ap."tourId" = Tour.id) 
+                                    * LEAST(${paramNumAdults} - Room."numRequiredAdults", Room."numOptionalPeople")
+                                ELSE 0
+                            END
+                            +
+                            -- Price for children
+                            CASE 
+                                WHEN array_length(${paramChildren}::int[], 1) > 0 THEN
+                                    (
+                                        SELECT COALESCE(SUM(cp.price), 0)
+                                        FROM unnest(${paramChildren}::int[]) AS child_age
+                                        LEFT JOIN Children_Price cp ON cp."roomId" = Room.id 
+                                                                    AND cp."tourId" = Tour.id
+                                                                    AND child_age BETWEEN cp."ageFrom" AND cp."ageTo"
+                                    )
+                                ELSE 0
+                            END
+                        ) * 
+                        -- Apply tour discount if available
+                        CASE 
+                            WHEN Tour.discount IS NOT NULL 
+                            THEN (1 - Tour.discount::float)
+                            ELSE 1
+                        END)::int as "totalPrice"
                     FROM Property
-                    INNER JOIN Agency ON Agency.id=Property."agencyId"
-                    INNER JOIN Image ON Property.id=Image."propertyId"
-                    INNER JOIN Tour ON Property.id=Tour."propertyId"
-                    INNER JOIN Room ON  Property.id=Room."propertyId"
-                    INNER JOIN Price ON Room.id=Price."roomId"
+                    INNER JOIN Room ON Property.id = Room."propertyId"
+                    INNER JOIN Tour ON Property.id = Tour."propertyId"
                     WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation}) 
                     AND Tour."startDate">${paramStartDate} 
                     AND Tour."startDate"<${endDate} 
-                    AND Room."numPeople"=${paramNumPeople} 
-                    AND Price."pricePerPerson">=${paramPriceFrom} 
-                    AND Price."pricePerPerson"<=${paramPriceTo} 
-                    AND Property.type IN (${paramAppartment},${paramHotel}) 
+                    AND Room."numRequiredAdults" <= ${paramNumAdults}
+                    AND (${paramNumAdults} + COALESCE(array_length(${paramChildren}::int[], 1), 0)) <= (Room."numRequiredAdults" + Room."numOptionalPeople")
+                    AND (Room."onlyOptionalChildren" = false OR ${paramNumAdults} <= Room."numRequiredAdults")
+                    AND Tour."offer"=${paramOffer}::"Offer"
+                    AND Property.type IN (${paramAppartment}::"PropertyType",${paramHotel}::"PropertyType") 
                     AND (${paramNumDays}::integer IS NULL OR Tour."numDays"=${paramNumDays}::integer) 
-                    AND (${paramAgency}::text IS NULL OR Agency.name=${paramAgency}::text)
-                    AND Tour.transport IN (${paramOrganizedTransport},${paramOwnTransport},${paramAllTransport}) 
+                    AND Tour.transport IN (${paramOrganizedTransport}::"Transport",${paramOwnTransport}::"Transport",${paramAllTransport}::"Transport") 
                     AND Property.stars>=${paramStars}
-                    GROUP BY Property.id
+                )
+                SELECT COUNT(*) AS count
+                FROM (
+                    SELECT rpc."propertyId"
+                    FROM RoomPriceCalculation rpc
+                    INNER JOIN Property ON Property.id = rpc."propertyId"
+                    INNER JOIN Agency ON Agency.id = Property."agencyId"
+                    WHERE rpc."totalPrice" BETWEEN ${paramPriceFrom} AND ${paramPriceTo}
+                    AND (${paramAgency}::text IS NULL OR Agency.name=${paramAgency}::text)
+                    GROUP BY rpc."propertyId"
                 ) AS filteredProperties 
             `,
             prisma.$queryRaw<PropertyPost[]>`
-                SELECT Property.id, Property.name, Property.type, Property.stars, 
-                       Property.country, Property.location, Property.restaurant, 
-                       Property.gym, Property.parking, Property.spa, 
-                       MIN(Tour."startDate") as "minStartDate", 
-                       MAX(Tour."startDate") as "maxStartDate", 
-                       MIN(Price."pricePerPerson") AS "minPrice", 
-                       MAX(Price."pricePerPerson") AS "maxPrice", 
-                       MIN(Agency."logoUrl") as "agencyLogoUrl", 
-                       MIN(Image."imageUrl") as "imageUrl"
+                WITH RoomPriceCalculation AS (
+                    SELECT 
+                        Property.id as "propertyId",
+                        Room.id as "roomId",
+                        Tour.id as "tourId",
+                        Tour."startDate",
+                        Tour.discount,
+                        CEIL((
+                            -- Base price for required adults (multiply by number of required adults)
+                            (SELECT ap."basePrice" FROM Adult_Price ap WHERE ap."roomId" = Room.id AND ap."tourId" = Tour.id) * Room."numRequiredAdults"
+                            +
+                            -- Additional price for extra adults (if allowed and needed)
+                            CASE 
+                                WHEN Room."onlyOptionalChildren" = false AND ${paramNumAdults} > Room."numRequiredAdults" 
+                                THEN (SELECT ap."additionalPrice" FROM Adult_Price ap WHERE ap."roomId" = Room.id AND ap."tourId" = Tour.id) 
+                                    * LEAST(${paramNumAdults} - Room."numRequiredAdults", Room."numOptionalPeople")
+                                ELSE 0
+                            END
+                            +
+                            -- Price for children
+                            CASE 
+                                WHEN array_length(${paramChildren}::int[], 1) > 0 THEN
+                                    (
+                                        SELECT COALESCE(SUM(cp.price), 0)
+                                        FROM unnest(${paramChildren}::int[]) AS child_age
+                                        LEFT JOIN Children_Price cp ON cp."roomId" = Room.id 
+                                                                    AND cp."tourId" = Tour.id
+                                                                    AND child_age BETWEEN cp."ageFrom" AND cp."ageTo"
+                                    )
+                                ELSE 0
+                            END
+                        ) * 
+                        -- Apply tour discount if available
+                        CASE 
+                            WHEN Tour.discount IS NOT NULL 
+                            THEN (1 - Tour.discount::float)
+                            ELSE 1
+                        END)::int as "totalPrice"
+                    FROM Property
+                    INNER JOIN Room ON Property.id = Room."propertyId"
+                    INNER JOIN Tour ON Property.id = Tour."propertyId"
+                    WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation}) 
+                    AND Tour."startDate">${paramStartDate} 
+                    AND Tour."startDate"<${endDate} 
+                    AND Room."numRequiredAdults" <= ${paramNumAdults}
+                    AND (${paramNumAdults} + COALESCE(array_length(${paramChildren}::int[], 1), 0)) <= (Room."numRequiredAdults" + Room."numOptionalPeople")
+                    AND (Room."onlyOptionalChildren" = false OR ${paramNumAdults} <= Room."numRequiredAdults")
+                    AND Tour."offer"=${paramOffer}::"Offer"
+                    AND Property.type IN (${paramAppartment}::"PropertyType",${paramHotel}::"PropertyType") 
+                    AND (${paramNumDays}::integer IS NULL OR Tour."numDays"=${paramNumDays}::integer) 
+                    AND Tour.transport IN (${paramOrganizedTransport}::"Transport",${paramOwnTransport}::"Transport",${paramAllTransport}::"Transport") 
+                    AND Property.stars>=${paramStars}
+                ),
+                MinPricePerProperty AS (
+                    SELECT 
+                        "propertyId",
+                        MIN("totalPrice") AS "minPrice"
+                    FROM RoomPriceCalculation
+                    GROUP BY "propertyId"
+                ),
+                TourWithMinPrice AS (
+                    SELECT DISTINCT ON (rpc."propertyId") 
+                        rpc."propertyId",
+                        rpc.discount
+                    FROM RoomPriceCalculation rpc
+                    INNER JOIN MinPricePerProperty mp ON rpc."propertyId" = mp."propertyId" AND rpc."totalPrice" = mp."minPrice"
+                    ORDER BY rpc."propertyId", rpc."startDate" ASC
+                )
+                SELECT 
+                    Property.id, Property.name, Property.type, Property.stars, 
+                    Property.country, Property.location, Property.restaurant, Property.bar,
+                    Property.gym, Property.parking, Property.spa, Property.pool, 
+                    Property.wifi, Property.beach, Property."skiTrack", 
+                    MIN(rpc."startDate") as "minStartDate", 
+                    MAX(rpc."startDate") as "maxStartDate", 
+                    mp."minPrice",
+                    twmp.discount,
+                    MIN(Agency."logoUrl") as "agencyLogoUrl", 
+                    MIN(Image."imageUrl") as "imageUrl"
                 FROM Property
-                INNER JOIN Agency ON Agency.id=Property."agencyId"
-                INNER JOIN Image ON Property.id=Image."propertyId"
-                INNER JOIN Tour ON Property.id=Tour."propertyId"
-                INNER JOIN Room ON  Property.id=Room."propertyId"
-                INNER JOIN Price ON Room.id=Price."roomId"
-                WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation}) 
-                AND Tour."startDate">${paramStartDate} 
-                AND Tour."startDate"<${endDate} 
-                AND Room."numPeople"=${paramNumPeople} 
-                AND Price."pricePerPerson">=${paramPriceFrom} 
-                AND Price."pricePerPerson"<=${paramPriceTo} 
-                AND Property.type IN (${paramAppartment},${paramHotel}) 
-                AND (${paramNumDays}::integer IS NULL OR Tour."numDays"=${paramNumDays}::integer) 
+                INNER JOIN RoomPriceCalculation rpc ON Property.id = rpc."propertyId"
+                INNER JOIN MinPricePerProperty mp ON Property.id = mp."propertyId"
+                LEFT JOIN TourWithMinPrice twmp ON Property.id = twmp."propertyId"
+                INNER JOIN Agency ON Agency.id = Property."agencyId"
+                INNER JOIN Image ON Property.id = Image."propertyId"
+                WHERE mp."minPrice" BETWEEN ${paramPriceFrom} AND ${paramPriceTo}
                 AND (${paramAgency}::text IS NULL OR Agency.name=${paramAgency}::text)
-                AND Tour.transport IN (${paramOrganizedTransport},${paramOwnTransport},${paramAllTransport}) 
-                AND Property.stars>=${paramStars}
-                GROUP BY Property.id
+                GROUP BY Property.id, Property.name, Property.type, Property.stars, 
+                         Property.country, Property.location, Property.restaurant, Property.bar,
+                         Property.gym, Property.parking, Property.spa, Property.pool, 
+                         Property.wifi, Property.beach, Property."skiTrack", mp."minPrice", twmp.discount
                 ${orderBy}
                 OFFSET 10*${paramPage - 1} LIMIT 10
             `
@@ -100,8 +213,10 @@ export default async function Properties({ params }: { params: SearchParams | un
         return (
             <PropertiesStyle
                 posts={posts}
+                offer={params.offer}
                 location={params.location}
-                numPeople={params.numPeople}
+                numAdults={params.numAdults}
+                children={params.children}
                 startDate={params.startDate}
                 numPages={Number(numPosts[0].count) / 10}
             />

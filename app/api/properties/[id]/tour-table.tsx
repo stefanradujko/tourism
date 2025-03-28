@@ -13,6 +13,7 @@ import HeatPumpOutlinedIcon from '@mui/icons-material/HeatPumpOutlined';
 import KitchenOutlinedIcon from '@mui/icons-material/KitchenOutlined';
 import BathtubOutlinedIcon from '@mui/icons-material/BathtubOutlined';
 import CountertopsOutlinedIcon from '@mui/icons-material/CountertopsOutlined';
+import ZoomOutMapIcon from '@mui/icons-material/ZoomOutMap';
 
 export default function TourTable({ tours, rooms, currentTour }: { tours: Tour[], rooms: Room[], currentTour: Variable<number> }) {
     const tourDates = (tour: Tour): string => {
@@ -41,14 +42,14 @@ export default function TourTable({ tours, rooms, currentTour }: { tours: Tour[]
             </div>
 
             <div key={currentTour.get} className="animate-slide-right border border-stone-200 bg-white rounded-lg overflow-scroll sm:overflow-auto">
-                <table className="text-gray-600">
+                <table className="text-gray-600 w-full">
                     <tbody>
                         <tr className="bg-gray-50 border-b border-stone-200">
                             <th className="text-left p-2 sm:p-3 font-medium">Soba</th>
                             <th className="text-center p-2 sm:p-3 font-medium w-32">Br. bračnih kreveta</th>
                             <th className="text-center p-2 sm:p-3 font-medium w-32">Br. standardnih kreveta</th>
                             <th className="text-center p-2 sm:p-3 font-medium w-32">Br. pomoćnih ležaja</th>
-                            <th className="text-center p-2 sm:p-3 font-medium w-32">Cena po osobi</th>
+                            <th className="text-center p-2 sm:p-3 font-medium w-32">Ukupna cena</th>
                         </tr>
                         {rooms.map((room, i) => {
                             if (room.tourId != tours[currentTour.get].id)
@@ -58,6 +59,15 @@ export default function TourTable({ tours, rooms, currentTour }: { tours: Tour[]
                                     <td className="p-2 sm:p-3">
                                         <div className="text-lg text-primary font-medium mb-1"> {room.name}</div>
                                         <div className="ml-6 flex flex-wrap min-w-40 gap-2 text-sm">
+                                            {room.size && <div className="flex items-center gap-1">
+                                                <ZoomOutMapIcon fontSize="small" />
+                                                <div>
+                                                    <span style={{ fontSize: '1.1rem' }}>
+                                                        {room.size}
+                                                    </span>
+                                                    m<sup>2</sup>
+                                                </div>
+                                            </div>}
                                             {room.tv && <div className="flex items-center gap-1"><PersonalVideoIcon />TV</div>}
                                             {room.balcony && <div className="flex items-center gap-1"><BalconyIcon />Terasa</div>}
                                             {room.airCondition && <div className="flex items-center gap-1"><HeatPumpOutlinedIcon />Klima</div>}
@@ -83,7 +93,15 @@ export default function TourTable({ tours, rooms, currentTour }: { tours: Tour[]
                                     </td>
                                     <td className="">
                                         <div className="flex justify-center gap-1 font-medium text-xl items-center">
-                                            <div className="mt-1">{room.pricePerPerson}</div><EuroIcon fontSize="small" className="text-primary" />
+                                            <div className="mt-1">{Number(room.totalPrice)}</div>
+                                            <div className="flex flex-col">
+                                                {tours[currentTour.get]?.discount && (
+                                                    <sup className="line-through text-gray-500">
+                                                        {Number(room.totalPrice) / (1 - tours[currentTour.get].discount!)}
+                                                    </sup>
+                                                )}
+                                                <EuroIcon fontSize="small" className="text-primary" />
+                                            </div>
                                         </div>
                                     </td>
                                 </tr>
