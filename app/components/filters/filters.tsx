@@ -180,20 +180,15 @@ export default function Filters() {
                                         {filter}
                                     </div>
                                 })}
-                                <div className="mt-2 transition-transform duration-100 ease-linear hover:scale-105 active:scale-95">
-                                    <Button
-                                        type="submit"
-                                        variant="contained"
-                                        className="w-full"
-                                        disableTouchRipple
-                                        sx={{ borderRadius: '0.5rem' }}
-                                    >
-                                        <div className="py-1">
-                                            <FilterListIcon fontSize="small" className="mb-1 mr-1" />
-                                            Primeni filtere
-                                        </div>
-                                    </Button>
-                                </div>
+                                <button
+                                    type="submit"
+                                    className="mt-2 transition-transform duration-100 ease-linear hover:scale-105 active:scale-100 w-full text-white bg-primary hover:bg-pink-700 rounded-lg font-semibold tracking-wide"
+                                >
+                                    <div className="py-3">
+                                        <FilterListIcon fontSize="small" className="mb-1 mr-1" />
+                                        Primeni Filtere
+                                    </div>
+                                </button>
                             </div>
                         </div>
                     </form>}
