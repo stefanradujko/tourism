@@ -73,15 +73,19 @@ export function cn(...inputs: ClassValue[]) {
 
 export type PropertyParams = {
     id: string | undefined
+    offer: string | undefined
     location: string | undefined
     startDate: string | undefined
-    numPeople: string | undefined
+    numAdults: string | undefined
+    children: string | undefined
 }
 
 export type SearchParams = {
+    offer: string | undefined
     location: string | undefined
     startDate: string | undefined
-    numPeople: string | undefined
+    numAdults: string | undefined
+    children: string | undefined
     agency: string | undefined
     priceFrom: string | undefined
     priceTo: string | undefined
@@ -106,14 +110,38 @@ export type PropertyPost = {
     country: string
     location: string
     restaurant: boolean
+    bar: boolean
     gym: boolean
     parking: boolean
     spa: boolean
+    pool: boolean
+    wifi: boolean
+    beach: boolean
+    skiTrack: boolean
     minStartDate: bigint
     maxStartDate: bigint
     minPrice: number
-    maxPrice: number
+    discount: number | null
     agencyLogoUrl: string
+    imageUrl: string
+}
+
+export type DashboardPost = {
+    id: string
+    name: string
+    type: string
+    stars: number
+    country: string
+    location: string
+    restaurant: boolean
+    bar: boolean
+    gym: boolean
+    parking: boolean
+    spa: boolean
+    pool: boolean
+    wifi: boolean
+    beach: boolean
+    skiTrack: boolean
     imageUrl: string
 }
 
@@ -122,26 +150,31 @@ export type Property = {
     name: string
     country: string
     location: string
-    description: string
+    description: any
+    additionalInfo: any
     type: string
     stars: number
     restaurant: boolean
+    bar: boolean
     gym: boolean
     parking: boolean
     spa: boolean
+    pool: boolean
     wifi: boolean
-    agencyPhone: string
+    beach: boolean
+    skiTrack: boolean
+    games: boolean
     agencyLogoUrl: string
 }
 
 export type Tour = {
     id: string
-    // name:string
     startDate: Date
     numDays: number
     transport: string
-    breakfast: boolean
-    description: string
+    mealPlan: string
+    discount: number | undefined
+    offer: string
 }
 
 export type Room = {
@@ -151,14 +184,14 @@ export type Room = {
     numSingleBeds: number
     numDoubleBeds: number
     numSofaBeds: number
-    tv: boolean
+    size: number
     balcony: boolean
     airCondition: boolean
     fridge: boolean
     kitchen: boolean
-    wifi: boolean
     privateBathroom: boolean
-    pricePerPerson: number
+    tv: boolean
+    totalPrice: number
 }
 
 export type Agency = {
@@ -174,4 +207,16 @@ export type Agency = {
 export type Image = {
     id: string
     imageUrl: string
+    propertyId: string
 }
+
+export type User = {
+    id: string
+    role: string
+}
+
+// export const PropertyTypeToString:Map<PropertyType, string> = new Map([
+//     [PropertyType.APARTMENT, "Apartman"],
+//     [PropertyType.HOTEL, "Hotel"],
+//     [PropertyType.SHIP, "Brod"]
+// ])
