@@ -1,15 +1,13 @@
 import { NextResponse } from "next/server";
 import prisma from "../../lib/db";
-
+import { AgencyBasics } from "../../lib/utils";
 
 export async function GET() {
     try {
-        const agencies: { name: string, logoUrl: string }[] = await prisma.$queryRaw`
+        const agencies: AgencyBasics[] = await prisma.$queryRaw`
         SELECT name, "logoUrl"
         FROM Agency
         `
-
-        // const logos: string[] = agencies.map((entry: { name: string, logoUrl: string }) => entry.logoUrl)
 
         return NextResponse.json(agencies, { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=60' } });
     } catch (error) {

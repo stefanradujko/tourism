@@ -12,10 +12,20 @@ export default {
 			colors: {
 				primary: "rgb(174 23 77)",
 				secondary: "#363636",
-				border: '',
-				hover: '',
 				background: 'var(--background)',
-				foreground: 'var(--foreground)'
+				foreground: 'var(--foreground)',
+				highlight: 'rgb(249 168 212)',
+				faint: 'rgb(113 113 113)',
+			},
+			borderRadius: {
+				DEFAULT: '0.5rem',
+			},
+			borderColor: {
+				DEFAULT: 'rgb(209 213 219)',
+			},
+			boxShadow: {
+				DEFAULT: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
+				hover: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
 			},
 			fontFamily: {
 				newsreader: ['Newsreader'],

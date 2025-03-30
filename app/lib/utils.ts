@@ -2,24 +2,22 @@ import { ReactElement } from "react"
 import { ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
-export class CheckboxOptions {
-    name: string
-    isChecked: boolean
-    setChecked: React.Dispatch<React.SetStateAction<boolean>>
+export class CheckboxOption {
+    value: Variable<boolean>
+    label: string
     icon: ReactElement
-    constructor(name: string, isChecked: boolean, setChecked: React.Dispatch<React.SetStateAction<boolean>>, icon: ReactElement) {
-        this.name = name
-        this.isChecked = isChecked
-        this.setChecked = setChecked
+    constructor(label: string, value: Variable<boolean>, icon: ReactElement) {
+        this.label = label
+        this.value = value
         this.icon = icon
     }
 }
 
-export class SelectOptions {
-    value: string
+export class SelectOption<T = string> {
+    value: T
     label: string
-    icon: ReactElement
-    constructor(value: string, label: string, icon: ReactElement) {
+    icon?: ReactElement
+    constructor(value: T, label: string, icon?: ReactElement) {
         this.value = value
         this.label = label
         this.icon = icon
@@ -48,8 +46,8 @@ export class TourIcon {
 
 export class Variable<T> {
     get: T
-    set: React.Dispatch<React.SetStateAction<T>>
-    constructor(get: T, set: React.Dispatch<React.SetStateAction<T>>) {
+    set: (value: T) => void
+    constructor(get: T, set: (value: T) => void) {
         this.get = get
         this.set = set
     }
@@ -124,6 +122,19 @@ export type PropertyPost = {
     discount: number | null
     agencyLogoUrl: string
     imageUrl: string
+}
+
+export type Filters = {
+    numStars: string
+    priceFrom: string
+    priceTo: string
+    numDays: string
+    agency: string
+    organizedTransport: string
+    ownTransport: string
+    appartment: string
+    hotel: string
+    sortBy: string
 }
 
 export type DashboardPost = {
@@ -202,6 +213,11 @@ export type Agency = {
     email: string
     website: string
     logoUrl: string
+}
+
+export type AgencyBasics = {
+    name: string
+    logoUrl?: string
 }
 
 export type Image = {

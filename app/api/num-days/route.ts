@@ -3,6 +3,7 @@ import prisma from "../../lib/db";
 
 
 export async function GET() {
+    console.log("Fetching num days")
     try {
         const dbNumDays: { numDays: number }[] = await prisma.$queryRaw`
         SELECT DISTINCT "numDays"

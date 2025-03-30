@@ -1,198 +1,263 @@
-"use client"
+'use client'
 
-import Checkboxes from "./checkboxes";
-import NumStars from "./num-stars";
-import Price from "./price";
-import { CheckboxOptions, Variable } from "../../lib/utils";
-import { Button, createTheme, Divider, ThemeProvider } from "@mui/material";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect } from "react";
-import { pink } from "@mui/material/colors";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import NextImage from "next/image";
+import { AgencyBasics, CheckboxOption, Filters as SearchFilters, SelectOption, Variable } from "../../lib/utils";
 import ApartmentIcon from '@mui/icons-material/Apartment';
 import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
 import HolidayVillageIcon from '@mui/icons-material/HolidayVillage';
 import FilterListIcon from '@mui/icons-material/FilterList';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import EventAvailableIcon from '@mui/icons-material/EventAvailable';
+import PaymentIcon from '@mui/icons-material/Payment';
+import StarHalfIcon from '@mui/icons-material/StarHalf';
 import TuneIcon from '@mui/icons-material/Tune';
-import Sorting from "./sorting";
-import NumDays from "./num-days";
-import Agencies from "./agencies";
+import Select from "../ui/select";
+import TextField from "../ui/text-field";
+import Slider from "../ui/slider";
+import Rating from "../ui/rating";
+import Button from "../ui/button";
+import Checkbox from "../ui/checkbox";
 
 export default function Filters() {
     const params = new URLSearchParams(useSearchParams());
     const pathname = usePathname()
     const { replace } = useRouter()
 
-    const paramNumDays: string = params.get("numDays") || "Sve"
-    const paramAgency: string = params.get("agency") || "Sve"
-    const paramAppartment: string = params.get("appartment") || "true"
-    const paramHotel: string = params.get("hotel") || "true"
-    const paramOrganizedTransport: string = params.get("organizedTransport") || "true"
-    const paramOwnTransport: string = params.get("ownTransport") || "true"
-    const paramNumStars: string = params.get("stars") || "1"
-    const paramPriceFrom: string = params.get("priceFrom") || "10"
-    const paramPriceTo: string = params.get("priceTo") || "10000"
+    const [filterParams, setFilterParams] = React.useState<SearchFilters>({
+        numStars: params.get('stars') || '1',
+        priceFrom: params.get('priceFrom') || '0',
+        priceTo: params.get('priceTo') || '4000',
+        numDays: params.get('numDays') || 'Sve',
+        agency: params.get('agency') || 'Sve',
+        appartment: params.get('appartment') || 'true',
+        hotel: params.get('hotel') || 'true',
+        organizedTransport: params.get('organizedTransport') || 'true',
+        ownTransport: params.get('ownTransport') || 'true',
+        sortBy: params.get('sortBy') || 'date'
+    })
+    const filters: Variable<SearchFilters> = new Variable(filterParams, setFilterParams)
 
-    const [numDaysOptions, setNumDaysOptions] = React.useState<string[]>([])
-    const [numDays, setNumDays] = React.useState<string>(paramNumDays)
+    const handleSubmit = (): void => {
+        params.set('stars', filters.get.numStars)
+        params.set('priceFrom', filters.get.priceFrom)
+        params.set('priceTo', filters.get.priceTo)
+        params.set('numDays', filters.get.numDays)
+        params.set('agency', filters.get.agency)
+        params.set('appartment', filters.get.appartment)
+        params.set('hotel', filters.get.hotel)
+        params.set('organizedTransport', filters.get.organizedTransport)
+        params.set('ownTransport', filters.get.ownTransport)
+        params.set('sortBy', filters.get.sortBy)
 
-    const [agencyOptions, setAgencyOptions] = React.useState<{ name: string, logoUrl: string }[]>([])
-    const [agency, setAgency] = React.useState<{ name: string, logoUrl: string }>({ name: "Sve", logoUrl: "argus_logo.png" })
+        replace(`${pathname}?${params.toString()}`)
+    }
 
+    const [showFilter, setShowFilter] = React.useState<boolean>(true)
     useEffect(() => {
         if (window.innerWidth < 640) {
             setShowFilter(false)
         }
+    }, [])
 
+    return (
+        <div className='relative z-50'>
+            <div className='sm:hidden fixed bottom-0 left-0 right-0 bg-white w-screen p-3 border-t'>
+                <Button className='w-full' onClick={() => setShowFilter(!showFilter)} >
+                    <TuneIcon />
+                </Button>
+            </div>
+            {showFilter &&
+                <div className='max-w-sm fixed sm:static inset-3 bottom-20 border grid justify-center bg-white rounded shadow overflow-auto gap-4 p-4'>
+                    <div className='text-center font-bold text-xl border-b border-primary pb-3'>
+                        <FilterListIcon className='text-primary mb-1 mr-1' />
+                        Filteri
+                    </div>
+
+                    <Label>Poređaj po</Label>
+                    <SortingFilter filters={filters} />
+                    <Label>Cena</Label>
+                    <PriceFilter filters={filters} />
+                    <Label>Dužina putovanja</Label>
+                    <NumDaysFilter filters={filters} />
+                    <Label>Agencija</Label>
+                    <AgencyFilter filters={filters} />
+                    <Label>Prevoz</Label>
+                    <TransportFilter filters={filters} />
+                    <Label>Smeštaj</Label>
+                    <PropertyTypeFilter filters={filters} />
+                    <Label>Zvezdice smeštaja</Label>
+                    <StarsFilter filters={filters} />
+
+                    <Button onClick={handleSubmit}>
+                        <FilterListIcon fontSize='small' className='mb-1 mr-1' />
+                        Primeni Filtere
+                    </Button>
+                </div>
+            }
+        </div>
+    );
+}
+
+function Label({ children }: { children: React.ReactNode }) {
+    return <div className='text-center font-semibold'>{children}</div>
+}
+
+function NumDaysFilter({ filters }: { filters: Variable<SearchFilters> }) {
+    const [options, setOptions] = React.useState<SelectOption[]>([new SelectOption('Sve', 'Sve')])
+    useEffect(() => {
         const fetchNumDays = async () => {
-            const response = await fetch("/api/num-days")
+            const response = await fetch('/api/num-days')
             if (!response.ok) {
                 throw new Error(await response.statusText)
             }
-            setNumDaysOptions(["Sve", ...await response.json()])
+            const numDays: string[] = await response.json()
+            setOptions([...options, ...numDays.map((option) => new SelectOption(option, option))])
         }
         fetchNumDays()
+    }, [])
 
+    return (<Select options={options} selectedOption={new Variable(filters.get.numDays, (value: string) => filters.set({ ...filters.get, numDays: value }))} selectedIcon={<CalendarMonthIcon />} />)
+}
+
+function AgencyFilter({ filters }: { filters: Variable<SearchFilters> }) {
+    const [options, setOptions] = React.useState<SelectOption[]>([new SelectOption('Sve', 'Sve')])
+    useEffect(() => {
         const fetchAgencyLogos = async () => {
-            const response = await fetch("/api/agencies")
+            const response = await fetch('/api/agencies')
             if (!response.ok) {
                 throw new Error(await response.statusText)
             }
-            const agencies = [{ name: "Sve", logoUrl: "argus_logo.png" }]
-            agencies.push(...await response.json())
-
-            setAgencyOptions(agencies)
-            setAgency({ name: paramAgency, logoUrl: agencies.find((option: { name: string, logoUrl: string }) => option.name == paramAgency)?.logoUrl || "" })
+            const agencies: AgencyBasics[] = await response.json()
+            setOptions([...options, ...agencies.map((agency) => new SelectOption(agency.name, agency.name, <NextImage src={'/' + agency.logoUrl} alt={agency.name} className='h-6' width={40} height={25} />))])
         }
         fetchAgencyLogos()
     }, [])
 
-    const [appartment, setAppartment] = React.useState<boolean>(paramAppartment == "true")
-    const [hotel, setHotel] = React.useState<boolean>(paramHotel == "true")
-    const propertyTypeOptions: CheckboxOptions[] = [
+    return (<Select options={options} selectedOption={new Variable(filters.get.agency, (value: string) => filters.set({ ...filters.get, agency: value }))} />)
+}
+
+function SortingFilter({ filters }: { filters: Variable<SearchFilters> }) {
+    const options: SelectOption[] = [
         {
-            name: "Apartman",
-            isChecked: appartment,
-            setChecked: setAppartment,
-            icon: <HolidayVillageIcon />
+            value: 'date',
+            label: 'Datumu',
+            icon: <EventAvailableIcon />
         },
         {
-            name: "Hotel",
-            isChecked: hotel,
-            setChecked: setHotel,
-            icon: <ApartmentIcon />
+            value: 'price',
+            label: 'Ceni',
+            icon: <PaymentIcon />
+        },
+        {
+            value: 'numStars',
+            label: 'Broju zvezdica',
+            icon: <StarHalfIcon />
         },
     ]
+    return (<Select options={options} selectedOption={new Variable(filters.get.sortBy, (value: string) => filters.set({ ...filters.get, sortBy: value }))} />)
+}
 
-    const [organizedTransport, setOrganizedTransport] = React.useState<boolean>(paramOrganizedTransport == "true")
-    const [ownTransport, setOwnTransport] = React.useState<boolean>(paramOwnTransport == "true")
-    const transportationOptions: CheckboxOptions[] = [
+function TransportFilter({ filters }: { filters: Variable<SearchFilters> }) {
+    const transportationOptions: CheckboxOption[] = [
         {
-            name: "Organizovan",
-            isChecked: organizedTransport,
-            setChecked: setOrganizedTransport,
+            label: 'Organizovan',
+            value: new Variable(filters.get.organizedTransport == 'true', (value: boolean) => filters.set({ ...filters.get, organizedTransport: String(value) })),
             icon: <DirectionsBusIcon />
         },
         {
-            name: "Sopstven",
-            isChecked: ownTransport,
-            setChecked: setOwnTransport,
+            label: 'Sopstven',
+            value: new Variable(filters.get.ownTransport == 'true', (value: boolean) => filters.set({ ...filters.get, ownTransport: String(value) })),
             icon: <DirectionsCarIcon />
         },
     ]
 
-    const [numStars, setNumStars] = React.useState<number>(parseInt(paramNumStars))
+    return (
+        <div className='w-full space-y-2.5'>
+            <Checkbox option={transportationOptions[0]} />
+            <Checkbox option={transportationOptions[1]} />
+        </div>
+    )
+}
 
-    const [price, setPrice] = React.useState<number[]>([parseInt(paramPriceFrom), parseInt(paramPriceTo)]);
-
-    const handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
-        event.preventDefault()
-
-        params.set("priceFrom", price[0].toString())
-        params.set("priceTo", price[1].toString())
-
-        params.set("numDays", numDays)
-
-        params.set("agency", agency.name)
-
-        params.set("appartment", String(appartment))
-        params.set("hotel", String(hotel))
-
-        params.set("organizedTransport", String(organizedTransport))
-        params.set("ownTransport", String(ownTransport))
-
-        params.set("stars", numStars.toString())
-
-        replace(`${pathname}?${params.toString()}`)
-    }
-    const theme = createTheme({
-        palette: {
-
-            primary: {
-                main: pink[800],
-                dark: pink[700]
-            },
+function PropertyTypeFilter({ filters }: { filters: Variable<SearchFilters> }) {
+    const propertyTypeOptions: CheckboxOption[] = [
+        {
+            label: 'Apartman',
+            value: new Variable(filters.get.appartment == 'true', (value: boolean) => filters.set({ ...filters.get, appartment: String(value) })),
+            icon: <HolidayVillageIcon />
         },
-        typography: {
-            fontFamily: [
-                'Newsreader'
-            ].join(','),
+        {
+            label: 'Hotel',
+            value: new Variable(filters.get.hotel == 'true', (value: boolean) => filters.set({ ...filters.get, hotel: String(value) })),
+            icon: <ApartmentIcon />
         },
-    })
-
-    const filters: React.JSX.Element[] = [
-        <Sorting key="Poređaj po" />,
-        <Price price={new Variable(price, setPrice)} key="Cena" />,
-        <NumDays numDaysOptions={numDaysOptions} numDays={new Variable(numDays, setNumDays)} key="Dužina putovanja" />,
-        <Agencies agencyOptions={agencyOptions} agency={new Variable(agency, setAgency)} key="Agencija" />,
-        <Checkboxes options={transportationOptions} key="Način transporta" />,
-        <Checkboxes options={propertyTypeOptions} key="Tip smeštaja" />,
-        <NumStars numStars={new Variable(numStars, setNumStars)} key="Zvezdice smeštaja" />]
-
-    const [showFilter, setShowFilter] = React.useState<boolean>(true)
+    ]
 
     return (
-        <ThemeProvider theme={theme}>
-            <div className="relative">
-                <div className="sm:hidden bg-white w-screen p-3 border-t border-border">
-                    <Button
-                        className="w-full"
-                        variant="contained"
-                        onClick={() => setShowFilter(!showFilter)}
-                    >
-                        <TuneIcon className="text-white my-1" />
-                    </Button>
-                </div>
-                {showFilter &&
-                    <form onSubmit={(event) => { handleSubmit(event) }}>
-                        <div className="fixed sm:static inset-3 bottom-16 border border-border grid sm:block px-2 justify-center bg-white rounded-lg shadow-lg">
-                            <div className="overflow-auto sm:overflow-hidden max-h-screen sm:max-h-full w-screen sm:w-auto grid justify-center gap-3 p-4">
-                                <div className="text-center font-bold text-xl">
-                                    <FilterListIcon className="text-primary mb-1 mr-1" />
-                                    Filteri
-                                </div>
-                                <Divider className="bg-primary" />
-                                {filters.map((filter, i) => {
-                                    return <div key={i} className="flex flex-col items-center">
-                                        <div className="text-center font-semibold mb-3">
-                                            {filter.key}
-                                        </div>
-                                        {filter}
-                                    </div>
-                                })}
-                                <button
-                                    type="submit"
-                                    className="mt-2 transition-transform duration-100 ease-linear hover:scale-105 active:scale-100 w-full text-white bg-primary hover:bg-pink-700 rounded-lg font-semibold tracking-wide"
-                                >
-                                    <div className="py-3">
-                                        <FilterListIcon fontSize="small" className="mb-1 mr-1" />
-                                        Primeni Filtere
-                                    </div>
-                                </button>
-                            </div>
-                        </div>
-                    </form>}
+        <div className='w-full space-y-2.5'>
+            <Checkbox option={propertyTypeOptions[0]} />
+            <Checkbox option={propertyTypeOptions[1]} />
+        </div>
+    )
+}
+
+function StarsFilter({ filters }: { filters: Variable<SearchFilters> }) {
+    const handleSubmit = (stars: number | null): void => {
+        filters.set({ ...filters.get, numStars: stars?.toString() || '1' })
+    }
+
+    return (
+        <Rating
+            value={parseInt(filters.get.numStars)}
+            onChange={(value) => handleSubmit(value)}
+            className='-mt-1.5'
+        />
+    )
+}
+
+function PriceFilter({ filters }: { filters: Variable<SearchFilters> }) {
+    const [isError, setIsError] = React.useState<boolean>(false)
+    const [textField, setTextField] = React.useState<string[]>([filters.get.priceFrom, filters.get.priceTo])
+
+    const minPrice: number = 0
+    const maxPrice: number = 4000
+
+    const setPriceText = (from: string, to: string): void => {
+        setTextField([from, to])
+        const isValidNumber = (str: string) => /^\d+$/.test(str);
+
+        if (isValidNumber(from) && isValidNumber(to) && parseInt(from) <= parseInt(to) && parseInt(from) >= minPrice && parseInt(to) <= maxPrice) {
+            filters.set({ ...filters.get, priceFrom: from, priceTo: to })
+            setIsError(false)
+        } else {
+            setIsError(true)
+        }
+    }
+
+    const setPriceSlider = (from: string, to: string): void => {
+        if (parseInt(from) <= parseInt(to)) {
+            filters.set({ ...filters.get, priceFrom: from, priceTo: to })
+            setTextField([from, to])
+            setIsError(false)
+        }
+    }
+
+    return (
+        <div className='space-y-2.5'>
+            <div className='flex justify-center items-center gap-2'>
+                <TextField onChange={(value) => setPriceText(value, textField[1])} value={textField[0]} label='€' placeholder='Od' isError={isError} />
+                -
+                <TextField onChange={(value) => setPriceText(textField[0], value)} value={textField[1]} label='€' placeholder='Do' isError={isError} />
             </div>
-        </ThemeProvider>
+            <div className='flex justify-between text-sm'>
+                <span>{filters.get.priceFrom} €</span>
+                <span>{filters.get.priceTo} €</span>
+            </div>
+            <Slider min={minPrice} max={maxPrice} step={10} value={filters.get.priceFrom} onChange={(value) => setPriceSlider(value, filters.get.priceTo)} />
+            <Slider min={minPrice} max={maxPrice} step={10} value={filters.get.priceTo} onChange={(value) => setPriceSlider(filters.get.priceFrom, value)} />
+        </div>
     );
 }
