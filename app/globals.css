@@ -2,12 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer components {
-  .card {
-    @apply border rounded hover:border-primary hover:shadow-hover;
-  }
-}
-
 :root {
   --background: #ffffff;
   --foreground: rgb(55 65 81);
