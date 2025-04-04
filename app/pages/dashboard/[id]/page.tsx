@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Property, Room, Image, SelectOptions, Tour, Variable } from '@/app/lib/utils';
+import { Property, Room, Image, SelectOption, Tour, Variable } from '@/app/lib/utils';
 import dayjs from 'dayjs';
 import { createTheme, GlobalStyles, Rating, ThemeProvider } from '@mui/material';
 import Select from '@/app/components/ui/select';
@@ -39,7 +39,6 @@ export default async function EditPost({ params }: { params: Promise<{ id: strin
     if (id === "new") {
         return <Style paramProperty={emptyProperty} paramImages={[]} paramTours={[]} paramRooms={[]} />
     }
-    console.log("id", id)
     const [property, images, tours, rooms] = await Promise.all([
         prisma.$queryRaw<Property[]>`
                 SELECT id, name, country, location, description, "additionalInfo", type, stars, restaurant, bar, gym, parking, spa, pool, wifi, beach, "skiTrack"

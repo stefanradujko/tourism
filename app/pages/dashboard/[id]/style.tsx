@@ -2,11 +2,10 @@
 
 import Button from "@/app/components/ui/button";
 import Select from "@/app/components/ui/select";
-import { Property, Room, Tour, Image, SelectOptions, Variable } from "@/app/lib/utils";
+import { Property, Room, Tour, Image, SelectOption, Variable } from "@/app/lib/utils";
 import { createTheme, GlobalStyles, Rating, ThemeProvider } from "@mui/material";
 import { pink } from "@mui/material/colors";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import dayjs from "dayjs";
 import { useState, useTransition } from "react";
@@ -14,6 +13,8 @@ import { upsert } from "@/app/api/actions/upsert";
 import ClearIcon from '@mui/icons-material/Clear';
 import { useRouter } from "next/navigation";
 import RichTextEditor from "@/app/components/ui/rich-text-editor";
+import DatePicker from "@/app/components/ui/date-picker";
+import { DatePicker as MuiDatePicker } from "@mui/x-date-pickers/DatePicker";
 
 function ConfirmationDialog({ isOpen, onClose, onConfirm, title, message }: { isOpen: boolean, onClose: () => void, onConfirm: () => void, title: string, message: string }) {
     if (!isOpen) return null;
@@ -76,7 +77,7 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
     const [isPending, startTransition] = useTransition();
     const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
-    const tourOfferOptions: SelectOptions[] = [
+    const tourOfferOptions: SelectOption[] = [
         {
             value: 'STANDARD',
             label: 'Standard',
@@ -94,7 +95,7 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
         }
     ]
 
-    const tourMealPlanOptions: SelectOptions[] = [
+    const tourMealPlanOptions: SelectOption[] = [
         {
             value: 'BREAKFAST',
             label: 'Breakfast',
@@ -117,7 +118,7 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
         }
     ]
 
-    const propertyTypeOptions: SelectOptions[] = [
+    const propertyTypeOptions: SelectOption[] = [
         {
             value: 'Apartment',
             label: 'Apartment',
@@ -135,7 +136,7 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
         }
     ]
 
-    const tourTransportOptions: SelectOptions[] = [
+    const tourTransportOptions: SelectOption[] = [
         {
             value: 'ORGANIZED',
             label: 'Organized',
@@ -483,45 +484,9 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                     <div>
                                         <Label label="Početni datum" />
-
-                                        <ThemeProvider theme={theme}>
-                                            <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="sr">
-                                                <GlobalStyles styles={{
-                                                    '.MuiPickersPopper-root .MuiPaper-root': {
-                                                        borderRadius: '0.5rem'
-                                                    },
-                                                }} />
-                                                <DatePicker
-                                                    sx={{
-                                                        '& .MuiInputBase-input': {
-                                                            padding: '0.75rem',
-                                                        },
-                                                        '& .MuiInputBase-input.MuiOutlinedInput-input': {
-                                                            padding: '0.6rem',
-                                                        },
-                                                        '& .MuiInputAdornment-root .MuiSvgIcon-root': {
-                                                            color: pink[800]
-                                                        },
-                                                        '& .MuiOutlinedInput-root': {
-                                                            '& fieldset': {
-                                                                borderRadius: '0.5rem',
-                                                                borderColor: 'rgb(209 213 219)',
-                                                            },
-                                                            '&:hover fieldset': {
-                                                                borderColor: pink[800],
-                                                            },
-                                                            '&.Mui-focused fieldset': {
-                                                                borderColor: pink[800],
-                                                            },
-                                                        },
-                                                    }}
-                                                    value={dayjs(tour.startDate)}
-                                                    onChange={(newDate) => handleTourChange(index, 'startDate', newDate)}
-                                                    disablePast
-                                                    className='rounded-lg hover:shadow-md'
-                                                />
-                                            </LocalizationProvider>
-                                        </ThemeProvider>
+                                        <div className="rounded border shadow">
+                                            <DatePicker date={new Variable(dayjs(tour.startDate), (value) => handleTourChange(index, 'startDate', value))} />
+                                        </div>
                                     </div>
 
                                     <div>
