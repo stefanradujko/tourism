@@ -1,9 +1,9 @@
 'use client'
 
-import React, { useEffect } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import NextImage from "next/image";
-import { AgencyBasics, CheckboxOption, Filters as SearchFilters, SelectOption, Variable } from "../../lib/utils";
+import React, { useEffect } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import NextImage from 'next/image';
+import { AgencyBasics, CheckboxOption, Filters as SearchFilters, SelectOption, Variable } from '../../lib/utils';
 import ApartmentIcon from '@mui/icons-material/Apartment';
 import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
@@ -14,12 +14,12 @@ import EventAvailableIcon from '@mui/icons-material/EventAvailable';
 import PaymentIcon from '@mui/icons-material/Payment';
 import StarHalfIcon from '@mui/icons-material/StarHalf';
 import TuneIcon from '@mui/icons-material/Tune';
-import Select from "../ui/select";
-import TextField from "../ui/text-field";
-import Slider from "../ui/slider";
-import Rating from "../ui/rating";
-import Button from "../ui/button";
-import Checkbox from "../ui/checkbox";
+import Select from '../ui/select';
+import TextField from '../ui/text-field';
+import Slider from '../ui/slider';
+import Rating from '../ui/rating';
+import Button from '../ui/button';
+import Checkbox from '../ui/checkbox';
 
 export default function Filters() {
     const params = new URLSearchParams(useSearchParams());
@@ -63,14 +63,14 @@ export default function Filters() {
     }, [])
 
     return (
-        <div className='relative z-50'>
+        <div className='relative z-40'>
             <div className='sm:hidden fixed bottom-0 left-0 right-0 bg-white w-screen p-3 border-t'>
                 <Button className='w-full' onClick={() => setShowFilter(!showFilter)} >
                     <TuneIcon />
                 </Button>
             </div>
             {showFilter &&
-                <div className='max-w-sm fixed sm:static inset-3 bottom-20 border grid justify-center bg-white rounded shadow overflow-auto gap-4 p-4'>
+                <div className='max-w-[95%] fixed sm:static inset-3 bottom-20 border grid justify-center bg-white rounded shadow overflow-auto gap-4 p-4'>
                     <div className='text-center font-bold text-xl border-b border-primary pb-3'>
                         <FilterListIcon className='text-primary mb-1 mr-1' />
                         Filteri
@@ -98,7 +98,7 @@ export default function Filters() {
                 </div>
             }
         </div>
-    );
+    )
 }
 
 function Label({ children }: { children: React.ReactNode }) {
