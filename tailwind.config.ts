@@ -11,10 +11,10 @@ export default {
 		extend: {
 			colors: {
 				primary: "rgb(174 23 77)",
-				secondary: "#363636",
+				secondary: "rgb(228 228 231)",
 				background: 'var(--background)',
 				foreground: 'var(--foreground)',
-				highlight: 'rgb(249 168 212)',
+				highlight: 'rgb(190 24 93)',
 				faint: 'rgb(113 113 113)',
 			},
 			borderRadius: {
