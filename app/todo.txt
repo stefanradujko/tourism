@@ -1,6 +1,8 @@
 boje
 krstarenje i ture
 midjourney
+broj soba
+sistem potvrde rezervacije
 hash password
 dynamic path za property
 suspense on server?

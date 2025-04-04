@@ -72,10 +72,10 @@ export default function SearchBar() {
                 <div className='sm:w-16 h-full rounded-3xl hover:bg-secondary'>
                     <People baseParams={baseParamsVariable} />
                 </div>
-                <div className='sm:w-16 h-full p-0.5'>
+                <div className='w-full sm:w-16 h-14 sm:h-full p-0.5'>
                     <Button
                         onClick={() => handleSubmit('STANDARD')}
-                        className='w-full h-12 sm:h-full rounded-[26px]'
+                        className='rounded-[26px]'
                     >
                         <SearchIcon />
                     </Button>

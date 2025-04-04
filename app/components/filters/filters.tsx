@@ -65,7 +65,7 @@ export default function Filters() {
     return (
         <div className='relative z-40'>
             <div className='sm:hidden fixed bottom-0 left-0 right-0 bg-white w-screen p-3 border-t'>
-                <Button className='w-full' onClick={() => setShowFilter(!showFilter)} >
+                <Button onClick={() => setShowFilter(!showFilter)} >
                     <TuneIcon />
                 </Button>
             </div>
