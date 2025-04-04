@@ -62,25 +62,25 @@ export default function SearchBar() {
 
     return (
         <div className='relative'>
-            <div className='sm:h-[68px] flex-row sm:flex rounded-3xl bg-white z-50 shadow items-center'>
-                <div className='sm:w-44 h-full rounded-3xl hover:bg-secondary p-1'>
+            <div className='sm:h-16 flex-row sm:flex rounded-3xl bg-white z-50 shadow'>
+                <div className='sm:w-48 h-full rounded-3xl hover:bg-secondary p-1'>
                     <Location baseParams={baseParamsVariable} />
                 </div>
                 <div className='sm:w-48 h-full rounded-3xl hover:bg-secondary p-1'>
                     <StartDatePicker baseParams={baseParamsVariable} />
                 </div>
-                <div className='sm:w-16 h-full rounded-3xl hover:bg-secondary'>
+                <div className='h-full rounded-3xl hover:bg-secondary'>
                     <People baseParams={baseParamsVariable} />
                 </div>
-                <div className='w-full sm:w-16 h-14 sm:h-full p-0.5'>
+                <div className='h-16 sm:h-full p-[2.5px]'>
                     <Button
                         onClick={() => handleSubmit('STANDARD')}
-                        className='rounded-3xl'
+                        className='rounded-3xl px-5'
                     >
                         <SearchIcon />
                     </Button>
                 </div>
-            </div>
+            </div >
             <div className='absolute w-[85%] sm:w-[50%] top-full md:top-0 grid grid-cols-2 left-1/2 md:-translate-y-full -translate-x-1/2 text-sm'>
                 <Button className='rounded-none rounded-bl-3xl md:rounded-bl-none md:rounded-tl-3xl hover:translate-y-[1px] md:hover:-translate-y-[1px] transition-transform duration-100 ease-linear'
                     onClick={() => handleSubmit('FIRST_MINUTE')}>
@@ -92,7 +92,7 @@ export default function SearchBar() {
                 </Button>
             </div>
             {alert && <Alert message='Unesite lokaciju i datum u budućnosti!' onClose={() => setAlert(false)} />}
-        </div>
+        </div >
     );
 }
 
@@ -126,9 +126,9 @@ function StartDatePicker({ baseParams }: { baseParams: Variable<BaseParams> }) {
             onMouseEnter={() => setShowTooltip(true)}
             onMouseLeave={() => setShowTooltip(false)}
         >
-            <DatePicker date={new Variable(baseParams.get.startDate, (value: Dayjs | null) => baseParams.set({ ...baseParams.get, startDate: value }))} label='Najraniji datum polaska' />
+            <DatePicker date={new Variable(baseParams.get.startDate, (value: Dayjs | null) => baseParams.set({ ...baseParams.get, startDate: value }))} label='Najraniji datum' />
             {showTooltip && (
-                <div className='absolute w-full mt-1 left-1/2 -translate-x-1/2 border bg-white px-3 py-2 rounded-lg shadow z-50 text-sm text-center'>
+                <div className='absolute w-full mt-2 left-1/2 -translate-x-1/2 border bg-white px-3 py-2 rounded-lg shadow z-50 text-sm text-center'>
                     Prikazujemo putovanja 2 meseca unapred
                 </div>
             )}
@@ -187,13 +187,13 @@ function People({ baseParams }: { baseParams: Variable<BaseParams> }) {
             <button
                 type='button'
                 onClick={() => setIsOpen(!isOpen)}
-                className='h-full w-full flex items-center justify-center gap-1 px-3 py-2'
+                className='h-full w-full flex items-center justify-center gap-1 px-4 py-2'
             >
                 <div className='mt-1 text-lg'>{baseParams.get.numAdults + numChildren}</div>
                 <HailIcon className='text-primary' />
             </button>
             {isOpen &&
-                <div className='w-fit absolute left-1/2 -translate-x-1/2 shadow mt-0.5 z-50 rounded bg-white p-4 border space-y-2'>
+                <div className='w-fit absolute mt-1 left-1/2 -translate-x-1/2 shadow z-50 rounded bg-white p-4 border space-y-2'>
                     <div className='flex items-center gap-3'>
                         <div className='w-16'> Odrasli:</div>
                         <IconButton onClick={() => changeNumAdults(baseParams.get.numAdults - 1)}>

@@ -11,9 +11,6 @@ export default function Autocomplete({ locations, chosenLocation, label }: { loc
             },
         },
         typography: {
-            caption: {
-                fontSize: 19,
-            },
             fontFamily: [
             ].join(','),
         },
@@ -25,12 +22,12 @@ export default function Autocomplete({ locations, chosenLocation, label }: { loc
                 '.MuiAutocomplete-popper': {
                     '& .MuiPaper-root': {
                         borderRadius: '0.5rem',
-                        transform: 'translateY(0.25rem) !important'
+                        transform: 'translateY(0.5rem) !important'
                     }
                 }
             }} />
             <MuiAutocomplete
-                className={`w-full h-full [&_.MuiInputBase-input]:text-[19px] [&_.MuiOutlinedInput-root_fieldset]:border-none [&_.MuiAutocomplete-paper]:text-[19px] ${label ? '[&_.MuiInputBase-input]:translate-y-[2px] [&_.MuiInputLabel-root]:font-bold [&_.MuiInputLabel-root]:text-[19px] [&_.MuiInputLabel-root]:text-primary [&_.MuiInputLabel-root.MuiInputLabel-shrink]:mt-2' : ''}`}
+                className={`w-full h-full [&_.MuiOutlinedInput-root_fieldset]:border-none ${label ? '[&_.MuiInputLabel-root]:-mt-[2px] [&_.MuiInputBase-input]:translate-y-[3px] [&_.MuiInputLabel-root]:font-bold [&_.MuiInputLabel-root]:text-lg [&_.MuiInputLabel-root]:text-primary [&_.MuiInputLabel-root.MuiInputLabel-shrink]:mt-[8px]' : ''}`}
                 onChange={(_event, value) => chosenLocation.set(value)}
                 value={chosenLocation.get}
                 disablePortal
