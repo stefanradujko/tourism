@@ -1,4 +1,4 @@
-import { Rating as MuiRating } from "@mui/material"
+import { Rating as MuiRating } from '@mui/material';
 
 export default function Rating({ value, onChange, className }: { value: number, onChange: (value: number | null) => void, className?: string }) {
     const starLabels: { [index: number]: string } = {
