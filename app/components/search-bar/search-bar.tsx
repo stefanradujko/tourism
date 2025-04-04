@@ -75,7 +75,7 @@ export default function SearchBar() {
                 <div className='w-full sm:w-16 h-14 sm:h-full p-0.5'>
                     <Button
                         onClick={() => handleSubmit('STANDARD')}
-                        className='rounded-[26px]'
+                        className='rounded-3xl'
                     >
                         <SearchIcon />
                     </Button>
