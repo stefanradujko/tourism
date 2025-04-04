@@ -1,6 +1,7 @@
 import { ReactElement } from "react"
 import { ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { Dayjs } from "dayjs";
 
 export class CheckboxOption {
     value: Variable<boolean>
@@ -76,6 +77,13 @@ export type PropertyParams = {
     startDate: string | undefined
     numAdults: string | undefined
     children: string | undefined
+}
+
+export type BaseParams = {
+    location: string | null
+    startDate: Dayjs | null
+    numAdults: number
+    children: number[]
 }
 
 export type SearchParams = {
