@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import { Prisma, PropertyType } from "@prisma/client";
 import prisma from "../../lib/db";
 import { PropertyPost, SearchParams } from "../../lib/utils";
 import PropertiesStyle from "./properties-style";
@@ -17,15 +17,16 @@ export default async function Properties({ params }: { params: SearchParams | un
     }
 
     const paramChildren: number[] = params.children?.split(',').map(Number) || []
-    for (let child of paramChildren) {
+    for (const child of paramChildren) {
         if (isNaN(child) || child < 0 || child > 14) {
             return <></>
         }
     }
 
     const paramOffer: string = (params.offer || "STANDARD")
-    const paramAppartment: string = !params.appartment || params.appartment == "true" ? "APARTMENT" : ""
-    const paramHotel: string = !params.hotel || params.hotel == "true" ? "HOTEL" : ""
+    const paramPropertyTypes: PropertyType[] = []
+    if (!params.appartment || params.appartment == "true") paramPropertyTypes.push(PropertyType.APARTMENT)
+    if (!params.hotel || params.hotel == "true") paramPropertyTypes.push(PropertyType.HOTEL)
     const paramNumDays: number | null = !params.numDays || params.numDays == "Sve" ? null : parseInt(params.numDays)
     const paramAgency: string | null = !params.agency || params.agency == "Sve" ? null : params.agency
     const paramOrganizedTransport: string = !params.organizedTransport || params.organizedTransport == "true" ? "ORGANIZED" : ""
@@ -97,7 +98,7 @@ export default async function Properties({ params }: { params: SearchParams | un
                     AND (${paramNumAdults} + COALESCE(array_length(${paramChildren}::int[], 1), 0)) <= (Room."numRequiredAdults" + Room."numOptionalPeople")
                     AND (Room."onlyOptionalChildren" = false OR ${paramNumAdults} <= Room."numRequiredAdults")
                     AND Tour."offer"=${paramOffer}::"Offer"
-                    AND Property.type IN (${paramAppartment}::"PropertyType",${paramHotel}::"PropertyType") 
+                    AND (array_length(${paramPropertyTypes}::"PropertyType"[], 1) IS NULL OR Property.type = ANY(${paramPropertyTypes}::"PropertyType"[]))
                     AND (${paramNumDays}::integer IS NULL OR Tour."numDays"=${paramNumDays}::integer) 
                     AND Tour.transport IN (${paramOrganizedTransport}::"Transport",${paramOwnTransport}::"Transport",${paramAllTransport}::"Transport") 
                     AND Property.stars>=${paramStars}
@@ -162,7 +163,7 @@ export default async function Properties({ params }: { params: SearchParams | un
                     AND (${paramNumAdults} + COALESCE(array_length(${paramChildren}::int[], 1), 0)) <= (Room."numRequiredAdults" + Room."numOptionalPeople")
                     AND (Room."onlyOptionalChildren" = false OR ${paramNumAdults} <= Room."numRequiredAdults")
                     AND Tour."offer"=${paramOffer}::"Offer"
-                    AND Property.type IN (${paramAppartment}::"PropertyType",${paramHotel}::"PropertyType") 
+                    AND (array_length(${paramPropertyTypes}::"PropertyType"[], 1) IS NULL OR Property.type = ANY(${paramPropertyTypes}::"PropertyType"[]))
                     AND (${paramNumDays}::integer IS NULL OR Tour."numDays"=${paramNumDays}::integer) 
                     AND Tour.transport IN (${paramOrganizedTransport}::"Transport",${paramOwnTransport}::"Transport",${paramAllTransport}::"Transport") 
                     AND Property.stars>=${paramStars}

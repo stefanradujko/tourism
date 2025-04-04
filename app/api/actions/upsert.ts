@@ -1,4 +1,3 @@
-import prisma from "@/app/lib/db";
 import { Room, Tour, Image, Property } from "@/app/lib/utils";
 
 export async function upsert({ property, rooms, tours, images }: { property: Property, rooms: Room[], tours: Tour[], images: Image[] }) {
