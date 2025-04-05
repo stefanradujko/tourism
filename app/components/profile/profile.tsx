@@ -5,7 +5,7 @@ export default async function Profile() {
     const vendor = await isVendor()
 
     return (
-        <Link href={vendor ? "/pages/dashboard" : "/pages/agencies"} className="h-full flex items-center justify-center drop-shadow">
+        <Link href={vendor ? "/pages/dashboard" : "/pages/agencies"} className="h-full flex items-center justify-center drop-shadow group-hover/button:drop-shadow-faint ">
             {vendor ? 'Profil' : 'Agencije'}
         </Link>
     );
