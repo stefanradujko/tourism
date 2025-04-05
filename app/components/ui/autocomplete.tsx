@@ -2,7 +2,7 @@ import { pink } from '@mui/material/colors';
 import { Variable } from '../../lib/utils';
 import { Autocomplete as MuiAutocomplete, TextField, createTheme, ThemeProvider, GlobalStyles } from '@mui/material';
 
-export default function Autocomplete({ locations, chosenLocation, label }: { locations: string[], chosenLocation: Variable<string | null>, label?: string }) {
+export default function Autocomplete({ locations, chosenLocation, label, ariaLabel }: { locations: string[], chosenLocation: Variable<string | null>, label?: string, ariaLabel?: string }) {
     const theme = createTheme({
         palette: {
             primary: {
@@ -33,6 +33,7 @@ export default function Autocomplete({ locations, chosenLocation, label }: { loc
                 disablePortal
                 options={locations}
                 renderInput={(params) => <TextField {...params} label={label} />}
+                aria-label={ariaLabel}
                 slotProps={{
                     listbox: {
                         sx: {

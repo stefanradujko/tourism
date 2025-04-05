@@ -63,46 +63,61 @@ export default function Filters() {
     }, [])
 
     return (
-        <div className='relative z-40'>
+        <section className='relative z-40' role='complementary' aria-label='Filteri za putovanja'>
             <div className='sm:hidden fixed bottom-0 left-0 right-0 bg-white w-screen p-3 border-t'>
-                <Button onClick={() => setShowFilter(!showFilter)} >
+                <Button
+                    onClick={() => setShowFilter(!showFilter)}
+                    ariaLabel={showFilter ? 'Sakrij filtere' : 'Prikaži filtere'}
+                >
                     <TuneIcon />
                 </Button>
             </div>
             {showFilter &&
-                <div className='max-w-[95%] fixed sm:static inset-3 bottom-20 border grid justify-center bg-white rounded shadow overflow-auto gap-4 p-4'>
-                    <div className='text-center font-bold text-xl border-b border-primary pb-3'>
-                        <FilterListIcon className='text-primary mb-1 mr-1' />
+                <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }} className='max-w-[95%] fixed sm:static inset-3 bottom-20 border bg-white rounded shadow overflow-auto space-y-4 p-4'>
+                    <h2 className='text-center font-bold text-xl border-b border-primary pb-3'>
+                        <FilterListIcon className='text-primary mb-1 mr-1' aria-hidden='true' />
                         Filteri
-                    </div>
-
-                    <Label>Poređaj po</Label>
-                    <SortingFilter filters={filters} />
-                    <Label>Cena</Label>
-                    <PriceFilter filters={filters} />
-                    <Label>Dužina putovanja</Label>
-                    <NumDaysFilter filters={filters} />
-                    <Label>Agencija</Label>
-                    <AgencyFilter filters={filters} />
-                    <Label>Prevoz</Label>
-                    <TransportFilter filters={filters} />
-                    <Label>Smeštaj</Label>
-                    <PropertyTypeFilter filters={filters} />
-                    <Label>Zvezdice smeštaja</Label>
-                    <StarsFilter filters={filters} />
-
-                    <Button onClick={handleSubmit}>
-                        <FilterListIcon fontSize='small' className='mb-1 mr-1' />
+                    </h2>
+                    <fieldset className='space-y-4'>
+                        <Legend>Poređaj po</Legend>
+                        <SortingFilter filters={filters} />
+                    </fieldset>
+                    <fieldset className='space-y-4'>
+                        <Legend>Cena</Legend>
+                        <PriceFilter filters={filters} />
+                    </fieldset>
+                    <fieldset className='space-y-4'>
+                        <Legend>Dužina putovanja</Legend>
+                        <NumDaysFilter filters={filters} />
+                    </fieldset>
+                    <fieldset className='space-y-4'>
+                        <Legend>Agencija</Legend>
+                        <AgencyFilter filters={filters} />
+                    </fieldset>
+                    <fieldset className='space-y-4'>
+                        <Legend>Prevoz</Legend>
+                        <TransportFilter filters={filters} />
+                    </fieldset>
+                    <fieldset className='space-y-4'>
+                        <Legend>Smeštaj</Legend>
+                        <PropertyTypeFilter filters={filters} />
+                    </fieldset>
+                    <fieldset className='space-y-4'>
+                        <Legend>Zvezdice smeštaja</Legend>
+                        <StarsFilter filters={filters} />
+                    </fieldset>
+                    <Button type='submit' ariaLabel='Primeni filtere za pretragu'>
+                        <FilterListIcon fontSize='small' className='mb-1 mr-1' aria-hidden='true' />
                         Primeni Filtere
                     </Button>
-                </div>
+                </form>
             }
-        </div>
+        </section>
     )
 }
 
-function Label({ children }: { children: React.ReactNode }) {
-    return <div className='text-center font-semibold'>{children}</div>
+function Legend({ children }: { children: React.ReactNode }) {
+    return <legend className='font-semibold text-center w-full'>{children}</legend>
 }
 
 function NumDaysFilter({ filters }: { filters: Variable<SearchFilters> }) {
@@ -119,7 +134,14 @@ function NumDaysFilter({ filters }: { filters: Variable<SearchFilters> }) {
         fetchNumDays()
     }, [])
 
-    return (<Select options={options} selectedOption={new Variable(filters.get.numDays, (value: string) => filters.set({ ...filters.get, numDays: value }))} selectedIcon={<CalendarMonthIcon />} />)
+    return (
+        <Select
+            options={options}
+            selectedOption={new Variable(filters.get.numDays, (value: string) => filters.set({ ...filters.get, numDays: value }))}
+            selectedIcon={<CalendarMonthIcon aria-hidden='true' />}
+            ariaLabel='Izaberite dužinu putovanja'
+        />
+    )
 }
 
 function AgencyFilter({ filters }: { filters: Variable<SearchFilters> }) {
@@ -136,7 +158,13 @@ function AgencyFilter({ filters }: { filters: Variable<SearchFilters> }) {
         fetchAgencyLogos()
     }, [])
 
-    return (<Select options={options} selectedOption={new Variable(filters.get.agency, (value: string) => filters.set({ ...filters.get, agency: value }))} />)
+    return (
+        <Select
+            options={options}
+            selectedOption={new Variable(filters.get.agency, (value: string) => filters.set({ ...filters.get, agency: value }))}
+            ariaLabel='Izaberite turističku agenciju'
+        />
+    )
 }
 
 function SortingFilter({ filters }: { filters: Variable<SearchFilters> }) {
@@ -157,7 +185,13 @@ function SortingFilter({ filters }: { filters: Variable<SearchFilters> }) {
             icon: <StarHalfIcon />
         },
     ]
-    return (<Select options={options} selectedOption={new Variable(filters.get.sortBy, (value: string) => filters.set({ ...filters.get, sortBy: value }))} />)
+    return (
+        <Select
+            options={options}
+            selectedOption={new Variable(filters.get.sortBy, (value: string) => filters.set({ ...filters.get, sortBy: value }))}
+            ariaLabel='Izaberite način sortiranja'
+        />
+    )
 }
 
 function TransportFilter({ filters }: { filters: Variable<SearchFilters> }) {
@@ -175,7 +209,7 @@ function TransportFilter({ filters }: { filters: Variable<SearchFilters> }) {
     ]
 
     return (
-        <div className='w-full space-y-2.5'>
+        <div className='w-full space-y-2.5' role='group' aria-label='Opcije prevoza'>
             <Checkbox option={transportationOptions[0]} />
             <Checkbox option={transportationOptions[1]} />
         </div>
@@ -197,7 +231,7 @@ function PropertyTypeFilter({ filters }: { filters: Variable<SearchFilters> }) {
     ]
 
     return (
-        <div className='w-full space-y-2.5'>
+        <div className='w-full space-y-2.5' role='group' aria-label='Tipovi smeštaja'>
             <Checkbox option={propertyTypeOptions[0]} />
             <Checkbox option={propertyTypeOptions[1]} />
         </div>
@@ -210,11 +244,14 @@ function StarsFilter({ filters }: { filters: Variable<SearchFilters> }) {
     }
 
     return (
-        <Rating
-            value={parseInt(filters.get.numStars)}
-            onChange={(value) => handleSubmit(value)}
-            className='-mt-1.5'
-        />
+        <div aria-label='Mišelinove zvezde smeštaja'>
+            <Rating
+                value={parseInt(filters.get.numStars)}
+                onChange={(value) => handleSubmit(value)}
+                className='-mt-1.5'
+                ariaLabel='Minimalni broj zvezdica'
+            />
+        </div>
     )
 }
 
@@ -246,18 +283,46 @@ function PriceFilter({ filters }: { filters: Variable<SearchFilters> }) {
     }
 
     return (
-        <div className='space-y-2.5'>
+        <div className='space-y-2.5' role='group' aria-label='Raspon cena'>
             <div className='flex justify-center items-center gap-2'>
-                <TextField onChange={(value) => setPriceText(value, textField[1])} value={textField[0]} label='€' placeholder='Od' isError={isError} />
-                -
-                <TextField onChange={(value) => setPriceText(textField[0], value)} value={textField[1]} label='€' placeholder='Do' isError={isError} />
+                <TextField
+                    onChange={(value) => setPriceText(value, textField[1])}
+                    value={textField[0]}
+                    label='€'
+                    placeholder='Od'
+                    isError={isError}
+                    ariaLabel='Minimalna cena'
+                />
+                <span aria-hidden='true'>-</span>
+                <TextField
+                    onChange={(value) => setPriceText(textField[0], value)}
+                    value={textField[1]}
+                    label='€'
+                    placeholder='Do'
+                    isError={isError}
+                    ariaLabel='Maksimalna cena'
+                />
             </div>
             <div className='flex justify-between text-sm'>
                 <span>{filters.get.priceFrom} €</span>
                 <span>{filters.get.priceTo} €</span>
             </div>
-            <Slider min={minPrice} max={maxPrice} step={10} value={filters.get.priceFrom} onChange={(value) => setPriceSlider(value, filters.get.priceTo)} />
-            <Slider min={minPrice} max={maxPrice} step={10} value={filters.get.priceTo} onChange={(value) => setPriceSlider(filters.get.priceFrom, value)} />
+            <Slider
+                min={minPrice}
+                max={maxPrice}
+                step={10}
+                value={filters.get.priceFrom}
+                onChange={(value) => setPriceSlider(value, filters.get.priceTo)}
+                ariaLabel='Minimalna cena'
+            />
+            <Slider
+                min={minPrice}
+                max={maxPrice}
+                step={10}
+                value={filters.get.priceTo}
+                onChange={(value) => setPriceSlider(filters.get.priceFrom, value)}
+                ariaLabel='Maksimalna cena'
+            />
         </div>
     );
 }

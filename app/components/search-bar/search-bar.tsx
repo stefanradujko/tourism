@@ -61,38 +61,46 @@ export default function SearchBar() {
     }
 
     return (
-        <div className='relative'>
-            <div className='sm:h-16 flex-row sm:flex rounded-3xl bg-white z-50 shadow'>
-                <div className='sm:w-48 h-full rounded-3xl hover:bg-secondary p-1'>
+        <section className='relative' role='search' aria-label='Pretraga putovanja'>
+            <form onSubmit={(e) => { e.preventDefault; handleSubmit('STANDARD') }} className='sm:h-16 flex-row sm:flex rounded-3xl bg-white z-50 shadow'>
+                <h2 className="sr-only">Pretraga turističkih ponuda</h2>
+                <fieldset className='sm:w-48 h-full rounded-3xl hover:bg-secondary p-1'>
                     <Location baseParams={baseParamsVariable} />
-                </div>
-                <div className='sm:w-48 h-full rounded-3xl hover:bg-secondary p-1'>
+                </fieldset>
+                <fieldset className='sm:w-48 h-full rounded-3xl hover:bg-secondary p-1'>
                     <StartDatePicker baseParams={baseParamsVariable} />
-                </div>
-                <div className='h-full rounded-3xl hover:bg-secondary'>
+                </fieldset>
+                <fieldset className='h-full rounded-3xl hover:bg-secondary'>
                     <People baseParams={baseParamsVariable} />
-                </div>
+                </fieldset>
                 <div className='h-16 sm:h-full p-[2.5px]'>
                     <Button
-                        onClick={() => handleSubmit('STANDARD')}
+                        type='submit'
+                        ariaLabel='Pretraži putovanja'
                         className='rounded-3xl px-5'
                     >
                         <SearchIcon />
                     </Button>
                 </div>
-            </div >
-            <div className='absolute w-[85%] sm:w-[50%] top-full md:top-0 grid grid-cols-2 left-1/2 md:-translate-y-full -translate-x-1/2 text-sm'>
-                <Button className='rounded-none rounded-bl-3xl md:rounded-bl-none md:rounded-tl-3xl hover:translate-y-[1px] md:hover:-translate-y-[1px] transition-transform duration-100 ease-linear'
-                    onClick={() => handleSubmit('FIRST_MINUTE')}>
+            </form>
+            <nav className='absolute w-[85%] sm:w-[50%] top-full md:top-0 grid grid-cols-2 left-1/2 md:-translate-y-full -translate-x-1/2 text-sm'>
+                <Button
+                    className='rounded-none rounded-bl-3xl md:rounded-bl-none md:rounded-tl-3xl hover:translate-y-[1px] md:hover:-translate-y-[1px] transition-transform duration-100 ease-linear'
+                    onClick={() => handleSubmit('FIRST_MINUTE')}
+                    ariaLabel='Pretraži First Minute ponude'
+                >
                     First Minute
                 </Button>
-                <Button className='rounded-none rounded-br-3xl md:rounded-br-none md:rounded-tr-3xl hover:translate-y-[1px] md:hover:-translate-y-[1px] transition-transform duration-100 ease-linear'
-                    onClick={() => handleSubmit('LAST_MINUTE')}>
+                <Button
+                    className='rounded-none rounded-br-3xl md:rounded-br-none md:rounded-tr-3xl hover:translate-y-[1px] md:hover:-translate-y-[1px] transition-transform duration-100 ease-linear'
+                    onClick={() => handleSubmit('LAST_MINUTE')}
+                    ariaLabel='Pretraži Last Minute ponude'
+                >
                     Last Minute
                 </Button>
-            </div>
+            </nav>
             {alert && <Alert message='Unesite lokaciju i datum u budućnosti!' onClose={() => setAlert(false)} />}
-        </div >
+        </section >
     )
 }
 
@@ -115,6 +123,7 @@ function Location({ baseParams }: { baseParams: Variable<BaseParams> }) {
             locations={locations}
             chosenLocation={new Variable(baseParams.get.location, (value: string | null) => baseParams.set({ ...baseParams.get, location: value }))}
             label='Lokacija'
+            ariaLabel='Izaberite lokaciju putovanja'
         />
     )
 }
@@ -125,12 +134,19 @@ function StartDatePicker({ baseParams }: { baseParams: Variable<BaseParams> }) {
         <div className='relative'
             onMouseEnter={() => setShowTooltip(true)}
             onMouseLeave={() => setShowTooltip(false)}
+            aria-label='Izaberite datum putovanja'
         >
-            <DatePicker date={new Variable(baseParams.get.startDate, (value: Dayjs | null) => baseParams.set({ ...baseParams.get, startDate: value }))} label='Najraniji datum' />
+            <DatePicker
+                date={new Variable(baseParams.get.startDate, (value: Dayjs | null) => baseParams.set({ ...baseParams.get, startDate: value }))}
+                label='Najraniji datum'
+                ariaLabel='Izaberite najraniji datum putovanja'
+            />
             {showTooltip && (
-                <div className='absolute w-full mt-2 left-1/2 -translate-x-1/2 border bg-white px-3 py-2 rounded-lg shadow z-50 text-sm text-center'>
+                <aside className='absolute w-full mt-2 left-1/2 -translate-x-1/2 border bg-white px-3 py-2 rounded-lg shadow z-50 text-sm text-center'
+                    role='tooltip'
+                    aria-label='Informacije o datumu putovanja'>
                     Prikazujemo putovanja 2 meseca unapred
-                </div>
+                </aside>
             )}
         </div>
     )
@@ -183,34 +199,36 @@ function People({ baseParams }: { baseParams: Variable<BaseParams> }) {
     }
 
     return (
-        <div className='relative h-full w-full' ref={dropdownRef}>
+        <div className='relative h-full w-full' ref={dropdownRef} aria-label='Izaberite broj putnika'>
             <button
                 type='button'
                 onClick={() => setIsOpen(!isOpen)}
                 className='h-full w-full flex items-center justify-center gap-1 px-4 py-2'
+                aria-expanded={isOpen}
+                aria-controls='travelers-dropdown'
             >
                 <div className='mt-1 text-lg'>{baseParams.get.numAdults + numChildren}</div>
-                <HailIcon className='text-primary' />
+                <HailIcon className='text-primary' aria-hidden='true' />
             </button>
             {isOpen &&
-                <div className='w-fit absolute mt-1 left-1/2 -translate-x-1/2 shadow z-50 rounded bg-white p-4 border space-y-2'>
+                <div id='travelers-dropdown' className='w-fit absolute mt-1 left-1/2 -translate-x-1/2 shadow z-50 rounded bg-white p-4 border space-y-2'>
                     <div className='flex items-center gap-3'>
                         <div className='w-16'> Odrasli:</div>
-                        <IconButton onClick={() => changeNumAdults(baseParams.get.numAdults - 1)}>
+                        <IconButton onClick={() => changeNumAdults(baseParams.get.numAdults - 1)} ariaLabel='Smanji broj odraslih'>
                             <RemoveIcon />
                         </IconButton>
                         <div>{baseParams.get.numAdults}</div>
-                        <IconButton onClick={() => changeNumAdults(baseParams.get.numAdults + 1)}>
+                        <IconButton onClick={() => changeNumAdults(baseParams.get.numAdults + 1)} ariaLabel='Povećaj broj odraslih'>
                             <AddIcon />
                         </IconButton>
                     </div>
                     <div className='flex items-center gap-3'>
                         <div className='w-16'>Deca:</div>
-                        <IconButton onClick={() => changeNumChildren(numChildren - 1)}>
+                        <IconButton onClick={() => changeNumChildren(numChildren - 1)} ariaLabel='Smanji broj dece'>
                             <RemoveIcon />
                         </IconButton>
                         <div>{numChildren}</div>
-                        <IconButton onClick={() => changeNumChildren(numChildren + 1)}>
+                        <IconButton onClick={() => changeNumChildren(numChildren + 1)} ariaLabel='Povećaj broj dece'>
                             <AddIcon />
                         </IconButton>
                     </div>
@@ -225,6 +243,7 @@ function People({ baseParams }: { baseParams: Variable<BaseParams> }) {
                                         selectedIcon={<div className='ml-1'>god.</div>}
                                         paddingX='3'
                                         paddingY='2'
+                                        ariaLabel={`Izaberite starost deteta ${index + 1}`}
                                     />
                                 </div>
                             </div>
@@ -236,9 +255,13 @@ function People({ baseParams }: { baseParams: Variable<BaseParams> }) {
     )
 }
 
-function IconButton({ children, onClick }: { children: React.ReactNode, onClick: () => void }) {
+function IconButton({ children, onClick, ariaLabel }: { children: React.ReactNode, onClick: () => void, ariaLabel: string }) {
     return (
-        <button className='text-primary rounded-full hover:bg-gray-100 p-1' onClick={onClick}>
+        <button
+            className='text-primary rounded-full hover:bg-gray-100 p-1'
+            onClick={onClick}
+            aria-label={ariaLabel}
+        >
             {children}
         </button>
     )
