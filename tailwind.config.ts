@@ -27,6 +27,9 @@ export default {
 				DEFAULT: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
 				hover: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
 			},
+			dropShadow: {
+				DEFAULT: '0 1.2px 1.2px rgba(0,0,0,0.8)',
+			},
 			fontFamily: {
 				newsreader: ['Newsreader'],
 			},

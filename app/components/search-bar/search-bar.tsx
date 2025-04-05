@@ -93,7 +93,7 @@ export default function SearchBar() {
             </div>
             {alert && <Alert message='Unesite lokaciju i datum u budućnosti!' onClose={() => setAlert(false)} />}
         </div >
-    );
+    )
 }
 
 function Location({ baseParams }: { baseParams: Variable<BaseParams> }) {
@@ -116,7 +116,7 @@ function Location({ baseParams }: { baseParams: Variable<BaseParams> }) {
             chosenLocation={new Variable(baseParams.get.location, (value: string | null) => baseParams.set({ ...baseParams.get, location: value }))}
             label='Lokacija'
         />
-    );
+    )
 }
 
 function StartDatePicker({ baseParams }: { baseParams: Variable<BaseParams> }) {
