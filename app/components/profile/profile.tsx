@@ -6,7 +6,7 @@ export default async function Profile() {
 
     return (
         <Link href={vendor ? "/pages/dashboard" : "/pages/agencies"} className="h-full flex items-center justify-center drop-shadow group-hover/button:drop-shadow-faint ">
-            {vendor ? 'Profil' : 'Agencije'}
+            {vendor ? 'Profil' : 'Login'}
         </Link>
     );
 }
