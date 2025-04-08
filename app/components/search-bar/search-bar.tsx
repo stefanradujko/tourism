@@ -41,6 +41,7 @@ export default function SearchBar() {
     }, [])
 
     const handleSubmit = (type: string): void => {
+        console.log(baseParams)
         const yesterday = new Date()
         yesterday.setDate(yesterday.getDate() - 1)
         if (baseParams.location == null || baseParams.startDate == null || baseParams.startDate <= dayjs(yesterday)) {
@@ -62,7 +63,7 @@ export default function SearchBar() {
 
     return (
         <section className='relative' role='search' aria-label='Pretraga putovanja'>
-            <form onSubmit={(e) => { e.preventDefault; handleSubmit('STANDARD') }} className='sm:h-16 flex-row sm:flex rounded-3xl bg-white z-50 shadow'>
+            <form onSubmit={(e) => { e.preventDefault(); handleSubmit('STANDARD') }} className='sm:h-16 flex-row sm:flex rounded-3xl bg-white z-50 shadow'>
                 <h2 className="sr-only">Pretraga turističkih ponuda</h2>
                 <fieldset className='sm:w-48 h-full rounded-3xl hover:bg-secondary p-1'>
                     <Location baseParams={baseParamsVariable} />
@@ -77,7 +78,7 @@ export default function SearchBar() {
                     <Button
                         type='submit'
                         ariaLabel='Pretraži putovanja'
-                        className='rounded-3xl px-5'
+                        className='rounded-3xl px-5 h-full'
                     >
                         <SearchIcon />
                     </Button>
@@ -259,6 +260,7 @@ function IconButton({ children, onClick, ariaLabel }: { children: React.ReactNod
     return (
         <button
             className='text-primary rounded-full hover:bg-gray-100 p-1'
+            type='button'
             onClick={onClick}
             aria-label={ariaLabel}
         >
