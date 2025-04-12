@@ -1,0 +1,143 @@
+import { amenities, PropertyPost } from '../../lib/utils'
+import dayjs from 'dayjs'
+import LocationOnIcon from '@mui/icons-material/LocationOn'
+import NextImage from 'next/image'
+import { Suspense } from 'react'
+import Filters from '@/app/components/filters/filters'
+import Rating from '@/app/components/ui/rating'
+import Paging from '@/app/components/ui/paging'
+import Link from 'next/link'
+import Loading from '@/app/components/ui/loading'
+
+export default function Style({ posts, offer, location, numAdults, children, startDate, numPages }: { posts: PropertyPost[], offer: string, location: string, numAdults: string, children: string | undefined, startDate: string, numPages: number }) {
+    return (
+        <main className='sm:flex sm:pt-12'>
+            <Suspense fallback={<Loading />}>
+                <Filters />
+            </Suspense>
+            <div className='flex flex-col place-items-center gap-4 w-full'>
+                <h1 className='sr-only'>Rezultati pretrage za {location}</h1>
+                <section className='relative space-y-4' aria-label='Lista smeštaja'>
+                    {posts.map((post, i) => (
+                        <Card key={i} post={post} href={`/pages/property?id=${post.id}&offer=${offer}&startDate=${startDate}&numAdults=${numAdults}&children=${children || ''}&location=${location}`} />
+                    ))}
+                </section>
+                <Paging totalPages={numPages} />
+            </div>
+        </main>
+    );
+}
+
+function Card({ post, href }: { post: PropertyPost, href: string }) {
+    return (
+        <article
+            className='rounded border shadow hover:shadow-lg bg-white transition-transform duration-200 active:transform active:translate-y-1'
+            itemScope
+            itemType='https://schema.org/LodgingBusiness'
+        >
+            {post.discount && (<DiscountBadge discount={post.discount} />)}
+            <Link href={href} className='grid md:grid-cols-3'>
+                <div className='relative w-full h-40 md:h-full rounded-t md:rounded-tr-none md:rounded-l overflow-hidden'>
+                    <NextImage
+                        src={'/' + post.imageUrl}
+                        alt={`${post.name} - ${post.location}, ${post.country}`}
+                        fill={true}
+                        sizes='(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 20vw'
+                        priority={true}
+                        className='object-cover'
+                        itemProp='image'
+                    />
+                </div>
+                <div className='md:col-span-2 flex flex-col gap-3 p-3'>
+                    <CardHeader post={post} />
+                    <Midsection post={post} />
+                    <Amenities post={post} />
+                    <Footer post={post} />
+                </div>
+            </Link>
+        </article>
+    )
+}
+
+function CardHeader({ post }: { post: PropertyPost }) {
+    return (
+        <div className='flex flex-wrap items-center justify-between gap-3'>
+            <h2 className='text-2xl font-bold text-strong leading-none' itemProp='name'> {post.name} </h2>
+            <Rating value={post.stars} readOnly={true} label={false} itemProp='starRating' />
+        </div>
+    )
+}
+
+function Midsection({ post }: { post: PropertyPost }) {
+    return (
+        <div className='flex items-center justify-between gap-3'>
+            <div className='flex flex-wrap gap-3'>
+                <span className='text-primary font-medium flex items-center gap-1' itemProp='address'>
+                    <LocationOnIcon fontSize='small' aria-hidden='true' />
+                    <span itemProp='addressLocality'>{post.location}</span> · <span itemProp='addressCountry'>{post.country}</span>
+                </span>
+                <span className='px-3 py-1 bg-gray-100 rounded-full text-sm' aria-label='Tip smeštaja'>
+                    {post.type == 'HOTEL' ? 'Hotel' : post.type == 'APARTMENT' ? 'Apartman' : 'Brod'}
+                </span>
+            </div>
+            <NextImage
+                className='h-7 w-auto'
+                src={'/proprietery/' + post.agencyLogoUrl}
+                alt={`Logo agencije - ${post.agencyName}`}
+                width={40}
+                height={25}
+                itemProp='logo'
+            />
+        </div>
+    )
+}
+
+function Amenities({ post }: { post: PropertyPost }) {
+    return (
+        <div className='flex flex-wrap gap-3 text-green-600 text-sm' aria-label='Pogodnosti objekta'>
+            {amenities.map(({ key, label }) =>
+                post[key] && (
+                    <span key={key} className='px-3 py-1 bg-green-50 rounded-full' itemProp='amenityFeature'>
+                        {label}
+                    </span>
+                )
+            )}
+        </div>
+    );
+}
+
+function Footer({ post }: { post: PropertyPost }) {
+    return (
+        <div className='flex flex-wrap gap-3 justify-between border-t border-secondary pt-1'>
+            <div className='self-end'>
+                <span className='font-medium mr-1'>Polasci:</span>
+                <span itemProp='checkinTime' aria-label='Najraniji datum polaska' className='mr-1'>
+                    {dayjs(Number(post.minStartDate)).format('DD.MM.YY')}
+                </span>
+                -
+                <span aria-label='Najkasniji datum polaska' className='ml-1'>
+                    {dayjs(Number(post.maxStartDate)).format('DD.MM.YY')}
+                </span>
+            </div>
+            <div className='flex gap-2 items-end'>
+                <span>od</span>
+                <div className='text-2xl font-bold text-primary leading-[0.8]' itemProp='priceRange'>
+                    {post.minPrice}€
+                </div>
+                {post.discount && (
+                    <span className='line-through text-faint text-lg font-medium' aria-label='Originalna cena'>
+                        {post.minPrice / (1 - post.discount)}€
+                    </span>
+                )}
+            </div>
+        </div>
+    )
+}
+
+function DiscountBadge({ discount }: { discount: number }) {
+    return (
+        <div className='absolute left-0 top-3 rounded-r font-medium bg-primary text-white px-3 py-1 text-lg z-20' aria-label='Popust'>
+            Popust {Math.round(discount * 100)}%
+        </div>
+    )
+}

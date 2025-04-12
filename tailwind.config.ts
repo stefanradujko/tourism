@@ -15,6 +15,7 @@ export default {
 				background: 'var(--background)',
 				foreground: 'var(--foreground)',
 				highlight: 'rgb(190 24 93)',
+				strong: 'rgb(70 70 70)',
 				faint: 'rgb(113 113 113)',
 			},
 			borderRadius: {

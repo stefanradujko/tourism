@@ -130,6 +130,7 @@ export type PropertyPost = {
     discount: number | null
     agencyLogoUrl: string
     imageUrl: string
+    agencyName: string
 }
 
 export type Filters = {
@@ -238,6 +239,18 @@ export type User = {
     id: string
     role: string
 }
+
+export const amenities = [
+    { key: 'parking', label: 'Parking' },
+    { key: 'pool', label: 'Bazen' },
+    { key: 'beach', label: 'Sopstena Plaža' },
+    { key: 'skiTrack', label: 'Na Stazi' },
+    { key: 'restaurant', label: 'Restoran' },
+    { key: 'bar', label: 'Bar' },
+    { key: 'gym', label: 'Teretana' },
+    { key: 'spa', label: 'Spa Centar' },
+    { key: 'wifi', label: 'Wifi' }
+] as const
 
 // export const PropertyTypeToString:Map<PropertyType, string> = new Map([
 //     [PropertyType.APARTMENT, "Apartman"],
