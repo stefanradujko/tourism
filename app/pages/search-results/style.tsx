@@ -12,9 +12,7 @@ import Loading from '@/app/components/ui/loading'
 export default function Style({ posts, offer, location, numAdults, children, startDate, numPages }: { posts: PropertyPost[], offer: string, location: string, numAdults: string, children: string | undefined, startDate: string, numPages: number }) {
     return (
         <main className='sm:flex sm:pt-12'>
-            <Suspense fallback={<Loading />}>
-                <Filters />
-            </Suspense>
+            <Filters />
             <div className='flex flex-col place-items-center gap-4 w-full'>
                 <h1 className='sr-only'>Rezultati pretrage za {location}</h1>
                 <section className='relative space-y-4' aria-label='Lista smeštaja'>
