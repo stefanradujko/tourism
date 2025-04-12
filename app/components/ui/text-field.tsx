@@ -4,7 +4,7 @@ export default function TextField({ onChange, value, label, placeholder, isError
             {label && <span className='absolute left-3 top-1/2 -translate-y-1/2 text-faint'>{label}</span>}
             <input
                 value={value}
-                className={`w-full shadow border rounded hover:shadow-hover hover:border-primary px-3 py-3 pl-8 transition-colors focus:outline-none focus:border-primary ${isError ? 'border-red-500 hover:border-red-500 focus:border-red-500' : ''}`}
+                className={`w-full shadow border rounded hover:shadow-hover hover:border-primary px-3 py-3 pl-8 transition-colors focus:border-primary ${isError ? 'border-red-500 hover:border-red-500 focus:border-red-500' : ''}`}
                 placeholder={placeholder}
                 onChange={(event) => onChange(event.target.value)}
                 role='textbox'

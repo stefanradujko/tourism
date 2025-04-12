@@ -39,7 +39,7 @@ export default function TopBar() {
 
 function Item({ children }: { children: React.ReactNode }) {
     return (
-        <li className='h-full group-hover/topbar:bg-primary group/button relative hover:!bg-white hover:text-primary transition-colors duration-300 ease-in font-extrabold text-xl text-white flex-none w-1/3 md:w-1/6 2xl:w-1/12'>
+        <li className='h-full group-hover/topbar:bg-primary group/button relative hover:!bg-white hover:text-primary transition-colors duration-300 ease-in font-extrabold text-xl text-white flex-none w-1/3 sm:w-[15%] lg:w-[10%] 2xl:w-1/12'>
             <span className='absolute bottom-0 left-0 w-0 h-1 bg-primary transition-all duration-1000 group-hover/button:w-full' aria-hidden='true' />
             {children}
         </li>

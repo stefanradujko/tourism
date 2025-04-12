@@ -153,7 +153,8 @@ function AgencyFilter({ filters }: { filters: Variable<SearchFilters> }) {
                 throw new Error(await response.statusText)
             }
             const agencies: AgencyBasics[] = await response.json()
-            setOptions([...options, ...agencies.map((agency) => new SelectOption(agency.name, agency.name, <NextImage src={'/' + agency.logoUrl} alt={agency.name} className='h-6' width={40} height={25} />))])
+            setOptions([...options, ...agencies.map((agency) => new SelectOption(agency.name, agency.name,
+                <NextImage src={'/proprietery/' + agency.logoUrl} alt={agency.name} className='h-6 w-auto' width={40} height={25} />))])
         }
         fetchAgencyLogos()
     }, [])

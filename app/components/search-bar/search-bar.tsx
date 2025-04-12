@@ -51,7 +51,7 @@ export default function SearchBar() {
         setAlert(false)
 
         params.set('location', baseParams.location)
-        params.set('startDate', baseParams.startDate.format('DD.MM.YYYY'))
+        params.set('startDate', baseParams.startDate.format('DD.MMMM.YYYY'))
         params.set('numAdults', baseParams.numAdults.toString())
         params.set('children', baseParams.children.join(','))
         params.set('offer', type)
@@ -84,16 +84,16 @@ export default function SearchBar() {
                     </Button>
                 </div>
             </form>
-            <nav className='absolute w-[85%] sm:w-[50%] top-full md:top-0 grid grid-cols-2 left-1/2 md:-translate-y-full -translate-x-1/2 text-sm'>
+            <nav className='absolute w-[85%] sm:w-[50%] top-full sm:top-0 grid grid-cols-2 left-1/2 sm:-translate-y-full -translate-x-1/2 text-sm'>
                 <Button
-                    className='rounded-none rounded-bl-3xl md:rounded-bl-none md:rounded-tl-3xl hover:translate-y-[1px] md:hover:-translate-y-[1px] transition-transform duration-100 ease-linear'
+                    className='rounded-none rounded-bl-3xl sm:rounded-bl-none sm:rounded-tl-3xl sm:hover:-translate-y-[1px] transition-transform duration-100 ease-linear'
                     onClick={() => handleSubmit('FIRST_MINUTE')}
                     ariaLabel='Pretraži First Minute ponude'
                 >
                     First Minute
                 </Button>
                 <Button
-                    className='rounded-none rounded-br-3xl md:rounded-br-none md:rounded-tr-3xl hover:translate-y-[1px] md:hover:-translate-y-[1px] transition-transform duration-100 ease-linear'
+                    className='rounded-none rounded-br-3xl sm:rounded-br-none sm:rounded-tr-3xl sm:hover:-translate-y-[1px] transition-transform duration-100 ease-linear'
                     onClick={() => handleSubmit('LAST_MINUTE')}
                     ariaLabel='Pretraži Last Minute ponude'
                 >
@@ -158,6 +158,8 @@ function People({ baseParams }: { baseParams: Variable<BaseParams> }) {
     const [numChildren, setNumChildren] = useState<number>(baseParams.get.children.length)
     const [isOpen, setIsOpen] = useState<boolean>(false)
     const dropdownRef = useRef<HTMLDivElement>(null)
+    console.log(baseParams.get.children)
+    console.log(numChildren)
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -169,6 +171,10 @@ function People({ baseParams }: { baseParams: Variable<BaseParams> }) {
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [])
+
+    useEffect(() => {
+        setNumChildren(baseParams.get.children.length);
+    }, [baseParams.get.children.length]);
 
     const changeNumAdults = (value: number): void => {
         if (value >= 1 && value <= 5) {
