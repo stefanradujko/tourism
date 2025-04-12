@@ -1,5 +1,7 @@
 import TopBar from "../components/top-bar/top-bar";
 import BottomBar from "../components/bottom-bar/bottom-bar";
+import { Suspense } from "react";
+import Loading from "../components/ui/loading";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -10,7 +12,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         </div>
         <div className="col-span-8 2xl:col-span-4">
-          {children}
+          <Suspense fallback={<Loading />}>
+            {children}
+          </Suspense>
         </div>
         <div className="hidden lg:block">
 
