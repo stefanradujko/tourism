@@ -1,0 +1,68 @@
+import FitnessCenterRoundedIcon from '@mui/icons-material/FitnessCenterRounded';
+import LocalParkingIcon from '@mui/icons-material/LocalParking';
+import SpaIcon from '@mui/icons-material/Spa';
+import WifiRoundedIcon from '@mui/icons-material/WifiRounded';
+import LocalBarRoundedIcon from '@mui/icons-material/LocalBarRounded';
+import BeachAccessRoundedIcon from '@mui/icons-material/BeachAccessRounded';
+import PoolIcon from '@mui/icons-material/Pool';
+import DownhillSkiingRoundedIcon from '@mui/icons-material/DownhillSkiingRounded';
+import CommuteIcon from '@mui/icons-material/Commute';
+import RestaurantRoundedIcon from '@mui/icons-material/RestaurantRounded';
+import NoMealsRoundedIcon from '@mui/icons-material/NoMealsRounded';
+import DirectionsBusRoundedIcon from '@mui/icons-material/DirectionsBusRounded';
+import DirectionsCarRoundedIcon from '@mui/icons-material/DirectionsCarRounded';
+import { OverridableComponent } from "@mui/material/OverridableComponent";
+import { SvgIconTypeMap } from "@mui/material";
+import PersonalVideoIcon from '@mui/icons-material/PersonalVideo';
+import BalconyIcon from '@mui/icons-material/Balcony';
+import HeatPumpOutlinedIcon from '@mui/icons-material/HeatPumpOutlined';
+import KitchenOutlinedIcon from '@mui/icons-material/KitchenOutlined';
+import BathtubOutlinedIcon from '@mui/icons-material/BathtubOutlined';
+import CountertopsOutlinedIcon from '@mui/icons-material/CountertopsOutlined';
+import ApartmentIcon from '@mui/icons-material/Apartment';
+import HolidayVillageIcon from '@mui/icons-material/HolidayVillage';
+
+export type Option = {
+    key: string
+    label: string
+    icon: OverridableComponent<SvgIconTypeMap<{}, "svg">>
+}
+
+export const transportOptions: Option[] = [
+    { key: 'ORGANIZED', label: 'Organizovan prevoz', icon: DirectionsBusRoundedIcon },
+    { key: 'OWN', label: 'Sopstven prevoz', icon: DirectionsCarRoundedIcon },
+    { key: 'ALL', label: 'Organizovan i Sopstven prevoz', icon: CommuteIcon },
+]
+
+export const mealOptions: Option[] = [
+    { key: 'BREAKFAST', label: 'Doručak', icon: RestaurantRoundedIcon },
+    { key: 'HALF_BOARD', label: 'Polupansion', icon: RestaurantRoundedIcon },
+    { key: 'FULL_BOARD', label: 'Pun Pansion', icon: RestaurantRoundedIcon },
+    { key: 'ALL_INCLUSIVE', label: 'All Inclusive', icon: NoMealsRoundedIcon },
+]
+
+export const propertyTypeOptions: Option[] = [
+    { key: 'HOTEL', label: 'Hotel', icon: HolidayVillageIcon },
+    { key: 'APARTMENT', label: 'Apartman', icon: ApartmentIcon },
+]
+
+export const roomAmenities: Option[] = [
+    { key: 'tv', label: 'TV', icon: PersonalVideoIcon },
+    { key: 'balcony', label: 'Terasa', icon: BalconyIcon },
+    { key: 'airCondition', label: 'Klima', icon: HeatPumpOutlinedIcon },
+    { key: 'fridge', label: 'Frižider', icon: KitchenOutlinedIcon },
+    { key: 'kitchen', label: 'Kuhinja', icon: CountertopsOutlinedIcon },
+    { key: 'privateBathroom', label: 'Privatno kupatilo', icon: BathtubOutlinedIcon },
+]
+
+export const propertyAmenities: Option[] = [
+    { key: 'parking', label: 'Parking', icon: LocalParkingIcon },
+    { key: 'pool', label: 'Bazen', icon: PoolIcon },
+    { key: 'beach', label: 'Sopstena Plaža', icon: BeachAccessRoundedIcon },
+    { key: 'skiTrack', label: 'Na Stazi', icon: DownhillSkiingRoundedIcon },
+    { key: 'restaurant', label: 'Restoran', icon: RestaurantRoundedIcon },
+    { key: 'bar', label: 'Bar', icon: LocalBarRoundedIcon },
+    { key: 'gym', label: 'Teretana', icon: FitnessCenterRoundedIcon },
+    { key: 'spa', label: 'Spa Centar', icon: SpaIcon },
+    { key: 'wifi', label: 'Wifi', icon: WifiRoundedIcon }
+]
