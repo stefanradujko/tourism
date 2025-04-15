@@ -4,13 +4,13 @@ import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
 import { Extension, JSONContent } from '@tiptap/core'
-import UndoRoundedIcon from '@mui/icons-material/UndoRounded';
-import RedoRoundedIcon from '@mui/icons-material/RedoRounded';
-import FormatBoldIcon from '@mui/icons-material/FormatBold';
-import FormatItalicIcon from '@mui/icons-material/FormatItalic';
-import TitleIcon from '@mui/icons-material/Title';
-import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
-import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered';
+import UndoRoundedIcon from '@mui/icons-material/UndoRounded'
+import RedoRoundedIcon from '@mui/icons-material/RedoRounded'
+import FormatBoldIcon from '@mui/icons-material/FormatBold'
+import FormatItalicIcon from '@mui/icons-material/FormatItalic'
+import TitleIcon from '@mui/icons-material/Title'
+import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted'
+import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered'
 
 export default function RichTextEditor({
     content,
@@ -42,7 +42,6 @@ export default function RichTextEditor({
 
     return (
         <div className="w-full h-full">
-            {/* <div className='border rounded shadow hover:shadow-hover hover:border-primary focus:border-primary'> */}
             {editable && (
                 <div
                     className='w-full grid grid-cols-4 md:grid-cols-7 rounded-t border-b border-gray-200 overflow-hidden'
@@ -116,7 +115,6 @@ export default function RichTextEditor({
                     className="-my-1.5 leading-relaxed prose w-full [&_.ProseMirror]:outline-none [&_ul]:list-disc [&_ul]:ml-4 [&_ol]:list-decimal [&_ol]:ml-4 [&_h3]:text-lg [&_h3]:font-bold"
                 />
             </div>
-            {/* </div> */}
         </div>
     )
 }

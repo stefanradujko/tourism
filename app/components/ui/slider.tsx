@@ -1,4 +1,18 @@
-export default function Slider({ min, max, step, value, onChange, ariaLabel }: { min: number, max: number, step: number, value: string, onChange: (value: string) => void, ariaLabel?: string }) {
+export default function Slider({
+    min,
+    max,
+    step,
+    value,
+    onChange,
+    ariaLabel,
+}: {
+    min: number,
+    max: number,
+    step: number,
+    value: string,
+    onChange: (value: string) => void,
+    ariaLabel?: string,
+}) {
     return (
         <input
             type='range'

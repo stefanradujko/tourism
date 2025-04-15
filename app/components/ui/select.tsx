@@ -1,9 +1,25 @@
-import { useState, useEffect, useRef } from 'react';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import { SelectOption, Variable } from '@/app/lib/utils';
+'use client'
 
-export default function Select<T extends string | number>({ options, selectedOption, selectedIcon, paddingX = '4', paddingY = '3', ariaLabel }: { options: SelectOption<T>[], selectedOption: Variable<T>, selectedIcon?: React.ReactNode, paddingX?: string, paddingY?: string, ariaLabel?: string }) {
+import { useState, useEffect, useRef } from 'react'
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
+import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'
+import { SelectOption, Variable } from '@/app/lib/utils'
+
+export default function Select<T extends string | number>({
+    options,
+    selectedOption,
+    selectedIcon,
+    paddingX = '4',
+    paddingY = '3',
+    ariaLabel,
+}: {
+    options: SelectOption<T>[],
+    selectedOption: Variable<T>,
+    selectedIcon?: React.ReactNode,
+    paddingX?: string,
+    paddingY?: string,
+    ariaLabel?: string,
+}) {
     const [isOpen, setIsOpen] = useState<boolean>(false)
     const dropdownRef = useRef<HTMLDivElement>(null)
 

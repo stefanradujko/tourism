@@ -1,8 +1,18 @@
-import { pink } from '@mui/material/colors';
-import { Variable } from '../../lib/utils';
-import { Autocomplete as MuiAutocomplete, TextField, createTheme, ThemeProvider, GlobalStyles } from '@mui/material';
+import { pink } from '@mui/material/colors'
+import { Variable } from '@/app/lib/utils'
+import { Autocomplete as MuiAutocomplete, TextField, createTheme, ThemeProvider, GlobalStyles } from '@mui/material'
 
-export default function Autocomplete({ locations, chosenLocation, label, ariaLabel }: { locations: string[], chosenLocation: Variable<string | null>, label?: string, ariaLabel?: string }) {
+export default function Autocomplete({
+    locations,
+    chosenLocation,
+    label,
+    ariaLabel,
+}: {
+    locations: string[],
+    chosenLocation: Variable<string | null>,
+    label?: string,
+    ariaLabel?: string,
+}) {
     const theme = createTheme({
         palette: {
             primary: {

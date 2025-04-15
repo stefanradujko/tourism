@@ -1,4 +1,18 @@
-export default function Button({ children, type = 'button', disabled = false, onClick, ariaLabel, className }: { children: React.ReactNode, type?: 'button' | 'submit', disabled?: boolean, onClick?: () => void, ariaLabel?: string, className?: string }) {
+export default function Button({
+    children,
+    type = 'button',
+    disabled = false,
+    onClick,
+    ariaLabel,
+    className,
+}: {
+    children: React.ReactNode,
+    type?: 'button' | 'submit',
+    disabled?: boolean,
+    onClick?: () => void,
+    ariaLabel?: string,
+    className?: string,
+}) {
     return (
         <button
             type={type}

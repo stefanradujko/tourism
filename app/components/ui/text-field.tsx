@@ -1,4 +1,18 @@
-export default function TextField({ onChange, value, label, placeholder, isError, ariaLabel }: { onChange: (value: string) => void, value: string, label?: string, placeholder?: string, isError?: boolean, ariaLabel?: string }) {
+export default function TextField({
+    onChange,
+    value,
+    label,
+    placeholder,
+    isError,
+    ariaLabel,
+}: {
+    onChange: (value: string) => void,
+    value: string,
+    label?: string,
+    placeholder?: string,
+    isError?: boolean,
+    ariaLabel?: string,
+}) {
     return (
         <div className='relative'>
             {label && <span className='absolute left-3 top-1/2 -translate-y-1/2 text-faint'>{label}</span>}

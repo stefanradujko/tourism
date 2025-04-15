@@ -1,7 +1,11 @@
-import { CheckboxOption } from '../../lib/utils';
-import CheckIcon from '@mui/icons-material/Check';
+import { CheckboxOption } from '@/app/lib/utils'
+import CheckIcon from '@mui/icons-material/Check'
 
-export default function Checkbox({ option }: { option: CheckboxOption }) {
+export default function Checkbox({
+    option,
+}: {
+    option: CheckboxOption,
+}) {
     return (
         <label htmlFor={option.label} className='w-full border rounded shadow hover:shadow-hover hover:border-primary hover:text-primary transition-colors flex justify-between items-center cursor-pointer p-3'>
             <div>

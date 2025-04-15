@@ -1,6 +1,24 @@
-import { Rating as MuiRating } from "@mui/material"
+'use client'
 
-export default function Rating({ value, onChange, size = 'large', className, ariaLabel = 'Broj zvezdica', readOnly = false, itemProp }: { value: number, onChange?: (value: number | null) => void, size?: 'small' | 'medium' | 'large', className?: string, ariaLabel?: string, readOnly?: boolean, itemProp?: string }) {
+import { Rating as MuiRating } from '@mui/material'
+
+export default function Rating({
+    value,
+    onChange,
+    size = 'large',
+    className,
+    ariaLabel = 'Broj zvezdica',
+    readOnly = false,
+    itemProp,
+}: {
+    value: number,
+    onChange?: (value: number | null) => void,
+    size?: 'small' | 'medium' | 'large',
+    className?: string,
+    ariaLabel?: string,
+    readOnly?: boolean,
+    itemProp?: string,
+}) {
     const starLabels: { [index: number]: string } = {
         1: '1+',
         2: '2+',

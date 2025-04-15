@@ -9,7 +9,15 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { Dayjs } from 'dayjs';
 import 'dayjs/locale/sr';
 
-export default function DatePicker({ date, label, ariaLabel }: { date: Variable<Dayjs | null>, label?: string, ariaLabel?: string }) {
+export default function DatePicker({
+    date,
+    label,
+    ariaLabel,
+}: {
+    date: Variable<Dayjs | null>,
+    label?: string,
+    ariaLabel?: string,
+}) {
     const theme = createTheme({
         palette: {
             primary: {

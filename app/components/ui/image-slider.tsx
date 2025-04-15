@@ -6,7 +6,13 @@ import { Image } from '@/app/lib/utils'
 import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft'
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight'
 
-export default function ImageSlider({ images, maxThumbnails = 5 }: { images: Image[], maxThumbnails?: number }) {
+export default function ImageSlider({
+    images,
+    maxThumbnails = 5,
+}: {
+    images: Image[],
+    maxThumbnails?: number,
+}) {
     const [currentIndex, setCurrentIndex] = React.useState<number>(0)
     const [thumbnailStartIndex, setThumbnailStartIndex] = React.useState<number>(0)
     const [slideDirection, setSlideDirection] = React.useState<'left' | 'right' | undefined>(undefined)
