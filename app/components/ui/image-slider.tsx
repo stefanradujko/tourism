@@ -69,7 +69,7 @@ function CurrentImage({ currentIndex, images, slideDirection }: { currentIndex: 
                 src={'/' + images[currentIndex].imageUrl}
                 alt='Trenutna slika objekta'
                 fill={true}
-                sizes='(max-width: 1024px) 50vw, (max-width: 1536px) 33vw, 20vw'
+                sizes='(max-width: 1024px) 80vw, (max-width: 1536px) 33vw, 20vw'
                 className={`object-contain transition-all duration-500 ease-out ${slideDirection == 'left' ? 'animate-slide-left' : slideDirection == 'right' ? 'animate-slide-right' : ''}`}
             />
         </div>

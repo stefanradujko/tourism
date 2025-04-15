@@ -8,10 +8,11 @@ import Paging from '@/app/components/ui/paging'
 import Link from 'next/link'
 import { propertyAmenities } from '@/app/lib/options'
 import { propertyTypeOptions } from '@/app/lib/options'
+import Divider from '@mui/material/Divider'
 
 export default function Style({ posts, offer, location, numAdults, children, startDate, numPages }: { posts: PropertyPost[], offer: string, location: string, numAdults: string, children: string | undefined, startDate: string, numPages: number }) {
     return (
-        <main className='sm:flex sm:pt-12'>
+        <main className='sm:flex sm:pt-12 gap-4'>
             <Filters />
             <div className='flex flex-col place-items-center gap-4 w-full'>
                 <h1 className='sr-only'>Rezultati pretrage za {location}</h1>
@@ -29,7 +30,7 @@ export default function Style({ posts, offer, location, numAdults, children, sta
 function Card({ post, href }: { post: PropertyPost, href: string }) {
     return (
         <article
-            className='rounded border shadow hover:shadow-lg bg-white transition-transform duration-200 active:transform active:translate-y-1'
+            className='rounded border shadow hover:shadow-lg bg-white transition-all duration-200 active:transform active:translate-y-1'
             itemScope
             itemType='https://schema.org/LodgingBusiness'
         >
@@ -40,7 +41,7 @@ function Card({ post, href }: { post: PropertyPost, href: string }) {
                         src={'/' + post.imageUrl}
                         alt={`${post.name}`}
                         fill={true}
-                        sizes='(max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 20vw'
+                        sizes='(max-width: 1024px) 80vw, (max-width: 1280px) 33vw, 20vw'
                         priority={true}
                         className='object-cover'
                         itemProp='image'
@@ -48,9 +49,10 @@ function Card({ post, href }: { post: PropertyPost, href: string }) {
                 </div>
                 <div className='md:col-span-2 flex flex-col gap-3 p-3'>
                     <CardHeader post={post} />
-                    <Midsection post={post} />
+                    <CardMidsection post={post} />
                     <Amenities post={post} />
-                    <Footer post={post} />
+                    <Divider />
+                    <CardFooter post={post} />
                 </div>
             </Link>
         </article>
@@ -66,7 +68,7 @@ function CardHeader({ post }: { post: PropertyPost }) {
     )
 }
 
-function Midsection({ post }: { post: PropertyPost }) {
+function CardMidsection({ post }: { post: PropertyPost }) {
     return (
         <div className='flex items-center justify-between gap-3'>
             <div className='flex flex-wrap gap-3'>
@@ -104,9 +106,9 @@ function Amenities({ post }: { post: PropertyPost }) {
     );
 }
 
-function Footer({ post }: { post: PropertyPost }) {
+function CardFooter({ post }: { post: PropertyPost }) {
     return (
-        <div className='flex flex-wrap gap-3 justify-between border-t border-secondary pt-1'>
+        <div className='flex flex-wrap gap-3 justify-between -mt-2'>
             <div className='self-end'>
                 <span className='font-medium mr-1'>Polasci:</span>
                 <span itemProp='checkinTime' aria-label='Najraniji datum polaska' className='mr-1'>

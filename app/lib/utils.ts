@@ -2,29 +2,6 @@ import { ReactElement, ReactHTML } from "react"
 import { ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { Dayjs } from "dayjs";
-import FitnessCenterRoundedIcon from '@mui/icons-material/FitnessCenterRounded';
-import LocalParkingIcon from '@mui/icons-material/LocalParking';
-import SpaIcon from '@mui/icons-material/Spa';
-import WifiRoundedIcon from '@mui/icons-material/WifiRounded';
-import LocalBarRoundedIcon from '@mui/icons-material/LocalBarRounded';
-import BeachAccessRoundedIcon from '@mui/icons-material/BeachAccessRounded';
-import PoolIcon from '@mui/icons-material/Pool';
-import DownhillSkiingRoundedIcon from '@mui/icons-material/DownhillSkiingRounded';
-import CommuteIcon from '@mui/icons-material/Commute';
-import RestaurantRoundedIcon from '@mui/icons-material/RestaurantRounded';
-import NoMealsRoundedIcon from '@mui/icons-material/NoMealsRounded';
-import DirectionsBusRoundedIcon from '@mui/icons-material/DirectionsBusRounded';
-import DirectionsCarRoundedIcon from '@mui/icons-material/DirectionsCarRounded';
-import { OverridableComponent } from "@mui/material/OverridableComponent";
-import { SvgIconTypeMap } from "@mui/material";
-import PersonalVideoIcon from '@mui/icons-material/PersonalVideo';
-import BalconyIcon from '@mui/icons-material/Balcony';
-import HeatPumpOutlinedIcon from '@mui/icons-material/HeatPumpOutlined';
-import KitchenOutlinedIcon from '@mui/icons-material/KitchenOutlined';
-import BathtubOutlinedIcon from '@mui/icons-material/BathtubOutlined';
-import CountertopsOutlinedIcon from '@mui/icons-material/CountertopsOutlined';
-import ApartmentIcon from '@mui/icons-material/Apartment';
-import HolidayVillageIcon from '@mui/icons-material/HolidayVillage';
 
 export class CheckboxOption {
     value: Variable<boolean>
@@ -186,6 +163,7 @@ export type Property = {
     skiTrack: boolean
     games: boolean
     agencyLogoUrl: string
+    agencyName: string
 }
 
 export type Tour = {
