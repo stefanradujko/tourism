@@ -42,7 +42,6 @@ export default function SearchBar() {
     }, [])
 
     const handleSubmit = (type: string): void => {
-        console.log(baseParams)
         const yesterday = new Date()
         yesterday.setDate(yesterday.getDate() - 1)
         if (baseParams.location == null || baseParams.startDate == null || baseParams.startDate <= dayjs(yesterday)) {

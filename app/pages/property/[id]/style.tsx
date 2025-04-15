@@ -96,10 +96,13 @@ function Map() {
 }
 
 function PropertyAmenities({ property }: { property: Property }) {
+    const availableAmenities = propertyAmenities.filter(amenity =>
+        property[amenity.key as keyof Property] == true
+    )
     return (
         <div className='flex flex-wrap gap-3 justify-center'>
             <h2 className='sr-only'>Pogodnosti objekta</h2>
-            {propertyAmenities.map(({ key, label, icon: Icon }) =>
+            {availableAmenities.map(({ key, label, icon: Icon }) =>
                 property[key as keyof Property] && (
                     <div key={key} className='border flex items-center gap-2 p-3 rounded shadow'>
                         <Icon fontSize='small' className='text-primary' />

@@ -36,9 +36,7 @@ export default function RichTextEditor({
         ],
         content: content,
         editable: editable,
-        onUpdate: ({ editor }) => {
-            onChange && onChange(editor.getJSON())
-        },
+        onUpdate: onChange ? ({ editor }) => onChange(editor.getJSON()) : undefined,
         immediatelyRender: false
     })
 

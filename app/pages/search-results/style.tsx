@@ -93,9 +93,13 @@ function CardMidsection({ post }: { post: PropertyPost }) {
 }
 
 function Amenities({ post }: { post: PropertyPost }) {
+    const availableAmenities = propertyAmenities.filter(amenity =>
+        post[amenity.key as keyof PropertyPost] == true
+    )
+
     return (
         <div className='flex flex-wrap gap-3 text-green-600 text-sm' aria-label='Pogodnosti objekta'>
-            {propertyAmenities.map(({ key, label }) =>
+            {availableAmenities.map(({ key, label }) =>
                 post[key as keyof PropertyPost] && (
                     <span key={key} className='px-3 py-1 bg-green-50 rounded-full' itemProp='amenityFeature'>
                         {label}

@@ -1,7 +1,8 @@
-import { ReactElement, ReactHTML } from "react"
-import { ClassValue, clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
-import { Dayjs } from "dayjs";
+import { ReactElement } from 'react'
+import { ClassValue, clsx } from 'clsx'
+import { twMerge } from 'tailwind-merge'
+import { Dayjs } from 'dayjs'
+import { JSONContent } from '@tiptap/react'
 
 export class CheckboxOption {
     value: Variable<boolean>
@@ -148,8 +149,8 @@ export type Property = {
     name: string
     country: string
     location: string
-    description: any
-    additionalInfo: any
+    description: JSONContent
+    additionalInfo: JSONContent
     type: string
     stars: number
     restaurant: boolean
