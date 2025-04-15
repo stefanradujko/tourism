@@ -1,0 +1,252 @@
+'use client'
+
+import { Property, Room, Tour, Variable, Image, SelectOption } from '@/app/lib/utils'
+import { mealOptions, propertyAmenities, roomAmenities, transportOptions } from '@/app/lib/options'
+import React, { useState } from 'react'
+import LocationOnIcon from '@mui/icons-material/LocationOn'
+import NextImage from 'next/image'
+import Rating from '@/app/components/ui/rating'
+import RichTextEditor from '@/app/components/ui/rich-text-editor'
+import ImageSlider from '@/app/components/ui/image-slider'
+import Tooltip from '@/app/components/ui/tooltip'
+import dayjs from 'dayjs'
+import { propertyTypeOptions } from '@/app/lib/options'
+import { Divider } from '@mui/material'
+import BedOutlinedIcon from '@mui/icons-material/BedOutlined'
+import SingleBedOutlinedIcon from '@mui/icons-material/SingleBedOutlined'
+import ChairOutlinedIcon from '@mui/icons-material/ChairOutlined'
+import EuroIcon from '@mui/icons-material/Euro'
+import ZoomOutMapIcon from '@mui/icons-material/ZoomOutMap'
+
+export default function Style({ property, images, tours, rooms }: { property: Property, images: Image[], tours: Tour[], rooms: Room[] }) {
+    const [currentTour, setCurrentTour] = React.useState<number>(0)
+
+    return (
+        <main className='grid gap-10 p-5 sm:p-10 sm:pt-14 bg-white'>
+            <PropertyHeader property={property} />
+            <PropertyInfo property={property} images={images} />
+            <Divider />
+            <Description property={property} title='Opis objekta' className='md:px-20 xl:px-24' />
+            <PropertyAmenities property={property} />
+            <Divider />
+            <TourTable tours={tours} rooms={rooms} currentTour={new Variable<number>(currentTour, setCurrentTour)} />
+            <div className='flex flex-col sm:flex-row md:px-20 xl:px-24 gap-10 md:gap-20 xl:gap-24'>
+                <TourAmenities tour={tours[currentTour]} />
+                <Description property={property} title='Dodatne informacije' />
+            </div>
+        </main>
+    );
+}
+
+function PropertyHeader({ property }: { property: Property }) {
+    return (
+        <div className='text-3xl font-bold flex flex-wrap items-center justify-center gap-3 leading-none'>
+            <h1>{property.name}</h1>
+            <Rating value={property.stars} readOnly={true} />
+        </div>
+    )
+}
+
+function Description({ property, title, className }: { property: Property, title: string, className?: string }) {
+    return (
+        <section className={className}>
+            <h2 className='sr-only'>{title}</h2>
+            <RichTextEditor content={property.additionalInfo} editable={false} />
+        </section>
+    )
+}
+
+function PropertyInfo({ property, images }: { property: Property, images: Image[] }) {
+    return (
+        <div className='grid md:grid-cols-3 gap-10'>
+            <div className='space-y-4'>
+                <div className='flex justify-between items-center'>
+                    <span aria-label='Lokacija objekta'>
+                        <LocationOnIcon fontSize='small' className='text-primary mr-1' />
+                        <span>{property.location} · {property.country}</span>
+                    </span>
+                    <span className='px-3 py-1 bg-secondary rounded-full text-sm'>
+                        {propertyTypeOptions.find(option => option.key == property.type)?.label}
+                    </span>
+                </div>
+                <div className='bg-secondary p-3 rounded'>
+                    <NextImage
+                        className='h-7 w-auto'
+                        src={'/proprietery/' + property.agencyLogoUrl}
+                        alt={`${property.name} logo`}
+                        width={45}
+                        height={30}
+                    />
+                </div>
+                <Map />
+            </div>
+            <section className='md:col-span-2' aria-label='Slike objekta'>
+                <ImageSlider images={images} />
+            </section>
+        </div >
+    )
+}
+
+function Map() {
+    return (
+        <section aria-label='Mapa objekta'>
+            Mape
+        </section>
+    )
+}
+
+function PropertyAmenities({ property }: { property: Property }) {
+    return (
+        <div className='flex flex-wrap gap-3 justify-center'>
+            <h2 className='sr-only'>Pogodnosti objekta</h2>
+            {propertyAmenities.map(({ key, label, icon: Icon }) =>
+                property[key as keyof Property] && (
+                    <div key={key} className='border flex items-center gap-2 p-3 rounded shadow'>
+                        <Icon fontSize='small' className='text-primary' />
+                        <span>{label}</span>
+                    </div>
+                )
+            )}
+        </div>
+    )
+}
+
+function TourTable({ tours, rooms, currentTour }: { tours: Tour[], rooms: Room[], currentTour: Variable<number> }) {
+    const tourDates = (tour: Tour): string => {
+        return (
+            dayjs(tour.startDate.getTime()).format('DD.MM.YY') + ' - ' +
+            dayjs(new Date(tour.startDate).setDate(tour.startDate.getDate() + tour.numDays)).format('DD.MM.YY')
+        )
+    }
+
+    const handleTabClick = (index: number) => {
+        currentTour.set(index)
+    }
+
+    return (
+        <section className='overflow-hidden'>
+            <h2 className='sr-only'>Dostupne ture</h2>
+            <div className='flex flex-wrap gap-4 mb-10'>
+                {tours.map((tour, i) => (
+                    <button
+                        key={i}
+                        onClick={() => handleTabClick(i)}
+                        className={`p-4 rounded shadow 
+                            ${currentTour.get == i
+                                ? 'bg-primary text-white transition-colors duration-500 ease-out'
+                                : 'bg-secondary hover:bg-zinc-300'}`}
+                        aria-label={`Izaberite turu ${tourDates(tour)}`}
+                        aria-pressed={currentTour.get == i}
+                    >
+                        {tourDates(tour)}
+                    </button>
+                ))}
+            </div>
+
+            <div key={currentTour.get} className='animate-slide-right border rounded overflow-scroll sm:overflow-auto'>
+                <table aria-label={`Sobe i cene za turu ${tourDates(tours[currentTour.get])}`}>
+                    <thead>
+                        <tr className='bg-secondary border-b'>
+                            <th className='text-left p-2 sm:p-3 font-medium'>Soba</th>
+                            <th className='text-center p-2 sm:p-3 font-medium w-32'>Br. bračnih kreveta</th>
+                            <th className='text-center p-2 sm:p-3 font-medium w-32'>Br. standardnih kreveta</th>
+                            <th className='text-center p-2 sm:p-3 font-medium w-32'>Br. pomoćnih ležaja</th>
+                            <th className='text-center p-2 sm:p-3 font-medium w-32'>Ukupna cena</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {rooms.map((room, i) => {
+                            if (room.tourId != tours[currentTour.get].id)
+                                return null
+                            return (
+                                <tr key={i} className='hover:bg-gray-50'>
+                                    <td className='p-2 sm:p-3 space-y-1.5'>
+                                        <span className='text-lg text-primary font-medium'> {room.name}</span>
+                                        <div className='ml-6 flex flex-wrap min-w-40 gap-3 text-sm'>
+                                            {room.size && <div className='flex items-center gap-1'>
+                                                <ZoomOutMapIcon fontSize='small' />
+                                                <div>
+                                                    <span style={{ fontSize: '1.1rem' }}> {room.size} </span>
+                                                    m<sup>2</sup>
+                                                </div>
+                                            </div>}
+                                            {roomAmenities.map(({ key, label, icon: Icon }) =>
+                                                room[key as keyof Room] && (
+                                                    <div key={key} className='flex items-center gap-1'><Icon fontSize='small' />{label}</div>
+                                                )
+                                            )}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div className='flex justify-center items-center gap-1.5 font-medium'>
+                                            {room.numDoubleBeds}x<BedOutlinedIcon className='text-primary' />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div className='flex justify-center items-center gap-1 font-medium'>
+                                            {room.numSingleBeds}x<SingleBedOutlinedIcon className='text-primary' />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div className='flex justify-center items-center gap-1.5 font-medium'>
+                                            {room.numSofaBeds}x<ChairOutlinedIcon className='text-primary' />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div className='flex justify-center gap-1 font-medium text-xl items-center'>
+                                            <div className='mt-1'>{Number(room.totalPrice)}</div>
+                                            <div className='grid'>
+                                                {tours[currentTour.get]?.discount && (
+                                                    <sup className='line-through text-faint'>
+                                                        {Number(room.totalPrice) / (1 - tours[currentTour.get].discount!)}
+                                                    </sup>
+                                                )}
+                                                <EuroIcon fontSize='small' className='text-primary' />
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            )
+                        })}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    )
+}
+
+function TourAmenities({ tour }: { tour: Tour }) {
+    const [activeTooltip, setActiveTooltip] = useState<string | undefined>(undefined);
+    const activeTooltipVariable = new Variable<string | undefined>(activeTooltip, setActiveTooltip)
+
+    const transportOption = transportOptions.find((option) => tour.transport == option.key)!
+    const mealOption = mealOptions.find((option) => tour.mealPlan == option.key)!
+
+    const transport: SelectOption = { value: transportOption.key, label: transportOption.label, icon: <transportOption.icon /> }
+    const meal: SelectOption = { value: mealOption.key, label: mealOption.label, icon: <mealOption.icon /> }
+    const numDays: SelectOption = { value: 'numDays', icon: <span className='font-bold'>{tour.numDays}</span>, label: tour.numDays + ' dana' }
+
+    return (
+        <div className='flex sm:flex-col justify-evenly items-center gap-4'>
+            <h3 className='sr-only'>Karakteristike ture</h3>
+            <TourIcon option={transport} activeTooltip={activeTooltipVariable} />
+            <TourIcon option={meal} activeTooltip={activeTooltipVariable} />
+            <TourIcon option={numDays} activeTooltip={activeTooltipVariable} />
+        </div>
+    )
+}
+
+function TourIcon({ option, activeTooltip }: { option: SelectOption, activeTooltip: Variable<string | undefined> }) {
+    return (
+        <div
+            className='relative'
+            onMouseEnter={() => activeTooltip.set(option.value)}
+            onMouseLeave={() => activeTooltip.set(undefined)}
+        >
+            <span className='w-12 h-12 flex items-center justify-center text-white bg-primary rounded shadow cursor-default'>
+                {option.icon}
+            </span>
+            {activeTooltip.get == option.value && <Tooltip className='text-nowrap'> {option.label} </Tooltip>}
+        </div>
+    )
+}

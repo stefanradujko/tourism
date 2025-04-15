@@ -1,30 +1,23 @@
-import prisma from "@/app/lib/db";
-import { Property, Room, Tour, Image, PropertyParams } from "@/app/lib/utils";
-import PropertyDetailsStyle from "./property-details-style";
-import { notFound } from 'next/navigation';
+import prisma from '@/app/lib/db'
+import { Property, Room, Tour, Image, PropertyParams } from '@/app/lib/utils'
+import Style from './style'
+import { notFound } from 'next/navigation'
 
-export default async function PropertyDetails({ searchParams }: { searchParams: Promise<PropertyParams> }) {
-    const params = await searchParams
+export default async function PropertyDetails({ params, searchParams }: { params: Promise<{ id: string }>, searchParams: Promise<PropertyParams> | undefined }) {
+    const id: string = (await params).id
+    const offer: string = (await searchParams)?.offer || 'STANDARD'
+    const startDate: Date = new Date((await searchParams)?.startDate || new Date())
+    const numAdults: number = parseInt((await searchParams)?.numAdults || '1')
+    const children: number[] = (await searchParams)?.children?.split(',').map(Number) || []
 
-    if (!params.offer || !params.id || !params.startDate || !params.numAdults) {
-        console.log("Invalid params")
-        return <></>
-    }
-
-    const id: string = params.id
-    const offer: string = params.offer
-    const startDate: Date = new Date(params.startDate)
-    const numAdults: number = parseInt(params.numAdults)
-    const children: number[] = params.children?.split(',').map(Number) || []
-
-    if (isNaN(startDate.getTime()) || isNaN(numAdults) || numAdults < 1) {
-        return <></>
-    }
-    for (let child of children) {
-        if (isNaN(child) || child < 0 || child > 14) {
-            return <></>
-        }
-    }
+    // if (isNaN(startDate.getTime()) || isNaN(numAdults) || numAdults < 1) {
+    //     return <></>
+    // }
+    // for (let child of children) {
+    //     if (isNaN(child) || child < 0 || child > 14) {
+    //         return <></>
+    //     }
+    // }
 
     const endDate: Date = new Date(startDate)
     endDate.setDate(startDate.getDate() + 60)
@@ -105,11 +98,11 @@ export default async function PropertyDetails({ searchParams }: { searchParams: 
         ]);
 
         if (!property.length || !images.length) {
-            notFound();
+            notFound()
         }
 
         return (
-            <PropertyDetailsStyle
+            <Style
                 property={property[0]}
                 images={images}
                 tours={tours}
