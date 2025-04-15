@@ -10,27 +10,27 @@ export default {
 	theme: {
 		extend: {
 			colors: {
-				primary: "rgb(174 23 77)",
-				secondary: "rgb(228 228 231)",
+				primary: 'var(--primary)',
+				secondary: 'var(--secondary)',
 				background: 'var(--background)',
 				foreground: 'var(--foreground)',
-				highlight: 'rgb(190 24 93)',
-				strong: 'rgb(70 70 70)',
-				faint: 'rgb(113 113 113)',
+				highlight: 'var(--highlight)',
+				strong: 'var(--strong)',
+				faint: 'var(--faint)',
 			},
 			borderRadius: {
-				DEFAULT: '0.5rem',
+				DEFAULT: 'var(--border-radius)',
 			},
 			borderColor: {
-				DEFAULT: 'rgb(209 213 219)',
+				DEFAULT: 'var(--border)',
 			},
 			boxShadow: {
-				DEFAULT: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
-				hover: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
+				DEFAULT: 'var(--box-shadow)',
+				hover: 'var(--hover-box-shadow)',
 			},
 			dropShadow: {
-				DEFAULT: '0 1.0px 1.0px rgba(0,0,0,0.8)',
-				faint: '0 0.6px 0.6px rgba(0,0,0,0.8)',
+				DEFAULT: 'var(--drop-shadow)',
+				faint: 'var(--faint-shadow)',
 			},
 			fontFamily: {
 				newsreader: ['Newsreader'],
