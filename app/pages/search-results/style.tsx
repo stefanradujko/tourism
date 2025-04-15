@@ -1,13 +1,13 @@
-import { amenities, PropertyPost } from '../../lib/utils'
+import { PropertyPost } from '../../lib/utils'
 import dayjs from 'dayjs'
 import LocationOnIcon from '@mui/icons-material/LocationOn'
 import NextImage from 'next/image'
-import { Suspense } from 'react'
 import Filters from '@/app/components/filters/filters'
 import Rating from '@/app/components/ui/rating'
 import Paging from '@/app/components/ui/paging'
 import Link from 'next/link'
-import Loading from '@/app/components/ui/loading'
+import { propertyAmenities } from '@/app/lib/options'
+import { propertyTypeOptions } from '@/app/lib/options'
 
 export default function Style({ posts, offer, location, numAdults, children, startDate, numPages }: { posts: PropertyPost[], offer: string, location: string, numAdults: string, children: string | undefined, startDate: string, numPages: number }) {
     return (
@@ -17,7 +17,7 @@ export default function Style({ posts, offer, location, numAdults, children, sta
                 <h1 className='sr-only'>Rezultati pretrage za {location}</h1>
                 <section className='relative space-y-4' aria-label='Lista smeštaja'>
                     {posts.map((post, i) => (
-                        <Card key={i} post={post} href={`/pages/property?id=${post.id}&offer=${offer}&startDate=${startDate}&numAdults=${numAdults}&children=${children || ''}&location=${location}`} />
+                        <Card key={i} post={post} href={`/pages/property/${post.id}?offer=${offer}&startDate=${startDate}&numAdults=${numAdults}&children=${children || ''}&location=${location}`} />
                     ))}
                 </section>
                 <Paging totalPages={numPages} />
@@ -38,9 +38,9 @@ function Card({ post, href }: { post: PropertyPost, href: string }) {
                 <div className='relative w-full h-40 md:h-full rounded-t md:rounded-tr-none md:rounded-l overflow-hidden'>
                     <NextImage
                         src={'/' + post.imageUrl}
-                        alt={`${post.name} - ${post.location}, ${post.country}`}
+                        alt={`${post.name}`}
                         fill={true}
-                        sizes='(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 20vw'
+                        sizes='(max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 20vw'
                         priority={true}
                         className='object-cover'
                         itemProp='image'
@@ -60,8 +60,8 @@ function Card({ post, href }: { post: PropertyPost, href: string }) {
 function CardHeader({ post }: { post: PropertyPost }) {
     return (
         <div className='flex flex-wrap items-center justify-between gap-3'>
-            <h2 className='text-2xl font-bold text-strong leading-none' itemProp='name'> {post.name} </h2>
-            <Rating value={post.stars} readOnly={true} label={false} itemProp='starRating' />
+            <h2 className='text-2xl font-bold leading-none' itemProp='name'> {post.name} </h2>
+            <Rating value={post.stars} readOnly={true} itemProp='starRating' />
         </div>
     )
 }
@@ -74,8 +74,8 @@ function Midsection({ post }: { post: PropertyPost }) {
                     <LocationOnIcon fontSize='small' aria-hidden='true' />
                     <span itemProp='addressLocality'>{post.location}</span> · <span itemProp='addressCountry'>{post.country}</span>
                 </span>
-                <span className='px-3 py-1 bg-gray-100 rounded-full text-sm' aria-label='Tip smeštaja'>
-                    {post.type == 'HOTEL' ? 'Hotel' : post.type == 'APARTMENT' ? 'Apartman' : 'Brod'}
+                <span className='px-3 py-1 bg-secondary rounded-full text-sm' aria-label='Tip smeštaja'>
+                    {propertyTypeOptions.find(option => option.key == post.type)?.label}
                 </span>
             </div>
             <NextImage
@@ -93,8 +93,8 @@ function Midsection({ post }: { post: PropertyPost }) {
 function Amenities({ post }: { post: PropertyPost }) {
     return (
         <div className='flex flex-wrap gap-3 text-green-600 text-sm' aria-label='Pogodnosti objekta'>
-            {amenities.map(({ key, label }) =>
-                post[key] && (
+            {propertyAmenities.map(({ key, label }) =>
+                post[key as keyof PropertyPost] && (
                     <span key={key} className='px-3 py-1 bg-green-50 rounded-full' itemProp='amenityFeature'>
                         {label}
                     </span>

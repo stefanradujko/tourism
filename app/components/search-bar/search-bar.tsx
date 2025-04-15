@@ -3,7 +3,7 @@
 import { BaseParams, SelectOption, Variable } from '../../lib/utils';
 import { useRouter, useSearchParams } from 'next/navigation';
 import dayjs, { Dayjs } from 'dayjs';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect } from 'react';
 import Autocomplete from '../ui/autocomplete';
 import DatePicker from '../ui/date-picker';
 import HailIcon from '@mui/icons-material/Hail';
@@ -13,6 +13,7 @@ import SearchIcon from '@mui/icons-material/Search';
 import Select from '../ui/select';
 import Button from '../ui/button';
 import Alert from '../ui/alert';
+import Tooltip from '../ui/tooltip';
 
 let savedBaseParams: BaseParams | null = null
 
@@ -58,7 +59,13 @@ export default function SearchBar() {
 
         savedBaseParams = baseParams
 
-        router.push(`/pages/search-results?${params.toString()}`)
+        const pathname = window.location.pathname
+        if (pathname.startsWith('/pages/property/')) {
+            const propertyId = pathname.split('/').pop()
+            router.push(`/pages/property/${propertyId}?${params.toString()}`)
+        } else {
+            router.push(`/pages/search-results?${params.toString()}`)
+        }
     }
 
     return (
@@ -130,7 +137,7 @@ function Location({ baseParams }: { baseParams: Variable<BaseParams> }) {
 }
 
 function StartDatePicker({ baseParams }: { baseParams: Variable<BaseParams> }) {
-    const [showTooltip, setShowTooltip] = useState(false);
+    const [showTooltip, setShowTooltip] = React.useState<boolean>(false)
     return (
         <div className='relative'
             onMouseEnter={() => setShowTooltip(true)}
@@ -142,24 +149,16 @@ function StartDatePicker({ baseParams }: { baseParams: Variable<BaseParams> }) {
                 label='Najraniji datum'
                 ariaLabel='Izaberite najraniji datum putovanja'
             />
-            {showTooltip && (
-                <aside className='absolute w-full mt-2 left-1/2 -translate-x-1/2 border bg-white px-3 py-2 rounded-lg shadow z-50 text-sm text-center'
-                    role='tooltip'
-                    aria-label='Informacije o datumu putovanja'>
-                    Prikazujemo putovanja 2 meseca unapred
-                </aside>
-            )}
+            {showTooltip && <Tooltip ariaLabel='Informacije o datumu putovanja' className='w-full'> Prikazujemo putovanja 2 meseca unapred </Tooltip>}
         </div>
     )
 }
 
 function People({ baseParams }: { baseParams: Variable<BaseParams> }) {
     const ages: SelectOption<number>[] = Array.from({ length: 15 }, (_, index) => new SelectOption(index, index.toString()))
-    const [numChildren, setNumChildren] = useState<number>(baseParams.get.children.length)
-    const [isOpen, setIsOpen] = useState<boolean>(false)
-    const dropdownRef = useRef<HTMLDivElement>(null)
-    console.log(baseParams.get.children)
-    console.log(numChildren)
+    const [numChildren, setNumChildren] = React.useState<number>(baseParams.get.children.length)
+    const [isOpen, setIsOpen] = React.useState<boolean>(false)
+    const dropdownRef = React.useRef<HTMLDivElement>(null)
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -265,7 +264,7 @@ function People({ baseParams }: { baseParams: Variable<BaseParams> }) {
 function IconButton({ children, onClick, ariaLabel }: { children: React.ReactNode, onClick: () => void, ariaLabel: string }) {
     return (
         <button
-            className='text-primary rounded-full hover:bg-gray-100 p-1'
+            className='text-primary rounded-full hover:bg-secondary p-1'
             type='button'
             onClick={onClick}
             aria-label={ariaLabel}
