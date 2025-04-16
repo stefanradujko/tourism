@@ -2,15 +2,15 @@
 
 import React from 'react'
 import NextImage from 'next/image'
-import { Image } from '@/app/lib/utils'
 import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft'
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight'
+import { ImageBasics } from '@/app/lib/utils'
 
 export default function ImageSlider({
     images,
     maxThumbnails = 5,
 }: {
-    images: Image[],
+    images: ImageBasics[],
     maxThumbnails?: number,
 }) {
     const [currentIndex, setCurrentIndex] = React.useState<number>(0)
@@ -67,7 +67,7 @@ export default function ImageSlider({
     )
 }
 
-function CurrentImage({ currentIndex, images, slideDirection }: { currentIndex: number, images: Image[], slideDirection: 'left' | 'right' | undefined }) {
+function CurrentImage({ currentIndex, images, slideDirection }: { currentIndex: number, images: ImageBasics[], slideDirection: 'left' | 'right' | undefined }) {
     return (
         <div className='relative w-full h-64 md:h-80'>
             <NextImage
@@ -90,7 +90,7 @@ function ArrowButton({ direction, onClick }: { direction: 'left' | 'right', onCl
     )
 }
 
-function Thumbnail({ image, onClick }: { image: Image, onClick: () => void }) {
+function Thumbnail({ image, onClick }: { image: ImageBasics, onClick: () => void }) {
     return (
         <button
             onClick={onClick}

@@ -2,7 +2,7 @@
 
 import Button from "@/app/components/ui/button";
 import Select from "@/app/components/ui/select";
-import { Property, Room, Tour, Image, SelectOption, Variable } from "@/app/lib/utils";
+import { PropertyAggregate, RoomAggregate, Tour, Image, SelectOption, Variable } from "@/app/lib/utils";
 import { createTheme, GlobalStyles, Rating, ThemeProvider } from "@mui/material";
 import { pink } from "@mui/material/colors";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -69,11 +69,11 @@ function InputField({ value, type = 'text', onChange }: { value: string | number
     )
 }
 
-export default function Style({ paramProperty, paramImages, paramTours, paramRooms }: { paramProperty: Property, paramImages: Image[], paramTours: Tour[], paramRooms: Room[] }) {
-    const [property, setProperty] = useState<Property>(paramProperty);
+export default function Style({ paramProperty, paramImages, paramTours, paramRooms }: { paramProperty: PropertyAggregate, paramImages: Image[], paramTours: Tour[], paramRooms: RoomAggregate[] }) {
+    const [property, setProperty] = useState<PropertyAggregate>(paramProperty);
     const [images, setImages] = useState<Image[]>(paramImages);
     const [tours, setTours] = useState<Tour[]>(paramTours);
-    const [rooms, setRooms] = useState<Room[]>(paramRooms);
+    const [rooms, setRooms] = useState<RoomAggregate[]>(paramRooms);
     const [isPending, startTransition] = useTransition();
     const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
@@ -166,7 +166,7 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
     }
 
     const handleAddRoom = () => {
-        const newRoom: Room = {
+        const newRoom: RoomAggregate = {
             id: Date.now().toString(),
             tourId: '',
             name: '',
@@ -214,7 +214,7 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
         })
     }
 
-    const handlePropertyChange = (field: keyof Property, value: any) => {
+    const handlePropertyChange = (field: keyof PropertyAggregate, value: any) => {
         setProperty(prev => ({
             ...prev,
             [field]: value
@@ -225,7 +225,7 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
         setRooms(prev => prev.filter(room => room.id !== roomId));
     };
 
-    const handleRoomChange = (roomId: string, field: keyof Room, value: any) => {
+    const handleRoomChange = (roomId: string, field: keyof RoomAggregate, value: any) => {
         setRooms(prev => prev.map(room => room.id === roomId ? { ...room, [field]: value } : room));
     };
 
@@ -373,8 +373,8 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
                                 <button
                                     key={key}
                                     type="button"
-                                    onClick={() => handlePropertyChange(key as keyof Property, !property[key as keyof Property])}
-                                    className={`px-4 py-2.5 rounded-full font-medium border border-gray-300 ${property[key as keyof Property]
+                                    onClick={() => handlePropertyChange(key as keyof PropertyAggregate, !property[key as keyof PropertyAggregate])}
+                                    className={`px-4 py-2.5 rounded-full font-medium border border-gray-300 ${property[key as keyof PropertyAggregate]
                                         ? 'bg-primary text-white border-primary'
                                         : 'bg-white text-gray-700 hover:text-primary hover:border-primary'
                                         }`}
@@ -447,8 +447,8 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
                                         <button
                                             key={key}
                                             type="button"
-                                            onClick={() => handleRoomChange(room.id, key as keyof Room, !room[key as keyof Room])}
-                                            className={`px-4 py-2.5 rounded-full font-medium border border-gray-300 ${room[key as keyof Room]
+                                            onClick={() => handleRoomChange(room.id, key as keyof RoomAggregate, !room[key as keyof RoomAggregate])}
+                                            className={`px-4 py-2.5 rounded-full font-medium border border-gray-300 ${room[key as keyof RoomAggregate]
                                                 ? 'bg-primary text-white border-primary'
                                                 : 'bg-white text-gray-700 hover:text-primary hover:border-primary'
                                                 }`}
@@ -485,7 +485,7 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
                                     <div>
                                         <Label label="Početni datum" />
                                         <div className="rounded border shadow">
-                                            <DatePicker date={new Variable(dayjs(tour.startDate), (value) => handleTourChange(index, 'startDate', value))} />
+                                            {/* <DatePicker date={new Variable(dayjs(tour.startDate), (value) => handleTourChange(index, 'startDate', value))} /> */}
                                         </div>
                                     </div>
 

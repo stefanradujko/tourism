@@ -1,8 +1,8 @@
-import Link from 'next/link';
-import SearchBar from '../search-bar/search-bar';
-import { Suspense } from 'react';
-import NextImage from 'next/image';
-import Profile from '../profile/profile';
+import Link from 'next/link'
+import SearchBar from '@/app/components/search-bar/search-bar'
+import { Suspense } from 'react'
+import NextImage from 'next/image'
+import Profile from '@/app/components/profile/profile'
 
 export default function TopBar() {
     return (

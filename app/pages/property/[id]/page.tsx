@@ -1,7 +1,8 @@
 import prisma from '@/app/lib/db'
-import { Property, Room, Tour, Image, PropertyParams } from '@/app/lib/utils'
+import { PropertyAggregate, RoomAggregate, PropertyParams, ImageBasics } from '@/app/lib/utils'
 import Style from './style'
 import { notFound } from 'next/navigation'
+import { Tour } from '@prisma/client'
 
 export default async function PropertyDetails({ params, searchParams }: { params: Promise<{ id: string }>, searchParams: Promise<PropertyParams> | undefined }) {
     const id: string = (await params).id
@@ -24,7 +25,7 @@ export default async function PropertyDetails({ params, searchParams }: { params
 
     try {
         const [property, images, tours, rooms] = await Promise.all([
-            prisma.$queryRaw<Property[]>`
+            prisma.$queryRaw<PropertyAggregate[]>`
                 SELECT Property.id, Property.name, Property.country, Property.location, 
                        Property.description, Property."additionalInfo", Property.type, Property.stars, Property.restaurant, Property.bar, Property.gym, Property.parking, Property.spa, Property.pool, Property.wifi, Property.beach, Property."skiTrack",
                        Agency.phone as "agencyPhone", Agency."logoUrl" as "agencyLogoUrl"
@@ -32,7 +33,7 @@ export default async function PropertyDetails({ params, searchParams }: { params
                 INNER JOIN Agency on Agency.id=Property."agencyId"
                 WHERE Property.id=${id}::uuid
             `,
-            prisma.$queryRaw<Image[]>`
+            prisma.$queryRaw<ImageBasics[]>`
                 SELECT Image.id,Image."imageUrl"
                 FROM Image
                 WHERE Image."propertyId"=${id}::uuid
@@ -46,7 +47,7 @@ export default async function PropertyDetails({ params, searchParams }: { params
                 AND Tour."startDate"<${endDate}
                 AND Tour.offer=${offer}::"Offer"
             `,
-            prisma.$queryRaw<Room[]>`
+            prisma.$queryRaw<RoomAggregate[]>`
                 SELECT Room.id, Tour.id as "tourId", Room.name, Room."numSingleBeds", Room."numDoubleBeds", 
                        Room."numSofaBeds", Room.size, Room.balcony, Room."airCondition", 
                        Room.fridge, Room.kitchen, Room."privateBathroom", Room.tv,

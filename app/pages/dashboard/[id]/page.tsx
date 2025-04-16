@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Property, Room, Image, SelectOption, Tour, Variable } from '@/app/lib/utils';
+import { PropertyAggregate, RoomAggregate, Image, SelectOption, Tour, Variable } from '@/app/lib/utils';
 import dayjs from 'dayjs';
 import { createTheme, GlobalStyles, Rating, ThemeProvider } from '@mui/material';
 import Select from '@/app/components/ui/select';
@@ -15,7 +15,7 @@ export default async function EditPost({ params }: { params: Promise<{ id: strin
     //guard for not logged in
     const id = (await params).id
 
-    const emptyProperty: Property = {
+    const emptyProperty: PropertyAggregate = {
         id: "",
         name: "",
         country: "",
@@ -40,7 +40,7 @@ export default async function EditPost({ params }: { params: Promise<{ id: strin
         return <Style paramProperty={emptyProperty} paramImages={[]} paramTours={[]} paramRooms={[]} />
     }
     const [property, images, tours, rooms] = await Promise.all([
-        prisma.$queryRaw<Property[]>`
+        prisma.$queryRaw<PropertyAggregate[]>`
                 SELECT id, name, country, location, description, "additionalInfo", type, stars, restaurant, bar, gym, parking, spa, pool, wifi, beach, "skiTrack"
                 FROM Property
                 WHERE id=${id}::uuid
@@ -56,7 +56,7 @@ export default async function EditPost({ params }: { params: Promise<{ id: strin
                 WHERE "propertyId"=${id}::uuid
             `,
         //remove tourid from room
-        prisma.$queryRaw<Room[]>`
+        prisma.$queryRaw<RoomAggregate[]>`
                 SELECT id, name, "numSingleBeds", "numDoubleBeds", "numSofaBeds", size, balcony, "airCondition", 
                        fridge, kitchen, "privateBathroom", tv, "numRequiredAdults", "numOptionalPeople", "onlyOptionalChildren"
                 FROM Room

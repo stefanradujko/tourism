@@ -5,9 +5,10 @@ import { Alert } from "@mui/material";
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import LoginIcon from '@mui/icons-material/Login';
-import { isVendor, login } from "@/app/api/actions/auth";
+import { validateUser, login } from "@/app/api/actions/auth";
 import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
+import { Role } from "@prisma/client";
 
 export default function Login() {
     const [showPassword, setShowPassword] = useState(false);
@@ -17,9 +18,9 @@ export default function Login() {
 
     useEffect(() => {
         const checkVendorStatus = async () => {
-            const vendor = await isVendor();
-            if (vendor) {
-                router.push('/pages/logout');
+            const userRole = await validateUser();
+            if (userRole != null) {
+                router.push('/')
             }
             else {
                 setIsValidating(false)

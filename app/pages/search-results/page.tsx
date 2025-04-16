@@ -2,11 +2,11 @@ import 'server-only'
 
 import prisma from '../../lib/db'
 import { Prisma, PropertyType, Transport } from '@prisma/client'
-import { PropertyPost, SearchParams } from '../../lib/utils'
+import { SearchResultsPost, SearchResultsParams } from '../../lib/utils'
 import Style from './style'
 
-export default async function SearchResults(props: { searchParams: Promise<SearchParams> | undefined }) {
-    const params: SearchParams | undefined = await props.searchParams;
+export default async function SearchResults(props: { searchParams: Promise<SearchResultsParams> | undefined }) {
+    const params: SearchResultsParams | undefined = await props.searchParams;
     if (!params?.offer || !params?.location || !params?.startDate || !params?.numAdults) {
         return <></>;
     }
@@ -116,7 +116,7 @@ export default async function SearchResults(props: { searchParams: Promise<Searc
                     GROUP BY rpc."propertyId"
                 ) AS filteredProperties 
             `,
-            prisma.$queryRaw<PropertyPost[]>`
+            prisma.$queryRaw<SearchResultsPost[]>`
                 WITH RoomPriceCalculation AS (
                     SELECT 
                         Property.id as "propertyId",

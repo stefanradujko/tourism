@@ -1,25 +1,25 @@
 'use client'
 
-import React, { useEffect } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import NextImage from 'next/image';
-import { AgencyBasics, CheckboxOption, Filters as SearchFilters, SelectOption, Variable } from '../../lib/utils';
-import ApartmentIcon from '@mui/icons-material/Apartment';
-import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
-import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
-import HolidayVillageIcon from '@mui/icons-material/HolidayVillage';
-import FilterListIcon from '@mui/icons-material/FilterList';
-import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
-import EventAvailableIcon from '@mui/icons-material/EventAvailable';
-import PaymentIcon from '@mui/icons-material/Payment';
-import StarHalfIcon from '@mui/icons-material/StarHalf';
-import TuneIcon from '@mui/icons-material/Tune';
-import Select from '../ui/select';
-import TextField from '../ui/text-field';
-import Slider from '../ui/slider';
-import Rating from '../ui/rating';
-import Button from '../ui/button';
-import Checkbox from '../ui/checkbox';
+import React, { useEffect } from 'react'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import NextImage from 'next/image'
+import { AgencyBasics, CheckboxOption, Filters as SearchFilters, SelectOption, Variable } from '@/app/lib/utils'
+import ApartmentIcon from '@mui/icons-material/Apartment'
+import DirectionsBusIcon from '@mui/icons-material/DirectionsBus'
+import DirectionsCarIcon from '@mui/icons-material/DirectionsCar'
+import HolidayVillageIcon from '@mui/icons-material/HolidayVillage'
+import FilterListIcon from '@mui/icons-material/FilterList'
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'
+import EventAvailableIcon from '@mui/icons-material/EventAvailable'
+import PaymentIcon from '@mui/icons-material/Payment'
+import StarHalfIcon from '@mui/icons-material/StarHalf'
+import TuneIcon from '@mui/icons-material/Tune'
+import Select from '@/app/components/ui/select'
+import TextField from '@/app/components/ui/text-field'
+import Slider from '@/app/components/ui/slider'
+import Rating from '@/app/components/ui/rating'
+import Button from '@/app/components/ui/button'
+import Checkbox from '@/app/components/ui/checkbox'
 
 export default function Filters() {
     const params = new URLSearchParams(useSearchParams());

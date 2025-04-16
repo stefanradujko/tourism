@@ -1,6 +1,6 @@
 'use client'
 
-import { Property, Room, Tour, Variable, Image, SelectOption } from '@/app/lib/utils'
+import { PropertyAggregate, RoomAggregate, Variable, SelectOption } from '@/app/lib/utils'
 import { mealOptions, propertyAmenities, roomAmenities, transportOptions } from '@/app/lib/options'
 import React, { useState } from 'react'
 import LocationOnIcon from '@mui/icons-material/LocationOn'
@@ -17,8 +17,10 @@ import SingleBedOutlinedIcon from '@mui/icons-material/SingleBedOutlined'
 import ChairOutlinedIcon from '@mui/icons-material/ChairOutlined'
 import EuroIcon from '@mui/icons-material/Euro'
 import ZoomOutMapIcon from '@mui/icons-material/ZoomOutMap'
+import { Tour } from '@prisma/client'
+import { ImageBasics } from '@/app/lib/utils'
 
-export default function Style({ property, images, tours, rooms }: { property: Property, images: Image[], tours: Tour[], rooms: Room[] }) {
+export default function Style({ property, images, tours, rooms }: { property: PropertyAggregate, images: ImageBasics[], tours: Tour[], rooms: RoomAggregate[] }) {
     const [currentTour, setCurrentTour] = React.useState<number>(0)
 
     return (
@@ -26,11 +28,11 @@ export default function Style({ property, images, tours, rooms }: { property: Pr
             <PropertyHeader property={property} />
             <PropertyInfo property={property} images={images} />
             <Divider />
-            <Description property={property} title='Opis objekta' className='md:px-20 xl:px-24' />
+            <Description property={property} title='Opis objekta' className='md:px-20 xl:px-28' />
             <PropertyAmenities property={property} />
             <Divider />
             <TourTable tours={tours} rooms={rooms} currentTour={new Variable<number>(currentTour, setCurrentTour)} />
-            <div className='flex flex-col sm:flex-row md:px-20 xl:px-24 gap-10 md:gap-20 xl:gap-24'>
+            <div className='flex flex-col sm:flex-row md:px-20 xl:px-28 gap-10 md:gap-20 xl:gap-28'>
                 <TourAmenities tour={tours[currentTour]} />
                 <Description property={property} title='Dodatne informacije' />
             </div>
@@ -38,7 +40,7 @@ export default function Style({ property, images, tours, rooms }: { property: Pr
     );
 }
 
-function PropertyHeader({ property }: { property: Property }) {
+function PropertyHeader({ property }: { property: PropertyAggregate }) {
     return (
         <div className='text-3xl font-bold flex flex-wrap items-center justify-center gap-3 leading-none'>
             <h1>{property.name}</h1>
@@ -47,7 +49,7 @@ function PropertyHeader({ property }: { property: Property }) {
     )
 }
 
-function Description({ property, title, className }: { property: Property, title: string, className?: string }) {
+function Description({ property, title, className }: { property: PropertyAggregate, title: string, className?: string }) {
     return (
         <section className={className}>
             <h2 className='sr-only'>{title}</h2>
@@ -56,7 +58,7 @@ function Description({ property, title, className }: { property: Property, title
     )
 }
 
-function PropertyInfo({ property, images }: { property: Property, images: Image[] }) {
+function PropertyInfo({ property, images }: { property: PropertyAggregate, images: ImageBasics[] }) {
     return (
         <div className='grid md:grid-cols-3 gap-10'>
             <div className='space-y-4'>
@@ -95,15 +97,15 @@ function Map() {
     )
 }
 
-function PropertyAmenities({ property }: { property: Property }) {
+function PropertyAmenities({ property }: { property: PropertyAggregate }) {
     const availableAmenities = propertyAmenities.filter(amenity =>
-        property[amenity.key as keyof Property] == true
+        property[amenity.key as keyof PropertyAggregate] == true
     )
     return (
         <div className='flex flex-wrap gap-3 justify-center'>
             <h2 className='sr-only'>Pogodnosti objekta</h2>
             {availableAmenities.map(({ key, label, icon: Icon }) =>
-                property[key as keyof Property] && (
+                property[key as keyof PropertyAggregate] && (
                     <div key={key} className='border flex items-center gap-2 p-3 rounded shadow'>
                         <Icon fontSize='small' className='text-primary' />
                         <span>{label}</span>
@@ -114,7 +116,7 @@ function PropertyAmenities({ property }: { property: Property }) {
     )
 }
 
-function TourTable({ tours, rooms, currentTour }: { tours: Tour[], rooms: Room[], currentTour: Variable<number> }) {
+function TourTable({ tours, rooms, currentTour }: { tours: Tour[], rooms: RoomAggregate[], currentTour: Variable<number> }) {
     const tourDates = (tour: Tour): string => {
         return (
             dayjs(tour.startDate.getTime()).format('DD.MM.YY') + ' - ' +
@@ -174,7 +176,7 @@ function TourTable({ tours, rooms, currentTour }: { tours: Tour[], rooms: Room[]
                                                 </div>
                                             </div>}
                                             {roomAmenities.map(({ key, label, icon: Icon }) =>
-                                                room[key as keyof Room] && (
+                                                room[key as keyof RoomAggregate] && (
                                                     <div key={key} className='flex items-center gap-1'><Icon fontSize='small' />{label}</div>
                                                 )
                                             )}

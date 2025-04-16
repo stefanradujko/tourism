@@ -1,21 +1,21 @@
 'use client'
 
-import { BaseParams, SelectOption, Variable } from '../../lib/utils';
-import { useRouter, useSearchParams } from 'next/navigation';
-import dayjs, { Dayjs } from 'dayjs';
-import React, { useEffect } from 'react';
-import Autocomplete from '../ui/autocomplete';
-import DatePicker from '../ui/date-picker';
-import HailIcon from '@mui/icons-material/Hail';
-import AddIcon from '@mui/icons-material/Add';
-import RemoveIcon from '@mui/icons-material/Remove';
-import SearchIcon from '@mui/icons-material/Search';
-import Select from '../ui/select';
-import Button from '../ui/button';
-import Alert from '../ui/alert';
-import Tooltip from '../ui/tooltip';
+import { SearchBarParams, SelectOption, Variable } from '@/app/lib/utils'
+import { useRouter, useSearchParams } from 'next/navigation'
+import dayjs, { Dayjs } from 'dayjs'
+import React, { useEffect } from 'react'
+import Autocomplete from '@/app/components/ui/autocomplete'
+import DatePicker from '@/app/components/ui/date-picker'
+import HailIcon from '@mui/icons-material/Hail'
+import AddIcon from '@mui/icons-material/Add'
+import RemoveIcon from '@mui/icons-material/Remove'
+import SearchIcon from '@mui/icons-material/Search'
+import Select from '@/app/components/ui/select'
+import Button from '@/app/components/ui/button'
+import Alert from '@/app/components/ui/alert'
+import Tooltip from '@/app/components/ui/tooltip'
 
-let savedBaseParams: BaseParams | null = null
+let savedBaseParams: SearchBarParams | null = null
 
 export default function SearchBar() {
     const [alert, setAlert] = React.useState<boolean>(false)
@@ -23,7 +23,7 @@ export default function SearchBar() {
     const router = useRouter()
     const params = new URLSearchParams(useSearchParams());
 
-    const [baseParams, setBaseParams] = React.useState<BaseParams>({ location: null, startDate: null, numAdults: 2, children: [] })
+    const [baseParams, setBaseParams] = React.useState<SearchBarParams>({ location: null, startDate: null, numAdults: 2, children: [] })
     const baseParamsVariable = new Variable(baseParams, setBaseParams)
 
     useEffect(() => {
@@ -34,7 +34,7 @@ export default function SearchBar() {
             const paramStartDate: Dayjs | null = dayjs(params.get('startDate') || new Date())
             const paramNumAdults: number = parseInt(params.get('numAdults') || '2')
             const paramChildren: number[] = params.get('children')?.split(',').map(Number) || []
-            const newBaseParams: BaseParams = { location: paramLocation, startDate: paramStartDate, numAdults: paramNumAdults, children: paramChildren }
+            const newBaseParams: SearchBarParams = { location: paramLocation, startDate: paramStartDate, numAdults: paramNumAdults, children: paramChildren }
 
             setBaseParams(newBaseParams)
             savedBaseParams = newBaseParams
@@ -111,7 +111,7 @@ export default function SearchBar() {
     )
 }
 
-function Location({ baseParams }: { baseParams: Variable<BaseParams> }) {
+function Location({ baseParams }: { baseParams: Variable<SearchBarParams> }) {
     const [locations, setLocations] = React.useState<string[]>([])
 
     useEffect(() => {
@@ -135,7 +135,7 @@ function Location({ baseParams }: { baseParams: Variable<BaseParams> }) {
     )
 }
 
-function StartDatePicker({ baseParams }: { baseParams: Variable<BaseParams> }) {
+function StartDatePicker({ baseParams }: { baseParams: Variable<SearchBarParams> }) {
     const [showTooltip, setShowTooltip] = React.useState<boolean>(false)
     return (
         <div className='relative'
@@ -153,7 +153,7 @@ function StartDatePicker({ baseParams }: { baseParams: Variable<BaseParams> }) {
     )
 }
 
-function People({ baseParams }: { baseParams: Variable<BaseParams> }) {
+function People({ baseParams }: { baseParams: Variable<SearchBarParams> }) {
     const ages: SelectOption<number>[] = Array.from({ length: 15 }, (_, index) => new SelectOption(index, index.toString()))
     const [numChildren, setNumChildren] = React.useState<number>(baseParams.get.children.length)
     const [isOpen, setIsOpen] = React.useState<boolean>(false)

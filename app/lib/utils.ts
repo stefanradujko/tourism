@@ -1,6 +1,4 @@
 import { ReactElement } from 'react'
-import { ClassValue, clsx } from 'clsx'
-import { twMerge } from 'tailwind-merge'
 import { Dayjs } from 'dayjs'
 import { JSONContent } from '@tiptap/react'
 
@@ -35,19 +33,11 @@ export class Variable<T> {
     }
 }
 
-export function sleep(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-export function handleClickAway(setOpen: React.Dispatch<React.SetStateAction<boolean>>): void {
-    setOpen(false)
-}
-export function openPopover(setOpen: React.Dispatch<React.SetStateAction<boolean>>): void {
-    setOpen((prev) => !prev)
-}
-
-export function cn(...inputs: ClassValue[]) {
-    return twMerge(clsx(inputs));
+export type SearchBarParams = {
+    location: string | null
+    startDate: Dayjs | null
+    numAdults: number
+    children: number[]
 }
 
 export type PropertyParams = {
@@ -58,19 +48,7 @@ export type PropertyParams = {
     children: string | undefined
 }
 
-export type BaseParams = {
-    location: string | null
-    startDate: Dayjs | null
-    numAdults: number
-    children: number[]
-}
-
-export type SearchParams = {
-    offer: string | undefined
-    location: string | undefined
-    startDate: string | undefined
-    numAdults: string | undefined
-    children: string | undefined
+export type SearchResultsParams = PropertyParams & {
     agency: string | undefined
     priceFrom: string | undefined
     priceTo: string | undefined
@@ -87,7 +65,7 @@ export type SearchParams = {
     page: string | undefined
 }
 
-export type PropertyPost = {
+export type SearchResultsPost = {
     id: string
     name: string
     type: string
@@ -112,19 +90,6 @@ export type PropertyPost = {
     agencyName: string
 }
 
-export type Filters = {
-    numStars: string
-    priceFrom: string
-    priceTo: string
-    numDays: string
-    agency: string
-    organizedTransport: string
-    ownTransport: string
-    appartment: string
-    hotel: string
-    sortBy: string
-}
-
 export type DashboardPost = {
     id: string
     name: string
@@ -144,7 +109,30 @@ export type DashboardPost = {
     imageUrl: string
 }
 
-export type Property = {
+export type Filters = {
+    numStars: string
+    priceFrom: string
+    priceTo: string
+    numDays: string
+    agency: string
+    organizedTransport: string
+    ownTransport: string
+    appartment: string
+    hotel: string
+    sortBy: string
+}
+
+export type AgencyBasics = {
+    name: string
+    logoUrl: string
+}
+
+export type ImageBasics = {
+    id: string
+    imageUrl: string
+}
+
+export type PropertyAggregate = {
     id: string
     name: string
     country: string
@@ -167,17 +155,7 @@ export type Property = {
     agencyName: string
 }
 
-export type Tour = {
-    id: string
-    startDate: Date
-    numDays: number
-    transport: string
-    mealPlan: string
-    discount: number | undefined
-    offer: string
-}
-
-export type Room = {
+export type RoomAggregate = {
     id: string
     tourId: string
     name: string
@@ -194,28 +172,7 @@ export type Room = {
     totalPrice: number
 }
 
-export type Agency = {
-    id: string
-    name: string
-    description: string
-    phone: string
-    email: string
-    website: string
-    logoUrl: string
-}
-
-export type AgencyBasics = {
-    name: string
-    logoUrl?: string
-}
-
-export type Image = {
-    id: string
-    imageUrl: string
-    propertyId: string
-}
-
-export type User = {
+export type UserRole = {
     id: string
     role: string
 }

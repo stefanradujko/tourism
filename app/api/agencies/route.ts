@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
-import prisma from "../../lib/db";
-import { AgencyBasics } from "../../lib/utils";
+import { NextResponse } from 'next/server'
+import prisma from '@/app/lib/db'
+import { AgencyBasics } from '@/app/lib/utils'
 
 export async function GET() {
     try {

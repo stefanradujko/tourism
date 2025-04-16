@@ -1,18 +1,18 @@
 import prisma from '@/app/lib/db'
-import { getVendorId, isVendor } from '@/app/api/actions/auth'
-import { redirect } from 'next/navigation'
+import { getUserId, validateUser } from '@/app/api/actions/auth'
+import { notFound, redirect } from 'next/navigation'
 import { DashboardPost } from '@/app/lib/utils'
 import Style from './style'
+import { Role } from '@prisma/client'
 
 export default async function VendorDashboard(props: { searchParams: Promise<{ page: number }> | undefined }) {
     const page = (await props.searchParams)?.page || 1
 
-    const vendor = await isVendor()
-    if (!vendor) {
-        redirect('/pages/login')
+    const userRole = await validateUser()
+    if (userRole != Role.VENDOR) {
+        notFound()
     }
-
-    const userId = await getVendorId()
+    const userId = await getUserId()
 
     const [numPosts, posts] = await Promise.all([
         prisma.$queryRaw<{ count: bigint }[]>`

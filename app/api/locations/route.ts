@@ -1,9 +1,8 @@
-import prisma from "../../lib/db";
-import { NextResponse } from "next/server";
+import prisma from '@/app/lib/db'
+import { NextResponse } from 'next/server'
 
 export async function GET() {
     try {
-        // Execute both queries in parallel
         const [dbLocations, dbCountries] = await Promise.all([
             prisma.$queryRaw<{ location: string }[]>`
                 SELECT DISTINCT location
