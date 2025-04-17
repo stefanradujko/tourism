@@ -4,6 +4,7 @@ import { SearchBarParams, SelectOption, Variable } from '@/app/lib/utils'
 import { useRouter, useSearchParams } from 'next/navigation'
 import dayjs, { Dayjs } from 'dayjs'
 import React, { useEffect } from 'react'
+import { handleClickOutside } from '@/app/lib/utils'
 import Autocomplete from '@/app/components/ui/autocomplete'
 import DatePicker from '@/app/components/ui/date-picker'
 import HailIcon from '@mui/icons-material/Hail'
@@ -15,7 +16,7 @@ import Button from '@/app/components/ui/button'
 import Alert from '@/app/components/ui/alert'
 import Tooltip from '@/app/components/ui/tooltip'
 
-let savedBaseParams: SearchBarParams | null = null
+let savedBaseParams: SearchBarParams | undefined = undefined
 
 export default function SearchBar() {
     const [alert, setAlert] = React.useState<boolean>(false)
@@ -160,14 +161,7 @@ function People({ baseParams }: { baseParams: Variable<SearchBarParams> }) {
     const dropdownRef = React.useRef<HTMLDivElement>(null)
 
     useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-                setIsOpen(false);
-            }
-        }
-
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
+        return handleClickOutside(dropdownRef, () => setIsOpen(false))
     }, [])
 
     useEffect(() => {

@@ -25,14 +25,14 @@ export async function createSession(userId: string): Promise<void> {
     })
 }
 
-export async function validateSession(): Promise<string | null> {
+export async function validateSession(): Promise<string | undefined> {
     const sessionCookie = (await cookies()).get('session')
     if (!sessionCookie) {
-        return null
+        return
     }
     const session = await decrypt(sessionCookie.value) as SessionPayload
     if (!session || session.expiresAt < new Date()) {
-        return null
+        return
     }
     return session.userId
 }

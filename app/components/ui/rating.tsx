@@ -38,5 +38,5 @@ export default function Rating({
             />
             {!readOnly && <span className='pt-1'>{starLabels[value]}</span>}
         </div>
-    );
+    )
 }

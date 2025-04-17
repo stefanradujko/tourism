@@ -24,5 +24,5 @@ export default function Checkbox({
             {option.label}
             <span aria-hidden='true'>{option.icon}</span>
         </label>
-    );
+    )
 }

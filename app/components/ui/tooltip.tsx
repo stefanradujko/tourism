@@ -13,5 +13,5 @@ export default function Tooltip({
             aria-label={ariaLabel}>
             {children}
         </aside>
-    );
+    )
 }

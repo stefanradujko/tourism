@@ -2,6 +2,17 @@ import { ReactElement } from 'react'
 import { Dayjs } from 'dayjs'
 import { JSONContent } from '@tiptap/react'
 
+export function handleClickOutside(dropdownRef: React.RefObject<HTMLElement>, callback: () => void): () => void {
+    const handleClick = (event: MouseEvent) => {
+        if (dropdownRef.current != null && !dropdownRef.current.contains(event.target as Node)) {
+            callback()
+        }
+    }
+
+    document.addEventListener('mousedown', handleClick)
+    return () => document.removeEventListener('mousedown', handleClick)
+}
+
 export class CheckboxOption {
     value: Variable<boolean>
     label: string
@@ -170,6 +181,16 @@ export type RoomAggregate = {
     privateBathroom: boolean
     tv: boolean
     totalPrice: number
+}
+
+export type Agency = {
+    id: string
+    name: string
+    description: JSONContent
+    phone: string
+    email: string
+    website: string
+    logoUrl: string
 }
 
 export type UserRole = {

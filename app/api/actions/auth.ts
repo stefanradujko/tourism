@@ -46,10 +46,10 @@ export async function logout() {
     redirect('/pages/login')
 }
 
-export async function validateUser(): Promise<Role | null> {
+export async function validateUser(): Promise<Role | undefined> {
     const userId = await validateSession()
     if (!userId) {
-        return null
+        return
     }
 
     const user: { role: Role }[] = await prisma.$queryRaw`
@@ -59,15 +59,15 @@ export async function validateUser(): Promise<Role | null> {
     `
 
     if (user.length == 0) {
-        return null
+        return
     }
     return user[0].role
 }
 
-export async function getUserId(): Promise<string | null> {
+export async function getUserId(): Promise<string | undefined> {
     const userId = await validateSession()
     if (!userId) {
-        return null
+        return
     }
 
     const user: { id: string }[] = await prisma.$queryRaw`
@@ -77,7 +77,7 @@ export async function getUserId(): Promise<string | null> {
     `
 
     if (user.length == 0) {
-        return null
+        return
     }
     return user[0].id
 }

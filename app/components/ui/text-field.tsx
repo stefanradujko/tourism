@@ -26,5 +26,5 @@ export default function TextField({
                 aria-label={ariaLabel}
             />
         </div>
-    );
+    )
 }

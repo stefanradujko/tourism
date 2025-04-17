@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'
-import { SelectOption, Variable } from '@/app/lib/utils'
+import { handleClickOutside, SelectOption, Variable } from '@/app/lib/utils'
 
 export default function Select<T extends string | number>({
     options,
@@ -24,14 +24,7 @@ export default function Select<T extends string | number>({
     const dropdownRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-                setIsOpen(false);
-            }
-        }
-
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
+        return handleClickOutside(dropdownRef, () => setIsOpen(false))
     }, [])
 
     const handleSelect = (value: SelectOption<T>): void => {
@@ -82,5 +75,5 @@ export default function Select<T extends string | number>({
                 </ul>
             )}
         </div>
-    );
+    )
 }

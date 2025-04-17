@@ -25,5 +25,5 @@ export default function Slider({
             role='slider'
             aria-label={ariaLabel}
         />
-    );
+    )
 }

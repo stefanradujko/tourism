@@ -1,11 +1,11 @@
-import type { Config } from "tailwindcss";
+import type { Config } from 'tailwindcss'
 
 export default {
-	darkMode: ["class"],
+	darkMode: ['class'],
 	content: [
-		"./pages/**/*.{js,ts,jsx,tsx,mdx}",
-		"./components/**/*.{js,ts,jsx,tsx,mdx}",
-		"./app/**/*.{js,ts,jsx,tsx,mdx}",
+		'./pages/**/*.{js,ts,jsx,tsx,mdx}',
+		'./components/**/*.{js,ts,jsx,tsx,mdx}',
+		'./app/**/*.{js,ts,jsx,tsx,mdx}',
 	],
 	theme: {
 		extend: {
@@ -41,8 +41,8 @@ export default {
 					'100%': { opacity: '1' }
 				},
 				fadeInSlideIn: {
-					'0%': { opacity: '0', transform: 'translateY(1rem) translateX(-50%)' },
-					'100%': { opacity: '1', transform: 'translateY(0) translateX(-50%)' },
+					'0%': { opacity: '0', transform: 'translateY(calc(-50% + 1rem)) translateX(-50%)' },
+					'100%': { opacity: '1', transform: 'translateY(-50%) translateX(-50%)' },
 				},
 				'slide-left': {
 					'0%': { transform: 'translateX(100%)' },
@@ -61,5 +61,5 @@ export default {
 			},
 		}
 	},
-	plugins: [require("tailwindcss-animate")],
+	plugins: [require('tailwindcss-animate')],
 } satisfies Config;
