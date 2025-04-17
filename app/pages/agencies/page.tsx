@@ -1,9 +1,14 @@
-import AgenciesServer from "@/app/api/agencies/agencies";
+import prisma from '@/app/lib/db'
+import Style from './style'
+import { Agency } from '@/app/lib/utils'
 
-export default function Agencies() {
+export default async function Agencies() {
+    const agencies: Agency[] = await prisma.$queryRaw`
+    SELECT * 
+    FROM Agency
+    `
+
     return (
-        <div className="sm:pt-10">
-            <AgenciesServer />
-        </div>
-    );
+        <Style agencies={agencies} />
+    )
 }
