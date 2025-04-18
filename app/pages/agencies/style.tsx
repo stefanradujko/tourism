@@ -64,13 +64,13 @@ function Card({ agency, onClick }: { agency: Agency, onClick: () => void }) {
 
 function ExpandedCard({ agency, onClose }: { agency: Agency, onClose: () => void }) {
     return (
-        <article className='z-50 w-full h-fit max-w-[95%] sm:max-w-xl max-h-[95%] fixed inset-3 space-y-5 rounded shadow border bg-white p-6 overflow-auto top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 animate-fadeInSlideIn'>
+        <article className='z-50 w-full h-fit max-w-[95%] sm:max-w-xl max-h-[95%] fixed inset-3 space-y-6 rounded shadow border bg-white p-6 overflow-auto top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 animate-fadeInSlideIn'>
             <CloseButton onClose={onClose} />
             <Logo agency={agency} />
             <h2 className='font-bold text-3xl leading-none'>
                 {agency.name}
             </h2>
-            <div className='flex flex-wrap gap-5'>
+            <div className='flex flex-wrap gap-6'>
                 <Phone agency={agency} />
                 <Email agency={agency} />
                 <Website agency={agency} />

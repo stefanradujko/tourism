@@ -17,11 +17,11 @@ export default function Button({
         <button
             type={type}
             disabled={disabled}
-            className={`w-full px-4 py-3 transition-transform duration-100 ease-linear sm:hover:scale-105 sm:active:scale-100 text-white bg-primary hover:bg-highlight rounded font-semibold tracking-wide ${className}`}
+            className={`w-full px-4 py-3 transition-transform duration-100 ease-linear text-white bg-primary hover:bg-highlight rounded font-semibold tracking-wide ${className} ${disabled ? 'opacity-50 cursor-not-allowed' : 'sm:hover:scale-105 sm:active:scale-100'}`}
             onClick={onClick}
             aria-label={ariaLabel}
         >
             {children}
         </button>
-    );
+    )
 }

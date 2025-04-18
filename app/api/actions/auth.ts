@@ -2,24 +2,15 @@
 
 import { redirect } from 'next/navigation'
 import { createSession, deleteSession, validateSession } from '@/app/lib/sessions'
-import { UserRole } from '@/app/lib/utils'
+import { LoginData, UserRole } from '@/app/lib/utils'
 import prisma from '@/app/lib/db'
 import { Role } from '@prisma/client'
 
-type State = {
-    message: string
-}
-
-export async function login(prevState: State | undefined, formData: FormData): Promise<State> {
-    const email = formData.get('email')
-    const password = formData.get('password')
+export async function login(loginData: LoginData): Promise<boolean> {
+    const email = loginData.email
+    const password = loginData.password
     if (!email || !password) {
-        return { message: 'Email i lozinka su obavezni!' }
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(email.toString())) {
-        return { message: "Unesite ispravnu email adresu!" }
+        return false
     }
 
     const user: UserRole[] = await prisma.$queryRaw`
@@ -29,16 +20,17 @@ export async function login(prevState: State | undefined, formData: FormData): P
     `
 
     if (user.length == 0) {
-        return { message: 'Neispravan email ili lozinka!' }
+        return false
     }
     await createSession(user[0].id)
 
-    if (user[0].role == 'VENDOR') {
-        redirect('/pages/dashboard')
-    }
-    else {
-        redirect('/')
-    }
+    return true
+    // if (user[0].role == 'VENDOR') {
+    //     redirect('/pages/dashboard')
+    // }
+    // else {
+    //     redirect('/')
+    // }
 }
 
 export async function logout() {

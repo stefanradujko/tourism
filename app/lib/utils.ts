@@ -120,6 +120,11 @@ export type DashboardPost = {
     imageUrl: string
 }
 
+export type LoginData = {
+    email: string
+    password: string
+}
+
 export type Filters = {
     numStars: string
     priceFrom: string

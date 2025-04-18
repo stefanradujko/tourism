@@ -107,7 +107,7 @@ export default function SearchBar() {
                     Last Minute
                 </Button>
             </nav>
-            {alert && <Alert message='Unesite lokaciju i datum u budućnosti!' onClose={() => setAlert(false)} />}
+            <Alert enabled={alert} message='Unesite lokaciju i datum u budućnosti!' onClose={() => setAlert(false)} />
         </section >
     )
 }
