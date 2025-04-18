@@ -82,7 +82,7 @@ function CardMidsection({ post }: { post: SearchResultsPost }) {
             </div>
             <NextImage
                 className='h-7 w-auto'
-                src={'/proprietery/' + post.agencyLogoUrl}
+                src={'/' + post.agencyLogoUrl}
                 alt={`Logo agencije - ${post.agencyName}`}
                 width={40}
                 height={25}

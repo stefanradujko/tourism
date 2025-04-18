@@ -1,26 +1,26 @@
-import TopBar from "../components/top-bar/top-bar";
-import BottomBar from "../components/bottom-bar/bottom-bar";
-import { Suspense } from "react";
-import Loading from "../components/ui/loading";
+import TopBar from '@/app/components/top-bar/top-bar'
+import BottomBar from '@/app/components/bottom-bar/bottom-bar'
+import Loading from '@/app/components/ui/loading'
+import { Suspense } from 'react'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid grid-rows-[100px_auto_auto]">
+    <div className='grid grid-rows-[100px_auto_auto]'>
       <TopBar />
-      <div className="grid auto-cols-fr grid-flow-col bg-stone-100 min-h-screen p-3 lg:p-0">
-        <div className="hidden lg:block">
+      <div className='grid grid-flow-col auto-cols-fr bg-secondary min-h-screen p-3 sm:p-0'>
+        <div className='hidden xl:block'>
 
         </div>
-        <div className="col-span-8 2xl:col-span-4">
+        <div className='col-span-8 2xl:col-span-4'>
           <Suspense fallback={<Loading />}>
             {children}
           </Suspense>
         </div>
-        <div className="hidden lg:block">
+        <div className='hidden xl:block'>
 
         </div>
       </div>
       <BottomBar />
     </div>
-  );
+  )
 }

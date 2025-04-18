@@ -74,7 +74,7 @@ function PropertyInfo({ property, images }: { property: PropertyAggregate, image
                 <div className='bg-secondary p-3 rounded'>
                     <NextImage
                         className='h-7 w-auto'
-                        src={'/proprietery/' + property.agencyLogoUrl}
+                        src={'/' + property.agencyLogoUrl}
                         alt={`${property.name} logo`}
                         width={45}
                         height={30}
@@ -139,7 +139,7 @@ function TourTable({ tours, rooms, currentTour }: { tours: Tour[], rooms: RoomAg
                         className={`p-4 rounded shadow 
                             ${currentTour.get == i
                                 ? 'bg-primary text-white transition-colors duration-500 ease-out'
-                                : 'bg-secondary hover:bg-zinc-300'}`}
+                                : 'border bg-secondary hover:bg-zinc-300'}`}
                         aria-label={`Izaberite turu ${tourDates(tour)}`}
                         aria-pressed={currentTour.get == i}
                     >

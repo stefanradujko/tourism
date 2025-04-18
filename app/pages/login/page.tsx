@@ -49,7 +49,7 @@ export default function Login() {
     }
 
     return (
-        <div className='w-full h-full flex justify-center items-center'>
+        <main className='w-full h-full flex justify-center items-center'>
             {isValidating ? <Loading /> : (
                 <section className='relative w-full max-w-md p-7 bg-white rounded shadow' aria-label='Forma za prijavu'>
                     <form onSubmit={(e) => handleSubmit(e)} className='space-y-5'>
@@ -68,7 +68,7 @@ export default function Login() {
                     </form >
                 </section>
             )}
-        </div>
+        </main>
     )
 }
 
