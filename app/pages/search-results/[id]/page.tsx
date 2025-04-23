@@ -4,11 +4,11 @@ import Style from './style'
 import { notFound } from 'next/navigation'
 import { Tour } from '@prisma/client'
 
-export default async function PropertyDetails({ params, searchParams }: { params: Promise<{ id: string }>, searchParams: Promise<PropertyParams> | undefined }) {
+export default async function SearchResult({ params, searchParams }: { params: Promise<{ id: string }>, searchParams: Promise<PropertyParams> | undefined }) {
     const id: string = (await params).id
     const offer: string = (await searchParams)?.offer || 'STANDARD'
     const startDate: Date = new Date((await searchParams)?.startDate || new Date())
-    const numAdults: number = parseInt((await searchParams)?.numAdults || '1')
+    const numAdults: number = parseInt((await searchParams)?.numAdults || '2')
     const children: number[] = (await searchParams)?.children?.split(',').map(Number) || []
 
     // if (isNaN(startDate.getTime()) || isNaN(numAdults) || numAdults < 1) {
@@ -27,8 +27,7 @@ export default async function PropertyDetails({ params, searchParams }: { params
         const [property, images, tours, rooms] = await Promise.all([
             prisma.$queryRaw<PropertyAggregate[]>`
                 SELECT Property.id, Property.name, Property.country, Property.location, 
-                       Property.description, Property."additionalInfo", Property.type, Property.stars, Property.restaurant, Property.bar, Property.gym, Property.parking, Property.spa, Property.pool, Property.wifi, Property.beach, Property."skiTrack",
-                       Agency.phone as "agencyPhone", Agency."logoUrl" as "agencyLogoUrl"
+                       Property.description, Property."additionalInfo", Property.type, Property.stars, Property.restaurant, Property.bar, Property.gym, Property.parking, Property.spa, Property.pool, Property.wifi, Property.beach, Property."skiTrack", Agency."logoUrl" as "agencyLogoUrl", Agency.name as "agencyName"
                 FROM Property
                 INNER JOIN Agency on Agency.id=Property."agencyId"
                 WHERE Property.id=${id}::uuid
@@ -39,8 +38,7 @@ export default async function PropertyDetails({ params, searchParams }: { params
                 WHERE Image."propertyId"=${id}::uuid
             `,
             prisma.$queryRaw<Tour[]>`
-                SELECT Tour.id, Tour."startDate", Tour."numDays", Tour.transport, 
-                       Tour."mealPlan", Tour.discount
+                SELECT *
                 FROM Tour
                 WHERE Tour."propertyId"=${id}::uuid
                 AND Tour."startDate">${startDate} 
@@ -48,10 +46,10 @@ export default async function PropertyDetails({ params, searchParams }: { params
                 AND Tour.offer=${offer}::"Offer"
             `,
             prisma.$queryRaw<RoomAggregate[]>`
-                SELECT Room.id, Tour.id as "tourId", Room.name, Room."numSingleBeds", Room."numDoubleBeds", 
+                SELECT Room.id, Room.name, Room."numSingleBeds", Room."numDoubleBeds", 
                        Room."numSofaBeds", Room.size, Room.balcony, Room."airCondition", 
                        Room.fridge, Room.kitchen, Room."privateBathroom", Room.tv,
-                       Room."numRequiredAdults", Room."numOptionalPeople", Room."onlyOptionalChildren",
+                       Room."numRequiredAdults", Room."numOptionalPeople", Room."onlyOptionalChildren", Tour.id as "tourId",
                        CEIL((
                            -- Base price for required adults (multiply by number of required adults)
                            (SELECT ap."basePrice" FROM Adult_Price ap WHERE ap."roomId" = Room.id AND ap."tourId" = Tour.id) * Room."numRequiredAdults"
@@ -101,7 +99,6 @@ export default async function PropertyDetails({ params, searchParams }: { params
         if (!property.length || !images.length) {
             notFound()
         }
-
         return (
             <Style
                 property={property[0]}

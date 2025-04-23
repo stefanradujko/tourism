@@ -17,8 +17,8 @@ import SingleBedOutlinedIcon from '@mui/icons-material/SingleBedOutlined'
 import ChairOutlinedIcon from '@mui/icons-material/ChairOutlined'
 import EuroIcon from '@mui/icons-material/Euro'
 import ZoomOutMapIcon from '@mui/icons-material/ZoomOutMap'
-import { Tour } from '@prisma/client'
 import { ImageBasics } from '@/app/lib/utils'
+import { Tour } from '@prisma/client'
 
 export default function Style({ property, images, tours, rooms }: { property: PropertyAggregate, images: ImageBasics[], tours: Tour[], rooms: RoomAggregate[] }) {
     const [currentTour, setCurrentTour] = React.useState<number>(0)

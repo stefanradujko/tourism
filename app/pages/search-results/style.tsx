@@ -18,7 +18,7 @@ export default function Style({ posts, offer, location, numAdults, children, sta
                 <h1 className='sr-only'>Rezultati pretrage za {location}</h1>
                 <section className='relative space-y-4' aria-label='Lista smeštaja'>
                     {posts.map((post, i) => (
-                        <Card key={i} post={post} href={`/pages/property/${post.id}?offer=${offer}&startDate=${startDate}&numAdults=${numAdults}&children=${children || ''}&location=${location}`} />
+                        <Card key={i} post={post} href={`/pages/search-results/${post.id}?offer=${offer}&startDate=${startDate}&numAdults=${numAdults}&children=${children || ''}&location=${location}`} />
                     ))}
                 </section>
                 <Paging totalPages={numPages} />
