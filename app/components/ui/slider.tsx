@@ -9,8 +9,8 @@ export default function Slider({
     min: number,
     max: number,
     step: number,
-    value: string,
-    onChange: (value: string) => void,
+    value: number,
+    onChange: (value: number) => void,
     ariaLabel?: string,
 }) {
     return (
@@ -20,7 +20,7 @@ export default function Slider({
             max={max}
             step={step}
             value={value}
-            onChange={(e) => onChange(e.target.value)}
+            onChange={(e) => onChange(parseInt(e.target.value))}
             className='w-full h-2 bg-secondary rounded appearance-none cursor-pointer'
             role='slider'
             aria-label={ariaLabel}

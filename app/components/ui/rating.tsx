@@ -8,6 +8,7 @@ export default function Rating({
     size = 'large',
     className,
     ariaLabel = 'Broj zvezdica',
+    label = false,
     readOnly = false,
     itemProp,
 }: {
@@ -16,6 +17,7 @@ export default function Rating({
     size?: 'small' | 'medium' | 'large',
     className?: string,
     ariaLabel?: string,
+    label?: boolean,
     readOnly?: boolean,
     itemProp?: string,
 }) {
@@ -27,7 +29,7 @@ export default function Rating({
         5: '5',
     }
     return (
-        <div className={`flex justify-center items-center gap-3 font-semibold text-lg ${className}`}>
+        <div className={`flex items-center gap-3 font-semibold text-lg ${className}`}>
             <MuiRating
                 value={value}
                 onChange={onChange ? (_event, value) => onChange(value) : undefined}
@@ -36,7 +38,7 @@ export default function Rating({
                 readOnly={readOnly}
                 itemProp={itemProp}
             />
-            {!readOnly && <span className='pt-1'>{starLabels[value]}</span>}
+            {label && <span className='pt-1'>{starLabels[value]}</span>}
         </div>
     )
 }

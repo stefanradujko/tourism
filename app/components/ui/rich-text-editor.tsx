@@ -17,12 +17,14 @@ export default function RichTextEditor({
     onChange,
     placeholder,
     editable = true,
+    className,
     ariaLabel,
 }: {
     content: JSONContent,
     onChange?: (content: JSONContent) => void,
     placeholder?: string,
     editable?: boolean,
+    className?: string,
     ariaLabel?: string,
 }) {
     const editor = useEditor({
@@ -112,7 +114,7 @@ export default function RichTextEditor({
             >
                 <EditorContent
                     editor={editor}
-                    className="-my-1.5 leading-relaxed prose w-full [&_.ProseMirror]:outline-none [&_ul]:list-disc [&_ul]:ml-4 [&_ol]:list-decimal [&_ol]:ml-4 [&_h3]:text-lg [&_h3]:font-bold"
+                    className={`-my-2 leading-relaxed prose w-full [&_.ProseMirror]:outline-none [&_ul]:list-disc [&_ul]:ml-4 [&_ol]:list-decimal [&_ol]:ml-4 [&_h3]:text-lg [&_h3]:font-bold ${className}`}
                 />
             </div>
         </div>
