@@ -245,10 +245,11 @@ function StarsFilter({ filters }: { filters: Variable<SearchFilters> }) {
     }
 
     return (
-        <div aria-label='Mišelinove zvezde smeštaja'>
+        <div className='flex justify-center' aria-label='Mišelinove zvezde smeštaja'>
             <Rating
                 value={parseInt(filters.get.numStars)}
                 onChange={(value) => handleSubmit(value)}
+                label={true}
                 className='-mt-1.5'
                 ariaLabel='Minimalni broj zvezdica'
             />
@@ -258,26 +259,25 @@ function StarsFilter({ filters }: { filters: Variable<SearchFilters> }) {
 
 function PriceFilter({ filters }: { filters: Variable<SearchFilters> }) {
     const [isError, setIsError] = React.useState<boolean>(false)
-    const [textField, setTextField] = React.useState<string[]>([filters.get.priceFrom, filters.get.priceTo])
+    const [textField, setTextField] = React.useState<number[]>([parseInt(filters.get.priceFrom), parseInt(filters.get.priceTo)])
 
     const minPrice: number = 0
     const maxPrice: number = 4000
 
-    const setPriceText = (from: string, to: string): void => {
+    const setPriceText = (from: number, to: number): void => {
         setTextField([from, to])
-        const isValidNumber = (str: string) => /^\d+$/.test(str);
 
-        if (isValidNumber(from) && isValidNumber(to) && parseInt(from) <= parseInt(to) && parseInt(from) >= minPrice && parseInt(to) <= maxPrice) {
-            filters.set({ ...filters.get, priceFrom: from, priceTo: to })
+        if (from <= to && from >= minPrice && to <= maxPrice) {
+            filters.set({ ...filters.get, priceFrom: from.toString(), priceTo: to.toString() })
             setIsError(false)
         } else {
             setIsError(true)
         }
     }
 
-    const setPriceSlider = (from: string, to: string): void => {
-        if (parseInt(from) <= parseInt(to)) {
-            filters.set({ ...filters.get, priceFrom: from, priceTo: to })
+    const setPriceSlider = (from: number, to: number): void => {
+        if (from <= to) {
+            filters.set({ ...filters.get, priceFrom: from.toString(), priceTo: to.toString() })
             setTextField([from, to])
             setIsError(false)
         }
@@ -287,7 +287,8 @@ function PriceFilter({ filters }: { filters: Variable<SearchFilters> }) {
         <div className='space-y-2.5' role='group' aria-label='Raspon cena'>
             <div className='flex justify-center items-center gap-2'>
                 <TextField
-                    onChange={(value) => setPriceText(value, textField[1])}
+                    type='number'
+                    onChange={(value: number) => setPriceText(value, textField[1])}
                     value={textField[0]}
                     label='€'
                     placeholder='Od'
@@ -296,7 +297,8 @@ function PriceFilter({ filters }: { filters: Variable<SearchFilters> }) {
                 />
                 <span aria-hidden='true'>-</span>
                 <TextField
-                    onChange={(value) => setPriceText(textField[0], value)}
+                    type='number'
+                    onChange={(value: number) => setPriceText(textField[0], value)}
                     value={textField[1]}
                     label='€'
                     placeholder='Do'
@@ -312,16 +314,16 @@ function PriceFilter({ filters }: { filters: Variable<SearchFilters> }) {
                 min={minPrice}
                 max={maxPrice}
                 step={10}
-                value={filters.get.priceFrom}
-                onChange={(value) => setPriceSlider(value, filters.get.priceTo)}
+                value={parseInt(filters.get.priceFrom)}
+                onChange={(value) => setPriceSlider(value, parseInt(filters.get.priceTo))}
                 ariaLabel='Minimalna cena'
             />
             <Slider
                 min={minPrice}
                 max={maxPrice}
                 step={10}
-                value={filters.get.priceTo}
-                onChange={(value) => setPriceSlider(filters.get.priceFrom, value)}
+                value={parseInt(filters.get.priceTo)}
+                onChange={(value) => setPriceSlider(parseInt(filters.get.priceFrom), value)}
                 ariaLabel='Maksimalna cena'
             />
         </div>

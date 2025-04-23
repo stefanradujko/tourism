@@ -93,14 +93,14 @@ export default function SearchBar() {
             </form>
             <nav className='absolute w-[85%] sm:w-[50%] top-full sm:top-0 grid grid-cols-2 left-1/2 sm:-translate-y-full -translate-x-1/2 text-sm'>
                 <Button
-                    className='rounded-none rounded-bl-3xl sm:rounded-bl-none sm:rounded-tl-3xl sm:hover:-translate-y-[1px] transition-transform duration-100 ease-linear'
+                    className='rounded-none rounded-bl-3xl sm:rounded-bl-none sm:rounded-tl-3xl sm:hover:-translate-y-[1px]'
                     onClick={() => handleSubmit('FIRST_MINUTE')}
                     ariaLabel='Pretraži First Minute ponude'
                 >
                     First Minute
                 </Button>
                 <Button
-                    className='rounded-none rounded-br-3xl sm:rounded-br-none sm:rounded-tr-3xl sm:hover:-translate-y-[1px] transition-transform duration-100 ease-linear'
+                    className='rounded-none rounded-br-3xl sm:rounded-br-none sm:rounded-tr-3xl sm:hover:-translate-y-[1px]'
                     onClick={() => handleSubmit('LAST_MINUTE')}
                     ariaLabel='Pretraži Last Minute ponude'
                 >
