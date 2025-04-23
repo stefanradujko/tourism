@@ -1,0 +1,485 @@
+'use client'
+
+import Button from '@/app/components/ui/button'
+import Select from '@/app/components/ui/select'
+import { Variable } from '@/app/lib/utils'
+import { useState } from 'react'
+import { upsert } from '@/app/api/actions/upsert'
+import ClearIcon from '@mui/icons-material/Clear'
+import { useRouter } from 'next/navigation'
+import RichTextEditor from '@/app/components/ui/rich-text-editor'
+import DatePicker from '@/app/components/ui/date-picker'
+import TextField from '@/app/components/ui/text-field'
+import Rating from '@/app/components/ui/rating'
+import { mealOptions, offerOptions, propertyAmenities, propertyTypeOptions, roomAmenities, transportOptions, Option } from '@/app/lib/options'
+import { JSONContent } from '@tiptap/react'
+import NextImage from 'next/image'
+import dayjs, { Dayjs } from 'dayjs'
+import { Property, Room, Tour, Image } from '@prisma/client'
+import Collapsable from '@/app/components/ui/collapsable'
+import AddIcon from '@mui/icons-material/Add'
+
+export default function Style({ paramProperty, paramImages, paramTours, paramRooms }: { paramProperty: Property, paramImages: Image[], paramTours: Tour[], paramRooms: Room[] }) {
+    const [property, setProperty] = useState<Property>(paramProperty)
+    const [images, setImages] = useState<Image[]>(paramImages)
+    const [tours, setTours] = useState<Tour[]>(paramTours)
+    const [rooms, setRooms] = useState<Room[]>(paramRooms)
+    const [pending, setPending] = useState<boolean>(false)
+    const [showDeleteDialog, setShowDeleteDialog] = useState(false)
+    const router = useRouter()
+
+    async function handleSubmit(): Promise<void> {
+        setPending(true)
+        await upsert({ property, rooms, tours, images })
+        setPending(false)
+    }
+
+    const handleDelete = () => {
+        if (property.id != "") {
+            //delete property
+        }
+        setShowDeleteDialog(false);
+        router.push('/pages/dashboard');
+    }
+    return (
+        <div className='p-5 sm:p-8 sm:pt-12 bg-white'>
+            <form className='space-y-5'>
+                <PropertySection property={new Variable(property, setProperty)} />
+                <Images images={new Variable(images, setImages)} />
+                <Rooms rooms={new Variable(rooms, setRooms)} />
+                <Tours tours={new Variable(tours, setTours)} />
+                <Footer isPending={pending} handleSubmit={handleSubmit} handleDelete={() => setShowDeleteDialog(true)} />
+            </form >
+            {showDeleteDialog && <ConfirmationDialog
+                isOpen={showDeleteDialog}
+                onClose={() => setShowDeleteDialog(false)}
+                onConfirm={handleDelete}
+                title="Brisanje objekta"
+                message="Da li ste sigurni da želite da obrišete ovaj objekat? Ova akcija je nepovratna."
+            />}
+        </div >
+    )
+}
+
+function PropertySection({ property }: { property: Variable<Property> }) {
+    const textFields = [
+        { key: 'name', label: 'Ime Objekta' },
+        { key: 'country', label: 'Država' },
+        { key: 'location', label: 'Lokacija' }
+    ]
+
+    const handlePropertyChange = (field: keyof Property, value: string | boolean | number | null | JSONContent) => {
+        property.set({ ...property.get, [field]: value })
+    }
+
+    return (
+        <Collapsable title='Informacije o Objektu'>
+            <div className='grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-5 p-5'>
+                <div className='space-y-5'>
+                    {textFields.map((item) => (
+                        <div key={item.key} className="space-y-2.5">
+                            <Label label={item.label} />
+                            <TextField
+                                value={String(property.get[item.key as keyof Property])}
+                                onChange={(value: string) => handlePropertyChange(item.key as keyof Property, value)}
+                                className='py-3.5 text-center'
+                            />
+                        </div>
+                    ))}
+                    <div className='space-y-2.5'>
+                        <Label label='Tip Objekta' />
+                        <Select
+                            options={propertyTypeOptions.map(option => ({ label: option.label, value: option.key }))}
+                            selectedOption={new Variable(String(property.get.type), (value) => handlePropertyChange('type', value))}
+                        />
+                    </div>
+                    <div className='space-y-2.5'>
+                        <Label label='Broj Zvezdica' />
+                        <Rating
+                            value={property.get.stars}
+                            onChange={(value) => handlePropertyChange('stars', value)}
+                            className='justify-center'
+                        />
+                    </div>
+                    <div className='space-y-2.5'>
+                        <Label label='Benefiti Objekta' />
+                        <div className='grid gap-4'>
+                            {propertyAmenities.map((amenity) => (
+                                <AmenityButton
+                                    key={amenity.key}
+                                    amenity={amenity}
+                                    isActive={property.get[amenity.key as keyof Property] == true}
+                                    onClick={() => handlePropertyChange(amenity.key as keyof Property, !property.get[amenity.key as keyof Property])}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                </div>
+                <div className='space-y-5 sm:col-span-2 lg:col-span-3'>
+                    <div className='space-y-2.5'>
+                        <Label label='Opis Objekta' />
+                        <Description content={property.get.description as JSONContent} onChange={(content) => handlePropertyChange('description', content)} />
+                    </div>
+                    <div className='space-y-2.5'>
+                        <Label label='Dodatne Informacije' />
+                        <Description content={property.get.additionalInfo as JSONContent} onChange={(content) => handlePropertyChange('additionalInfo', content)} />
+                    </div>
+                </div>
+            </div>
+        </Collapsable>
+    )
+}
+
+function Images({ images }: { images: Variable<Image[]> }) {
+    const [showDeleteDialog, setShowDeleteDialog] = useState<string | undefined>(undefined)
+
+    const handleAddImage = () => {
+        const input = document.createElement('input')
+        input.type = 'file'
+        input.accept = 'image/*'
+        input.onchange = (e) => {
+            const file = (e.target as HTMLInputElement).files?.[0]
+            if (file) {
+                const reader = new FileReader()
+                reader.onload = (e) => {
+                    const newImage: Image = {
+                        id: '',
+                        imageUrl: e.target?.result as string,
+                        propertyId: ''
+                    }
+                    images.set([...images.get, newImage])
+                }
+                reader.readAsDataURL(file)
+            }
+        }
+        input.click()
+    }
+
+    const handleDeleteImage = (id: string) => {
+        images.set(images.get.filter(image => image.id != id))
+    }
+
+    return (
+        <Collapsable title='Slike'>
+            <div className='grid sm:grid-cols-3 md:grid-cols-4 gap-3.5 p-5'>
+                {images.get.map((image, i) => (
+                    <div key={i} className='relative h-36 shadow hover:shadow-hover rounded overflow-hidden transition-shadow duration-200'>
+                        <NextImage
+                            src={image.imageUrl}
+                            alt='Slika objekta'
+                            className='object-cover'
+                            fill={true}
+                            sizes='(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw'
+                        />
+                        <RemoveButton onClick={() => setShowDeleteDialog(image.id)} />
+                    </div>
+                ))}
+                <AddButton onClick={handleAddImage} className='h-36' />
+                {showDeleteDialog && <ConfirmationDialog
+                    isOpen={showDeleteDialog != undefined}
+                    onClose={() => setShowDeleteDialog(undefined)}
+                    onConfirm={() => handleDeleteImage(showDeleteDialog)}
+                    title='Brisanje Slike'
+                    message='Da li ste sigurni da želite da obrišete ovu sliku?'
+                />}
+            </div>
+        </Collapsable>
+    )
+}
+
+function Rooms({ rooms }: { rooms: Variable<Room[]> }) {
+    const [showDeleteDialog, setShowDeleteDialog] = useState(false)
+    const textFields = [
+        { key: 'size', label: 'Veličina (m²)' },
+        { key: 'numDoubleBeds', label: 'Br. Bračnih Kreveta' },
+        { key: 'numSingleBeds', label: 'Br. Standardnih Kreveta' },
+        { key: 'numSofaBeds', label: 'Br. Pomoćnih Ležaja' }
+    ]
+    const handleDeleteRoom = (roomId: string) => {
+        rooms.set(rooms.get.filter(room => room.id != roomId))
+    }
+
+    const handleRoomChange = (roomId: string, field: keyof Room, value: any) => {
+        rooms.set(rooms.get.map(room => room.id == roomId ? { ...room, [field]: value } : room))
+    }
+
+    const handleAddRoom = () => {
+        const newRoom: Room = {
+            id: '',
+            name: '',
+            size: 0,
+            numDoubleBeds: 0,
+            numSingleBeds: 0,
+            numSofaBeds: 0,
+            balcony: false,
+            airCondition: false,
+            fridge: false,
+            kitchen: false,
+            privateBathroom: false,
+            tv: false,
+            numRequiredAdults: 0,
+            numOptionalPeople: 0,
+            onlyOptionalChildren: false,
+            propertyId: '',
+        }
+        rooms.set([...rooms.get, newRoom])
+    }
+
+    return (
+        <Collapsable title='Sobe'>
+            <div className='grid grid-cols-1 md:grid-cols-2 gap-5 p-5'>
+                {rooms.get.map((room, i) => (
+                    <div key={i} className='relative border rounded p-4 shadow hover:shadow-hover transition-shadow duration-200'>
+                        <SectionTitle title='Soba' />
+                        <div className='grid grid-cols-1 sm:grid-cols-2 gap-5 mt-5'>
+                            <div className='grid gap-5'>
+                                <div className='space-y-2.5'>
+                                    <Label label='Ime sobe' />
+                                    <TextField
+                                        value={room.name}
+                                        onChange={(value: string) => handleRoomChange(room.id, 'name', value)}
+                                        className='py-3.5 text-center'
+                                    />
+                                </div>
+
+                                {textFields.map((item) => (
+                                    <div key={item.key} className='space-y-2.5'>
+                                        <Label label={item.label} />
+                                        <TextField
+                                            type='number'
+                                            value={Number(room[item.key as keyof Room])}
+                                            onChange={(value: number) => handleRoomChange(room.id, item.key as keyof Room, value)}
+                                            className='py-3.5 text-center'
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className='space-y-2.5'>
+                                <Label label='Benefiti Sobe' />
+                                <div className='grid gap-4'>
+                                    {roomAmenities.map((amenity) => (
+                                        <AmenityButton
+                                            key={amenity.key}
+                                            amenity={amenity}
+                                            isActive={room[amenity.key as keyof Room] == true}
+                                            onClick={() => handleRoomChange(room.id, amenity.key as keyof Room, !room[amenity.key as keyof Room])}
+                                        />
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                        <RemoveButton onClick={() => setShowDeleteDialog(true)} />
+                        {showDeleteDialog && <ConfirmationDialog
+                            isOpen={showDeleteDialog}
+                            onClose={() => setShowDeleteDialog(false)}
+                            onConfirm={() => handleDeleteRoom(room.id)}
+                            title='Brisanje Sobe'
+                            message='Da li ste sigurni da želite da obrišete ovu sobu?'
+                        />}
+                    </div>
+                ))}
+                <AddButton onClick={handleAddRoom} className='min-h-[545px]' />
+            </div>
+        </Collapsable>
+    )
+}
+
+function Tours({ tours }: { tours: Variable<Tour[]> }) {
+    const [showDeleteDialog, setShowDeleteDialog] = useState(false)
+    const selectFields = [
+        { key: 'transport', label: 'Transport', options: transportOptions },
+        { key: 'mealPlan', label: 'Plan hranjenja', options: mealOptions },
+        { key: 'offer', label: 'Ponuda', options: offerOptions },
+    ]
+
+    const handleTourChange = (index: number, field: keyof Tour, value: string | Dayjs | number | null) => {
+        tours.set(tours.get.map((tour, i) =>
+            i == index ? { ...tour, [field]: value } : tour
+        ))
+    }
+
+    const handleAddTour = () => {
+        const newTour: Tour = {
+            id: '',
+            startDate: new Date(),
+            numDays: 7,
+            transport: 'ORGANIZED',
+            mealPlan: 'BREAKFAST',
+            offer: 'STANDARD',
+            discount: 0,
+            propertyId: '',
+        }
+        tours.set([...tours.get, newTour])
+    }
+
+    const handleDeleteTour = (tour: Tour) => {
+        tours.set(tours.get.filter(t => t.id != tour.id));
+    }
+
+    return (
+        <Collapsable title='Ture'>
+            <div className='grid grid-cols-1 md:grid-cols-3 gap-5 p-5'>
+                {tours.get.map((tour, index) => (
+                    <div key={index} className='relative border rounded p-4 shadow hover:shadow-hover transition-shadow duration-200'>
+                        <SectionTitle title='Tura' />
+                        <div className='grid gap-5 mt-5'>
+                            <div className='space-y-2.5'>
+                                <Label label='Početni datum' />
+                                <div className='rounded border shadow hover:shadow-hover hover:border-primary focus-within:border-primary transition-all duration-200'>
+                                    <DatePicker
+                                        date={new Variable<Dayjs | null>(dayjs(tour.startDate), (value) => handleTourChange(index, 'startDate', value))}
+                                        centered={true}
+                                        paddingY='py-3'
+                                    />
+                                </div>
+                            </div>
+
+                            <div className='space-y-2.5'>
+                                <Label label='Broj dana' />
+                                <TextField
+                                    value={tour.numDays}
+                                    type='number'
+                                    onChange={(value: number) => handleTourChange(index, 'numDays', value)}
+                                    className='py-3.5 text-center'
+                                />
+                            </div>
+
+                            {selectFields.map((item) => (
+                                <div key={item.key} className='space-y-2.5'>
+                                    <Label label={item.label} />
+                                    <Select
+                                        options={item.options.map(option => ({ label: option.label, value: option.key }))}
+                                        selectedOption={new Variable(String(tour[item.key as keyof Tour]), (value) => handleTourChange(index, item.key as keyof Tour, value))} />
+                                </div>
+                            ))}
+
+                            {(tour.offer == 'FIRST_MINUTE' || tour.offer == 'LAST_MINUTE') && (
+                                <div className='space-y-2.5'>
+                                    <Label label='Popust (%)' />
+                                    <TextField
+                                        value={tour.discount ? tour.discount * 100 : 0}
+                                        type='number'
+                                        onChange={(value: number) => handleTourChange(index, 'discount', value / 100)}
+                                        className='py-3.5 text-center'
+                                    />
+                                </div>
+                            )}
+                        </div>
+                        <RemoveButton onClick={() => setShowDeleteDialog(true)} />
+                        {showDeleteDialog && <ConfirmationDialog
+                            isOpen={showDeleteDialog}
+                            onClose={() => setShowDeleteDialog(false)}
+                            onConfirm={() => handleDeleteTour(tour)}
+                            title='Brisanje Ture'
+                            message='Da li ste sigurni da želite da obrišete ovu turu?'
+                        />}
+                    </div>
+                ))}
+                <AddButton onClick={handleAddTour} className='min-h-[545px]' />
+            </div>
+        </Collapsable>
+    )
+}
+
+function Footer({ isPending, handleSubmit, handleDelete }: { isPending: boolean, handleSubmit: () => void, handleDelete: () => void }) {
+    return (
+        <div className='flex justify-between'>
+            <div>
+                <Button onClick={handleDelete} className='py-4 bg-red-600 hover:bg-red-500'>
+                    Obriši Objekat
+                </Button>
+            </div>
+            <div>
+                <Button type='submit' disabled={isPending} onClick={handleSubmit} className='py-4 bg-green-600 hover:bg-green-500'>
+                    {isPending ? 'Čuvanje...' : 'Sačuvaj Izmene'}
+                </Button>
+            </div>
+        </div>
+    )
+}
+
+function ConfirmationDialog({ isOpen, onClose, onConfirm, title, message }: { isOpen: boolean, onClose: () => void, onConfirm: () => void, title: string, message: string }) {
+    return (
+        isOpen && <div className='fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50'>
+            <div className='bg-white border shadow rounded max-w-md p-5 space-y-5'>
+                <div className='text-xl font-semibold text-center leading-none'>{title}</div>
+                <div>{message}</div>
+                <div className='flex justify-between gap-4'>
+                    <div>
+                        <Button onClick={onClose} >
+                            Otkaži
+                        </Button>
+                    </div>
+                    <div>
+                        <Button onClick={() => { onConfirm(); onClose() }} className='bg-red-600 hover:bg-red-500' >
+                            Obriši
+                        </Button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function Label({ label }: { label: string }) {
+    return (
+        <div className='text-lg font-medium text-center leading-none'>
+            {label}
+        </div>
+    )
+}
+
+function SectionTitle({ title }: { title: string }) {
+    return (
+        <div className='text-xl font-bold text-center'>
+            {title}
+        </div>
+    )
+}
+
+function AmenityButton({ amenity, isActive, onClick }: { amenity: Option, isActive: boolean, onClick: () => void }) {
+    return (
+        <button
+            key={amenity.key}
+            type='button'
+            onClick={onClick}
+            className={`px-4 py-3 rounded-full font-medium border ${isActive
+                ? 'bg-primary text-white border-primary hover:bg-highlight' : 'bg-white hover:text-primary hover:border-primary'}`}
+        >
+            {amenity.label}
+        </button>
+    )
+}
+
+function Description({ content, onChange }: { content: JSONContent, onChange: (content: JSONContent) => void }) {
+    return (
+        <div className='rounded border shadow hover:shadow-hover hover:border-primary focus-within:border-primary transition-all duration-200'>
+            <RichTextEditor
+                content={content}
+                onChange={onChange}
+                className='p-5'
+            />
+        </div>
+    )
+}
+
+function RemoveButton({ onClick }: { onClick: () => void }) {
+    return (
+        <button
+            type='button'
+            onClick={onClick}
+            className='absolute top-2.5 left-2.5 bg-red-600 hover:bg-red-500 text-white p-1.5 rounded-full'
+        >
+            <ClearIcon fontSize='small' />
+        </button>
+    )
+}
+
+function AddButton({ onClick, className }: { onClick: () => void, className?: string }) {
+    return (
+        <button type='button' onClick={onClick} className={`rounded bg-secondary shadow hover:shadow-hover transition-shadow duration-200 ${className}`}>
+            <AddIcon fontSize='large' />
+        </button>
+    )
+}

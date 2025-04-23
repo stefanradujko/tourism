@@ -7,6 +7,7 @@ import Paging from '@/app/components/ui/paging'
 import Button from '@/app/components/ui/button'
 import { propertyAmenities, propertyTypeOptions } from '@/app/lib/options'
 import Rating from '@/app/components/ui/rating'
+import ArrowRightIcon from '@mui/icons-material/ArrowRight';
 
 export default function Style({ numPages, posts }: { numPages: number, posts: DashboardPost[] }) {
     return (
@@ -29,7 +30,7 @@ export default function Style({ numPages, posts }: { numPages: number, posts: Da
 
 function Card({ post }: { post: DashboardPost }) {
     return (
-        <div className='bg-white rounded border shadow hover:shadow-hover transition-shadow duration-200' >
+        <div className='relative bg-white rounded border shadow hover:shadow-hover transition-shadow duration-200' >
             <div className='relative h-40 w-full rounded-t overflow-hidden'>
                 <NextImage
                     src={"/" + post.imageUrl}
@@ -39,18 +40,16 @@ function Card({ post }: { post: DashboardPost }) {
                     priority={true}
                     className='object-cover'
                 />
+                <Link href={`/pages/search-results/${post.id}`} className='absolute top-0 right-0 h-full'>
+                    <Button className='h-full px-2 rounded-none rounded-tr'> <ArrowRightIcon /> </Button>
+                </Link>
             </div>
             <div className='flex flex-col gap-3 p-3'>
                 <CardHeader post={post} />
                 <CardMidsection post={post} />
                 <Amenities post={post} />
                 <Divider />
-                <div className='flex flex-wrap gap-3 justify-between items-center'>
-                    <span className='text-lg font-medium'> Br. slobodnih soba: </span>
-                    <Link href={`/pages/dashboard/${post.id}`}>
-                        <Button> Izmeni </Button>
-                    </Link>
-                </div>
+                <CardFooter post={post} />
             </div>
         </div>
     )
@@ -89,6 +88,17 @@ function Amenities({ post }: { post: DashboardPost }) {
             {availableAmenities.map((amenity, i) => (
                 <span key={i} className='px-3 py-1 bg-green-50 rounded-full'>{amenity.label}</span>
             ))}
+        </div>
+    )
+}
+
+function CardFooter({ post }: { post: DashboardPost }) {
+    return (
+        <div className='flex flex-wrap gap-3 justify-between items-center'>
+            <span className='text-lg font-medium'> Br. slobodnih soba: </span>
+            <Link href={`/pages/manage-posts/${post.id}`}>
+                <Button> Izmeni </Button>
+            </Link>
         </div>
     )
 }
