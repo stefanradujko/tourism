@@ -219,7 +219,7 @@ export default async function SearchResults(props: { searchParams: Promise<Searc
                 offer={params.offer}
                 location={params.location}
                 numAdults={params.numAdults}
-                children={params.children}
+                childrenArray={params.children}
                 startDate={params.startDate}
                 numPages={Number(numPosts[0].count) / 10}
             />

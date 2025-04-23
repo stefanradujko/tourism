@@ -39,6 +39,7 @@ export default function Select<T extends string | number>({
             role='combobox'
             aria-expanded={isOpen}
             aria-haspopup='listbox'
+            aria-controls='select-listbox'
             aria-label={ariaLabel}
         >
             <button

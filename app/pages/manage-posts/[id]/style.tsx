@@ -199,7 +199,7 @@ function Rooms({ rooms }: { rooms: Variable<Room[]> }) {
         rooms.set(rooms.get.filter(room => room.id != roomId))
     }
 
-    const handleRoomChange = (roomId: string, field: keyof Room, value: any) => {
+    const handleRoomChange = <T extends keyof Room>(roomId: string, field: T, value: Room[T]) => {
         rooms.set(rooms.get.map(room => room.id == roomId ? { ...room, [field]: value } : room))
     }
 
@@ -293,7 +293,7 @@ function Tours({ tours }: { tours: Variable<Tour[]> }) {
         { key: 'offer', label: 'Ponuda', options: offerOptions },
     ]
 
-    const handleTourChange = (index: number, field: keyof Tour, value: string | Dayjs | number | null) => {
+    const handleTourChange = <T extends keyof Tour>(index: number, field: T, value: Tour[T]) => {
         tours.set(tours.get.map((tour, i) =>
             i == index ? { ...tour, [field]: value } : tour
         ))
@@ -328,7 +328,7 @@ function Tours({ tours }: { tours: Variable<Tour[]> }) {
                                 <Label label='Početni datum' />
                                 <div className='rounded border shadow hover:shadow-hover hover:border-primary focus-within:border-primary transition-all duration-200'>
                                     <DatePicker
-                                        date={new Variable<Dayjs | null>(dayjs(tour.startDate), (value) => handleTourChange(index, 'startDate', value))}
+                                        date={new Variable<Dayjs | null>(dayjs(tour.startDate), (value) => handleTourChange(index, 'startDate', value?.toDate() || new Date()))}
                                         centered={true}
                                         paddingY='py-3'
                                     />

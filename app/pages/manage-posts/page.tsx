@@ -1,11 +1,11 @@
 import prisma from '@/app/lib/db'
 import { getUserId, validateUser } from '@/app/api/actions/auth'
-import { notFound, redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
 import { DashboardPost } from '@/app/lib/utils'
 import Style from './style'
 import { Role } from '@prisma/client'
 
-export default async function VendorDashboard(props: { searchParams: Promise<{ page: number }> | undefined }) {
+export default async function ManagePosts(props: { searchParams: Promise<{ page: number }> | undefined }) {
     const page = (await props.searchParams)?.page || 1
 
     const userRole = await validateUser()

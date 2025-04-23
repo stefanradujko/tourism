@@ -10,7 +10,7 @@ import { propertyAmenities } from '@/app/lib/options'
 import { propertyTypeOptions } from '@/app/lib/options'
 import Divider from '@mui/material/Divider'
 
-export default function Style({ posts, offer, location, numAdults, children, startDate, numPages }: { posts: SearchResultsPost[], offer: string, location: string, numAdults: string, children: string | undefined, startDate: string, numPages: number }) {
+export default function Style({ posts, offer, location, numAdults, childrenArray, startDate, numPages }: { posts: SearchResultsPost[], offer: string, location: string, numAdults: string, childrenArray: string | undefined, startDate: string, numPages: number }) {
     return (
         <main className='sm:flex sm:pt-12 gap-4'>
             <Filters />
@@ -18,7 +18,7 @@ export default function Style({ posts, offer, location, numAdults, children, sta
                 <h1 className='sr-only'>Rezultati pretrage za {location}</h1>
                 <section className='relative space-y-4' aria-label='Lista smeštaja'>
                     {posts.map((post, i) => (
-                        <Card key={i} post={post} href={`/pages/search-results/${post.id}?offer=${offer}&startDate=${startDate}&numAdults=${numAdults}&children=${children || ''}&location=${location}`} />
+                        <Card key={i} post={post} href={`/pages/search-results/${post.id}?offer=${offer}&startDate=${startDate}&numAdults=${numAdults}&children=${childrenArray || ''}&location=${location}`} />
                     ))}
                 </section>
                 <Paging totalPages={numPages} />
