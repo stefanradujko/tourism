@@ -46,6 +46,12 @@ export const propertyTypeOptions: Option[] = [
     { key: 'APARTMENT', label: 'Apartman', icon: ApartmentIcon },
 ]
 
+export const offerOptions: Option[] = [
+    { key: 'STANDARD', label: 'Standard', icon: RestaurantRoundedIcon },
+    { key: 'FIRST_MINUTE', label: 'First Minute', icon: RestaurantRoundedIcon },
+    { key: 'LAST_MINUTE', label: 'Last Minute', icon: RestaurantRoundedIcon },
+]
+
 export const roomAmenities: Option[] = [
     { key: 'tv', label: 'TV', icon: PersonalVideoIcon },
     { key: 'balcony', label: 'Terasa', icon: BalconyIcon },

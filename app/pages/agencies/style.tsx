@@ -2,12 +2,14 @@
 
 import React, { useEffect, useRef } from 'react'
 import NextImage from 'next/image'
-import { Agency, handleClickOutside } from '@/app/lib/utils'
+import { handleClickOutside } from '@/app/lib/utils'
 import RichTextEditor from '@/app/components/ui/rich-text-editor'
 import PhoneIcon from '@mui/icons-material/Phone'
 import MailIcon from '@mui/icons-material/Mail'
 import LanguageIcon from '@mui/icons-material/Language'
 import CloseIcon from '@mui/icons-material/Close';
+import { Agency } from '@prisma/client'
+import { JSONContent } from '@tiptap/react'
 
 export default function Style({ agencies }: { agencies: Agency[] }) {
     const [expandedCard, setExpandedCard] = React.useState<number | null>(null)
@@ -55,7 +57,7 @@ function Card({ agency, onClick }: { agency: Agency, onClick: () => void }) {
                     {agency.name}
                 </h2>
                 <div className='text-faint text-sm line-clamp-2 pt-2'>
-                    <RichTextEditor content={agency.description} editable={false} ariaLabel={`Opis agencije ${agency.name}`} />
+                    <RichTextEditor content={agency.description as unknown as JSONContent} editable={false} ariaLabel={`Opis agencije ${agency.name}`} />
                 </div>
             </div>
         </article>
@@ -75,7 +77,7 @@ function ExpandedCard({ agency, onClose }: { agency: Agency, onClose: () => void
                 <Email agency={agency} />
                 <Website agency={agency} />
             </div>
-            <RichTextEditor content={agency.description} editable={false} ariaLabel={`Opis agencije ${agency.name}`} />
+            <RichTextEditor content={agency.description as unknown as JSONContent} editable={false} ariaLabel={`Opis agencije ${agency.name}`} />
         </article>
     )
 }

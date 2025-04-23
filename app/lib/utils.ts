@@ -166,14 +166,12 @@ export type PropertyAggregate = {
     wifi: boolean
     beach: boolean
     skiTrack: boolean
-    games: boolean
     agencyLogoUrl: string
     agencyName: string
 }
 
 export type RoomAggregate = {
     id: string
-    tourId: string
     name: string
     numSingleBeds: number
     numDoubleBeds: number
@@ -185,17 +183,11 @@ export type RoomAggregate = {
     kitchen: boolean
     privateBathroom: boolean
     tv: boolean
+    numRequiredAdults: number
+    numOptionalPeople: number
+    onlyOptionalChildren: boolean
+    tourId: string
     totalPrice: number
-}
-
-export type Agency = {
-    id: string
-    name: string
-    description: JSONContent
-    phone: string
-    email: string
-    website: string
-    logoUrl: string
 }
 
 export type UserRole = {

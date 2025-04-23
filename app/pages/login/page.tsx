@@ -16,6 +16,7 @@ export default function Login() {
     const [isValidating, setIsValidating] = useState(true)
     const [alert, setAlert] = useState<boolean>(false)
     const [pending, setPending] = useState<boolean>(false)
+    const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false)
     const router = useRouter()
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -23,9 +24,11 @@ export default function Login() {
         const isLoggedIn = async () => {
             const userRole = await validateUser();
             if (userRole != null) {
-                router.push('/')
+                setIsLoggedIn(true)
             }
-            setIsValidating(false)
+            else {
+                setIsValidating(false)
+            }
         }
 
         isLoggedIn()
@@ -44,29 +47,31 @@ export default function Login() {
             setPending(false)
         }
         else {
-            router.push('/')
+            setIsLoggedIn(true)
         }
     }
 
     return (
         <main className='w-full h-full flex justify-center items-center'>
-            {isValidating ? <Loading /> : (
-                <section className='relative w-full max-w-md p-7 bg-white rounded shadow' aria-label='Forma za prijavu'>
-                    <form onSubmit={(e) => handleSubmit(e)} className='space-y-5'>
-                        <h1 className='text-3xl font-bold text-center text-primary leading-none'>
-                            Prijava
-                        </h1>
-                        <Email />
-                        <Password />
-                        <Button type='submit' disabled={pending}>
-                            <span className='mr-1'>Uloguj Se</span>
-                            <LoginIcon aria-hidden='true' />
-                        </Button>
-                        <Alert enabled={alert} message='Neispravan email ili šifra!' onClose={() => setAlert(false)} />
-                        <ForgotPassword />
-                        <Register />
-                    </form >
-                </section>
+            {isLoggedIn ? <LoggedInMessage /> : (
+                isValidating ? <Loading /> : (
+                    <section className='relative w-full max-w-md p-7 bg-white rounded shadow' aria-label='Forma za prijavu'>
+                        <form onSubmit={(e) => handleSubmit(e)} className='space-y-5'>
+                            <h1 className='text-3xl font-bold text-center text-primary leading-none'>
+                                Prijava
+                            </h1>
+                            <Email />
+                            <Password />
+                            <Button type='submit' disabled={pending}>
+                                <span className='mr-1'>Uloguj Se</span>
+                                <LoginIcon aria-hidden='true' />
+                            </Button>
+                            <Alert enabled={alert} message='Neispravan email ili šifra!' onClose={() => setAlert(false)} />
+                            <ForgotPassword />
+                            <Register />
+                        </form >
+                    </section>
+                )
             )}
         </main>
     )
@@ -135,6 +140,14 @@ function Register() {
             <Link href='/pages/register' className='text-primary hover:underline font-semibold'>
                 Registrujte se
             </Link>
+        </div>
+    )
+}
+
+function LoggedInMessage() {
+    return (
+        <div className='font-bold text-4xl text-primary'>
+            Ulogovani ste!
         </div>
     )
 }
