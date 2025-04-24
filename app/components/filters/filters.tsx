@@ -122,6 +122,7 @@ function Legend({ children }: { children: React.ReactNode }) {
 
 function NumDaysFilter({ filters }: { filters: Variable<SearchFilters> }) {
     const [options, setOptions] = React.useState<SelectOption[]>([new SelectOption('Sve', 'Sve')])
+
     useEffect(() => {
         const fetchNumDays = async () => {
             const response = await fetch('/api/num-days')
@@ -129,7 +130,7 @@ function NumDaysFilter({ filters }: { filters: Variable<SearchFilters> }) {
                 throw new Error(await response.statusText)
             }
             const numDays: string[] = await response.json()
-            setOptions([...options, ...numDays.map((option) => new SelectOption(option, option))])
+            setOptions((prevOptions) => [...prevOptions, ...numDays.map((option) => new SelectOption(option, option))])
         }
         fetchNumDays()
     }, [])
@@ -146,6 +147,7 @@ function NumDaysFilter({ filters }: { filters: Variable<SearchFilters> }) {
 
 function AgencyFilter({ filters }: { filters: Variable<SearchFilters> }) {
     const [options, setOptions] = React.useState<SelectOption[]>([new SelectOption('Sve', 'Sve')])
+
     useEffect(() => {
         const fetchAgencyLogos = async () => {
             const response = await fetch('/api/agencies')
@@ -153,7 +155,7 @@ function AgencyFilter({ filters }: { filters: Variable<SearchFilters> }) {
                 throw new Error(await response.statusText)
             }
             const agencies: AgencyBasics[] = await response.json()
-            setOptions([...options, ...agencies.map((agency) => new SelectOption(agency.name, agency.name,
+            setOptions((prevOptions) => [...prevOptions, ...agencies.map((agency) => new SelectOption(agency.name, agency.name,
                 <NextImage src={'/' + agency.logoUrl} alt={agency.name} className='h-6 w-auto' width={40} height={25} />))])
         }
         fetchAgencyLogos()

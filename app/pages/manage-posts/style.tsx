@@ -12,13 +12,13 @@ import ArrowRightIcon from '@mui/icons-material/ArrowRight';
 export default function Style({ numPages, posts }: { numPages: number, posts: DashboardPost[] }) {
     return (
         <main className='grid sm:pt-12 place-items-center gap-4'>
-            <Link href='/pages/dashboard/new'>
-                <Button>
+            <Link href='/pages/manage-posts/new'>
+                <Button className='px-5 text-lg'>
                     Dodaj Objekat
                 </Button>
             </Link>
             <section className='grid sm:grid-cols-2 xl:grid-cols-3 gap-4'>
-                <h1 className='sr-only'>Menadžment turističkih objekata</h1>
+                <h1 className='sr-only'>Menadžment Turističkih Objekata</h1>
                 {posts.map((post, i) => (
                     <Card key={i} post={post} />
                 ))}
@@ -30,7 +30,7 @@ export default function Style({ numPages, posts }: { numPages: number, posts: Da
 
 function Card({ post }: { post: DashboardPost }) {
     return (
-        <div className='relative bg-white rounded border shadow hover:shadow-hover transition-shadow duration-200' >
+        <div className='bg-white rounded border shadow hover:shadow-hover transition-shadow duration-200' >
             <div className='relative h-40 w-full rounded-t overflow-hidden'>
                 <NextImage
                     src={"/" + post.imageUrl}
@@ -40,8 +40,8 @@ function Card({ post }: { post: DashboardPost }) {
                     priority={true}
                     className='object-cover'
                 />
-                <Link href={`/pages/search-results/${post.id}`} className='absolute top-0 right-0 h-full'>
-                    <Button className='h-full px-2 rounded-none rounded-tr'> <ArrowRightIcon /> </Button>
+                <Link href={`/pages/search-results/${post.id}`} className='absolute top-1.5 left-1.5'>
+                    <Button className='h-full rounded-full sm:px-2.5 sm:py-2.5'> <ArrowRightIcon /> </Button>
                 </Link>
             </div>
             <div className='flex flex-col gap-3 p-3'>
