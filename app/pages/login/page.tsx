@@ -32,7 +32,7 @@ export default function Login() {
         }
 
         isLoggedIn()
-    }, [router])
+    }, [])
 
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault()
