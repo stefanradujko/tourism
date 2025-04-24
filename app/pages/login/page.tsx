@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react'
 import { validateUser, login } from '@/app/api/actions/auth'
-import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Alert from '@/app/components/ui/alert'
 import Loading from '@/app/components/ui/loading'
@@ -17,7 +16,6 @@ export default function Login() {
     const [alert, setAlert] = useState<boolean>(false)
     const [pending, setPending] = useState<boolean>(false)
     const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false)
-    const router = useRouter()
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
     useEffect(() => {
