@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { getUserId, validateUser } from '@/app/api/actions/auth'
 import { Property, PropertyType, Role, Room, Tour, Image } from '@prisma/client'
 
-export default async function EditPost({ params }: { params: Promise<{ id: string }> }) {
+export default async function ManagePost({ params }: { params: Promise<{ id: string }> }) {
     const id = (await params).id
     const userRole = await validateUser()
     if (userRole != Role.VENDOR) {
@@ -17,8 +17,14 @@ export default async function EditPost({ params }: { params: Promise<{ id: strin
         name: '',
         country: '',
         location: '',
-        description: {},
-        additionalInfo: {},
+        description: {
+            type: 'doc',
+            content: []
+        },
+        additionalInfo: {
+            type: 'doc',
+            content: []
+        },
         type: PropertyType.HOTEL,
         stars: 0,
         restaurant: false,

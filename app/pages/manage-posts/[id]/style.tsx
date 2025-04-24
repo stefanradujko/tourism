@@ -15,7 +15,7 @@ import { mealOptions, offerOptions, propertyAmenities, propertyTypeOptions, room
 import { JSONContent } from '@tiptap/react'
 import NextImage from 'next/image'
 import dayjs, { Dayjs } from 'dayjs'
-import { Property, Room, Tour, Image } from '@prisma/client'
+import { Property, Room, Tour, Image, PropertyType } from '@prisma/client'
 import Collapsable from '@/app/components/ui/collapsable'
 import AddIcon from '@mui/icons-material/Add'
 
@@ -68,7 +68,7 @@ function PropertySection({ property }: { property: Variable<Property> }) {
         { key: 'location', label: 'Lokacija' }
     ]
 
-    const handlePropertyChange = (field: keyof Property, value: string | boolean | number | null | JSONContent) => {
+    const handlePropertyChange = <T extends keyof Property>(field: T, value: Property[T]) => {
         property.set({ ...property.get, [field]: value })
     }
 
@@ -90,14 +90,14 @@ function PropertySection({ property }: { property: Variable<Property> }) {
                         <Label label='Tip Objekta' />
                         <Select
                             options={propertyTypeOptions.map(option => ({ label: option.label, value: option.key }))}
-                            selectedOption={new Variable(String(property.get.type), (value) => handlePropertyChange('type', value))}
+                            selectedOption={new Variable(String(property.get.type), (value) => handlePropertyChange('type', value as PropertyType))}
                         />
                     </div>
                     <div className='space-y-2.5'>
                         <Label label='Broj Zvezdica' />
                         <Rating
                             value={property.get.stars}
-                            onChange={(value) => handlePropertyChange('stars', value)}
+                            onChange={(value) => { if (value != null) handlePropertyChange('stars', value) }}
                             className='justify-center'
                         />
                     </div>
@@ -407,7 +407,7 @@ function ConfirmationDialog({ isOpen, onClose, onConfirm, title, message }: { is
                 <div>{message}</div>
                 <div className='flex justify-between gap-4'>
                     <div>
-                        <Button onClick={onClose} >
+                        <Button onClick={onClose} className='bg-gray-600 hover:bg-gray-500'>
                             Otkaži
                         </Button>
                     </div>
