@@ -1,76 +1,56 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
-import { validateUser, login } from '@/app/api/actions/auth'
 import Link from 'next/link'
 import Alert from '@/app/components/ui/alert'
-import Loading from '@/app/components/ui/loading'
 import Button from '@/app/components/ui/button'
 import { LoginData } from '@/app/lib/utils'
 import VisibilityIcon from '@mui/icons-material/Visibility'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import LoginIcon from '@mui/icons-material/Login'
+import React from 'react'
+import { login } from '@/app/api/actions/auth'
 
-export default function Login() {
-    const [isValidating, setIsValidating] = useState(true)
-    const [alert, setAlert] = useState<boolean>(false)
-    const [pending, setPending] = useState<boolean>(false)
-    const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false)
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+export default function Style() {
+    const [alert, setAlert] = React.useState<boolean>(false)
+    const [alertMessage, setAlertMessage] = React.useState<string>('')
+    const [pending, setPending] = React.useState<boolean>(false)
 
-    useEffect(() => {
-        const isLoggedIn = async () => {
-            const userRole = await validateUser();
-            if (userRole != null) {
-                setIsLoggedIn(true)
-            }
-            else {
-                setIsValidating(false)
-            }
-        }
-
-        isLoggedIn()
-    }, [])
 
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault()
         setPending(true)
+
         const loginData: LoginData = {
             email: (event.target as HTMLFormElement).email.value,
             password: (event.target as HTMLFormElement).password.value
         }
 
-        if (!emailRegex.test(loginData.email) || !(await login(loginData))) {
+        const error = await login(loginData)
+        if (error) {
             setAlert(true)
+            setAlertMessage(error)
             setPending(false)
-        }
-        else {
-            setIsLoggedIn(true)
         }
     }
 
     return (
         <main className='w-full h-full flex justify-center items-center'>
-            {isLoggedIn ? <LoggedInMessage /> : (
-                isValidating ? <Loading /> : (
-                    <section className='relative w-full max-w-md p-7 bg-white rounded shadow' aria-label='Forma za prijavu'>
-                        <form onSubmit={(e) => handleSubmit(e)} className='space-y-5'>
-                            <h1 className='text-3xl font-bold text-center text-primary leading-none'>
-                                Prijava
-                            </h1>
-                            <Email />
-                            <Password />
-                            <Button type='submit' disabled={pending}>
-                                <span className='mr-1'>Uloguj Se</span>
-                                <LoginIcon aria-hidden='true' />
-                            </Button>
-                            <Alert enabled={alert} message='Neispravan email ili šifra!' onClose={() => setAlert(false)} />
-                            <ForgotPassword />
-                            <Register />
-                        </form >
-                    </section>
-                )
-            )}
+            <section className='relative w-full max-w-md p-7 bg-white rounded shadow' aria-label='Forma za prijavu'>
+                <form onSubmit={(e) => handleSubmit(e)} className='space-y-5'>
+                    <h1 className='text-3xl font-bold text-center text-primary leading-none'>
+                        Prijava
+                    </h1>
+                    <Email />
+                    <Password />
+                    <Button type='submit' disabled={pending}>
+                        <span className='mr-1'>Uloguj Se</span>
+                        <LoginIcon aria-hidden='true' />
+                    </Button>
+                    <Alert enabled={alert} message={alertMessage} onClose={() => setAlert(false)} />
+                    <ForgotPassword />
+                    <Register />
+                </form >
+            </section>
         </main>
     )
 }
@@ -93,7 +73,7 @@ function Email() {
 }
 
 function Password() {
-    const [showPassword, setShowPassword] = useState<boolean>(false)
+    const [showPassword, setShowPassword] = React.useState<boolean>(false)
 
     return (
         <div>
@@ -135,17 +115,9 @@ function Register() {
     return (
         <div className='text-center'>
             <span className='mr-1'>Nemate nalog?</span>
-            <Link href='/pages/register' className='text-primary hover:underline font-semibold'>
+            <Link href='/pages/auth/register' className='text-primary hover:underline font-semibold'>
                 Registrujte se
             </Link>
-        </div>
-    )
-}
-
-function LoggedInMessage() {
-    return (
-        <div className='font-bold text-4xl text-primary'>
-            Ulogovani ste!
         </div>
     )
 }
