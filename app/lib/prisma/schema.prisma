@@ -133,3 +133,9 @@ model User {
   password String
   role     Role
 }
+
+model User_Verification {
+  email    String @id
+  password String
+  token    String
+}

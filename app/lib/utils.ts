@@ -125,6 +125,12 @@ export type LoginData = {
     password: string
 }
 
+export type RegisterData = {
+    email: string
+    password: string
+    repeated_password: string
+}
+
 export type Filters = {
     numStars: string
     priceFrom: string
@@ -193,4 +199,13 @@ export type RoomAggregate = {
 export type UserRole = {
     id: string
     role: string
+}
+
+export type EmailData = {
+    from: string
+    to: string
+    subject: string
+    react: React.ReactElement
+    html: string
+    text: string
 }

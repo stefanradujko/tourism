@@ -17,6 +17,7 @@
     "@mui/material-nextjs": "^6.1.6",
     "@mui/x-date-pickers": "^7.22.2",
     "@prisma/client": "^5.22.0",
+    "@react-email/components": "^0.0.36",
     "@tiptap/extension-placeholder": "^2.11.5",
     "@tiptap/pm": "^2.11.5",
     "@tiptap/react": "^2.11.5",
@@ -34,10 +35,12 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-hook-form": "^7.53.2",
+    "resend": "^4.4.1",
     "tailwind-merge": "^2.6.0",
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
+    "@react-email/preview": "^0.0.12",
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
