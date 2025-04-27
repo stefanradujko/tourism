@@ -5,10 +5,10 @@ import { Prisma, PropertyType, Transport } from '@prisma/client'
 import { SearchResultsPost, SearchResultsParams } from '@/app/lib/utils'
 import Style from './style'
 
-export default async function SearchResults(props: { searchParams: Promise<SearchResultsParams> | undefined }) {
-    const params: SearchResultsParams | undefined = await props.searchParams;
+export default async function SearchResults({ searchParams }: { searchParams: Promise<SearchResultsParams> | undefined }) {
+    const params: SearchResultsParams | undefined = await searchParams
     if (!params?.offer || !params?.location || !params?.startDate || !params?.numAdults) {
-        return <></>;
+        return <></>
     }
 
     const paramOffer: string = params.offer

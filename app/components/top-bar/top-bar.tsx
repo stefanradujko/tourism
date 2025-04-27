@@ -28,7 +28,9 @@ export default function TopBar() {
                     </Item>
                 </ul>
                 <div className='hidden sm:block absolute left-1/2 -translate-x-1/2 -translate-y-1/2 z-50'>
-                    <SearchBar />
+                    <Suspense>
+                        <SearchBar />
+                    </Suspense>
                 </div>
             </nav>
         </header>

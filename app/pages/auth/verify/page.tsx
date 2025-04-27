@@ -2,14 +2,23 @@
 
 import { verifyUser } from '@/app/api/actions/auth'
 import { useSearchParams } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import ErrorIcon from '@mui/icons-material/Error'
 import InfoIcon from '@mui/icons-material/Info'
 import Button from '@/app/components/ui/button'
+import Loading from '@/app/components/ui/loading'
 
-export default function Verify() {
+export default function VerifyWithSuspense() {
+    return (
+        <Suspense fallback={<Loading />}>
+            <Verify />
+        </Suspense>
+    )
+}
+
+function Verify() {
     const [status, setStatus] = useState<'pending' | 'success' | 'error'>('pending')
     const [message, setMessage] = useState<string>('Verifikacija u toku...')
     const params = new URLSearchParams(useSearchParams())

@@ -8,7 +8,7 @@ export default function Paging({
 }: {
     totalPages: number,
 }) {
-    const params = new URLSearchParams(useSearchParams());
+    const params = new URLSearchParams(useSearchParams())
     const pathname = usePathname()
     const { replace } = useRouter()
 

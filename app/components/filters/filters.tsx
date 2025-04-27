@@ -22,7 +22,7 @@ import Button from '@/app/components/ui/button'
 import Checkbox from '@/app/components/ui/checkbox'
 
 export default function Filters() {
-    const params = new URLSearchParams(useSearchParams());
+    const params = new URLSearchParams(useSearchParams())
     const pathname = usePathname()
     const { replace } = useRouter()
 

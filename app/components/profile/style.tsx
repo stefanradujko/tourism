@@ -24,7 +24,14 @@ export default function Style({ role }: { role: Role }) {
                     Rezervacije
                 </Link>
             </SlidingButton>
-            <SlidingButton direction='left' className='-bottom-32' isOpen={isOpen}>
+            {role == Role.VENDOR && (
+                <SlidingButton direction='left' className='-bottom-32' isOpen={isOpen}>
+                    <Link href='/pages/manage-posts' className='w-full h-full bg-white text-primary hover:bg-primary hover:text-white transition-colors duration-200 ease-in-out text-lg flex items-center justify-center font-bold'>
+                        Ponude
+                    </Link>
+                </SlidingButton>
+            )}
+            <SlidingButton direction='left' className='-bottom-48' isOpen={isOpen}>
                 <button onClick={signOut} className='w-full h-full bg-white text-primary hover:bg-primary hover:text-white transition-colors duration-200 ease-in-out text-lg flex items-center justify-center font-bold'>
                     Logout
                 </button>

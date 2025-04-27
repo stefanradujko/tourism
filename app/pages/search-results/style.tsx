@@ -9,11 +9,14 @@ import Link from 'next/link'
 import { propertyAmenities } from '@/app/lib/options'
 import { propertyTypeOptions } from '@/app/lib/options'
 import Divider from '@mui/material/Divider'
+import { Suspense } from 'react'
 
 export default function Style({ posts, offer, location, numAdults, childrenArray, startDate, numPages }: { posts: SearchResultsPost[], offer: string, location: string, numAdults: string, childrenArray: string | undefined, startDate: string, numPages: number }) {
     return (
         <main className='sm:flex sm:pt-12 gap-4'>
-            <Filters />
+            <Suspense>
+                <Filters />
+            </Suspense>
             <div className='flex flex-col place-items-center gap-4 w-full'>
                 <h1 className='sr-only'>Rezultati pretrage za {location}</h1>
                 <section className='relative space-y-4' aria-label='Lista smeštaja'>
@@ -21,7 +24,9 @@ export default function Style({ posts, offer, location, numAdults, childrenArray
                         <Card key={i} post={post} href={`/pages/search-results/${post.id}?offer=${offer}&startDate=${startDate}&numAdults=${numAdults}&children=${childrenArray || ''}&location=${location}`} />
                     ))}
                 </section>
-                <Paging totalPages={numPages} />
+                <Suspense>
+                    <Paging totalPages={numPages} />
+                </Suspense>
             </div>
         </main>
     );

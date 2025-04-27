@@ -7,8 +7,9 @@ import { DashboardPost } from '@/app/lib/utils'
 import Style from './style'
 import { Role } from '@prisma/client'
 
-export default async function ManagePosts(props: { searchParams: Promise<{ page: number }> | undefined }) {
-    const page = (await props.searchParams)?.page || 1
+export default async function ManagePosts({ searchParams }: { searchParams: Promise<{ page: string }> | undefined }) {
+    const params = await searchParams
+    const page = Number(params?.page) || 1
 
     const userRole = await validateUser()
     if (userRole != Role.VENDOR) {

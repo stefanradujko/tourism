@@ -8,6 +8,7 @@ import Button from '@/app/components/ui/button'
 import { propertyAmenities, propertyTypeOptions } from '@/app/lib/options'
 import Rating from '@/app/components/ui/rating'
 import ArrowRightIcon from '@mui/icons-material/ArrowRight';
+import { Suspense } from 'react'
 
 export default function Style({ numPages, posts }: { numPages: number, posts: DashboardPost[] }) {
     return (
@@ -23,7 +24,9 @@ export default function Style({ numPages, posts }: { numPages: number, posts: Da
                     <Card key={i} post={post} />
                 ))}
             </section>
-            <Paging totalPages={numPages} />
+            <Suspense>
+                <Paging totalPages={numPages} />
+            </Suspense>
         </main>
     )
 }

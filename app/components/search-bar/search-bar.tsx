@@ -22,7 +22,7 @@ export default function SearchBar() {
     const [alert, setAlert] = React.useState<boolean>(false)
 
     const router = useRouter()
-    const params = new URLSearchParams(useSearchParams());
+    const params = new URLSearchParams(useSearchParams())
 
     const [baseParams, setBaseParams] = React.useState<SearchBarParams>({ location: null, startDate: null, numAdults: 2, children: [] })
     const baseParamsVariable = new Variable(baseParams, setBaseParams)
@@ -41,6 +41,7 @@ export default function SearchBar() {
             setBaseParams(newBaseParams)
             savedBaseParams = newBaseParams
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
     const handleSubmit = (type: string): void => {
