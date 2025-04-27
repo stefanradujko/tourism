@@ -1,3 +1,5 @@
+import 'server-only'
+
 import prisma from '@/app/lib/db'
 import Style from './style'
 import { Agency } from '@prisma/client'

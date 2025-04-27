@@ -29,6 +29,7 @@ export default function SearchBar() {
 
     useEffect(() => {
         if (savedBaseParams) {
+            console.log('savedBaseParams', savedBaseParams)
             setBaseParams(savedBaseParams)
         } else {
             const paramLocation: string | null = params.get('location')

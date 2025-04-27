@@ -12,9 +12,9 @@ export async function GET() {
 
         const numDays: number[] = dbNumDays.map((entry: { numDays: number }) => entry.numDays)
 
-        return NextResponse.json(numDays, { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=60' } });
+        return NextResponse.json(numDays, { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=60' } })
     } catch (error) {
-        console.error('Error fetching num days: ' + error);
-        return NextResponse.json({ error: 'Failed to fetch num days' }, { status: 500 });
+        console.error('Error fetching num days: ' + error)
+        return NextResponse.json({ error: 'Failed to fetch num days' }, { status: 500 })
     }
 }

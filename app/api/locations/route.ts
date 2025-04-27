@@ -21,7 +21,7 @@ export async function GET() {
 
         return NextResponse.json(countries.concat(locations), { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=60' } });
     } catch (error) {
-        console.error('Error fetching locations:' + error);
-        return NextResponse.json({ error: 'Failed to fetch locations' }, { status: 500 });
+        console.error('Error fetching locations:' + error)
+        return NextResponse.json({ error: 'Failed to fetch locations' }, { status: 500 })
     }
 }

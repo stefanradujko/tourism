@@ -1,3 +1,5 @@
+import 'server-only'
+
 import prisma from '@/app/lib/db'
 import { PropertyAggregate, RoomAggregate, PropertyParams, ImageBasics } from '@/app/lib/utils'
 import Style from './style'
@@ -94,7 +96,7 @@ export default async function SearchResult({ params, searchParams }: { params: P
                 -- If room only allows children as optional people, check that extra adults don't exceed required adults
                 AND (Room."onlyOptionalChildren" = false OR ${numAdults} <= Room."numRequiredAdults")
             `
-        ]);
+        ])
 
         if (!property.length || !images.length) {
             notFound()
@@ -106,9 +108,9 @@ export default async function SearchResult({ params, searchParams }: { params: P
                 tours={tours}
                 rooms={rooms}
             />
-        );
+        )
     } catch (error) {
-        console.error('Error in PropertyDetails: ' + error)
+        console.error('Error in SearchResult: ' + error)
         throw error
     }
 }

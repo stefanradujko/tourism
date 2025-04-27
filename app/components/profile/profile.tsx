@@ -1,13 +1,14 @@
-import { validateUser } from "@/app/api/actions/auth";
-import Link from "next/link";
-import { Role } from "@prisma/client";
+import { validateUser } from '@/app/api/actions/auth'
+import Link from 'next/link'
+import Style from './style'
 
 export default async function Profile() {
     const userRole = await validateUser()
 
     return (
-        <Link href={userRole == Role.VENDOR ? "/pages/manage-posts" : userRole == Role.USER ? "/pages/logout" : "/pages/login"} className="h-full flex items-center justify-center drop-shadow group-hover/button:drop-shadow-faint ">
-            {userRole == Role.VENDOR || userRole == Role.USER ? 'Profil' : 'Login'}
-        </Link>
-    );
+        userRole ? <Style role={userRole} /> :
+            <Link href='/pages/auth/login' className='h-full w-full flex justify-center items-center drop-shadow group-hover/button:drop-shadow-faint'>
+                Login
+            </Link>
+    )
 }

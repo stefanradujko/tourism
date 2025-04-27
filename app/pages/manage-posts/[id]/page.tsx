@@ -1,3 +1,5 @@
+import 'server-only'
+
 import prisma from '@/app/lib/db'
 import Style from './style'
 import { notFound } from 'next/navigation'
@@ -43,37 +45,42 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
         return <Style paramProperty={emptyProperty} paramImages={[]} paramTours={[]} paramRooms={[]} />
     }
 
-    const [property, images, tours, rooms] = await Promise.all([
-        prisma.$queryRaw<Property[]>`
+    try {
+        const [property, images, tours, rooms] = await Promise.all([
+            prisma.$queryRaw<Property[]>`
                 SELECT Property.id, Property.name, Property.country, Property.location, Property.description, Property."additionalInfo", Property.type, Property.stars, Property.restaurant, Property.bar, Property.gym, Property.parking, Property.spa, Property.pool, Property.wifi, Property.beach, Property."skiTrack"
                 FROM Property
                 INNER JOIN Agency ON Property."agencyId" = Agency.id
                 WHERE Property.id=${id}::uuid AND Agency."userId" = ${userId}::uuid
             `,
-        prisma.$queryRaw<Image[]>`
+            prisma.$queryRaw<Image[]>`
                 SELECT id, "imageUrl"
                 FROM Image
                 WHERE "propertyId"=${id}::uuid
             `,
-        prisma.$queryRaw<Tour[]>`
+            prisma.$queryRaw<Tour[]>`
                 SELECT id, "startDate", "numDays", transport, "mealPlan", discount, offer
                 FROM Tour
                 WHERE "propertyId"=${id}::uuid
             `,
-        //remove tourid from room
-        prisma.$queryRaw<Room[]>`
+            //remove tourid from room
+            prisma.$queryRaw<Room[]>`
                 SELECT id, name, "numSingleBeds", "numDoubleBeds", "numSofaBeds", size, balcony, "airCondition", fridge, kitchen, "privateBathroom", tv, "numRequiredAdults", "numOptionalPeople", "onlyOptionalChildren"
                 FROM Room
                 WHERE "propertyId" = ${id}::uuid
             `
-    ])
-    for (const image of images) {
-        image.imageUrl = '/' + image.imageUrl
+        ])
+        for (const image of images) {
+            image.imageUrl = '/' + image.imageUrl
+        }
+        if (property.length == 0) {
+            notFound()
+        }
+        return (
+            <Style paramProperty={property[0]} paramImages={images} paramTours={tours} paramRooms={rooms} />
+        )
+    } catch (error) {
+        console.error('Error in ManagePost: ' + error)
+        throw error
     }
-    if (property.length == 0) {
-        notFound()
-    }
-    return (
-        <Style paramProperty={property[0]} paramImages={images} paramTours={tours} paramRooms={rooms} />
-    )
 }

@@ -7,7 +7,7 @@ import Profile from '@/app/components/profile/profile'
 export default function TopBar() {
     return (
         <header className='site-header' role='banner'>
-            <nav aria-label='Glavni meni' className='relative h-full w-full'>
+            <nav aria-label='Glavni meni' className='relative h-full w-full z-20'>
                 <ul className='group/topbar flex h-full bg-[url("/proprietery/top-bar.jpg")] bg-cover shadow drop-shadow-faint'>
                     <Item>
                         <Link href='/' className='h-full flex items-center justify-center drop-shadow'>
@@ -28,9 +28,7 @@ export default function TopBar() {
                     </Item>
                 </ul>
                 <div className='hidden sm:block absolute left-1/2 -translate-x-1/2 -translate-y-1/2 z-50'>
-                    <Suspense>
-                        <SearchBar />
-                    </Suspense>
+                    <SearchBar />
                 </div>
             </nav>
         </header>

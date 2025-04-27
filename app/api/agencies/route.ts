@@ -9,9 +9,9 @@ export async function GET() {
         FROM Agency
         `
 
-        return NextResponse.json(agencies, { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=60' } });
+        return NextResponse.json(agencies, { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=60' } })
     } catch (error) {
-        console.error('Error fetching agency logos: ' + error);
-        return NextResponse.json({ error: 'Failed to fetch agency logos' }, { status: 500 });
+        console.error('Error fetching agency logos: ' + error)
+        return NextResponse.json({ error: 'Failed to fetch agency logos' }, { status: 500 })
     }
 }

@@ -1,8 +1,8 @@
 import 'server-only'
 
-import prisma from '../../lib/db'
+import prisma from '@/app/lib/db'
 import { Prisma, PropertyType, Transport } from '@prisma/client'
-import { SearchResultsPost, SearchResultsParams } from '../../lib/utils'
+import { SearchResultsPost, SearchResultsParams } from '@/app/lib/utils'
 import Style from './style'
 
 export default async function SearchResults(props: { searchParams: Promise<SearchResultsParams> | undefined }) {
@@ -211,7 +211,7 @@ export default async function SearchResults(props: { searchParams: Promise<Searc
                 ${orderBy}
                 OFFSET 10*${paramPage - 1} LIMIT 10
             `
-        ]);
+        ])
 
         return (
             <Style
@@ -223,9 +223,9 @@ export default async function SearchResults(props: { searchParams: Promise<Searc
                 startDate={params.startDate}
                 numPages={Number(numPosts[0].count) / 10}
             />
-        );
+        )
     } catch (error) {
-        console.error('Error in Properties: ' + error)
+        console.error('Error in SearchResults: ' + error)
         throw error
     }
 }
