@@ -13,12 +13,12 @@ export default function Style({ role }: { role: Role }) {
 
     return (
         <div className='relative group h-full'>
-            <span
-                className='h-full flex items-center justify-center drop-shadow group-hover/button:drop-shadow-faint cursor-pointer'
+            <button
+                className='h-full w-full flex items-center justify-center drop-shadow group-hover/button:drop-shadow-faint cursor-pointer'
                 onClick={() => setIsOpen(!isOpen)}
             >
                 Profil
-            </span>
+            </button>
             <SlidingButton direction='right' className='top-full' isOpen={isOpen}>
                 <Link href='/pages/reservations' className='w-full h-full bg-white text-primary hover:bg-primary hover:text-white transition-colors duration-200 ease-in-out text-lg flex items-center justify-center font-bold'>
                     Rezervacije
@@ -31,7 +31,7 @@ export default function Style({ role }: { role: Role }) {
                     </Link>
                 </SlidingButton>
             )}
-            <SlidingButton direction='left' className='-bottom-48' isOpen={isOpen}>
+            <SlidingButton direction='right' className='-bottom-48' isOpen={isOpen}>
                 <button onClick={signOut} className='w-full h-full bg-white text-primary hover:bg-primary hover:text-white transition-colors duration-200 ease-in-out text-lg flex items-center justify-center font-bold'>
                     Logout
                 </button>
@@ -42,7 +42,7 @@ export default function Style({ role }: { role: Role }) {
 
 function SlidingButton({ children, direction, className, isOpen }: { children: React.ReactNode, direction: 'left' | 'right', className?: string, isOpen: boolean }) {
     return (
-        <div className={`sm:hidden sm:group-hover:block absolute right-0 w-44 h-16 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-500 z-50 sm:${direction == 'left' ? 'animate-slide-left' : 'animate-slide-right'} ${className} ${isOpen ? 'block' : 'hidden'}`}>
+        <div className={`sm:hidden sm:group-hover:block absolute right-0 w-44 h-16 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-500 z-50 ${direction == 'left' ? 'animate-slide-left' : 'animate-slide-right'} ${className} ${isOpen ? 'block' : 'hidden'}`}>
             {children}
         </div>
     )
