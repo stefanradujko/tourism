@@ -62,9 +62,9 @@ export default function SearchBar() {
         savedBaseParams = baseParams
 
         const pathname = window.location.pathname
-        if (pathname.startsWith('/pages/property/')) {
+        if (pathname.startsWith('/pages/search-results/')) {
             const propertyId = pathname.split('/').pop()
-            router.push(`/pages/property/${propertyId}?${params.toString()}`)
+            router.push(`/pages/search-results/${propertyId}?${params.toString()}`)
         } else {
             router.push(`/pages/search-results?${params.toString()}`)
         }

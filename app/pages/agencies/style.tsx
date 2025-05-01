@@ -33,11 +33,11 @@ export default function Style({ agencies }: { agencies: Agency[] }) {
     return (
         <main className='relative sm:pt-12' ref={dropdownRef}>
             <h1 className='sr-only'>Turističke agencije</h1>
-            <section onClick={collapseCard} className={`grid sm:grid-cols-2 xl:grid-cols-3 gap-4 ${expandedCard != null ? 'blur-md' : ''}`} >
+            <div onClick={collapseCard} className={`grid sm:grid-cols-2 xl:grid-cols-3 gap-4 ${expandedCard != null ? 'blur-md' : ''}`} >
                 {agencies.map((agency, i) => (
                     <Card key={i} agency={agency} onClick={() => expandCard(i)} />
                 ))}
-            </section>
+            </div>
             {expandedCard != null &&
                 <ExpandedCard agency={agencies[expandedCard]} onClose={collapseCard} />
             }

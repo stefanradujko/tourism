@@ -84,7 +84,7 @@ function CurrentImage({ currentIndex, images, slideDirection }: { currentIndex: 
 
 function ArrowButton({ direction, onClick }: { direction: 'left' | 'right', onClick: () => void }) {
     return (
-        <button onClick={onClick} className={`absolute top-1/2 -translate-y-1/2 bg-white bg-opacity-80 hover:bg-opacity-100 p-2 rounded-full ${direction == 'left' ? 'left-0 ml-1' : 'right-0 mr-1'}`}>
+        <button onClick={onClick} className={`absolute top-1/2 -translate-y-1/2 bg-white shadow bg-opacity-80 hover:bg-opacity-100 p-2 rounded-full ${direction == 'left' ? 'left-0 ml-1' : 'right-0 mr-1'}`}>
             {direction == 'left' ? <KeyboardArrowLeftIcon /> : <KeyboardArrowRightIcon />}
         </button>
     )
@@ -110,7 +110,7 @@ function Thumbnail({ image, onClick }: { image: ImageBasics, onClick: () => void
 function ThumbnailBorder({ currentIndex, thumbnailStartIndex, visibleThumbnails }: { currentIndex: number, thumbnailStartIndex: number, visibleThumbnails: number }) {
     return (
         <div
-            className={`absolute h-16 sm:h-20 xl:h-24 border-4 border-faint transition-transform duration-300 ease-in-out
+            className={`absolute h-16 sm:h-20 xl:h-24 border-4 border-foreground transition-transform duration-300 ease-in-out
                          ${currentIndex == thumbnailStartIndex ? 'rounded-l' : currentIndex == thumbnailStartIndex + visibleThumbnails - 1 ? 'rounded-r' : ''}`}
             style={{
                 transform: `translateX(${(currentIndex - thumbnailStartIndex) * 100}%)`,

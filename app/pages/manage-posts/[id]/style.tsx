@@ -18,6 +18,8 @@ import dayjs, { Dayjs } from 'dayjs'
 import { Property, Room, Tour, Image, PropertyType } from '@prisma/client'
 import Collapsable from '@/app/components/ui/collapsable'
 import AddIcon from '@mui/icons-material/Add'
+import DeclineButton from '@/app/components/ui/decline-button'
+import ApproveButton from '@/app/components/ui/approve-button'
 
 export default function Style({ paramProperty, paramImages, paramTours, paramRooms }: { paramProperty: Property, paramImages: Image[], paramTours: Tour[], paramRooms: Room[] }) {
     const [property, setProperty] = useState<Property>(paramProperty)
@@ -35,14 +37,15 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
     }
 
     const handleDelete = () => {
-        if (property.id != "") {
+        if (property.id != '') {
             //delete property
         }
         setShowDeleteDialog(false);
         router.push('/pages/dashboard');
     }
+
     return (
-        <div className='p-5 sm:p-8 sm:pt-12 bg-white'>
+        <div className='p-5 sm:p-8 sm:pt-12'>
             <form className='space-y-5'>
                 <PropertySection property={new Variable(property, setProperty)} />
                 <Images images={new Variable(images, setImages)} />
@@ -54,8 +57,8 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
                 isOpen={showDeleteDialog}
                 onClose={() => setShowDeleteDialog(false)}
                 onConfirm={handleDelete}
-                title="Brisanje objekta"
-                message="Da li ste sigurni da želite da obrišete ovaj objekat? Ova akcija je nepovratna."
+                title='Brisanje objekta'
+                message='Da li ste sigurni da želite da obrišete ovaj oglas? Ova akcija je nepovratna.'
             />}
         </div >
     )
@@ -74,10 +77,10 @@ function PropertySection({ property }: { property: Variable<Property> }) {
 
     return (
         <Collapsable title='Informacije o Objektu'>
-            <div className='grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-5 p-5'>
+            <div className='grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-5 p-5 bg-white'>
                 <div className='space-y-5'>
                     {textFields.map((item) => (
-                        <div key={item.key} className="space-y-2.5">
+                        <div key={item.key} className='space-y-2.5'>
                             <Label label={item.label} />
                             <TextField
                                 value={String(property.get[item.key as keyof Property])}
@@ -161,7 +164,7 @@ function Images({ images }: { images: Variable<Image[]> }) {
 
     return (
         <Collapsable title='Slike'>
-            <div className='grid sm:grid-cols-3 md:grid-cols-4 gap-3.5 p-5'>
+            <div className='grid sm:grid-cols-3 md:grid-cols-4 gap-3.5 p-5 bg-white'>
                 {images.get.map((image, i) => (
                     <div key={i} className='relative h-36 shadow hover:shadow-hover rounded overflow-hidden transition-shadow duration-200'>
                         <NextImage
@@ -227,7 +230,7 @@ function Rooms({ rooms }: { rooms: Variable<Room[]> }) {
 
     return (
         <Collapsable title='Sobe'>
-            <div className='grid grid-cols-1 md:grid-cols-2 gap-5 p-5'>
+            <div className='grid grid-cols-1 md:grid-cols-2 gap-5 p-5 bg-white'>
                 {rooms.get.map((room, i) => (
                     <div key={i} className='relative border rounded p-4 shadow hover:shadow-hover transition-shadow duration-200'>
                         <SectionTitle title='Soba' />
@@ -319,7 +322,7 @@ function Tours({ tours }: { tours: Variable<Tour[]> }) {
 
     return (
         <Collapsable title='Ture'>
-            <div className='grid grid-cols-1 md:grid-cols-3 gap-5 p-5'>
+            <div className='grid grid-cols-1 md:grid-cols-3 gap-5 p-5 bg-white'>
                 {tours.get.map((tour, index) => (
                     <div key={index} className='relative border rounded p-4 shadow hover:shadow-hover transition-shadow duration-200'>
                         <SectionTitle title='Tura' />
@@ -386,14 +389,14 @@ function Footer({ isPending, handleSubmit, handleDelete }: { isPending: boolean,
     return (
         <div className='flex justify-between'>
             <div>
-                <Button onClick={handleDelete} className='py-4 bg-red-600 hover:bg-red-500'>
-                    Obriši Objekat
-                </Button>
+                <DeclineButton onClick={handleDelete} >
+                    Obriši Oglas
+                </DeclineButton>
             </div>
             <div>
-                <Button type='submit' disabled={isPending} onClick={handleSubmit} className='py-4 bg-green-600 hover:bg-green-500'>
+                <ApproveButton onClick={handleSubmit} >
                     {isPending ? 'Čuvanje...' : 'Sačuvaj Izmene'}
-                </Button>
+                </ApproveButton>
             </div>
         </div>
     )

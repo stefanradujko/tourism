@@ -12,9 +12,6 @@ import { User_Verification } from '@prisma/client'
 export async function register(registerData: RegisterData): Promise<string | undefined> {
     const email = registerData.email
     const password = registerData.password
-    if (!email || !password) {
-        return 'Greška pri registraciji'
-    }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     if (!emailRegex.test(registerData.email)) {
@@ -55,7 +52,7 @@ export async function register(registerData: RegisterData): Promise<string | und
         const link = `http://localhost:3000/pages/auth/verify?token=${verificationToken}`
         sendVerificationEmail(link, email)
     } catch (error) {
-        console.error('Greška pri registraciji:', error)
+        console.error('Greška pri registraciji:', error instanceof Error ? error.message : 'Unknown error')
         return 'Greška pri registraciji!'
     }
     redirect('/pages/auth/verify')
@@ -83,7 +80,7 @@ export async function verifyUser(token: string): Promise<string | undefined> {
         WHERE token = ${token}
         `
     } catch (error) {
-        console.error('Greška pri verifikaciji korisnika:', error)
+        console.error('Greška pri verifikaciji korisnika:', error instanceof Error ? error.message : 'Unknown error')
         return 'Greška pri verifikaciji korisnika!'
     }
 }
@@ -142,7 +139,7 @@ export async function validateUser(): Promise<Role | undefined> {
         }
         return user[0].role
     } catch (error) {
-        console.error('Greška pri dobijanju uloge korisnika:', error)
+        console.error('Greška pri dobijanju uloge korisnika:', error instanceof Error ? error.message : 'Unknown error')
     }
 }
 
@@ -164,6 +161,6 @@ export async function getUserId(): Promise<string | undefined> {
         }
         return user[0].id
     } catch (error) {
-        console.error('Greška pri dobijanju ID-a korisnika:', error)
+        console.error('Greška pri dobijanju ID-a korisnika:', error instanceof Error ? error.message : 'Unknown error')
     }
 }

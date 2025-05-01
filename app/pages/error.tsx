@@ -1,14 +1,14 @@
 'use client'
 
+import Message from "@/app/components/ui/message"
+import ErrorIcon from '@mui/icons-material/Error'
+
 export default function ErrorBoundry() {
     return (
-        <div className='h-full w-full flex flex-col items-center justify-center gap-8'>
-            <div className='text-6xl font-bold text-red-600'>
-                Greška!
-            </div>
-            <div className='text-4xl font-bold'>
-                Molimo pokušajte ponovo!
-            </div>
-        </div>
+        <Message
+            title="Greška"
+            message="Molimo pokušajte ponovo!"
+            icon={<ErrorIcon className='text-red-500' style={{ fontSize: '3.5rem' }} />}
+        />
     )
 }

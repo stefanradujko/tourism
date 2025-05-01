@@ -77,10 +77,15 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
             notFound()
         }
         return (
-            <Style paramProperty={property[0]} paramImages={images} paramTours={tours} paramRooms={rooms} />
+            <Style
+                paramProperty={property[0]}
+                paramImages={images}
+                paramTours={tours}
+                paramRooms={rooms}
+            />
         )
     } catch (error) {
-        console.error('Error in ManagePost: ' + error)
+        console.error('Error in ManagePost: ', error instanceof Error ? error.message : 'Unknown error')
         throw error
     }
 }

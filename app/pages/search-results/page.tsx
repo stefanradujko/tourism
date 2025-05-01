@@ -225,7 +225,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
             />
         )
     } catch (error) {
-        console.error('Error in SearchResults: ' + error)
+        console.error('Error in SearchResults: ', error instanceof Error ? error.message : 'Unknown error')
         throw error
     }
 }

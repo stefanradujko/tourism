@@ -34,21 +34,22 @@ export default function Style() {
 
     return (
         <main className='w-full h-full flex justify-center items-center'>
-            <section className='relative w-full max-w-md p-7 bg-white rounded shadow' aria-label='Forma za prijavu'>
+            <div className='relative w-full max-w-md p-7 bg-white rounded shadow' aria-label='Forma za prijavu'>
                 <form onSubmit={(e) => handleSubmit(e)} className='space-y-5'>
-                    <h1 className='text-3xl font-bold text-center text-primary leading-none'>
-                        Registracija
+                    <h1 className='text-3xl font-bold text-center leading-none space-y-1.5'>
+                        <span>Registracija</span>
+                        <div className='h-1 w-20 bg-highlight mx-auto rounded-full' />
                     </h1>
                     <Email />
                     <Password />
                     <RepeatedPassword />
-                    <Button type='submit' disabled={pending}>
-                        <span className='mr-1'>Registruj Se</span>
+                    <Button type='submit' disabled={pending} className='flex items-center justify-center gap-2'>
+                        <span>Registruj Se</span>
                         <LoginIcon aria-hidden='true' />
                     </Button>
                     <Alert enabled={alert} message={alertMessage} onClose={() => setAlert(false)} />
                 </form >
-            </section>
+            </div>
         </main>
     )
 }

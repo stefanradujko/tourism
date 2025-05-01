@@ -47,7 +47,7 @@ export default async function ManagePosts({ searchParams }: { searchParams: Prom
             <Style numPages={Number(numPosts[0].count) / 15} posts={posts} />
         )
     } catch (error) {
-        console.error('Error in ManagePosts: ' + error)
+        console.error('Error in ManagePosts: ', error instanceof Error ? error.message : 'Unknown error')
         throw error
     }
 }

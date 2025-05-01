@@ -107,10 +107,11 @@ export default async function SearchResult({ params, searchParams }: { params: P
                 images={images}
                 tours={tours}
                 rooms={rooms}
-            />
+                numAdults={numAdults}
+                childrenArray={children} />
         )
     } catch (error) {
-        console.error('Error in SearchResult: ' + error)
+        console.error('Error in SearchResult: ', error instanceof Error ? error.message : 'Unknown error')
         throw error
     }
 }

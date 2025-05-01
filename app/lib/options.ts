@@ -28,6 +28,12 @@ export type Option = {
     icon: OverridableComponent<SvgIconTypeMap<unknown, 'svg'>>
 }
 
+export const reservationStatusOptions: Option[] = [
+    { key: 'PENDING', label: 'Na Čekanju', icon: DirectionsBusRoundedIcon },
+    { key: 'APPROVED', label: 'Odobreno', icon: DirectionsCarRoundedIcon },
+    { key: 'REJECTED', label: 'Odbijeno', icon: CommuteIcon },
+]
+
 export const transportOptions: Option[] = [
     { key: 'ORGANIZED', label: 'Organizovan prevoz', icon: DirectionsBusRoundedIcon },
     { key: 'OWN', label: 'Sopstven prevoz', icon: DirectionsCarRoundedIcon },

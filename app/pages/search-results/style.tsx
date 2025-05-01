@@ -19,11 +19,11 @@ export default function Style({ posts, offer, location, numAdults, childrenArray
             </Suspense>
             <div className='flex flex-col place-items-center gap-4 w-full'>
                 <h1 className='sr-only'>Rezultati pretrage za {location}</h1>
-                <section className='relative space-y-4' aria-label='Lista smeštaja'>
+                <div className='relative space-y-4' aria-label='Lista smeštaja'>
                     {posts.map((post, i) => (
                         <Card key={i} post={post} href={`/pages/search-results/${post.id}?offer=${offer}&startDate=${startDate}&numAdults=${numAdults}&children=${childrenArray || ''}&location=${location}`} />
                     ))}
-                </section>
+                </div>
                 <Suspense>
                     <Paging totalPages={numPages} />
                 </Suspense>

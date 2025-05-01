@@ -51,6 +51,14 @@ export type SearchBarParams = {
     children: number[]
 }
 
+export type PaymentParams = {
+    propertyId: string | undefined
+    tourId: string | undefined
+    roomId: string | undefined
+    numAdults: string | undefined
+    children: string | undefined
+}
+
 export type PropertyParams = {
     offer: string | undefined
     location: string | undefined
@@ -208,4 +216,22 @@ export type EmailData = {
     react: React.ReactElement
     html: string
     text: string
+}
+
+export type ReservationAggregate = {
+    id: string
+    createdAt: Date
+    updatedAt: Date
+    status: string
+    offer: string
+    numAdults: number
+    children: string
+    price: number
+    propertyName: string
+    roomName: string
+    startDate: Date
+    numDays: number
+    transport: string
+    agencyName: string
+    propertyId: string
 }

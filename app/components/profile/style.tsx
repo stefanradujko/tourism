@@ -31,7 +31,7 @@ export default function Style({ role }: { role: Role }) {
                     </Link>
                 </SlidingButton>
             )}
-            <SlidingButton direction='right' className='-bottom-48' isOpen={isOpen}>
+            <SlidingButton direction='right' className={`${role == Role.VENDOR ? '-bottom-48' : '-bottom-32'}`} isOpen={isOpen}>
                 <button onClick={signOut} className='w-full h-full bg-white text-primary hover:bg-primary hover:text-white transition-colors duration-200 ease-in-out text-lg flex items-center justify-center font-bold'>
                     Logout
                 </button>

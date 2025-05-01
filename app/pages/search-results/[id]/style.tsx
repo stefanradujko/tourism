@@ -19,31 +19,42 @@ import EuroIcon from '@mui/icons-material/Euro'
 import ZoomOutMapIcon from '@mui/icons-material/ZoomOutMap'
 import { ImageBasics } from '@/app/lib/utils'
 import { Tour } from '@prisma/client'
+import InfoRoundedIcon from '@mui/icons-material/InfoRounded'
+import Message from '@/app/components/ui/message'
+import Button from '@/app/components/ui/button'
+import Link from 'next/link'
 
-export default function Style({ property, images, tours, rooms }: { property: PropertyAggregate, images: ImageBasics[], tours: Tour[], rooms: RoomAggregate[] }) {
+export default function Style({ property, images, tours, rooms, numAdults, childrenArray }: { property: PropertyAggregate, images: ImageBasics[], tours: Tour[], rooms: RoomAggregate[], numAdults: number, childrenArray: number[] }) {
     const [currentTour, setCurrentTour] = React.useState<number>(0)
 
     return (
-        <main className='grid gap-10 p-5 sm:p-10 sm:pt-14 bg-white'>
+        <main className='grid gap-10 p-5 sm:p-10 sm:pt-12 bg-white'>
             <PropertyHeader property={property} />
             <PropertyInfo property={property} images={images} />
             <Divider />
             <Description property={property} title='Opis objekta' className='md:px-20 xl:px-28' />
             <PropertyAmenities property={property} />
-            <Divider />
-            <TourTable tours={tours} rooms={rooms} currentTour={new Variable<number>(currentTour, setCurrentTour)} />
-            <div className='flex flex-col sm:flex-row md:px-20 xl:px-28 gap-10 md:gap-20 xl:gap-28'>
-                <TourAmenities tour={tours[currentTour]} />
-                <Description property={property} title='Dodatne informacije' />
-            </div>
+            {tours.length > 0 ?
+                <div className='space-y-10'>
+                    <TourTable tours={tours} rooms={rooms} currentTour={new Variable<number>(currentTour, setCurrentTour)} numAdults={numAdults} childrenArray={childrenArray} />
+                    <div className='flex flex-col sm:flex-row md:px-20 xl:px-28 gap-10 md:gap-20 xl:gap-28'>
+                        <TourAmenities tour={tours[currentTour]} />
+                        <Description property={property} title='Dodatne informacije' />
+                    </div>
+                </div>
+                :
+                <div data-nosnippet>
+                    <Message message='Molimo izaberite datum i broj ljudi.' title='Ture Nisu Nađene!' icon={<InfoRoundedIcon className='text-blue-500' style={{ fontSize: '3rem' }} />} />
+                </div>
+            }
         </main>
-    );
+    )
 }
 
 function PropertyHeader({ property }: { property: PropertyAggregate }) {
     return (
-        <div className='text-3xl font-bold flex flex-wrap items-center justify-center gap-3 leading-none'>
-            <h1>{property.name}</h1>
+        <div className='text-4xl font-bold flex flex-wrap items-center justify-center gap-3 leading-none -mb-2'>
+            <h1 className='mt-1'>{property.name}</h1>
             <Rating value={property.stars} readOnly={true} />
         </div>
     )
@@ -102,11 +113,11 @@ function PropertyAmenities({ property }: { property: PropertyAggregate }) {
         property[amenity.key as keyof PropertyAggregate] == true
     )
     return (
-        <div className='flex flex-wrap gap-3 justify-center'>
+        <div className='flex flex-wrap gap-3 justify-center md:px-20 xl:px-28'>
             <h2 className='sr-only'>Pogodnosti objekta</h2>
             {availableAmenities.map(({ key, label, icon: Icon }) =>
                 property[key as keyof PropertyAggregate] && (
-                    <div key={key} className='border flex items-center gap-2 p-3 rounded shadow'>
+                    <div key={key} className='flex items-center gap-2 p-3 rounded shadow'>
                         <Icon fontSize='small' className='text-primary' />
                         <span>{label}</span>
                     </div>
@@ -116,7 +127,7 @@ function PropertyAmenities({ property }: { property: PropertyAggregate }) {
     )
 }
 
-function TourTable({ tours, rooms, currentTour }: { tours: Tour[], rooms: RoomAggregate[], currentTour: Variable<number> }) {
+function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { tours: Tour[], rooms: RoomAggregate[], currentTour: Variable<number>, numAdults: number, childrenArray: number[] }) {
     const tourDates = (tour: Tour): string => {
         return (
             dayjs(tour.startDate.getTime()).format('DD.MM.YY') + ' - ' +
@@ -129,9 +140,9 @@ function TourTable({ tours, rooms, currentTour }: { tours: Tour[], rooms: RoomAg
     }
 
     return (
-        <section className='overflow-hidden'>
+        <section>
             <h2 className='sr-only'>Dostupne ture</h2>
-            <div className='flex flex-wrap gap-4 mb-10'>
+            <div className='flex flex-wrap gap-4 mb-10 px-1'>
                 {tours.map((tour, i) => (
                     <button
                         key={i}
@@ -148,73 +159,72 @@ function TourTable({ tours, rooms, currentTour }: { tours: Tour[], rooms: RoomAg
                 ))}
             </div>
 
-            <div key={currentTour.get} className='animate-slide-right border rounded overflow-scroll sm:overflow-auto'>
-                <table aria-label={`Sobe i cene za turu ${tourDates(tours[currentTour.get])}`}>
-                    <thead>
-                        <tr className='bg-secondary border-b'>
-                            <th className='text-left p-2 sm:p-3 font-medium'>Soba</th>
-                            <th className='text-center p-2 sm:p-3 font-medium w-32'>Br. bračnih kreveta</th>
-                            <th className='text-center p-2 sm:p-3 font-medium w-32'>Br. standardnih kreveta</th>
-                            <th className='text-center p-2 sm:p-3 font-medium w-32'>Br. pomoćnih ležaja</th>
-                            <th className='text-center p-2 sm:p-3 font-medium w-32'>Ukupna cena</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {rooms.map((room, i) => {
-                            if (room.tourId != tours[currentTour.get].id)
-                                return null
-                            return (
-                                <tr key={i} className='hover:bg-gray-50'>
-                                    <td className='p-2 sm:p-3 space-y-1.5'>
-                                        <span className='text-lg text-primary font-medium'> {room.name}</span>
-                                        <div className='ml-6 flex flex-wrap min-w-40 gap-3 text-sm'>
-                                            {room.size && <div className='flex items-center gap-1'>
-                                                <ZoomOutMapIcon fontSize='small' />
-                                                <div>
-                                                    <span style={{ fontSize: '1.1rem' }}> {room.size} </span>
-                                                    m<sup>2</sup>
-                                                </div>
-                                            </div>}
-                                            {roomAmenities.map(({ key, label, icon: Icon }) =>
-                                                room[key as keyof RoomAggregate] && (
-                                                    <div key={key} className='flex items-center gap-1'><Icon fontSize='small' />{label}</div>
-                                                )
-                                            )}
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div className='flex justify-center items-center gap-1.5 font-medium'>
-                                            {room.numDoubleBeds}x<BedOutlinedIcon className='text-primary' />
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div className='flex justify-center items-center gap-1 font-medium'>
-                                            {room.numSingleBeds}x<SingleBedOutlinedIcon className='text-primary' />
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div className='flex justify-center items-center gap-1.5 font-medium'>
-                                            {room.numSofaBeds}x<ChairOutlinedIcon className='text-primary' />
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div className='flex justify-center gap-1 font-medium text-xl items-center'>
-                                            <div className='mt-1'>{Number(room.totalPrice)}</div>
-                                            <div className='grid'>
-                                                {tours[currentTour.get]?.discount && (
-                                                    <sup className='line-through text-faint'>
-                                                        {Number(room.totalPrice) / (1 - tours[currentTour.get].discount!)}
-                                                    </sup>
-                                                )}
-                                                <EuroIcon fontSize='small' className='text-primary' />
+            <div className='overflow-hidden pb-1 px-1'>
+                <div key={currentTour.get} className='animate-slide-right border rounded p-4 space-y-4 shadow' aria-label={`Sobe i cene za turu ${tourDates(tours[currentTour.get])}`}>
+                    {rooms.map((room, i) => {
+                        if (room.tourId != tours[currentTour.get].id)
+                            return null
+                        return (
+                            <div key={i} className='flex flex-col md:flex-row justify-between gap-4 border-b pb-4 last:border-b-0 last:pb-0'>
+                                <div className='space-y-1.5 flex-1'>
+                                    <span className='text-lg text-primary font-medium'> {room.name}</span>
+                                    <div className='ml-6 flex flex-wrap min-w-40 gap-3 text-sm'>
+                                        {room.size && <div className='flex items-center gap-1'>
+                                            <ZoomOutMapIcon fontSize='small' />
+                                            <div>
+                                                <span style={{ fontSize: '1.1rem' }}> {room.size} </span>
+                                                m<sup>2</sup>
                                             </div>
+                                        </div>}
+                                        {roomAmenities.map(({ key, label, icon: Icon }) =>
+                                            room[key as keyof RoomAggregate] && (
+                                                <div key={key} className='flex items-center gap-1'><Icon fontSize='small' />{label}</div>
+                                            )
+                                        )}
+                                    </div>
+                                </div>
+                                <div className='flex gap-1 md:gap-4 items-center justify-center'>
+                                    <div className='bg-secondary p-3 rounded flex flex-col items-center gap-0.5 shadow-sm'>
+                                        <div className='font-medium'>
+                                            {room.numDoubleBeds} x <BedOutlinedIcon className='text-primary' />
                                         </div>
-                                    </td>
-                                </tr>
-                            )
-                        })}
-                    </tbody>
-                </table>
+                                        <span className='text-xs text-center md:text-nowrap'>Bračni kreveti</span>
+                                    </div>
+                                    <div className='bg-secondary p-3 rounded flex flex-col items-center gap-0.5 shadow-sm'>
+                                        <div className='font-medium'>
+                                            {room.numSingleBeds} x <SingleBedOutlinedIcon className='text-primary' />
+                                        </div>
+                                        <span className='text-xs text-center md:text-nowrap'>Standardni kreveti</span>
+                                    </div>
+                                    <div className='bg-secondary p-3 rounded flex flex-col items-center gap-0.5 shadow-sm'>
+                                        <div className='font-medium'>
+                                            {room.numSofaBeds} x <ChairOutlinedIcon className='text-primary' />
+                                        </div>
+                                        <span className='text-xs text-center md:text-nowrap'>Pomoćni ležaji</span>
+                                    </div>
+                                </div>
+                                <div className='flex gap-4 justify-between md:min-w-[180px]'>
+                                    <div className='flex justify-center gap-1 font-medium text-xl items-center'>
+                                        <div className='mt-1'>{Number(room.totalPrice)}</div>
+                                        <div className='grid'>
+                                            {tours[currentTour.get]?.discount && (
+                                                <sup className='line-through text-faint'>
+                                                    {Number(room.totalPrice) / (1 - tours[currentTour.get].discount!)}
+                                                </sup>
+                                            )}
+                                            <EuroIcon fontSize='small' className='text-primary' />
+                                        </div>
+                                    </div>
+                                    <Link href={`/pages/payment/preface?propertyId=${tours[currentTour.get].propertyId}&tourId=${tours[currentTour.get].id}&roomId=${room.id}&numAdults=${numAdults}&children=${childrenArray.join(',')}`} className='flex items-center'>
+                                        <Button>
+                                            Rezerviši
+                                        </Button>
+                                    </Link>
+                                </div>
+                            </div>
+                        )
+                    })}
+                </div>
             </div>
         </section>
     )

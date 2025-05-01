@@ -39,6 +39,12 @@ enum Role {
   USER
 }
 
+enum ReservationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model Property {
   id             String       @id
   name           String
@@ -119,6 +125,19 @@ model Agency {
   website     String
   logoUrl     String
   userId      String
+}
+
+model Reservation {
+  id         String            @id
+  created_at DateTime
+  updated_at DateTime
+  status     ReservationStatus
+  numAdults  Int
+  children   String
+  userId     String
+  tourId     String
+  roomId     String
+  price      Int
 }
 
 model Image {

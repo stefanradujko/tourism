@@ -12,18 +12,17 @@ import { Suspense } from 'react'
 
 export default function Style({ numPages, posts }: { numPages: number, posts: DashboardPost[] }) {
     return (
-        <main className='grid sm:pt-12 place-items-center gap-4'>
+        <main className='grid sm:pt-12 place-items-center gap-3'>
             <Link href='/pages/manage-posts/new'>
                 <Button className='px-5 text-lg'>
-                    Dodaj Objekat
+                    Dodaj Oglas
                 </Button>
             </Link>
-            <section className='grid sm:grid-cols-2 xl:grid-cols-3 gap-4'>
-                <h1 className='sr-only'>Menadžment Turističkih Objekata</h1>
+            <div className='grid sm:grid-cols-2 xl:grid-cols-3 gap-4'>
                 {posts.map((post, i) => (
                     <Card key={i} post={post} />
                 ))}
-            </section>
+            </div>
             <Suspense>
                 <Paging totalPages={numPages} />
             </Suspense>
@@ -61,7 +60,7 @@ function Card({ post }: { post: DashboardPost }) {
 function CardHeader({ post }: { post: DashboardPost }) {
     return (
         <div className="flex flex-wrap items-center justify-between gap-3 text-2xl font-bold">
-            <h2> {post.name} </h2>
+            <h2 className='mt-1 leading-none'> {post.name} </h2>
             <Rating value={post.stars} size='medium' readOnly={true} />
         </div>
     )
