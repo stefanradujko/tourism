@@ -1,0 +1,212 @@
+'use client'
+
+import { Role, ReservationStatus } from '@prisma/client'
+import { useState } from 'react'
+import { format } from 'date-fns'
+import { updateReservation } from '@/app/api/actions/reservations'
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'
+import PeopleIcon from '@mui/icons-material/People'
+import KingBedIcon from '@mui/icons-material/KingBed'
+import EuroIcon from '@mui/icons-material/Euro'
+import { ReservationAggregate } from '@/app/lib/utils'
+import { transportOptions, offerOptions, Option, reservationStatusOptions } from '@/app/lib/options'
+import ApproveButton from '@/app/components/ui/approve-button'
+import DeclineButton from '@/app/components/ui/decline-button'
+import Link from 'next/link'
+import AccessTimeFilledRoundedIcon from '@mui/icons-material/AccessTimeFilledRounded'
+import LaunchRoundedIcon from '@mui/icons-material/LaunchRounded'
+import ScheduleSendRoundedIcon from '@mui/icons-material/ScheduleSendRounded'
+import dayjs from 'dayjs'
+import Alert from '@/app/components/ui/alert'
+
+export default function Style({ reservations, role }: { reservations: ReservationAggregate[], role: Role }) {
+    const [filteredReservations, setFilteredReservations] = useState(reservations)
+    const [pending, setPending] = useState(false)
+    const [alert, setAlert] = useState(false)
+    const [alertMessage, setAlertMessage] = useState('')
+
+    const handleReservation = async (reservationId: string, newStatus: ReservationStatus) => {
+        setPending(true)
+        const error = await updateReservation({ reservationId, newStatus })
+        if (error) {
+            setAlert(true)
+            setAlertMessage(error)
+        }
+        else {
+            setFilteredReservations(prev => prev.map(res =>
+                res.id == reservationId ? { ...res, status: newStatus } : res
+            ))
+        }
+        setPending(false)
+    }
+
+    return (
+        <main className='min-h-screen max-w-4xl mx-auto p-3 sm:pt-12 space-y-4'>
+            <div className='relative flex flex-col sm:flex-row items-center justify-between gap-4'>
+                <h1 className='text-3xl font-bold'>
+                    Rezervacije
+                </h1>
+                <Filters reservations={reservations} onChange={setFilteredReservations} />
+                <Alert enabled={alert} message={alertMessage} onClose={() => setAlert(false)} />
+            </div>
+
+            {filteredReservations.length == 0 ? (
+                <div className='bg-white rounded shadow p-10 text-center'>
+                    <span className='text-xl font-medium'>Nema rezervacija</span>
+                </div>
+            ) : (
+                <div className='space-y-4'>
+                    {filteredReservations.map((reservation, i) => (
+                        <Card key={i} reservation={reservation} role={role} handleReservation={handleReservation} pending={pending} />
+                    ))}
+                </div>
+            )}
+        </main>
+    )
+}
+
+function Card({ reservation, role, handleReservation, pending }: { reservation: ReservationAggregate, role: Role, handleReservation: (reservationId: string, newStatus: ReservationStatus) => Promise<void>, pending: boolean }) {
+    return (
+        <div className='bg-white rounded shadow hover:shadow-hover transition-shadow duration-200 flex flex-col px-7 py-5 gap-3.5'>
+            <CardHeader reservation={reservation} />
+            <div className='flex flex-col sm:flex-row justify-between gap-3.5'>
+                <CardLeftColumn reservation={reservation} />
+                <CardMiddleColumn reservation={reservation} />
+                <CardRightColumn reservation={reservation} role={role} handleReservation={handleReservation} pending={pending} />
+            </div>
+        </div>
+    )
+}
+
+function CardHeader({ reservation }: { reservation: ReservationAggregate }) {
+    const statusBubble: { [key: string]: string } = {
+        [ReservationStatus.PENDING]: 'bg-yellow-100 text-yellow-600',
+        [ReservationStatus.APPROVED]: 'bg-green-100 text-green-600',
+        [ReservationStatus.REJECTED]: 'bg-red-100 text-red-600'
+    }
+
+    return (
+        <div className='flex flex-col sm:flex-row justify-between items-center gap-1.5'>
+            <h2 className='text-2xl font-semibold'>
+                {reservation.propertyName}
+            </h2>
+            <span className={`px-3 py-1.5 rounded-full font-semibold text-sm ${statusBubble[reservation.status]}`}>
+                {reservationStatusOptions.find(s => s.key == reservation.status)!.label.toUpperCase()}
+            </span>
+        </div>
+    )
+}
+
+function CardLeftColumn({ reservation }: { reservation: ReservationAggregate }) {
+    const children = reservation.children.split(',')
+
+    return (
+        <div className='space-y-3.5'>
+            <div className='flex items-center gap-2'>
+                <KingBedIcon className='text-primary' />
+                <span>{reservation.roomName}</span>
+            </div>
+            <div className='flex items-center gap-2'>
+                <PeopleIcon className='text-primary' />
+                <span>{reservation.numAdults} Odraslih, </span>
+                <span>{children.length} {children.length == 1 ? 'Dete' : 'Dece'} uzrasta {children.join(', ')}</span>
+            </div>
+            <div className='flex items-center gap-2'>
+                <CalendarMonthIcon className='text-primary' />
+                <span className='flex flex-wrap'>
+                    {format(new Date(reservation.startDate), 'dd.MM.yyyy')} - {format(new Date(reservation.startDate).setDate(new Date(reservation.startDate).getDate() + reservation.numDays
+                    ), 'dd.MM.yyyy')}
+                </span>
+            </div>
+        </div>
+    )
+}
+
+function CardMiddleColumn({ reservation }: { reservation: ReservationAggregate }) {
+    const transportOption: Option = transportOptions.find(t => t.key == reservation.transport)!
+    const offerOption: Option = offerOptions.find(o => o.key == reservation.offer)!
+
+    return (
+        <div className='space-y-3.5'>
+            <div className='flex items-center gap-2'>
+                <transportOption.icon className='text-primary' />
+                <span>{transportOption.label}</span>
+            </div>
+            <div className='flex items-center gap-2'>
+                <offerOption.icon className='text-primary' />
+                <span>{offerOption.label}</span>
+            </div>
+            <div className='flex items-center gap-2'>
+                <EuroIcon className='text-primary' />
+                <span className='text-lg leading-none font-medium'>{reservation.price}€</span>
+            </div>
+        </div>
+    )
+}
+
+function CardRightColumn({ reservation, role, handleReservation, pending }: { reservation: ReservationAggregate, role: Role, handleReservation: (reservationId: string, newStatus: ReservationStatus) => Promise<void>, pending: boolean }) {
+    return (
+        <div className='space-y-3.5'>
+            <div className='flex items-center gap-2'>
+                <ScheduleSendRoundedIcon className='text-primary' />
+                <span> Poslato: {format(new Date(reservation.createdAt), 'dd.MM.yyyy')} </span>
+            </div>
+            {reservation.status != ReservationStatus.PENDING &&
+                <div className='flex items-center gap-2'>
+                    <AccessTimeFilledRoundedIcon className='text-primary' />
+                    <span>Ažurirano: {format(new Date(reservation.updatedAt), 'dd.MM.yyyy')}</span>
+                </div>
+            }
+            <Link
+                href={`/pages/search-results/${reservation.propertyId}?offer=${reservation.offer}&startDate=${dayjs(reservation.startDate).format('DD.MM.YYYY')}&numAdults=${reservation.numAdults}&children=${reservation.children}`}
+                className='flex items-center gap-2 hover:text-blue-600'
+            >
+                <LaunchRoundedIcon className='text-primary' />
+                <span>Link ka oglasu</span>
+            </Link>
+            {role == Role.VENDOR && reservation.status == ReservationStatus.PENDING &&
+                <div className='flex justify-between'>
+                    <ApproveButton
+                        disabled={pending}
+                        onClick={() => handleReservation(reservation.id, ReservationStatus.APPROVED)}
+                    >
+                        Odobri
+                    </ApproveButton>
+                    <DeclineButton
+                        disabled={pending}
+                        onClick={() => handleReservation(reservation.id, ReservationStatus.REJECTED)}
+                    >
+                        Odbij
+                    </DeclineButton>
+                </div>
+            }
+        </div>
+    )
+}
+
+function Filters({ reservations, onChange }: { reservations: ReservationAggregate[], onChange: (reservations: ReservationAggregate[]) => void }) {
+    const [currentFilter, setCurrentFilter] = useState<string>('ALL')
+    const filters = [{ key: 'ALL', label: 'Sve' }, ...reservationStatusOptions]
+
+    const filterReservations = (filter: string) => {
+        setCurrentFilter(filter)
+        onChange(filter == 'ALL' ? reservations : reservations.filter(r => r.status == filter))
+    }
+
+    return (
+        <div className='flex flex-wrap gap-2'>
+            {filters.map(filter => (
+                <button
+                    key={filter.key}
+                    onClick={() => filterReservations(filter.key)}
+                    className={`px-4 py-1.5 rounded-full text-lg font-medium shadow transition-colors duration-200 ${currentFilter == filter.key
+                        ? 'bg-primary text-white'
+                        : 'bg-white hover:bg-secondary'
+                        }`}
+                >
+                    {filter.label}
+                </button>
+            ))}
+        </div>
+    )
+}
