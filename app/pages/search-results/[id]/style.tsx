@@ -147,9 +147,9 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
                     <button
                         key={i}
                         onClick={() => handleTabClick(i)}
-                        className={`p-4 rounded shadow 
+                        className={`p-4 rounded shadow transition-colors duration-300 ease-out
                             ${currentTour.get == i
-                                ? 'bg-primary text-white transition-colors duration-500 ease-out'
+                                ? 'bg-primary text-white'
                                 : 'border bg-secondary hover:bg-zinc-300'}`}
                         aria-label={`Izaberite turu ${tourDates(tour)}`}
                         aria-pressed={currentTour.get == i}

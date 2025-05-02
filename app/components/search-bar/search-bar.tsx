@@ -74,10 +74,10 @@ export default function SearchBar() {
         <section className='relative' role='search' aria-label='Pretraga putovanja'>
             <form onSubmit={(e) => { e.preventDefault(); handleSubmit('STANDARD') }} className='sm:h-16 flex-row sm:flex rounded-3xl bg-white z-50 shadow'>
                 <h2 className="sr-only">Pretraga turističkih ponuda</h2>
-                <fieldset className='sm:w-48 h-full rounded-3xl hover:bg-secondary p-1'>
+                <fieldset className='sm:w-48 h-full rounded-3xl hover:bg-secondary p-1 flex items-center'>
                     <Location baseParams={baseParamsVariable} />
                 </fieldset>
-                <fieldset className='sm:w-48 h-full rounded-3xl hover:bg-secondary p-1'>
+                <fieldset className='sm:w-48 h-full rounded-3xl hover:bg-secondary p-1 flex items-center'>
                     <StartDatePicker baseParams={baseParamsVariable} />
                 </fieldset>
                 <fieldset className='h-full rounded-3xl hover:bg-secondary'>
@@ -129,12 +129,14 @@ function Location({ baseParams }: { baseParams: Variable<SearchBarParams> }) {
     }, [])
 
     return (
-        <Autocomplete
-            locations={locations}
-            chosenLocation={new Variable(baseParams.get.location, (value: string | null) => baseParams.set({ ...baseParams.get, location: value }))}
-            label='Lokacija'
-            ariaLabel='Izaberite lokaciju putovanja'
-        />
+        <div className='relative w-full'>
+            <Autocomplete
+                locations={locations}
+                chosenLocation={new Variable(baseParams.get.location, (value: string | null) => baseParams.set({ ...baseParams.get, location: value }))}
+                label='Lokacija'
+                ariaLabel='Izaberite lokaciju putovanja'
+            />
+        </div>
     )
 }
 

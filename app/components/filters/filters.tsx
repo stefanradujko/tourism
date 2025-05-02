@@ -63,7 +63,7 @@ export default function Filters() {
     }, [])
 
     return (
-        <section className='relative z-40' role='complementary' aria-label='Filteri za putovanja'>
+        <section className='relative z-30 sm:z-0' role='complementary' aria-label='Filteri za putovanja'>
             <div className='sm:hidden fixed bottom-0 left-0 right-0 bg-white w-screen p-3 border-t'>
                 <Button
                     onClick={() => setShowFilter(!showFilter)}

@@ -21,7 +21,7 @@ export default function Slider({
             step={step}
             value={value}
             onChange={(e) => onChange(parseInt(e.target.value))}
-            className='w-full h-2 bg-secondary rounded appearance-none cursor-pointer'
+            className='w-full h-2 bg-secondary rounded appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary'
             role='slider'
             aria-label={ariaLabel}
         />
