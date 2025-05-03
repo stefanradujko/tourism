@@ -2,12 +2,13 @@
 
 import { redirect } from 'next/navigation'
 import { createSession, deleteSession, validateSession } from '@/app/lib/sessions'
-import { LoginData, RegisterData, UserRole } from '@/app/lib/utils'
+import { LoginData, RegisterData, UserPassword, UserRole } from '@/app/lib/utils'
 import prisma from '@/app/lib/db'
 import { Role } from '@prisma/client'
 import { sendVerificationEmail } from './email'
 import { randomBytes } from 'crypto'
 import { User_Verification } from '@prisma/client'
+import bcrypt from 'bcryptjs'
 
 export async function register(registerData: RegisterData): Promise<string | undefined> {
     const email = registerData.email
@@ -39,10 +40,11 @@ export async function register(registerData: RegisterData): Promise<string | und
         }
 
         const verificationToken: string = randomBytes(32).toString('hex')
+        const hashedPassword = bcrypt.hashSync(password, 10)
 
         await prisma.$executeRaw`
-        INSERT INTO public.User_Verification (email, password, token)
-        VALUES (${email}, ${password}, ${verificationToken})
+        INSERT INTO User_Verification (email, password, token)
+        VALUES (${email}, ${hashedPassword}, ${verificationToken})
         ON CONFLICT (email) 
         DO UPDATE SET 
             password = EXCLUDED.password,
@@ -62,7 +64,7 @@ export async function verifyUser(token: string): Promise<string | undefined> {
     try {
         const user: User_Verification[] = await prisma.$queryRaw`
         SELECT * 
-        FROM public.User_Verification
+        FROM User_Verification
         WHERE token = ${token}
         `
 
@@ -76,7 +78,7 @@ export async function verifyUser(token: string): Promise<string | undefined> {
         `
 
         await prisma.$executeRaw`
-        DELETE FROM public.User_Verification
+        DELETE FROM User_Verification
         WHERE token = ${token}
         `
     } catch (error) {
@@ -97,17 +99,22 @@ export async function login(loginData: LoginData): Promise<string | undefined> {
         return 'Neispravan email!'
     }
 
-
     try {
-        const user: UserRole[] = await prisma.$queryRaw`
-        SELECT id, role
+        const user: UserPassword[] = await prisma.$queryRaw`
+        SELECT id, password
         FROM public.User
-        WHERE email = ${email} AND password = ${password}
+        WHERE email = ${email}
         `
 
         if (user.length == 0) {
-            return 'Pogrešan email ili šifra'
+            return 'Pogrešan email ili šifra!'
         }
+
+        const isValidPassword = await bcrypt.compare(password, user[0].password)
+        if (!isValidPassword) {
+            return 'Pogrešan email ili šifra!'
+        }
+
         await createSession(user[0].id)
     } catch (error) {
         console.error('Greška pri logovanju:', error)

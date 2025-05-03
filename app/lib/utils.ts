@@ -209,6 +209,11 @@ export type UserRole = {
     role: string
 }
 
+export type UserPassword = {
+    id: string
+    password: string
+}
+
 export type EmailData = {
     from: string
     to: string

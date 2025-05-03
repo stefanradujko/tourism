@@ -15,6 +15,5 @@ export async function sendVerificationEmail(link: string, receiverEmail: string)
         text: await render(VerificationEmail({ link }), { plainText: true })
     }
 
-    const response = await resendService.sendEmailWithRetry(email)
-    console.log(response)
+    await resendService.sendEmailWithRetry(email)
 }

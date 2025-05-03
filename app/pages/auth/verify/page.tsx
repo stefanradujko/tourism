@@ -68,7 +68,7 @@ function Verify() {
                 <div className='text-xl medium'>{message}</div>
                 <div className='pt-4'>
                     {status == 'success' && (
-                        <Link href='/pages/auth/login'>
+                        <Link href='/pages/auth/login' className='max-w-xs mx-auto block'>
                             <Button>Prijavi Se</Button>
                         </Link>
                     )}
