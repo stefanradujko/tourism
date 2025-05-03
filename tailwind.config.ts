@@ -32,9 +32,6 @@ export default {
 				DEFAULT: 'var(--drop-shadow)',
 				faint: 'var(--faint-shadow)',
 			},
-			fontFamily: {
-				newsreader: ['Newsreader'],
-			},
 			keyframes: {
 				fadeIn: {
 					'0%': { opacity: '0' },
