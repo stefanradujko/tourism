@@ -12,10 +12,26 @@ export default function Collapsable({
     const [isOpen, setIsOpen] = useState(true)
     const [height, setHeight] = useState<number | undefined>(undefined)
     const contentRef = useRef<HTMLDivElement>(null)
+    const innerContentRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
-        if (contentRef.current) {
-            setHeight(isOpen ? contentRef.current.scrollHeight : 0)
+        if (!contentRef.current || !innerContentRef.current) return
+
+        const updateHeight = () => {
+            if (isOpen && innerContentRef.current) {
+                setHeight(innerContentRef.current.scrollHeight)
+            } else {
+                setHeight(0)
+            }
+        }
+
+        updateHeight()
+
+        const resizeObserver = new ResizeObserver(updateHeight)
+        resizeObserver.observe(innerContentRef.current)
+
+        return () => {
+            resizeObserver.disconnect()
         }
     }, [isOpen])
 
@@ -24,22 +40,21 @@ export default function Collapsable({
             <button
                 type='button'
                 onClick={() => setIsOpen(!isOpen)}
-                className='w-full p-2 -mb-0.5 rounded-full flex items-center text-white justify-between bg-primary drop-shadow-faint'
+                className='w-full -mb-0.5 rounded-full flex items-center text-white justify-between bg-primary drop-shadow-faint'
             >
                 <div className='w-[35px]' />
-                <span className='text-xl font-bold'>{title}</span>
+                <span className='text-lg font-semibold'>{title}</span>
                 {isOpen ? <ExpandMoreIcon fontSize='large' /> : <ExpandLessIcon fontSize='large' />}
             </button>
             <div
                 ref={contentRef}
                 style={{ height: height != undefined ? `${height}px` : 'auto' }}
-                className={`overflow-hidden transition-all duration-300 ease-in-out`}
+                className={`bg-white w-[93%] sm:w-[96%] mx-auto overflow-hidden transition-all duration-300 ease-in-out border rounded-b shadow`}
             >
-                <div className='border w-[97%] mx-auto shadow-hover'>
+                <div ref={innerContentRef}>
                     {children}
                 </div>
             </div>
-            <button type='button' onClick={() => setIsOpen(!isOpen)} className='bg-primary rounded-full -mt-0.5 w-full h-12 drop-shadow-faint' />
         </div>
     )
 }

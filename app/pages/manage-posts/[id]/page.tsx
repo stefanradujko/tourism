@@ -48,24 +48,23 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
     try {
         const [property, images, tours, rooms] = await Promise.all([
             prisma.$queryRaw<Property[]>`
-                SELECT Property.id, Property.name, Property.country, Property.location, Property.description, Property."additionalInfo", Property.type, Property.stars, Property.restaurant, Property.bar, Property.gym, Property.parking, Property.spa, Property.pool, Property.wifi, Property.beach, Property."skiTrack"
+                SELECT *
                 FROM Property
                 INNER JOIN Agency ON Property."agencyId" = Agency.id
                 WHERE Property.id=${id}::uuid AND Agency."userId" = ${userId}::uuid
             `,
             prisma.$queryRaw<Image[]>`
-                SELECT id, "imageUrl"
+                SELECT *
                 FROM Image
                 WHERE "propertyId"=${id}::uuid
             `,
             prisma.$queryRaw<Tour[]>`
-                SELECT id, "startDate", "numDays", transport, "mealPlan", discount, offer
+                SELECT * 
                 FROM Tour
                 WHERE "propertyId"=${id}::uuid
             `,
-            //remove tourid from room
             prisma.$queryRaw<Room[]>`
-                SELECT id, name, "numSingleBeds", "numDoubleBeds", "numSofaBeds", size, balcony, "airCondition", fridge, kitchen, "privateBathroom", tv, "numRequiredAdults", "numOptionalPeople", "onlyOptionalChildren"
+                SELECT *
                 FROM Room
                 WHERE "propertyId" = ${id}::uuid
             `

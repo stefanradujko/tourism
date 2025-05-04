@@ -23,6 +23,8 @@ import InfoRoundedIcon from '@mui/icons-material/InfoRounded'
 import Message from '@/app/components/ui/message'
 import Button from '@/app/components/ui/button'
 import Link from 'next/link'
+import Collapsable from '@/app/components/ui/collapsable'
+import { JSONContent } from '@tiptap/react'
 
 export default function Style({ property, images, tours, rooms, numAdults, childrenArray }: { property: PropertyAggregate, images: ImageBasics[], tours: Tour[], rooms: RoomAggregate[], numAdults: number, childrenArray: number[] }) {
     const [currentTour, setCurrentTour] = React.useState<number>(0)
@@ -32,15 +34,16 @@ export default function Style({ property, images, tours, rooms, numAdults, child
             <PropertyHeader property={property} />
             <PropertyInfo property={property} images={images} />
             <Divider />
-            <Description property={property} title='Opis objekta' className='md:px-20 xl:px-28' />
+            <Description title='Opis objekta' content={property.description} className='md:px-20 xl:px-28' />
             <PropertyAmenities property={property} />
             {tours.length > 0 ?
                 <div className='space-y-10'>
                     <TourTable tours={tours} rooms={rooms} currentTour={new Variable<number>(currentTour, setCurrentTour)} numAdults={numAdults} childrenArray={childrenArray} />
                     <div className='flex flex-col sm:flex-row md:px-20 xl:px-28 gap-10 md:gap-20 xl:gap-28'>
                         <TourAmenities tour={tours[currentTour]} />
-                        <Description property={property} title='Dodatne informacije' />
+                        <Description title='Dodatne informacije' content={property.additionalInfo} />
                     </div>
+                    <AdditonalCosts tour={tours[currentTour]} />
                 </div>
                 :
                 <div data-nosnippet>
@@ -60,11 +63,11 @@ function PropertyHeader({ property }: { property: PropertyAggregate }) {
     )
 }
 
-function Description({ property, title, className }: { property: PropertyAggregate, title: string, className?: string }) {
+function Description({ title, content, className }: { title: string, content: JSONContent, className?: string }) {
     return (
         <section className={className}>
             <h2 className='sr-only'>{title}</h2>
-            <RichTextEditor content={property.additionalInfo} editable={false} />
+            <RichTextEditor content={content} editable={false} />
         </section>
     )
 }
@@ -262,6 +265,17 @@ function TourIcon({ option, activeTooltip }: { option: SelectOption, activeToolt
                 {option.icon}
             </span>
             {activeTooltip.get == option.value && <Tooltip className='text-nowrap'> {option.label} </Tooltip>}
+        </div>
+    )
+}
+
+function AdditonalCosts({ tour }: { tour: Tour }) {
+    return (
+        tour.additionalCosts &&
+        <div className='md:px-20 xl:px-28'>
+            <Collapsable title='Dodatni Troškovi'>
+                <Description title='Dodatni Troškovi' content={tour.additionalCosts as unknown as JSONContent} className='p-6' />
+            </Collapsable>
         </div>
     )
 }

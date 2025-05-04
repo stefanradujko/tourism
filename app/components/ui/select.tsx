@@ -34,7 +34,7 @@ export default function Select<T extends string | number>({
 
     return (
         <div
-            className='relative w-full'
+            className='relative w-full cursor-pointer'
             ref={dropdownRef}
             role='combobox'
             aria-expanded={isOpen}

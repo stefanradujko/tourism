@@ -89,14 +89,15 @@ model Room {
 }
 
 model Tour {
-  id         String    @id
-  offer      Offer
-  startDate  DateTime
-  numDays    Int
-  transport  Transport
-  mealPlan   MealPlan
-  propertyId String
-  discount   Float?
+  id              String    @id
+  offer           Offer
+  startDate       DateTime
+  numDays         Int
+  transport       Transport
+  mealPlan        MealPlan
+  propertyId      String
+  discount        Float?
+  additionalCosts Json?
 }
 
 model Children_Price {

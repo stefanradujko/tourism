@@ -77,7 +77,7 @@ function PropertySection({ property }: { property: Variable<Property> }) {
 
     return (
         <Collapsable title='Informacije o Objektu'>
-            <div className='grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-5 p-5 bg-white'>
+            <div className='grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-5 p-5'>
                 <div className='space-y-5'>
                     {textFields.map((item) => (
                         <div key={item.key} className='space-y-2.5'>
@@ -134,7 +134,7 @@ function PropertySection({ property }: { property: Variable<Property> }) {
 }
 
 function Images({ images }: { images: Variable<Image[]> }) {
-    const [showDeleteDialog, setShowDeleteDialog] = useState<string | undefined>(undefined)
+    const [imageToDelete, setImageToDelete] = useState<string | undefined>(undefined)
 
     const handleAddImage = () => {
         const input = document.createElement('input')
@@ -146,7 +146,7 @@ function Images({ images }: { images: Variable<Image[]> }) {
                 const reader = new FileReader()
                 reader.onload = (e) => {
                     const newImage: Image = {
-                        id: '',
+                        id: crypto.randomUUID(),
                         imageUrl: e.target?.result as string,
                         propertyId: ''
                     }
@@ -164,7 +164,7 @@ function Images({ images }: { images: Variable<Image[]> }) {
 
     return (
         <Collapsable title='Slike'>
-            <div className='grid sm:grid-cols-3 md:grid-cols-4 gap-3.5 p-5 bg-white'>
+            <div className='grid sm:grid-cols-3 md:grid-cols-4 gap-3.5 p-5'>
                 {images.get.map((image, i) => (
                     <div key={i} className='relative h-36 shadow hover:shadow-hover rounded overflow-hidden transition-shadow duration-200'>
                         <NextImage
@@ -174,14 +174,14 @@ function Images({ images }: { images: Variable<Image[]> }) {
                             fill={true}
                             sizes='(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw'
                         />
-                        <RemoveButton onClick={() => setShowDeleteDialog(image.id)} />
+                        <RemoveButton onClick={() => setImageToDelete(image.id)} />
                     </div>
                 ))}
                 <AddButton onClick={handleAddImage} className='h-36' />
-                {showDeleteDialog && <ConfirmationDialog
-                    isOpen={showDeleteDialog != undefined}
-                    onClose={() => setShowDeleteDialog(undefined)}
-                    onConfirm={() => handleDeleteImage(showDeleteDialog)}
+                {imageToDelete && <ConfirmationDialog
+                    isOpen={imageToDelete != undefined}
+                    onClose={() => setImageToDelete(undefined)}
+                    onConfirm={() => handleDeleteImage(imageToDelete)}
                     title='Brisanje Slike'
                     message='Da li ste sigurni da želite da obrišete ovu sliku?'
                 />}
@@ -191,7 +191,8 @@ function Images({ images }: { images: Variable<Image[]> }) {
 }
 
 function Rooms({ rooms }: { rooms: Variable<Room[]> }) {
-    const [showDeleteDialog, setShowDeleteDialog] = useState(false)
+    const [roomToDelete, setRoomToDelete] = useState<string | undefined>(undefined)
+
     const textFields = [
         { key: 'size', label: 'Veličina (m²)' },
         { key: 'numDoubleBeds', label: 'Br. Bračnih Kreveta' },
@@ -199,6 +200,8 @@ function Rooms({ rooms }: { rooms: Variable<Room[]> }) {
         { key: 'numSofaBeds', label: 'Br. Pomoćnih Ležaja' }
     ]
     const handleDeleteRoom = (roomId: string) => {
+        console.log(rooms)
+        console.log(roomId)
         rooms.set(rooms.get.filter(room => room.id != roomId))
     }
 
@@ -208,7 +211,7 @@ function Rooms({ rooms }: { rooms: Variable<Room[]> }) {
 
     const handleAddRoom = () => {
         const newRoom: Room = {
-            id: '',
+            id: crypto.randomUUID(),
             name: '',
             size: 0,
             numDoubleBeds: 0,
@@ -230,12 +233,12 @@ function Rooms({ rooms }: { rooms: Variable<Room[]> }) {
 
     return (
         <Collapsable title='Sobe'>
-            <div className='grid grid-cols-1 md:grid-cols-2 gap-5 p-5 bg-white'>
+            <div className='grid grid-cols-1 md:grid-cols-2 gap-5 p-5'>
                 {rooms.get.map((room, i) => (
                     <div key={i} className='relative border rounded p-4 shadow hover:shadow-hover transition-shadow duration-200'>
                         <SectionTitle title='Soba' />
                         <div className='grid grid-cols-1 sm:grid-cols-2 gap-5 mt-5'>
-                            <div className='grid gap-5'>
+                            <div className='space-y-5'>
                                 <div className='space-y-2.5'>
                                     <Label label='Ime sobe' />
                                     <TextField
@@ -272,24 +275,25 @@ function Rooms({ rooms }: { rooms: Variable<Room[]> }) {
                                 </div>
                             </div>
                         </div>
-                        <RemoveButton onClick={() => setShowDeleteDialog(true)} />
-                        {showDeleteDialog && <ConfirmationDialog
-                            isOpen={showDeleteDialog}
-                            onClose={() => setShowDeleteDialog(false)}
-                            onConfirm={() => handleDeleteRoom(room.id)}
-                            title='Brisanje Sobe'
-                            message='Da li ste sigurni da želite da obrišete ovu sobu?'
-                        />}
+                        <RemoveButton onClick={() => setRoomToDelete(room.id)} />
                     </div>
                 ))}
                 <AddButton onClick={handleAddRoom} className='min-h-[545px]' />
+                {roomToDelete && <ConfirmationDialog
+                    isOpen={roomToDelete != undefined}
+                    onClose={() => setRoomToDelete(undefined)}
+                    onConfirm={() => handleDeleteRoom(roomToDelete)}
+                    title='Brisanje Sobe'
+                    message='Da li ste sigurni da želite da obrišete ovu sobu?'
+                />}
             </div>
         </Collapsable>
     )
 }
 
 function Tours({ tours }: { tours: Variable<Tour[]> }) {
-    const [showDeleteDialog, setShowDeleteDialog] = useState(false)
+    const [tourToDelete, setTourToDelete] = useState<string | undefined>(undefined)
+
     const selectFields = [
         { key: 'transport', label: 'Transport', options: transportOptions },
         { key: 'mealPlan', label: 'Plan hranjenja', options: mealOptions },
@@ -304,82 +308,89 @@ function Tours({ tours }: { tours: Variable<Tour[]> }) {
 
     const handleAddTour = () => {
         const newTour: Tour = {
-            id: '',
+            id: crypto.randomUUID(),
             startDate: new Date(),
             numDays: 7,
             transport: 'ORGANIZED',
             mealPlan: 'BREAKFAST',
             offer: 'STANDARD',
-            discount: 0,
+            discount: null,
             propertyId: '',
+            additionalCosts: null
         }
         tours.set([...tours.get, newTour])
     }
 
-    const handleDeleteTour = (tour: Tour) => {
-        tours.set(tours.get.filter(t => t.id != tour.id));
+    const handleDeleteTour = (tourId: string) => {
+        tours.set(tours.get.filter(t => t.id != tourId));
     }
 
     return (
         <Collapsable title='Ture'>
-            <div className='grid grid-cols-1 md:grid-cols-3 gap-5 p-5 bg-white'>
+            <div className='grid gap-5 p-5'>
                 {tours.get.map((tour, index) => (
                     <div key={index} className='relative border rounded p-4 shadow hover:shadow-hover transition-shadow duration-200'>
                         <SectionTitle title='Tura' />
-                        <div className='grid gap-5 mt-5'>
-                            <div className='space-y-2.5'>
-                                <Label label='Početni datum' />
-                                <div className='rounded border shadow hover:shadow-hover hover:border-primary focus-within:border-primary transition-all duration-200'>
-                                    <DatePicker
-                                        date={new Variable<Dayjs | null>(dayjs(tour.startDate), (value) => handleTourChange(index, 'startDate', value?.toDate() || new Date()))}
-                                        centered={true}
-                                        paddingY='py-3'
-                                    />
-                                </div>
-                            </div>
-
-                            <div className='space-y-2.5'>
-                                <Label label='Broj dana' />
-                                <TextField
-                                    value={tour.numDays}
-                                    type='number'
-                                    onChange={(value: number) => handleTourChange(index, 'numDays', value)}
-                                    className='py-3.5 text-center'
-                                />
-                            </div>
-
-                            {selectFields.map((item) => (
-                                <div key={item.key} className='space-y-2.5'>
-                                    <Label label={item.label} />
-                                    <Select
-                                        options={item.options.map(option => ({ label: option.label, value: option.key }))}
-                                        selectedOption={new Variable(String(tour[item.key as keyof Tour]), (value) => handleTourChange(index, item.key as keyof Tour, value))} />
-                                </div>
-                            ))}
-
-                            {(tour.offer == 'FIRST_MINUTE' || tour.offer == 'LAST_MINUTE') && (
+                        <div className='grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-5 mt-5'>
+                            <div className='space-y-5'>
                                 <div className='space-y-2.5'>
-                                    <Label label='Popust (%)' />
+                                    <Label label='Početni datum' />
+                                    <div className='rounded border shadow hover:shadow-hover hover:border-primary focus-within:border-primary transition-all duration-200'>
+                                        <DatePicker
+                                            date={new Variable<Dayjs | null>(dayjs(tour.startDate), (value) => handleTourChange(index, 'startDate', value?.toDate() || new Date()))}
+                                            centered={true}
+                                            paddingY='2'
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className='space-y-2.5'>
+                                    <Label label='Broj dana' />
                                     <TextField
-                                        value={tour.discount ? tour.discount * 100 : 0}
+                                        value={tour.numDays}
                                         type='number'
-                                        onChange={(value: number) => handleTourChange(index, 'discount', value / 100)}
+                                        onChange={(value: number) => handleTourChange(index, 'numDays', value)}
                                         className='py-3.5 text-center'
                                     />
                                 </div>
-                            )}
+
+                                {selectFields.map((item) => (
+                                    <div key={item.key} className='space-y-2.5'>
+                                        <Label label={item.label} />
+                                        <Select
+                                            options={item.options.map(option => ({ label: option.label, value: option.key }))}
+                                            selectedOption={new Variable(String(tour[item.key as keyof Tour]), (value) => handleTourChange(index, item.key as keyof Tour, value))} />
+                                    </div>
+                                ))}
+
+                                {(tour.offer == 'FIRST_MINUTE' || tour.offer == 'LAST_MINUTE') && (
+                                    <div className='space-y-2.5'>
+                                        <Label label='Popust (%)' />
+                                        <TextField
+                                            value={tour.discount ? tour.discount * 100 : 0}
+                                            type='number'
+                                            onChange={(value: number) => handleTourChange(index, 'discount', value / 100)}
+                                            className='py-3.5 text-center'
+                                        />
+                                    </div>
+                                )}
+                            </div>
+                            <div className='space-y-2.5 sm:col-span-2 lg:col-span-3'>
+                                <Label label='Dodatni troškovi' />
+                                <Description content={tour.additionalCosts as JSONContent} onChange={(content) => handleTourChange(index, 'additionalCosts', content)} />
+                            </div>
                         </div>
-                        <RemoveButton onClick={() => setShowDeleteDialog(true)} />
-                        {showDeleteDialog && <ConfirmationDialog
-                            isOpen={showDeleteDialog}
-                            onClose={() => setShowDeleteDialog(false)}
-                            onConfirm={() => handleDeleteTour(tour)}
-                            title='Brisanje Ture'
-                            message='Da li ste sigurni da želite da obrišete ovu turu?'
-                        />}
+                        <RemoveButton onClick={() => setTourToDelete(tour.id)} />
                     </div>
                 ))}
                 <AddButton onClick={handleAddTour} className='min-h-[545px]' />
+                {tourToDelete && <ConfirmationDialog
+                    isOpen={tourToDelete != undefined}
+                    onClose={() => setTourToDelete(undefined)}
+                    onConfirm={() => handleDeleteTour(tourToDelete)}
+                    title='Brisanje Ture'
+                    message='Da li ste sigurni da želite da obrišete ovu turu?'
+                />}
             </div>
         </Collapsable>
     )
