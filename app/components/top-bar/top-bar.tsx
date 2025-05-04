@@ -8,7 +8,7 @@ export default function TopBar() {
     return (
         <header className='site-header' role='banner'>
             <nav aria-label='Glavni meni' className='relative h-full w-full z-20'>
-                <ul className='group/topbar flex h-full bg-[url("/proprietery/top-bar.jpg")] bg-cover shadow drop-shadow-faint'>
+                <ul className='group/topbar flex h-full bg-[url("/proprietery/top-bar.jpg")] bg-cover bg-center shadow drop-shadow-faint'>
                     <Item>
                         <Link href='/' className='h-full flex items-center justify-center drop-shadow'>
                             <NextImage src='/proprietery/logo.svg' alt='Logo' width={45} height={45} />
