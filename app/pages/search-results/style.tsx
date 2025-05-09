@@ -43,7 +43,7 @@ function Card({ post, href }: { post: SearchResultsPost, href: string }) {
             <Link href={href} className='grid md:grid-cols-3'>
                 <div className='relative w-full h-40 md:h-full rounded-t md:rounded-tr-none md:rounded-l overflow-hidden'>
                     <NextImage
-                        src={'/' + post.imageUrl}
+                        src={'/' + post.image_url}
                         alt={`${post.name}`}
                         fill={true}
                         sizes='(max-width: 1024px) 80vw, (max-width: 1280px) 33vw, 20vw'
@@ -87,8 +87,8 @@ function CardMidsection({ post }: { post: SearchResultsPost }) {
             </div>
             <NextImage
                 className='h-7 w-auto'
-                src={'/' + post.agencyLogoUrl}
-                alt={`Logo agencije - ${post.agencyName}`}
+                src={'/' + post.agency_logo_url}
+                alt={`Logo agencije - ${post.agency_name}`}
                 width={40}
                 height={25}
                 itemProp='logo'
@@ -121,21 +121,21 @@ function CardFooter({ post }: { post: SearchResultsPost }) {
             <div className='self-end'>
                 <span className='font-medium mr-1'>Polasci:</span>
                 <span itemProp='checkinTime' aria-label='Najraniji datum polaska' className='mr-1'>
-                    {dayjs(Number(post.minStartDate)).format('DD.MM.YY')}
+                    {dayjs(Number(post.min_start_date)).format('DD.MM.YY')}
                 </span>
                 -
                 <span aria-label='Najkasniji datum polaska' className='ml-1'>
-                    {dayjs(Number(post.maxStartDate)).format('DD.MM.YY')}
+                    {dayjs(Number(post.max_start_date)).format('DD.MM.YY')}
                 </span>
             </div>
             <div className='flex gap-2 items-end'>
                 <span>od</span>
                 <div className='text-2xl font-bold text-primary leading-[0.8]' itemProp='priceRange'>
-                    {post.minPrice}€
+                    {post.min_price}€
                 </div>
                 {post.discount && (
                     <span className='line-through text-faint text-lg font-medium' aria-label='Originalna cena'>
-                        {post.minPrice / (1 - post.discount)}€
+                        {post.min_price / (1 - post.discount)}€
                     </span>
                 )}
             </div>

@@ -46,75 +46,54 @@ enum ReservationStatus {
 }
 
 model Property {
-  id             String       @id
-  name           String
-  country        String
-  location       String
+  id              String       @id
+  name            String
+  country         String
+  location        String
   // address     String
   // mapsCoordinates String
-  description    Json
-  additionalInfo Json
-  type           PropertyType
-  stars          Int
-  restaurant     Boolean
-  bar            Boolean
-  gym            Boolean
-  parking        Boolean
-  spa            Boolean
-  pool           Boolean
-  wifi           Boolean
-  beach          Boolean
-  skiTrack       Boolean
-  games          Boolean
-  agencyId       String
+  description     Json
+  additional_info Json
+  type            PropertyType
+  stars           Int
+  restaurant      Boolean
+  bar             Boolean
+  gym             Boolean
+  parking         Boolean
+  spa             Boolean
+  pool            Boolean
+  wifi            Boolean
+  beach           Boolean
+  ski_track       Boolean
+  agency_id       String
 }
 
 model Room {
-  id                   String  @id
-  name                 String
-  numSingleBeds        Int
-  numDoubleBeds        Int
-  numSofaBeds          Int
-  size                 Int
-  balcony              Boolean
-  airCondition         Boolean
-  fridge               Boolean
-  kitchen              Boolean
-  privateBathroom      Boolean
-  tv                   Boolean
-  propertyId           String
-  numRequiredAdults    Int
-  numOptionalPeople    Int
-  onlyOptionalChildren Boolean
+  id               String  @id
+  name             String
+  single_beds      Int
+  double_beds      Int
+  sofa_beds        Int
+  size             Int
+  balcony          Boolean
+  air_condition    Boolean
+  fridge           Boolean
+  kitchen          Boolean
+  private_bathroom Boolean
+  tv               Boolean
+  property_id      String
 }
 
 model Tour {
-  id              String    @id
-  offer           Offer
-  startDate       DateTime
-  numDays         Int
-  transport       Transport
-  mealPlan        MealPlan
-  propertyId      String
-  discount        Float?
-  additionalCosts Json?
-}
-
-model Children_Price {
-  id      String @id
-  roomId  String
-  tourId  String
-  ageFrom Int
-  ageTo   Int
-  price   Int
-}
-
-model Adult_Price {
-  id              String @id
-  roomId          String
-  tourId          String
-  basePrice       Int
-  additionalPrice Int
+  id               String    @id
+  offer            Offer
+  start_date       DateTime
+  transport        Transport
+  meal_plan        MealPlan
+  property_id      String
+  discount         Float?
+  additional_costs Json?
+  end_date         DateTime
 }
 
 model Agency {
@@ -124,8 +103,8 @@ model Agency {
   phone       String
   email       String
   website     String
-  logoUrl     String
-  userId      String
+  logo_url    String
+  user_id     String
 }
 
 model Reservation {
@@ -133,18 +112,18 @@ model Reservation {
   created_at DateTime
   updated_at DateTime
   status     ReservationStatus
-  numAdults  Int
+  num_adults Int
   children   String
-  userId     String
-  tourId     String
-  roomId     String
+  user_id    String
+  tour_id    String
+  room_id    String
   price      Int
 }
 
 model Image {
-  id         String @id
-  imageUrl   String
-  propertyId String
+  id          String @id
+  image_url   String
+  property_id String
 }
 
 model User {

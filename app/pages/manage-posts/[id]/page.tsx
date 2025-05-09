@@ -23,7 +23,7 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
             type: 'doc',
             content: []
         },
-        additionalInfo: {
+        additional_info: {
             type: 'doc',
             content: []
         },
@@ -37,9 +37,8 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
         pool: false,
         wifi: false,
         beach: false,
-        skiTrack: false,
-        games: false,
-        agencyId: userId!
+        ski_track: false,
+        agency_id: userId!
     }
     if (id == 'new') {
         return <Style paramProperty={emptyProperty} paramImages={[]} paramTours={[]} paramRooms={[]} />
@@ -48,29 +47,29 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
     try {
         const [property, images, tours, rooms] = await Promise.all([
             prisma.$queryRaw<Property[]>`
-                SELECT *
+                SELECT Property.*
                 FROM Property
-                INNER JOIN Agency ON Property."agencyId" = Agency.id
-                WHERE Property.id=${id}::uuid AND Agency."userId" = ${userId}::uuid
+                INNER JOIN Agency ON Property.agency_id = Agency.id
+                WHERE Property.id=${id}::uuid AND Agency.user_id = ${userId}::uuid
             `,
             prisma.$queryRaw<Image[]>`
                 SELECT *
                 FROM Image
-                WHERE "propertyId"=${id}::uuid
+                WHERE property_id=${id}::uuid
             `,
             prisma.$queryRaw<Tour[]>`
                 SELECT * 
                 FROM Tour
-                WHERE "propertyId"=${id}::uuid
+                WHERE property_id=${id}::uuid
             `,
             prisma.$queryRaw<Room[]>`
                 SELECT *
                 FROM Room
-                WHERE "propertyId" = ${id}::uuid
+                WHERE property_id = ${id}::uuid
             `
         ])
         for (const image of images) {
-            image.imageUrl = '/' + image.imageUrl
+            image.image_url = '/' + image.image_url
         }
         if (property.length == 0) {
             notFound()

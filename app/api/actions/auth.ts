@@ -24,7 +24,7 @@ export async function register(registerData: RegisterData): Promise<string | und
         return 'Šifra mora biti duža od 8 karaktera i sadržati bar jedno veliko slovo, jedno malo slovo, jedan broj i jedan specijalni karakter!'
     }
 
-    if (registerData.password != registerData.repeated_password) {
+    if (registerData.password != registerData.repeatedPassword) {
         return 'Šifre moraju biti iste!'
     }
 

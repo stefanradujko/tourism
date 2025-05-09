@@ -21,35 +21,17 @@ export default async function Reservations() {
 
     try {
         const reservations = await prisma.$queryRaw<ReservationAggregate[]>`
-            SELECT 
-                r.id,
-                r."createdAt",
-                r."updatedAt",
-                r.status,
-            t."offer",
-            r."numAdults",
-            r.children,
-            r.price,
-            p.name as "propertyName",
-            rm.name as "roomName",
-            t."startDate",
-            t."numDays",
-            t.transport,
-            t."mealPlan",
-            u.email as "userEmail",
-            a.name as "agencyName",
-            p.id as "propertyId"
-        FROM Reservation r
-        LEFT JOIN Tour t ON t.id = r."tourId"
-        LEFT JOIN Room rm ON rm.id = r."roomId"
-        LEFT JOIN Property p ON p.id = rm."propertyId"
-        LEFT JOIN public.User u ON u.id = r."userId"
-        LEFT JOIN Agency a ON a.id = p."agencyId"
+        SELECT Reservation.id, Reservation.created_at, Reservation.updated_at, Reservation.status, Tour.offer, Reservation.num_adults, Reservation.children, Reservation.price, Property.name AS property_name, Room.name AS room_name, Tour.start_date, Tour.end_date,Tour.transport, Property.id AS property_id
+        FROM Reservation
+        INNER JOIN Tour ON Tour.id = Reservation.tour_id
+        INNER JOIN Room ON Room.id = Reservation.room_id
+        INNER JOIN Property ON Property.id = Room.property_id
+        INNER JOIN Agency ON Agency.id = Property.agency_id
         WHERE ${userRole == Role.VENDOR
-                ? Prisma.sql`p."agencyId" = (SELECT "agencyId" FROM Agency WHERE "userId" = ${userId}::uuid)`
-                : Prisma.sql`r."userId" = ${userId}::uuid`
+                ? Prisma.sql`Agency.user_id = ${userId}::uuid`
+                : Prisma.sql`Reservation.user_id = ${userId}::uuid`
             }
-        ORDER BY r."updatedAt" DESC
+        ORDER BY Reservation.updated_at DESC, Reservation.created_at DESC
         `
         return (
             <Style reservations={reservations} role={userRole} />

@@ -5,7 +5,7 @@ import { AgencyBasics } from '@/app/lib/utils'
 export async function GET() {
     try {
         const agencies: AgencyBasics[] = await prisma.$queryRaw`
-        SELECT name, "logoUrl"
+        SELECT name, logo_url
         FROM Agency
         `
 

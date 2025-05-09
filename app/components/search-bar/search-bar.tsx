@@ -16,8 +16,6 @@ import Button from '@/app/components/ui/button'
 import Alert from '@/app/components/ui/alert'
 import Tooltip from '@/app/components/ui/tooltip'
 
-let savedBaseParams: SearchBarParams | undefined = undefined
-
 export default function SearchBar() {
     const [alert, setAlert] = React.useState<boolean>(false)
 
@@ -28,19 +26,13 @@ export default function SearchBar() {
     const baseParamsVariable = new Variable(baseParams, setBaseParams)
 
     useEffect(() => {
-        if (savedBaseParams) {
-            console.log('savedBaseParams', savedBaseParams)
-            setBaseParams(savedBaseParams)
-        } else {
-            const paramLocation: string | null = params.get('location')
-            const paramStartDate: Dayjs | null = dayjs(params.get('startDate') || new Date())
-            const paramNumAdults: number = parseInt(params.get('numAdults') || '2')
-            const paramChildren: number[] = params.get('children')?.split(',').map(Number) || []
-            const newBaseParams: SearchBarParams = { location: paramLocation, startDate: paramStartDate, numAdults: paramNumAdults, children: paramChildren }
+        const paramLocation: string | null = params.get('location')
+        const paramStartDate: Dayjs | null = dayjs(params.get('startDate') || new Date())
+        const paramNumAdults: number = parseInt(params.get('numAdults') || '2')
+        const paramChildren: number[] = params.get('children') ? params.get('children')!.split(',').map(Number) : []
+        const newBaseParams: SearchBarParams = { location: paramLocation, startDate: paramStartDate, numAdults: paramNumAdults, children: paramChildren }
 
-            setBaseParams(newBaseParams)
-            savedBaseParams = newBaseParams
-        }
+        setBaseParams(newBaseParams)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
@@ -58,8 +50,6 @@ export default function SearchBar() {
         params.set('numAdults', baseParams.numAdults.toString())
         params.set('children', baseParams.children.join(','))
         params.set('offer', type)
-
-        savedBaseParams = baseParams
 
         const pathname = window.location.pathname
         if (pathname.startsWith('/pages/search-results/')) {

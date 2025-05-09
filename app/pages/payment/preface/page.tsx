@@ -7,9 +7,11 @@ import { Room, Tour } from '@prisma/client'
 
 export default async function PaymentPreface({ searchParams }: { searchParams: Promise<PaymentParams> | undefined }) {
     const params = await searchParams
-    if (!params?.propertyId || !params?.tourId || !params?.roomId || !params?.numAdults || !params?.children) {
+    if (!params?.propertyId || !params?.tourId || !params?.roomId || !params?.numAdults) {
         return <></>
     }
+    const numAdults: number = Number(params.numAdults)
+    const children: number[] = params.children ? params.children.split(',').map(Number) : []
 
     try {
         const [propertyName, tour, room] = await Promise.all([
@@ -31,7 +33,13 @@ export default async function PaymentPreface({ searchParams }: { searchParams: P
         ])
 
         return (
-            <Style numAdults={params.numAdults} childrenArray={params.children} propertyName={propertyName[0].name} tour={tour[0]} room={room[0]} />
+            <Style
+                numAdults={numAdults}
+                childrenArray={children}
+                propertyName={propertyName[0].name}
+                tour={tour[0]}
+                room={room[0]}
+            />
         )
     } catch (error) {
         console.error('Error in PaymentPreface: ', error instanceof Error ? error.message : 'Unknown error')

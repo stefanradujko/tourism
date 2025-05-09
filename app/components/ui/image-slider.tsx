@@ -72,7 +72,7 @@ function CurrentImage({ currentIndex, images, slideDirection }: { currentIndex: 
         <div className='relative w-full h-64 md:h-80'>
             <NextImage
                 key={currentIndex}
-                src={'/' + images[currentIndex].imageUrl}
+                src={'/' + images[currentIndex].image_url}
                 alt='Trenutna slika objekta'
                 fill={true}
                 sizes='(max-width: 1024px) 80vw, (max-width: 1536px) 33vw, 20vw'
@@ -97,7 +97,7 @@ function Thumbnail({ image, onClick }: { image: ImageBasics, onClick: () => void
             className='h-16 sm:h-20 xl:h-24 overflow-hidden'
         >
             <NextImage
-                src={'/' + image.imageUrl}
+                src={'/' + image.image_url}
                 alt='Izaberite sliku objekta'
                 className='w-full h-full object-cover'
                 width={70}

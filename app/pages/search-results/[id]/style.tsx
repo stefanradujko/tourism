@@ -41,7 +41,7 @@ export default function Style({ property, images, tours, rooms, numAdults, child
                     <TourTable tours={tours} rooms={rooms} currentTour={new Variable<number>(currentTour, setCurrentTour)} numAdults={numAdults} childrenArray={childrenArray} />
                     <div className='flex flex-col sm:flex-row md:px-20 xl:px-28 gap-10 md:gap-20 xl:gap-28'>
                         <TourAmenities tour={tours[currentTour]} />
-                        <Description title='Dodatne informacije' content={property.additionalInfo} />
+                        <Description title='Dodatne informacije' content={property.additional_info} />
                     </div>
                     <AdditonalCosts tour={tours[currentTour]} />
                 </div>
@@ -88,7 +88,7 @@ function PropertyInfo({ property, images }: { property: PropertyAggregate, image
                 <div className='bg-secondary p-3 rounded'>
                     <NextImage
                         className='h-7 w-auto'
-                        src={'/' + property.agencyLogoUrl}
+                        src={'/' + property.agency_logo_url}
                         alt={`${property.name} logo`}
                         width={45}
                         height={30}
@@ -133,8 +133,8 @@ function PropertyAmenities({ property }: { property: PropertyAggregate }) {
 function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { tours: Tour[], rooms: RoomAggregate[], currentTour: Variable<number>, numAdults: number, childrenArray: number[] }) {
     const tourDates = (tour: Tour): string => {
         return (
-            dayjs(tour.startDate.getTime()).format('DD.MM.YY') + ' - ' +
-            dayjs(new Date(tour.startDate).setDate(tour.startDate.getDate() + tour.numDays)).format('DD.MM.YY')
+            dayjs(tour.start_date.getTime()).format('DD.MM.YY') + ' - ' +
+            dayjs(tour.end_date.getTime()).format('DD.MM.YY')
         )
     }
 
@@ -150,7 +150,7 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
                     <button
                         key={i}
                         onClick={() => handleTabClick(i)}
-                        className={`p-4 rounded shadow transition-colors duration-300 ease-out
+                        className={`p-4 rounded shadow font-medium transition-colors duration-300 ease-out
                             ${currentTour.get == i
                                 ? 'bg-primary text-white'
                                 : 'border bg-secondary hover:bg-zinc-300'}`}
@@ -165,7 +165,7 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
             <div className='overflow-hidden pb-1 px-1'>
                 <div key={currentTour.get} className='animate-slide-right border rounded p-4 space-y-4 shadow' aria-label={`Sobe i cene za turu ${tourDates(tours[currentTour.get])}`}>
                     {rooms.map((room, i) => {
-                        if (room.tourId != tours[currentTour.get].id)
+                        if (room.tour_id != tours[currentTour.get].id)
                             return null
                         return (
                             <div key={i} className='flex flex-col md:flex-row justify-between gap-4 border-b pb-4 last:border-b-0 last:pb-0'>
@@ -189,36 +189,36 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
                                 <div className='flex gap-1 md:gap-4 items-center justify-center'>
                                     <div className='bg-secondary p-3 rounded flex flex-col items-center gap-0.5 shadow-sm'>
                                         <div className='font-medium'>
-                                            {room.numDoubleBeds} x <BedOutlinedIcon className='text-primary' />
+                                            {room.double_beds} x <BedOutlinedIcon className='text-primary' />
                                         </div>
                                         <span className='text-xs text-center md:text-nowrap'>Bračni kreveti</span>
                                     </div>
                                     <div className='bg-secondary p-3 rounded flex flex-col items-center gap-0.5 shadow-sm'>
                                         <div className='font-medium'>
-                                            {room.numSingleBeds} x <SingleBedOutlinedIcon className='text-primary' />
+                                            {room.single_beds} x <SingleBedOutlinedIcon className='text-primary' />
                                         </div>
                                         <span className='text-xs text-center md:text-nowrap'>Standardni kreveti</span>
                                     </div>
                                     <div className='bg-secondary p-3 rounded flex flex-col items-center gap-0.5 shadow-sm'>
                                         <div className='font-medium'>
-                                            {room.numSofaBeds} x <ChairOutlinedIcon className='text-primary' />
+                                            {room.sofa_beds} x <ChairOutlinedIcon className='text-primary' />
                                         </div>
                                         <span className='text-xs text-center md:text-nowrap'>Pomoćni ležaji</span>
                                     </div>
                                 </div>
                                 <div className='flex gap-4 justify-between md:min-w-[180px]'>
                                     <div className='flex justify-center gap-1 font-medium text-xl items-center'>
-                                        <div className='mt-1'>{Number(room.totalPrice)}</div>
+                                        <div className='mt-1'>{Number(room.total_price)}</div>
                                         <div className='grid'>
-                                            {tours[currentTour.get]?.discount && (
+                                            {tours[currentTour.get].discount && (
                                                 <sup className='line-through text-faint'>
-                                                    {Number(room.totalPrice) / (1 - tours[currentTour.get].discount!)}
+                                                    {Number(room.total_price) / (1 - tours[currentTour.get].discount!)}
                                                 </sup>
                                             )}
                                             <EuroIcon fontSize='small' className='text-primary' />
                                         </div>
                                     </div>
-                                    <Link href={`/pages/payment/preface?propertyId=${tours[currentTour.get].propertyId}&tourId=${tours[currentTour.get].id}&roomId=${room.id}&numAdults=${numAdults}&children=${childrenArray.join(',')}`} className='flex items-center'>
+                                    <Link href={`/pages/payment/preface?propertyId=${tours[currentTour.get].property_id}&tourId=${tours[currentTour.get].id}&roomId=${room.id}&numAdults=${numAdults}&children=${childrenArray.join(',')}`} className='flex items-center'>
                                         <Button>
                                             Rezerviši
                                         </Button>
@@ -238,11 +238,12 @@ function TourAmenities({ tour }: { tour: Tour }) {
     const activeTooltipVariable = new Variable<string | undefined>(activeTooltip, setActiveTooltip)
 
     const transportOption = transportOptions.find((option) => tour.transport == option.key)!
-    const mealOption = mealOptions.find((option) => tour.mealPlan == option.key)!
+    const mealOption = mealOptions.find((option) => tour.meal_plan == option.key)!
 
     const transport: SelectOption = { value: transportOption.key, label: transportOption.label, icon: <transportOption.icon /> }
     const meal: SelectOption = { value: mealOption.key, label: mealOption.label, icon: <mealOption.icon /> }
-    const numDays: SelectOption = { value: 'numDays', icon: <span className='font-bold'>{tour.numDays}</span>, label: tour.numDays + ' dana' }
+    const dateDiff = dayjs(tour.end_date.getTime()).diff(tour.start_date.getTime(), 'day')
+    const numDays: SelectOption = { value: 'numDays', icon: <span className='font-bold'>{dateDiff}</span>, label: dateDiff + ' dana' }
 
     return (
         <div className='flex sm:flex-col justify-evenly items-center gap-4'>
@@ -271,10 +272,10 @@ function TourIcon({ option, activeTooltip }: { option: SelectOption, activeToolt
 
 function AdditonalCosts({ tour }: { tour: Tour }) {
     return (
-        tour.additionalCosts &&
+        tour.additional_costs &&
         <div className='md:px-20 xl:px-28'>
-            <Collapsable title='Dodatni Troškovi'>
-                <Description title='Dodatni Troškovi' content={tour.additionalCosts as unknown as JSONContent} className='p-6' />
+            <Collapsable title='Dodatni Troškovi' open={false}>
+                <Description title='Dodatni Troškovi' content={tour.additional_costs as unknown as JSONContent} className='p-6' />
             </Collapsable>
         </div>
     )

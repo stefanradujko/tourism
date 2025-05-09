@@ -6,7 +6,7 @@ import TaskAltIcon from '@mui/icons-material/TaskAlt'
 import LoginIcon from '@mui/icons-material/Login'
 import { Divider } from '@mui/material'
 
-export default function Style({ numAdults, childrenArray, propertyName, tour, room }: { numAdults: string, childrenArray: string, propertyName: string, tour: Tour, room: Room }) {
+export default function Style({ numAdults, childrenArray, propertyName, tour, room }: { numAdults: number, childrenArray: number[], propertyName: string, tour: Tour, room: Room }) {
     return (
         <div className='h-full w-full flex items-center justify-center'>
             <div className='max-w-2xl w-full bg-white rounded shadow p-7 space-y-5'>
@@ -27,9 +27,7 @@ function Header() {
     )
 }
 
-function Body({ numAdults, childrenArray, propertyName, tour, room }: { numAdults: string, childrenArray: string, propertyName: string, tour: Tour, room: Room }) {
-    const children = childrenArray.split(',')
-
+function Body({ numAdults, childrenArray, propertyName, tour, room }: { numAdults: number, childrenArray: number[], propertyName: string, tour: Tour, room: Room }) {
     return (
         <div className='space-y-6'>
             <div>
@@ -60,12 +58,12 @@ function Body({ numAdults, childrenArray, propertyName, tour, room }: { numAdult
                     <div className='space-y-2'>
                         <InfoItem label='Smeštaj' value={propertyName} />
                         <InfoItem label='Soba' value={room.name} />
-                        <InfoItem label='Polazak' value={dayjs(tour.startDate).format('DD.MM.YYYY.')} />
+                        <InfoItem label='Polazak' value={dayjs(tour.start_date).format('DD.MM.YYYY.')} />
                     </div>
                     <div className='space-y-2'>
-                        <InfoItem label='Broj dana' value={tour.numDays.toString()} />
-                        <InfoItem label='Broj odraslih' value={numAdults} />
-                        <InfoItem label='Broj dece' value={`${children.length} uzrasta ${children.join(', ')}`} />
+                        <InfoItem label='Broj dana' value={`${dayjs(tour.end_date).diff(tour.start_date, 'day') + 1}`} />
+                        <InfoItem label='Broj odraslih' value={numAdults.toString()} />
+                        <InfoItem label='Broj dece' value={`${childrenArray.length} ${childrenArray.length > 0 ? 'uzrasta' : ''} ${childrenArray.join(', ')}`} />
                     </div>
                 </div>
                 <Divider />

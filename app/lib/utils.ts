@@ -99,14 +99,14 @@ export type SearchResultsPost = {
     pool: boolean
     wifi: boolean
     beach: boolean
-    skiTrack: boolean
-    minStartDate: bigint
-    maxStartDate: bigint
-    minPrice: number
+    ski_track: boolean
     discount: number | null
-    agencyLogoUrl: string
-    imageUrl: string
-    agencyName: string
+    image_url: string
+    min_start_date: bigint
+    max_start_date: bigint
+    agency_logo_url: string
+    agency_name: string
+    min_price: number
 }
 
 export type DashboardPost = {
@@ -124,8 +124,84 @@ export type DashboardPost = {
     pool: boolean
     wifi: boolean
     beach: boolean
-    skiTrack: boolean
-    imageUrl: string
+    ski_track: boolean
+    image_url: string
+}
+
+export type AgencyBasics = {
+    name: string
+    logo_url: string
+}
+
+export type ImageBasics = {
+    id: string
+    image_url: string
+}
+
+export type PropertyAggregate = {
+    id: string
+    name: string
+    country: string
+    location: string
+    description: JSONContent
+    additional_info: JSONContent
+    type: string
+    stars: number
+    restaurant: boolean
+    bar: boolean
+    gym: boolean
+    parking: boolean
+    spa: boolean
+    pool: boolean
+    wifi: boolean
+    beach: boolean
+    ski_track: boolean
+    agency_logo_url: string
+    agency_name: string
+}
+
+export type RoomAggregate = {
+    id: string
+    name: string
+    single_beds: number
+    double_beds: number
+    sofa_beds: number
+    size: number
+    balcony: boolean
+    air_condition: boolean
+    fridge: boolean
+    kitchen: boolean
+    private_bathroom: boolean
+    tv: boolean
+    tour_id: string
+    total_price: number
+}
+
+export type ReservationAggregate = {
+    id: string
+    created_at: Date
+    updated_at: Date
+    status: string
+    offer: string
+    num_adults: number
+    children: string
+    price: number
+    property_name: string
+    room_name: string
+    start_date: Date
+    end_date: Date
+    transport: string
+    property_id: string
+}
+
+export type UserRole = {
+    id: string
+    role: string
+}
+
+export type UserPassword = {
+    id: string
+    password: string
 }
 
 export type LoginData = {
@@ -136,7 +212,7 @@ export type LoginData = {
 export type RegisterData = {
     email: string
     password: string
-    repeated_password: string
+    repeatedPassword: string
 }
 
 export type Filters = {
@@ -152,67 +228,6 @@ export type Filters = {
     sortBy: string
 }
 
-export type AgencyBasics = {
-    name: string
-    logoUrl: string
-}
-
-export type ImageBasics = {
-    id: string
-    imageUrl: string
-}
-
-export type PropertyAggregate = {
-    id: string
-    name: string
-    country: string
-    location: string
-    description: JSONContent
-    additionalInfo: JSONContent
-    type: string
-    stars: number
-    restaurant: boolean
-    bar: boolean
-    gym: boolean
-    parking: boolean
-    spa: boolean
-    pool: boolean
-    wifi: boolean
-    beach: boolean
-    skiTrack: boolean
-    agencyLogoUrl: string
-    agencyName: string
-}
-
-export type RoomAggregate = {
-    id: string
-    name: string
-    numSingleBeds: number
-    numDoubleBeds: number
-    numSofaBeds: number
-    size: number
-    balcony: boolean
-    airCondition: boolean
-    fridge: boolean
-    kitchen: boolean
-    privateBathroom: boolean
-    tv: boolean
-    numRequiredAdults: number
-    numOptionalPeople: number
-    onlyOptionalChildren: boolean
-    tourId: string
-    totalPrice: number
-}
-
-export type UserRole = {
-    id: string
-    role: string
-}
-
-export type UserPassword = {
-    id: string
-    password: string
-}
 
 export type EmailData = {
     from: string
@@ -221,22 +236,4 @@ export type EmailData = {
     react: React.ReactElement
     html: string
     text: string
-}
-
-export type ReservationAggregate = {
-    id: string
-    createdAt: Date
-    updatedAt: Date
-    status: string
-    offer: string
-    numAdults: number
-    children: string
-    price: number
-    propertyName: string
-    roomName: string
-    startDate: Date
-    numDays: number
-    transport: string
-    agencyName: string
-    propertyId: string
 }

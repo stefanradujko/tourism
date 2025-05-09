@@ -21,7 +21,7 @@ export default function Style() {
         const registerData: RegisterData = {
             email: (event.target as HTMLFormElement).email.value,
             password: (event.target as HTMLFormElement).password.value,
-            repeated_password: (event.target as HTMLFormElement).repeated_password.value
+            repeatedPassword: (event.target as HTMLFormElement).repeatedPassword.value
         }
 
         const error = await register(registerData)
@@ -105,11 +105,11 @@ function RepeatedPassword() {
 
     return (
         <div>
-            <label htmlFor='repeated_password' className='font-medium'> Ponovite Šifru </label>
+            <label htmlFor='repeatedPassword' className='font-medium'> Ponovite Šifru </label>
             <div className='relative mt-2'>
                 <input
-                    id='repeated_password'
-                    name='repeated_password'
+                    id='repeatedPassword'
+                    name='repeatedPassword'
                     type={showPassword ? 'text' : 'password'}
                     className='w-full px-4 py-3 border rounded hover:border-primary focus:outline-none focus:border-primary'
                     required

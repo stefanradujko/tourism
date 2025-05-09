@@ -88,7 +88,7 @@ function CardHeader({ reservation }: { reservation: ReservationAggregate }) {
     return (
         <div className='flex flex-col sm:flex-row justify-between items-center gap-1.5'>
             <h2 className='text-2xl font-semibold'>
-                {reservation.propertyName}
+                {reservation.property_name}
             </h2>
             <span className={`px-3 py-1.5 rounded-full font-semibold text-sm ${statusBubble[reservation.status]}`}>
                 {reservationStatusOptions.find(s => s.key == reservation.status)!.label.toUpperCase()}
@@ -104,18 +104,17 @@ function CardLeftColumn({ reservation }: { reservation: ReservationAggregate }) 
         <div className='space-y-3.5'>
             <div className='flex items-center gap-2'>
                 <KingBedIcon className='text-primary' />
-                <span>{reservation.roomName}</span>
+                <span>{reservation.room_name}</span>
             </div>
             <div className='flex items-center gap-2'>
                 <PeopleIcon className='text-primary' />
-                <span>{reservation.numAdults} Odraslih, </span>
+                <span>{reservation.num_adults} Odraslih, </span>
                 <span>{children.length} {children.length == 1 ? 'Dete' : 'Dece'} uzrasta {children.join(', ')}</span>
             </div>
             <div className='flex items-center gap-2'>
                 <CalendarMonthIcon className='text-primary' />
                 <span className='flex flex-wrap'>
-                    {format(new Date(reservation.startDate), 'dd.MM.yyyy')} - {format(new Date(reservation.startDate).setDate(new Date(reservation.startDate).getDate() + reservation.numDays
-                    ), 'dd.MM.yyyy')}
+                    {format(new Date(reservation.start_date), 'dd.MM.yyyy')} - {format(new Date(reservation.end_date), 'dd.MM.yyyy')}
                 </span>
             </div>
         </div>
@@ -149,16 +148,16 @@ function CardRightColumn({ reservation, role, handleReservation, pending }: { re
         <div className='space-y-3.5'>
             <div className='flex items-center gap-2'>
                 <ScheduleSendRoundedIcon className='text-primary' />
-                <span> Poslato: {format(new Date(reservation.createdAt), 'dd.MM.yyyy')} </span>
+                <span> Poslato: {format(new Date(reservation.created_at), 'dd.MM.yyyy')} </span>
             </div>
             {reservation.status != ReservationStatus.PENDING &&
                 <div className='flex items-center gap-2'>
                     <AccessTimeFilledRoundedIcon className='text-primary' />
-                    <span>Ažurirano: {format(new Date(reservation.updatedAt), 'dd.MM.yyyy')}</span>
+                    <span>Ažurirano: {format(new Date(reservation.updated_at), 'dd.MM.yyyy')}</span>
                 </div>
             }
             <Link
-                href={`/pages/search-results/${reservation.propertyId}?offer=${reservation.offer}&startDate=${dayjs(reservation.startDate).format('DD.MM.YYYY')}&numAdults=${reservation.numAdults}&children=${reservation.children}`}
+                href={`/pages/search-results/${reservation.property_id}?offer=${reservation.offer}&startDate=${dayjs(reservation.start_date).format('DD.MM.YYYY')}&numAdults=${reservation.num_adults}&children=${reservation.children}`}
                 className='flex items-center gap-2 hover:text-blue-600'
             >
                 <LaunchRoundedIcon className='text-primary' />

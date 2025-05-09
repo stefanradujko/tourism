@@ -5,7 +5,7 @@ import prisma from '@/app/lib/db'
 export async function GET() {
     try {
         const dbNumDays: { numDays: number }[] = await prisma.$queryRaw`
-        SELECT DISTINCT "numDays"
+        SELECT DISTINCT (end_date - start_date) AS "numDays"
         FROM Tour
         ORDER BY "numDays" ASC
         `

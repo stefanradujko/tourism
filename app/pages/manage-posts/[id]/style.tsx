@@ -125,7 +125,7 @@ function PropertySection({ property }: { property: Variable<Property> }) {
                     </div>
                     <div className='space-y-2.5'>
                         <Label label='Dodatne Informacije' />
-                        <Description content={property.get.additionalInfo as JSONContent} onChange={(content) => handlePropertyChange('additionalInfo', content)} />
+                        <Description content={property.get.additional_info as JSONContent} onChange={(content) => handlePropertyChange('additional_info', content)} />
                     </div>
                 </div>
             </div>
@@ -147,8 +147,8 @@ function Images({ images }: { images: Variable<Image[]> }) {
                 reader.onload = (e) => {
                     const newImage: Image = {
                         id: crypto.randomUUID(),
-                        imageUrl: e.target?.result as string,
-                        propertyId: ''
+                        image_url: e.target?.result as string,
+                        property_id: ''
                     }
                     images.set([...images.get, newImage])
                 }
@@ -168,7 +168,7 @@ function Images({ images }: { images: Variable<Image[]> }) {
                 {images.get.map((image, i) => (
                     <div key={i} className='relative h-36 shadow hover:shadow-hover rounded overflow-hidden transition-shadow duration-200'>
                         <NextImage
-                            src={image.imageUrl}
+                            src={image.image_url}
                             alt='Slika objekta'
                             className='object-cover'
                             fill={true}
@@ -214,19 +214,16 @@ function Rooms({ rooms }: { rooms: Variable<Room[]> }) {
             id: crypto.randomUUID(),
             name: '',
             size: 0,
-            numDoubleBeds: 0,
-            numSingleBeds: 0,
-            numSofaBeds: 0,
+            double_beds: 0,
+            single_beds: 0,
+            sofa_beds: 0,
             balcony: false,
-            airCondition: false,
+            air_condition: false,
             fridge: false,
             kitchen: false,
-            privateBathroom: false,
+            private_bathroom: false,
             tv: false,
-            numRequiredAdults: 0,
-            numOptionalPeople: 0,
-            onlyOptionalChildren: false,
-            propertyId: '',
+            property_id: '',
         }
         rooms.set([...rooms.get, newRoom])
     }
@@ -309,14 +306,14 @@ function Tours({ tours }: { tours: Variable<Tour[]> }) {
     const handleAddTour = () => {
         const newTour: Tour = {
             id: crypto.randomUUID(),
-            startDate: new Date(),
-            numDays: 7,
+            start_date: new Date(),
             transport: 'ORGANIZED',
-            mealPlan: 'BREAKFAST',
+            meal_plan: 'BREAKFAST',
             offer: 'STANDARD',
             discount: null,
-            propertyId: '',
-            additionalCosts: null
+            property_id: '',
+            additional_costs: null,
+            end_date: new Date()
         }
         tours.set([...tours.get, newTour])
     }
@@ -337,7 +334,7 @@ function Tours({ tours }: { tours: Variable<Tour[]> }) {
                                     <Label label='Početni datum' />
                                     <div className='rounded border shadow hover:shadow-hover hover:border-primary focus-within:border-primary transition-all duration-200'>
                                         <DatePicker
-                                            date={new Variable<Dayjs | null>(dayjs(tour.startDate), (value) => handleTourChange(index, 'startDate', value?.toDate() || new Date()))}
+                                            date={new Variable<Dayjs | null>(dayjs(tour.start_date), (value) => handleTourChange(index, 'start_date', value?.toDate() || new Date()))}
                                             centered={true}
                                             paddingY='2'
                                         />
@@ -345,13 +342,14 @@ function Tours({ tours }: { tours: Variable<Tour[]> }) {
                                 </div>
 
                                 <div className='space-y-2.5'>
-                                    <Label label='Broj dana' />
-                                    <TextField
-                                        value={tour.numDays}
-                                        type='number'
-                                        onChange={(value: number) => handleTourChange(index, 'numDays', value)}
-                                        className='py-3.5 text-center'
-                                    />
+                                    <Label label='Krajnji datum' />
+                                    <div className='rounded border shadow hover:shadow-hover hover:border-primary focus-within:border-primary transition-all duration-200'>
+                                        <DatePicker
+                                            date={new Variable<Dayjs | null>(dayjs(tour.end_date), (value) => handleTourChange(index, 'end_date', value?.toDate() || new Date()))}
+                                            centered={true}
+                                            paddingY='2'
+                                        />
+                                    </div>
                                 </div>
 
                                 {selectFields.map((item) => (
@@ -377,7 +375,7 @@ function Tours({ tours }: { tours: Variable<Tour[]> }) {
                             </div>
                             <div className='space-y-2.5 sm:col-span-2 lg:col-span-3'>
                                 <Label label='Dodatni troškovi' />
-                                <Description content={tour.additionalCosts as JSONContent} onChange={(content) => handleTourChange(index, 'additionalCosts', content)} />
+                                <Description content={tour.additional_costs as JSONContent} onChange={(content) => handleTourChange(index, 'additional_costs', content)} />
                             </div>
                         </div>
                         <RemoveButton onClick={() => setTourToDelete(tour.id)} />

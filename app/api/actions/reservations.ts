@@ -19,7 +19,7 @@ export async function reserve(tourId: string, roomId: string, numAdults: number,
 
     try {
         await prisma.$executeRaw`
-            INSERT INTO reservation (status,numAdults,children,userId,tourId,roomId,price)
+            INSERT INTO reservation (status,num_adults,children,user_id,tour_id,room_id,price)
             VALUES (${ReservationStatus.PENDING},${numAdults},${children},${userId},${tourId},${roomId},${price})
         `
     } catch (error) {
@@ -44,7 +44,7 @@ export async function updateReservation(reservationStatus: { reservationId: stri
     try {
         await prisma.$executeRaw`
             UPDATE reservation
-            SET status = ${reservationStatus.newStatus}::"ReservationStatus", "updatedAt" = ${new Date()}
+            SET status = ${reservationStatus.newStatus}::Reservation_Status, updated_at = ${new Date()}
             WHERE id = ${reservationStatus.reservationId}::uuid
         `
     } catch (error) {

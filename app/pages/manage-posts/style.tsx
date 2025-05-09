@@ -7,7 +7,7 @@ import Paging from '@/app/components/ui/paging'
 import Button from '@/app/components/ui/button'
 import { propertyAmenities, propertyTypeOptions } from '@/app/lib/options'
 import Rating from '@/app/components/ui/rating'
-import ArrowRightIcon from '@mui/icons-material/ArrowRight';
+import ArrowRightIcon from '@mui/icons-material/ArrowRight'
 import { Suspense } from 'react'
 
 export default function Style({ numPages, posts }: { numPages: number, posts: DashboardPost[] }) {
@@ -35,7 +35,7 @@ function Card({ post }: { post: DashboardPost }) {
         <div className='bg-white rounded border shadow hover:shadow-hover transition-shadow duration-200' >
             <div className='relative h-40 w-full rounded-t overflow-hidden'>
                 <NextImage
-                    src={"/" + post.imageUrl}
+                    src={'/' + post.image_url}
                     alt={post.name}
                     fill={true}
                     sizes='(max-width: 1024px) 80vw, (max-width: 1536px) 33vw, 20vw'

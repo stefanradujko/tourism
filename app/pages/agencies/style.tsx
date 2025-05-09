@@ -86,7 +86,7 @@ function Logo({ agency }: { agency: Agency }) {
     return (
         <div className='relative h-48'>
             <NextImage
-                src={'/' + agency.logoUrl}
+                src={'/' + agency.logo_url}
                 className='object-contain rounded-t p-8'
                 alt={agency.name}
                 fill={true}

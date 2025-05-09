@@ -1,4 +1,15 @@
-export default function DeclineButton({ onClick, type = 'button', children, className, disabled = false }: { onClick: () => void, type?: 'button' | 'submit', children: React.ReactNode, className?: string, disabled?: boolean }) {
+export default function DeclineButton({
+    onClick, type = 'button',
+    children,
+    className,
+    disabled = false
+}: {
+    onClick: () => void,
+    type?: 'button' | 'submit',
+    children: React.ReactNode,
+    className?: string,
+    disabled?: boolean
+}) {
     return (
         <button
             onClick={onClick}

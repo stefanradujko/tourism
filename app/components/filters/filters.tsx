@@ -156,7 +156,7 @@ function AgencyFilter({ filters }: { filters: Variable<SearchFilters> }) {
             }
             const agencies: AgencyBasics[] = await response.json()
             setOptions((prevOptions) => [...prevOptions, ...agencies.map((agency) => new SelectOption(agency.name, agency.name,
-                <NextImage src={'/' + agency.logoUrl} alt={agency.name} className='h-6 w-auto' width={40} height={25} />))])
+                <NextImage src={'/' + agency.logo_url} alt={agency.name} className='h-6 w-auto' width={40} height={25} />))])
         }
         fetchAgencyLogos()
     }, [])
