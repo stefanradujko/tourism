@@ -29,9 +29,9 @@ enum Offer {
 }
 
 enum Transport {
-  ORGANIZED
+  BUS
+  PLANE
   OWN
-  ALL
 }
 
 enum Role {
@@ -56,6 +56,7 @@ model Property {
   additional_info Json
   type            PropertyType
   stars           Int
+  max_child_age   Int
   restaurant      Boolean
   bar             Boolean
   gym             Boolean
@@ -68,13 +69,18 @@ model Property {
   agency_id       String
 }
 
-model Room {
+model Room_Type {
   id               String  @id
   name             String
   single_beds      Int
   double_beds      Int
   sofa_beds        Int
   size             Int
+  capacity         Int
+  min_adults       Int
+  max_adults       Int
+  max_children     Int
+  additional_baby  Boolean
   balcony          Boolean
   air_condition    Boolean
   fridge           Boolean
@@ -88,12 +94,37 @@ model Tour {
   id               String    @id
   offer            Offer
   start_date       DateTime
-  transport        Transport
   meal_plan        MealPlan
   property_id      String
   discount         Float?
   additional_costs Json?
   end_date         DateTime
+}
+
+model Tour_Room {
+  id                 String @id
+  num_rooms          Int
+  first_child_free   Boolean
+  tour_id            String
+  room_id            String
+}
+
+model Price {
+  id                  String @id
+  base_price          Int
+  fixed_room_price    Int
+  single_adult_price  Int
+  sofa_adult_price    Int
+  transport_type      Transport
+  tour_room_id        String
+}
+
+model Child_Price {
+  id              String @id
+  price           Int
+  age_to          Int
+  transport_type  Transport
+  tour_room_id    String
 }
 
 model Agency {
@@ -108,16 +139,15 @@ model Agency {
 }
 
 model Reservation {
-  id         String            @id
-  created_at DateTime
-  updated_at DateTime
-  status     ReservationStatus
-  num_adults Int
-  children   String
-  user_id    String
-  tour_id    String
-  room_id    String
-  price      Int
+  id           String            @id
+  created_at   DateTime
+  updated_at   DateTime
+  status       ReservationStatus
+  num_adults   Int
+  children     String
+  user_id      String
+  tour_room_id String
+  price        Int
 }
 
 model Image {
