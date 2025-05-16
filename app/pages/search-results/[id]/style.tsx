@@ -1,7 +1,7 @@
 'use client'
 
 import { PropertyAggregate, RoomAggregate, Variable, SelectOption } from '@/app/lib/utils'
-import { mealOptions, propertyAmenities, roomAmenities, transportOptions } from '@/app/lib/options'
+import { mealOptions, propertyAmenities, roomAmenities, /*transportOptions*/ } from '@/app/lib/options'
 import React, { useState } from 'react'
 import LocationOnIcon from '@mui/icons-material/LocationOn'
 import NextImage from 'next/image'
@@ -237,10 +237,10 @@ function TourAmenities({ tour }: { tour: Tour }) {
     const [activeTooltip, setActiveTooltip] = useState<string | undefined>(undefined);
     const activeTooltipVariable = new Variable<string | undefined>(activeTooltip, setActiveTooltip)
 
-    const transportOption = transportOptions.find((option) => tour.transport == option.key)!
+    // const transportOption = transportOptions.find((option) => tour.transport == option.key)!
     const mealOption = mealOptions.find((option) => tour.meal_plan == option.key)!
 
-    const transport: SelectOption = { value: transportOption.key, label: transportOption.label, icon: <transportOption.icon /> }
+    // const transport: SelectOption = { value: transportOption.key, label: transportOption.label, icon: <transportOption.icon /> }
     const meal: SelectOption = { value: mealOption.key, label: mealOption.label, icon: <mealOption.icon /> }
     const dateDiff = dayjs(tour.end_date.getTime()).diff(tour.start_date.getTime(), 'day')
     const numDays: SelectOption = { value: 'numDays', icon: <span className='font-bold'>{dateDiff}</span>, label: dateDiff + ' dana' }
@@ -248,7 +248,7 @@ function TourAmenities({ tour }: { tour: Tour }) {
     return (
         <div className='flex sm:flex-col justify-evenly items-center gap-4'>
             <h3 className='sr-only'>Karakteristike ture</h3>
-            <TourIcon option={transport} activeTooltip={activeTooltipVariable} />
+            {/* <TourIcon option={transport} activeTooltip={activeTooltipVariable} /> */}
             <TourIcon option={meal} activeTooltip={activeTooltipVariable} />
             <TourIcon option={numDays} activeTooltip={activeTooltipVariable} />
         </div>

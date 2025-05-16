@@ -1,12 +1,12 @@
 import Button from '@/app/components/ui/button'
-import { Room, Tour } from '@prisma/client'
+import { Room_Type, Tour } from '@prisma/client'
 import dayjs from 'dayjs'
 import Link from 'next/link'
 import TaskAltIcon from '@mui/icons-material/TaskAlt'
 import LoginIcon from '@mui/icons-material/Login'
 import { Divider } from '@mui/material'
 
-export default function Style({ numAdults, childrenArray, propertyName, tour, room }: { numAdults: number, childrenArray: number[], propertyName: string, tour: Tour, room: Room }) {
+export default function Style({ numAdults, childrenArray, propertyName, tour, room }: { numAdults: number, childrenArray: number[], propertyName: string, tour: Tour, room: Room_Type }) {
     return (
         <div className='h-full w-full flex items-center justify-center'>
             <div className='max-w-2xl w-full bg-white rounded shadow p-7 space-y-5'>
@@ -27,7 +27,7 @@ function Header() {
     )
 }
 
-function Body({ numAdults, childrenArray, propertyName, tour, room }: { numAdults: number, childrenArray: number[], propertyName: string, tour: Tour, room: Room }) {
+function Body({ numAdults, childrenArray, propertyName, tour, room }: { numAdults: number, childrenArray: number[], propertyName: string, tour: Tour, room: Room_Type }) {
     return (
         <div className='space-y-6'>
             <div>

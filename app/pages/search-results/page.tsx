@@ -32,8 +32,8 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
     if (!params.appartment || params.appartment == 'true') paramPropertyTypes.push(PropertyType.APARTMENT)
     if (!params.hotel || params.hotel == 'true') paramPropertyTypes.push(PropertyType.HOTEL)
     const paramTransport: Transport[] = []
-    if (params.organizedTransport == 'true' && params.ownTransport == 'true') paramTransport.push(Transport.ALL)
-    if (!params.organizedTransport || params.organizedTransport == 'true') paramTransport.push(Transport.ORGANIZED)
+    // if (params.organizedTransport == 'true' && params.ownTransport == 'true') paramTransport.push(Transport.ALL)
+    // if (!params.organizedTransport || params.organizedTransport == 'true') paramTransport.push(Transport.ORGANIZED)
     if (!params.ownTransport || params.ownTransport == 'true') paramTransport.push(Transport.OWN)
     const paramNumDays: number | null = !params.numDays || params.numDays == 'Sve' ? null : parseInt(params.numDays)
     const paramAgency: string | null = !params.agency || params.agency == 'Sve' ? null : params.agency

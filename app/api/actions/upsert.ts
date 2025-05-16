@@ -1,6 +1,6 @@
-import { Property, Room, Tour, Image } from "@prisma/client";
+import { Property, Room_Type, Tour, Image } from "@prisma/client";
 
-export async function upsert({ property, rooms, tours, images }: { property: Property, rooms: Room[], tours: Tour[], images: Image[] }) {
+export async function upsert({ property, rooms, tours, images }: { property: Property, rooms: Room_Type[], tours: Tour[], images: Image[] }) {
     // const [addedProperty, ...results] = await Promise.all([
     //     // Upsert property
     //     prisma.$queryRaw<Property>`

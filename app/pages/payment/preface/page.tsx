@@ -3,7 +3,7 @@ import 'server-only'
 import { PaymentParams } from "@/app/lib/utils"
 import prisma from '@/app/lib/db'
 import Style from './style'
-import { Room, Tour } from '@prisma/client'
+import { Room_Type, Tour } from '@prisma/client'
 
 export default async function PaymentPreface({ searchParams }: { searchParams: Promise<PaymentParams> | undefined }) {
     const params = await searchParams
@@ -25,9 +25,9 @@ export default async function PaymentPreface({ searchParams }: { searchParams: P
             FROM tour 
             WHERE id = ${params.tourId}::uuid
         `,
-            prisma.$queryRaw<Room[]>`
+            prisma.$queryRaw<Room_Type[]>`
             SELECT *
-            FROM room 
+            FROM room_type 
             WHERE id = ${params.roomId}::uuid
             `
         ])

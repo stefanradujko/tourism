@@ -15,17 +15,17 @@ import { mealOptions, offerOptions, propertyAmenities, propertyTypeOptions, room
 import { JSONContent } from '@tiptap/react'
 import NextImage from 'next/image'
 import dayjs, { Dayjs } from 'dayjs'
-import { Property, Room, Tour, Image, PropertyType } from '@prisma/client'
+import { Property, Room_Type, Tour, Image, PropertyType } from '@prisma/client'
 import Collapsable from '@/app/components/ui/collapsable'
 import AddIcon from '@mui/icons-material/Add'
 import DeclineButton from '@/app/components/ui/decline-button'
 import ApproveButton from '@/app/components/ui/approve-button'
 
-export default function Style({ paramProperty, paramImages, paramTours, paramRooms }: { paramProperty: Property, paramImages: Image[], paramTours: Tour[], paramRooms: Room[] }) {
+export default function Style({ paramProperty, paramImages, paramTours, paramRooms }: { paramProperty: Property, paramImages: Image[], paramTours: Tour[], paramRooms: Room_Type[] }) {
     const [property, setProperty] = useState<Property>(paramProperty)
     const [images, setImages] = useState<Image[]>(paramImages)
     const [tours, setTours] = useState<Tour[]>(paramTours)
-    const [rooms, setRooms] = useState<Room[]>(paramRooms)
+    const [rooms, setRooms] = useState<Room_Type[]>(paramRooms)
     const [pending, setPending] = useState<boolean>(false)
     const [showDeleteDialog, setShowDeleteDialog] = useState(false)
     const router = useRouter()
@@ -190,7 +190,7 @@ function Images({ images }: { images: Variable<Image[]> }) {
     )
 }
 
-function Rooms({ rooms }: { rooms: Variable<Room[]> }) {
+function Rooms({ rooms }: { rooms: Variable<Room_Type[]> }) {
     const [roomToDelete, setRoomToDelete] = useState<string | undefined>(undefined)
 
     const textFields = [
@@ -205,18 +205,23 @@ function Rooms({ rooms }: { rooms: Variable<Room[]> }) {
         rooms.set(rooms.get.filter(room => room.id != roomId))
     }
 
-    const handleRoomChange = <T extends keyof Room>(roomId: string, field: T, value: Room[T]) => {
+    const handleRoomChange = <T extends keyof Room_Type>(roomId: string, field: T, value: Room_Type[T]) => {
         rooms.set(rooms.get.map(room => room.id == roomId ? { ...room, [field]: value } : room))
     }
 
     const handleAddRoom = () => {
-        const newRoom: Room = {
+        const newRoom: Room_Type = {
             id: crypto.randomUUID(),
             name: '',
             size: 0,
             double_beds: 0,
             single_beds: 0,
             sofa_beds: 0,
+            capacity: 0,
+            min_adults: 0,
+            max_adults: 0,
+            max_children: 0,
+            additional_baby: false,
             balcony: false,
             air_condition: false,
             fridge: false,
@@ -250,8 +255,8 @@ function Rooms({ rooms }: { rooms: Variable<Room[]> }) {
                                         <Label label={item.label} />
                                         <TextField
                                             type='number'
-                                            value={Number(room[item.key as keyof Room])}
-                                            onChange={(value: number) => handleRoomChange(room.id, item.key as keyof Room, value)}
+                                            value={Number(room[item.key as keyof Room_Type])}
+                                            onChange={(value: number) => handleRoomChange(room.id, item.key as keyof Room_Type, value)}
                                             className='py-3.5 text-center'
                                         />
                                     </div>
@@ -265,8 +270,8 @@ function Rooms({ rooms }: { rooms: Variable<Room[]> }) {
                                         <AmenityButton
                                             key={amenity.key}
                                             amenity={amenity}
-                                            isActive={room[amenity.key as keyof Room] == true}
-                                            onClick={() => handleRoomChange(room.id, amenity.key as keyof Room, !room[amenity.key as keyof Room])}
+                                            isActive={room[amenity.key as keyof Room_Type] == true}
+                                            onClick={() => handleRoomChange(room.id, amenity.key as keyof Room_Type, !room[amenity.key as keyof Room_Type])}
                                         />
                                     ))}
                                 </div>
@@ -307,7 +312,6 @@ function Tours({ tours }: { tours: Variable<Tour[]> }) {
         const newTour: Tour = {
             id: crypto.randomUUID(),
             start_date: new Date(),
-            transport: 'ORGANIZED',
             meal_plan: 'BREAKFAST',
             offer: 'STANDARD',
             discount: null,

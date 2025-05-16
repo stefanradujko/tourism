@@ -4,7 +4,7 @@ import prisma from '@/app/lib/db'
 import Style from './style'
 import { notFound } from 'next/navigation'
 import { getUserId, validateUser } from '@/app/api/actions/auth'
-import { Property, PropertyType, Role, Room, Tour, Image } from '@prisma/client'
+import { Property, PropertyType, Role, Room_Type, Tour, Image } from '@prisma/client'
 
 export default async function ManagePost({ params }: { params: Promise<{ id: string }> }) {
     const id = (await params).id
@@ -38,6 +38,7 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
         wifi: false,
         beach: false,
         ski_track: false,
+        max_child_age: 0,
         agency_id: userId!
     }
     if (id == 'new') {
@@ -62,9 +63,9 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
                 FROM Tour
                 WHERE property_id=${id}::uuid
             `,
-            prisma.$queryRaw<Room[]>`
+            prisma.$queryRaw<Room_Type[]>`
                 SELECT *
-                FROM Room
+                FROM Room_Type
                 WHERE property_id = ${id}::uuid
             `
         ])
