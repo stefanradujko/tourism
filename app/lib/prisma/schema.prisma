@@ -148,6 +148,8 @@ model Reservation {
   user_id      String
   tour_room_id String
   price        Int
+  seen         Boolean
+  transport    Transport
 }
 
 model Image {

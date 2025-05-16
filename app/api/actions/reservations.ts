@@ -52,3 +52,22 @@ export async function updateReservation(reservationStatus: { reservationId: stri
         return 'Greška pri ažuriranju rezervacije!'
     }
 }
+
+export async function markReservationsAsSeen(): Promise<string | undefined> {
+    const userId = await getUserId()
+
+    if (!userId) {
+        return 'Morate biti ulogovani!'
+    }
+
+    try {
+        await prisma.$executeRaw`
+            UPDATE reservation
+            SET seen = TRUE
+            WHERE user_id = ${userId}::uuid
+        `
+    } catch (error) {
+        console.error('Greška pri označavanju rezervacije kao vidljive:', error instanceof Error ? error.message : 'Unknown error')
+        return 'Greška pri označavanju rezervacije kao vidljive!'
+    }
+}

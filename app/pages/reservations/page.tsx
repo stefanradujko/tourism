@@ -23,7 +23,10 @@ export default async function Reservations() {
         const reservations = await prisma.$queryRaw<ReservationAggregate[]>`
         SELECT Reservation.id, Reservation.created_at, Reservation.updated_at, Reservation.status, Tour.offer, Reservation.num_adults, Reservation.children, Reservation.price, Property.name AS property_name, Room.name AS room_name, Tour.start_date, Tour.end_date,Tour.transport, Property.id AS property_id
         FROM Reservation
-        INNER JOIN Tour_Room ON Tour_Room.id = Reservation.tour_roomid
+        INNER JOIN Tour ON Tour.id = Reservation.tour_id
+        INNER JOIN Room ON Room.id = Reservation.room_id
+        INNER JOIN Property ON Property.id = Room.property_id
+        INNER JOIN Agency ON Agency.id = Reservation.agency_id
         WHERE ${userRole == Role.VENDOR
                 ? Prisma.sql`Agency.user_id = ${userId}::uuid`
                 : Prisma.sql`Reservation.user_id = ${userId}::uuid`

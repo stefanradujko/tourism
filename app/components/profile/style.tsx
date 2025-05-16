@@ -3,16 +3,29 @@
 import { logout } from '@/app/api/actions/auth'
 import { Role } from '@prisma/client'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 export default function Style({ role }: { role: Role }) {
     const [isOpen, setIsOpen] = useState(false)
+    const [numReservations, setNumReservations] = useState<number>(0)
     const signOut = async () => {
         await logout()
     }
 
+    useEffect(() => {
+        const fetchNumReservations = async () => {
+            const response = await fetch('/api/num-reservations')
+            if (!response.ok) {
+                throw new Error(response.statusText)
+            }
+            setNumReservations(await response.json())
+        }
+        fetchNumReservations()
+    })
+
     return (
         <div className='relative group h-full'>
+            <NotificationBanner numReservations={numReservations} />
             <button
                 className='h-full w-full flex items-center justify-center drop-shadow group-hover/button:drop-shadow-faint cursor-pointer'
                 onClick={() => setIsOpen(!isOpen)}
@@ -44,6 +57,14 @@ function SlidingButton({ children, direction, className, isOpen }: { children: R
     return (
         <div className={`sm:hidden sm:group-hover:block absolute right-0 w-44 h-16 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-500 z-50 ${direction == 'left' ? 'animate-slide-left' : 'animate-slide-right'} ${className} ${isOpen ? 'block' : 'hidden'}`}>
             {children}
+        </div>
+    )
+}
+
+function NotificationBanner({ numReservations }: { numReservations: number }) {
+    return (
+        <div className='absolute sm:top-5 sm:right-5 top-3 right-3 bg-primary text-white w-7 h-7 flex items-center justify-center rounded-full text-sm font-bold group-hover/topbar:bg-white group-hover/topbar:text-primary group-hover:bg-primary group-hover:text-white transition-colors duration-300 ease-in shadow'>
+            {numReservations}
         </div>
     )
 }

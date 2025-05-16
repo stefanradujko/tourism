@@ -1,9 +1,9 @@
 'use client'
 
 import { Role, ReservationStatus } from '@prisma/client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { format } from 'date-fns'
-import { updateReservation } from '@/app/api/actions/reservations'
+import { markReservationsAsSeen, updateReservation } from '@/app/api/actions/reservations'
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'
 import PeopleIcon from '@mui/icons-material/People'
 import KingBedIcon from '@mui/icons-material/KingBed'
@@ -24,6 +24,10 @@ export default function Style({ reservations, role }: { reservations: Reservatio
     const [pending, setPending] = useState(false)
     const [alert, setAlert] = useState(false)
     const [alertMessage, setAlertMessage] = useState('')
+
+    useEffect(() => {
+        markReservationsAsSeen()
+    }, [])
 
     const handleReservation = async (reservationId: string, newStatus: ReservationStatus) => {
         setPending(true)
