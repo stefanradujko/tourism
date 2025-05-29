@@ -4,10 +4,6 @@ import React, { useEffect } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import NextImage from 'next/image'
 import { AgencyBasics, CheckboxOption, Filters as SearchFilters, SelectOption, Variable } from '@/app/lib/utils'
-import ApartmentIcon from '@mui/icons-material/Apartment'
-import DirectionsBusIcon from '@mui/icons-material/DirectionsBus'
-import DirectionsCarIcon from '@mui/icons-material/DirectionsCar'
-import HolidayVillageIcon from '@mui/icons-material/HolidayVillage'
 import FilterListIcon from '@mui/icons-material/FilterList'
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'
 import EventAvailableIcon from '@mui/icons-material/EventAvailable'
@@ -20,6 +16,7 @@ import Slider from '@/app/components/ui/slider'
 import Rating from '@/app/components/ui/rating'
 import Button from '@/app/components/ui/button'
 import Checkbox from '@/app/components/ui/checkbox'
+import { transportOptions, propertyTypeOptions } from '@/app/lib/options'
 
 export default function Filters() {
     const params = new URLSearchParams(useSearchParams())
@@ -34,7 +31,8 @@ export default function Filters() {
         agency: params.get('agency') || 'Sve',
         appartment: params.get('appartment') || 'true',
         hotel: params.get('hotel') || 'true',
-        organizedTransport: params.get('organizedTransport') || 'true',
+        busTransport: params.get('busTransport') || 'true',
+        planeTransport: params.get('planeTransport') || 'true',
         ownTransport: params.get('ownTransport') || 'true',
         sortBy: params.get('sortBy') || 'date'
     })
@@ -48,8 +46,9 @@ export default function Filters() {
         params.set('agency', filters.get.agency)
         params.set('appartment', filters.get.appartment)
         params.set('hotel', filters.get.hotel)
-        params.set('organizedTransport', filters.get.organizedTransport)
-        params.set('ownTransport', filters.get.ownTransport)
+        params.set('busTransport', String(filters.get.busTransport))
+        params.set('planeTransport', String(filters.get.planeTransport))
+        params.set('ownTransport', String(filters.get.ownTransport))
         params.set('sortBy', filters.get.sortBy)
 
         replace(`${pathname}?${params.toString()}`)
@@ -198,45 +197,39 @@ function SortingFilter({ filters }: { filters: Variable<SearchFilters> }) {
 }
 
 function TransportFilter({ filters }: { filters: Variable<SearchFilters> }) {
-    const transportationOptions: CheckboxOption[] = [
-        {
-            label: 'Organizovan',
-            value: new Variable(filters.get.organizedTransport == 'true', (value: boolean) => filters.set({ ...filters.get, organizedTransport: String(value) })),
-            icon: <DirectionsBusIcon />
-        },
-        {
-            label: 'Sopstven',
-            value: new Variable(filters.get.ownTransport == 'true', (value: boolean) => filters.set({ ...filters.get, ownTransport: String(value) })),
-            icon: <DirectionsCarIcon />
-        },
-    ]
+    const transportationOptions: CheckboxOption[] = transportOptions.map(option => ({
+        label: option.label,
+        value: new Variable(
+            filters.get[option.key as keyof SearchFilters] === 'true',
+            (value: boolean) => filters.set({ ...filters.get, [option.key as keyof SearchFilters]: String(value) })
+        ),
+        icon: <option.icon />
+    }))
 
     return (
         <div className='w-full space-y-2.5' role='group' aria-label='Opcije prevoza'>
-            <Checkbox option={transportationOptions[0]} />
-            <Checkbox option={transportationOptions[1]} />
+            {transportationOptions.map((option, index) => (
+                <Checkbox key={index} option={option} />
+            ))}
         </div>
     )
 }
 
 function PropertyTypeFilter({ filters }: { filters: Variable<SearchFilters> }) {
-    const propertyTypeOptions: CheckboxOption[] = [
-        {
-            label: 'Apartman',
-            value: new Variable(filters.get.appartment == 'true', (value: boolean) => filters.set({ ...filters.get, appartment: String(value) })),
-            icon: <HolidayVillageIcon />
-        },
-        {
-            label: 'Hotel',
-            value: new Variable(filters.get.hotel == 'true', (value: boolean) => filters.set({ ...filters.get, hotel: String(value) })),
-            icon: <ApartmentIcon />
-        },
-    ]
+    const propertyTypeCheckboxOptions: CheckboxOption[] = propertyTypeOptions.map(option => ({
+        label: option.label,
+        value: new Variable(
+            filters.get[option.key as keyof SearchFilters] === 'true',
+            (value: boolean) => filters.set({ ...filters.get, [option.key as keyof SearchFilters]: String(value) })
+        ),
+        icon: <option.icon />
+    }))
 
     return (
         <div className='w-full space-y-2.5' role='group' aria-label='Tipovi smeštaja'>
-            <Checkbox option={propertyTypeOptions[0]} />
-            <Checkbox option={propertyTypeOptions[1]} />
+            {propertyTypeCheckboxOptions.map((option, index) => (
+                <Checkbox key={index} option={option} />
+            ))}
         </div>
     )
 }

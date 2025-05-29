@@ -317,6 +317,9 @@ function Tours({ tours }: { tours: Variable<Tour[]> }) {
             discount: null,
             property_id: '',
             additional_costs: null,
+            transport_bus: true,
+            transport_plane: false,
+            transport_own: true,
             end_date: new Date()
         }
         tours.set([...tours.get, newTour])

@@ -35,9 +35,9 @@ export const reservationStatusOptions: Option[] = [
 ]
 
 export const transportOptions: Option[] = [
-    { key: 'ORGANIZED', label: 'Organizovan prevoz', icon: DirectionsBusRoundedIcon },
-    { key: 'OWN', label: 'Sopstven prevoz', icon: DirectionsCarRoundedIcon },
-    { key: 'ALL', label: 'Organizovan i Sopstven prevoz', icon: CommuteIcon },
+    { key: 'busTransport', label: 'Prevoz autobusom', icon: DirectionsBusRoundedIcon },
+    { key: 'planeTransport', label: 'Prevoz avionom', icon: DirectionsCarRoundedIcon }, //TO DO: Add plane icon
+    { key: 'ownTransport', label: 'Sopstveni prevoz', icon: DirectionsCarRoundedIcon },
 ]
 
 export const mealOptions: Option[] = [
@@ -48,8 +48,8 @@ export const mealOptions: Option[] = [
 ]
 
 export const propertyTypeOptions: Option[] = [
-    { key: 'HOTEL', label: 'Hotel', icon: HolidayVillageIcon },
-    { key: 'APARTMENT', label: 'Apartman', icon: ApartmentIcon },
+    { key: 'hotel', label: 'Hotel', icon: HolidayVillageIcon },
+    { key: 'appartment', label: 'Apartman', icon: ApartmentIcon },
 ]
 
 export const offerOptions: Option[] = [

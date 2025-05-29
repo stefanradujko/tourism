@@ -1,7 +1,7 @@
 import 'server-only'
 
 import prisma from '@/app/lib/db'
-import { Prisma, PropertyType, Transport } from '@prisma/client'
+import { Prisma, PropertyType } from '@prisma/client'
 import { SearchResultsPost, SearchResultsParams } from '@/app/lib/utils'
 import Style from './style'
 
@@ -31,10 +31,6 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
     const paramPropertyTypes: PropertyType[] = []
     if (!params.appartment || params.appartment == 'true') paramPropertyTypes.push(PropertyType.APARTMENT)
     if (!params.hotel || params.hotel == 'true') paramPropertyTypes.push(PropertyType.HOTEL)
-    const paramTransport: Transport[] = []
-    // if (params.organizedTransport == 'true' && params.ownTransport == 'true') paramTransport.push(Transport.ALL)
-    // if (!params.organizedTransport || params.organizedTransport == 'true') paramTransport.push(Transport.ORGANIZED)
-    if (!params.ownTransport || params.ownTransport == 'true') paramTransport.push(Transport.OWN)
     const paramNumDays: number | null = !params.numDays || params.numDays == 'Sve' ? null : parseInt(params.numDays)
     const paramAgency: string | null = !params.agency || params.agency == 'Sve' ? null : params.agency
     const paramStars: number = parseInt(params.stars || '1')
@@ -43,6 +39,26 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
     const paramPage: number = parseInt(params.page || '1')
     const paramSortBy: string = params.sortBy || 'date'
 
+    let babyPresent : boolean = false
+
+    const mapChildArray = () => {
+        const array = params.children ? params.children.split(',').map(Number) : []
+        for (const child of array) {
+            if (isNaN(child) || child < 0 || child > 14) {
+                return []
+            }
+            if(child <= 2){
+                babyPresent = true
+            }
+        }
+        return array
+    }
+
+    const numAdults = parseInt(params.numAdults)
+    const childrenAgeArray: number[] = mapChildArray()
+    const numChildren = childrenAgeArray.length
+    const numPeople = numAdults + numChildren
+
     try {
         let orderBy: Prisma.Sql = Prisma.sql`ORDER BY min_start_date ASC`
         if (paramSortBy == 'price')
@@ -50,24 +66,62 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
         else if (paramSortBy == 'numStars')
             orderBy = Prisma.sql`ORDER BY stars DESC`
 
+        const withClause = Prisma.sql`
+            WITH child_counts AS (
+                SELECT 
+                    Property.id,
+                    (SELECT COUNT(*) FROM unnest(${childrenAgeArray}::int[]) AS age WHERE age > Property.max_child_age) as exceeding_count
+                FROM Property
+            )`
+
+        const whereClause = Prisma.sql`
+            WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation}) 
+                AND Tour.start_date>${paramStartDate} 
+                AND Tour.start_date<${endDate} 
+                AND Tour.offer=${paramOffer}::Offer
+
+                --Logic for showing Properties with Tours that have Rooms able to accomodate number of guests that user inputed
+                AND Tour_Room.num_rooms > 0
+                AND (Room_Type.min_adults <= ${numAdults} + child_counts.exceeding_count AND Room_Type.max_adults >= ${numAdults} + child_counts.exceeding_count)
+                AND (Room_Type.max_children >= ${numChildren} - child_counts.exceeding_count OR (Room_Type.max_children + 1 = ${numChildren} - child_counts.exceeding_count AND Room_type.additional_baby AND ${babyPresent}))
+                AND (Room_Type.capacity >= ${numPeople} OR
+                    (Room_Type.capacity + 1 = ${numPeople} AND Room_type.additional_baby AND ${babyPresent})
+                )
+
+                --Logic for handling transport type filters, at least one filter must be selected to return results
+                AND ((${params.busTransport}::text IS NULL AND ${params.planeTransport}::text IS NULL AND ${params.ownTransport}::text IS NULL) OR
+                    (
+                        (${params.busTransport}::boolean = true AND Tour.transport_bus = ${params.busTransport}::boolean) OR
+                        (${params.planeTransport}::boolean = true AND Tour.transport_plane = ${params.planeTransport}::boolean) OR
+                        (${params.ownTransport}::boolean = true AND Tour.transport_own = ${params.ownTransport}::boolean)
+                    )
+                )
+
+                --Logic for handling property type filters, at least one filter must be selected to return results
+                AND ((${params.appartment}::text IS NULL AND ${params.hotel}::text IS NULL) OR
+                    (
+                        (${params.appartment}::boolean = true AND Property.type = ANY(${paramPropertyTypes}::Property_Type[])) OR
+                        (${params.hotel}::boolean = true AND Property.type = ANY(${paramPropertyTypes}::Property_Type[]))
+                    )
+                )
+
+                AND (${paramAgency}::text IS NULL OR Agency.name=${paramAgency}::text)
+                AND (${paramNumDays}::integer IS NULL OR (Tour.end_date - Tour.start_date) = ${paramNumDays}::integer) 
+                AND Property.stars>=${paramStars}`
+
         const [numPosts, posts] = await Promise.all([
             prisma.$queryRaw<{ count: bigint }[]>`
+                ${withClause}
                 SELECT COUNT(DISTINCT Property.id) AS count
                 FROM Property 
-                INNER JOIN Room ON Property.id = Room.property_id
-                INNER JOIN Tour ON Property.id = Tour.property_id
-                INNER JOIN Agency ON Agency.id = Property.agency_id
-                WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation}) 
-                    AND Tour.start_date>${paramStartDate} 
-                    AND Tour.start_date<${endDate} 
-                    AND Tour.offer=${paramOffer}::Offer
-                    AND (array_length(${paramPropertyTypes}::Property_Type[], 1) IS NULL OR Property.type = ANY(${paramPropertyTypes}::Property_Type[]))
-                    AND (array_length(${paramTransport}::Transport[], 1) IS NULL OR Tour.transport = ANY(${paramTransport}::Transport[]))
-                    AND (${paramAgency}::text IS NULL OR Agency.name=${paramAgency}::text)
-                    AND (${paramNumDays}::integer IS NULL OR (Tour.end_date - Tour.start_date) = ${paramNumDays}::integer) 
-                    AND Property.stars>=${paramStars}
-            `,
+                JOIN Room_Type ON Property.id = Room_Type.property_id
+                JOIN Tour ON Property.id = Tour.property_id
+                JOIN Agency ON Agency.id = Property.agency_id
+                JOIN Tour_Room ON Tour_Room.tour_id = Tour.id AND Tour_Room.room_id = Room_Type.id
+                JOIN child_counts ON child_counts.id = Property.id
+                ${whereClause}`,
             prisma.$queryRaw<SearchResultsPost[]>`
+                ${withClause}
                 SELECT 
                     Property.id, Property.name, Property.type, Property.stars, 
                     Property.country, Property.location, Property.restaurant, Property.bar,
@@ -79,26 +133,19 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
                     MIN(Agency.logo_url) as agency_logo_url,
                     MIN(Agency.name) as agency_name
                 FROM Property 
-                INNER JOIN Room ON Property.id = Room.property_id
-                INNER JOIN Tour ON Property.id = Tour.property_id
-                INNER JOIN Agency ON Agency.id = Property.agency_id
-                INNER JOIN Image ON Property.id = Image.property_id
-                WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation}) 
-                    AND Tour.start_date>${paramStartDate} 
-                    AND Tour.start_date<${endDate} 
-                    AND Tour.offer=${paramOffer}::Offer
-                    AND (array_length(${paramPropertyTypes}::Property_Type[], 1) IS NULL OR Property.type = ANY(${paramPropertyTypes}::Property_Type[]))
-                    AND (array_length(${paramTransport}::Transport[], 1) IS NULL OR Tour.transport = ANY(${paramTransport}::Transport[]))
-                    AND (${paramAgency}::text IS NULL OR Agency.name=${paramAgency}::text)
-                    AND (${paramNumDays}::integer IS NULL OR (Tour.end_date - Tour.start_date) = ${paramNumDays}::integer) 
-                    AND Property.stars>=${paramStars}
+                JOIN Room_Type ON Property.id = Room_Type.property_id
+                JOIN Tour ON Property.id = Tour.property_id
+                JOIN Agency ON Agency.id = Property.agency_id
+                JOIN Image ON Property.id = Image.property_id
+                JOIN Tour_Room ON Tour_Room.tour_id = Tour.id AND Tour_Room.room_id = Room_Type.id
+                JOIN child_counts ON child_counts.id = Property.id
+                ${whereClause}
                 GROUP BY Property.id, Property.name, Property.type, Property.stars, 
                          Property.country, Property.location, Property.restaurant, Property.bar,
                          Property.gym, Property.parking, Property.spa, Property.pool, 
                          Property.wifi, Property.beach, Property.ski_track, Tour.discount
                 ${orderBy}
-                OFFSET 10*${paramPage - 1} LIMIT 10
-            `
+                OFFSET 10*${paramPage - 1} LIMIT 10`
         ])
 
         return (

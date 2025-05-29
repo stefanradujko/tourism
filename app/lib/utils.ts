@@ -77,8 +77,9 @@ export type SearchResultsParams = PropertyParams & {
     oneBed: string | undefined
     twoBeds: string | undefined
     threeBeds: string | undefined
-    organizedTransport: string | undefined
-    ownTransport: string | undefined
+    busTransport: string  | undefined
+    planeTransport: string  | undefined
+    ownTransport: string  | undefined
     stars: string | undefined
     sortBy: string | undefined
     page: string | undefined
@@ -221,7 +222,8 @@ export type Filters = {
     priceTo: string
     numDays: string
     agency: string
-    organizedTransport: string
+    busTransport: string
+    planeTransport: string
     ownTransport: string
     appartment: string
     hotel: string

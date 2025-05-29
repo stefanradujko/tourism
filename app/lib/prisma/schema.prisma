@@ -99,6 +99,9 @@ model Tour {
   discount         Float?
   additional_costs Json?
   end_date         DateTime
+  transport_bus    Boolean
+  transport_plane  Boolean
+  transport_own    Boolean
 }
 
 model Tour_Room {
