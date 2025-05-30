@@ -117,16 +117,14 @@ export type DashboardPost = {
     stars: number
     country: string
     location: string
-    restaurant: boolean
-    bar: boolean
-    gym: boolean
-    parking: boolean
-    spa: boolean
-    pool: boolean
-    wifi: boolean
-    beach: boolean
-    ski_track: boolean
     image_url: string
+}
+
+export type NumRoomsPerTour = {
+    start_date: Date
+    end_date: Date
+    property_id: string
+    num_rooms: number
 }
 
 export type AgencyBasics = {

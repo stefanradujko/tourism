@@ -75,6 +75,7 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
         if (property.length == 0) {
             notFound()
         }
+
         return (
             <Style
                 paramProperty={property[0]}

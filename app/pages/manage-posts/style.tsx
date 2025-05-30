@@ -1,26 +1,25 @@
-import { DashboardPost } from '@/app/lib/utils'
+import { DashboardPost, NumRoomsPerTour } from '@/app/lib/utils'
 import Link from 'next/link'
 import NextImage from 'next/image'
-import { Divider } from '@mui/material'
 import LocationOnIcon from '@mui/icons-material/LocationOn'
 import Paging from '@/app/components/ui/paging'
 import Button from '@/app/components/ui/button'
-import { propertyAmenities, propertyTypeOptions } from '@/app/lib/options'
+import { propertyTypeOptions } from '@/app/lib/options'
 import Rating from '@/app/components/ui/rating'
-import ArrowRightIcon from '@mui/icons-material/ArrowRight'
 import { Suspense } from 'react'
+import dayjs from 'dayjs'
 
-export default function Style({ numPages, posts }: { numPages: number, posts: DashboardPost[] }) {
+export default function Style({ numPages, posts, numRoomsPerTour }: { numPages: number, posts: DashboardPost[], numRoomsPerTour: NumRoomsPerTour[] }) {
     return (
         <main className='grid sm:pt-12 place-items-center gap-3'>
             <Link href='/pages/manage-posts/new'>
-                <Button className='px-5 text-lg'>
+                <Button className='drop-shadow'>
                     Dodaj Oglas
                 </Button>
             </Link>
             <div className='grid sm:grid-cols-2 xl:grid-cols-3 gap-4'>
                 {posts.map((post, i) => (
-                    <Card key={i} post={post} />
+                    <Card key={i} post={post} numRoomsPerTour={numRoomsPerTour} />
                 ))}
             </div>
             <Suspense>
@@ -30,9 +29,9 @@ export default function Style({ numPages, posts }: { numPages: number, posts: Da
     )
 }
 
-function Card({ post }: { post: DashboardPost }) {
+function Card({ post, numRoomsPerTour }: { post: DashboardPost, numRoomsPerTour: NumRoomsPerTour[] }) {
     return (
-        <div className='bg-white rounded border shadow hover:shadow-hover transition-shadow duration-200' >
+        <div className='bg-white rounded border shadow hover:shadow-hover transition-shadow duration-200 flex flex-col' >
             <div className='relative h-40 w-full rounded-t overflow-hidden'>
                 <NextImage
                     src={'/' + post.image_url}
@@ -42,16 +41,16 @@ function Card({ post }: { post: DashboardPost }) {
                     priority={true}
                     className='object-cover'
                 />
-                <Link href={`/pages/search-results/${post.id}`} className='absolute top-1.5 left-1.5'>
-                    <Button className='h-full rounded-full sm:px-2.5 sm:py-2.5'> <ArrowRightIcon /> </Button>
-                </Link>
             </div>
-            <div className='flex flex-col gap-3 p-3'>
-                <CardHeader post={post} />
-                <CardMidsection post={post} />
-                <Amenities post={post} />
-                <Divider />
-                <CardFooter post={post} />
+            <div className='flex flex-col gap-3 p-3 flex-1 justify-between'>
+                <div className='space-y-3'>
+                    <CardHeader post={post} />
+                    <CardMidsection post={post} />
+                    <RoomsPerTour propertyId={post.id} numRoomsPerTour={numRoomsPerTour} />
+                </div>
+                <div className='space-y-3'>
+                    <CardFooter post={post} />
+                </div>
             </div>
         </div>
     )
@@ -60,7 +59,9 @@ function Card({ post }: { post: DashboardPost }) {
 function CardHeader({ post }: { post: DashboardPost }) {
     return (
         <div className="flex flex-wrap items-center justify-between gap-3 text-2xl font-bold">
-            <h2 className='mt-1 leading-none'> {post.name} </h2>
+            <Link href={`/pages/search-results/${post.id}`} className='hover:text-blue-600 hover:underline'>
+                <h2 className='mt-1 leading-none'> {post.name} </h2>
+            </Link>
             <Rating value={post.stars} size='medium' readOnly={true} />
         </div>
     )
@@ -80,27 +81,37 @@ function CardMidsection({ post }: { post: DashboardPost }) {
     )
 }
 
-function Amenities({ post }: { post: DashboardPost }) {
-    const availableAmenities = propertyAmenities.filter(amenity =>
-        post[amenity.key as keyof DashboardPost] == true
-    )
-
+function RoomsPerTour({ propertyId, numRoomsPerTour }: { propertyId: string, numRoomsPerTour: NumRoomsPerTour[] }) {
     return (
-        <div className='flex flex-wrap gap-3 text-green-600 text-sm'>
-            {availableAmenities.map((amenity, i) => (
-                <span key={i} className='px-3 py-1 bg-green-50 rounded-full'>{amenity.label}</span>
-            ))}
+        <div className='flex gap-3 justify-between'>
+            <div className='space-y-3'>
+                <div className='font-medium'>Ture:</div>
+                {numRoomsPerTour.map((numRoomsPerTour, i) => {
+                    if (numRoomsPerTour.property_id == propertyId) {
+                        return (
+                            <div key={i}>{dayjs(numRoomsPerTour.start_date).format('DD.MM.YYYY')} - {dayjs(numRoomsPerTour.end_date).format('DD.MM.YYYY')}</div>
+                        )
+                    }
+                })}
+            </div>
+            <div className='flex flex-col gap-3 items-end'>
+                <div className='font-medium'>Br. slobodnih soba:</div>
+                {numRoomsPerTour.map((numRoomsPerTour, i) => {
+                    if (numRoomsPerTour.property_id == propertyId) {
+                        return (
+                            <div className='font-bold' key={i}>{numRoomsPerTour.num_rooms}</div>
+                        )
+                    }
+                })}
+            </div>
         </div>
     )
 }
 
 function CardFooter({ post }: { post: DashboardPost }) {
     return (
-        <div className='flex flex-wrap gap-3 justify-between items-center'>
-            <span className='text-lg font-medium'> Br. slobodnih soba: </span>
-            <Link href={`/pages/manage-posts/${post.id}`}>
-                <Button> Izmeni </Button>
-            </Link>
-        </div>
+        <Link href={`/pages/manage-posts/${post.id}`}>
+            <Button> Izmeni </Button>
+        </Link>
     )
 }
