@@ -50,21 +50,18 @@ export default async function SearchResult({ params, searchParams }: { params: P
             `,
             // TODO: Refactor after tour/room relations are implemented
             prisma.$queryRaw<RoomAggregate[]>`
-                SELECT Room.id, Room.name, Room.single_beds, Room.double_beds, 
-                       Room.sofa_beds, Room.size, Room.balcony, Room.air_condition, 
-                       Room.fridge, Room.kitchen, Room.private_bathroom, Room.tv, Tour.id as tour_id
-                FROM Room
-                CROSS JOIN Tour
-                WHERE Room.property_id = ${id}::uuid
-                AND Tour.property_id = ${id}::uuid
-                AND Tour.id IN (
-                    SELECT Tour.id 
-                    FROM Tour 
-                    WHERE Tour.property_id = ${id}::uuid 
-                    AND Tour.start_date > ${startDate} 
-                    AND Tour.start_date < ${endDate} 
-                    AND Tour.offer = ${offer}::Offer
-                )
+                SELECT Room_Type.id, Room_Type.name, Room_Type.single_beds, Room_Type.double_beds, 
+                       Room_Type.sofa_beds, Room_Type.size, Room_Type.balcony, Room_Type.air_condition, 
+                       Room_Type.fridge, Room_Type.kitchen, Room_Type.private_bathroom, Room_Type.tv, Tour.id as tour_id
+                FROM Room_Type
+                JOIN Tour_Room ON
+                Room_Type.id = Tour_Room.room_id
+                JOIN Tour ON
+                Tour_Room.tour_id = Tour.id
+                WHERE Room_Type.property_id = ${id}::uuid
+                AND Tour.start_date > ${startDate}
+                AND Tour.end_date < ${endDate} 
+                AND Tour.offer = ${offer}::Offer
             `
         ])
 
