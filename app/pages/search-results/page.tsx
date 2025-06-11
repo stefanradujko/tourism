@@ -29,7 +29,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
     endDate.setDate(paramStartDate.getDate() + 60)
 
     const paramPropertyTypes: PropertyType[] = []
-    if (!params.appartment || params.appartment == 'true') paramPropertyTypes.push(PropertyType.APARTMENT)
+    if (!params.apartment || params.apartment == 'true') paramPropertyTypes.push(PropertyType.APARTMENT)
     if (!params.hotel || params.hotel == 'true') paramPropertyTypes.push(PropertyType.HOTEL)
     const paramNumDays: number | null = !params.numDays || params.numDays == 'Sve' ? null : parseInt(params.numDays)
     const paramAgency: string | null = !params.agency || params.agency == 'Sve' ? null : params.agency
@@ -39,7 +39,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
     const paramPage: number = parseInt(params.page || '1')
     const paramSortBy: string = params.sortBy || 'date'
 
-    let babyPresent : boolean = false
+    let babyPresent: boolean = false
 
     const mapChildArray = () => {
         const array = params.children ? params.children.split(',').map(Number) : []
@@ -47,7 +47,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
             if (isNaN(child) || child < 0 || child > 14) {
                 return []
             }
-            if(child <= 2){
+            if (child <= 2) {
                 babyPresent = true
             }
         }
@@ -89,18 +89,18 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
                 )
 
                 --Logic for handling transport type filters, at least one filter must be selected to return results
-                AND ((${params.busTransport}::text IS NULL AND ${params.planeTransport}::text IS NULL AND ${params.ownTransport}::text IS NULL) OR
+                AND ((${params.bus}::text IS NULL AND ${params.plane}::text IS NULL AND ${params.own}::text IS NULL) OR
                     (
-                        (${params.busTransport}::boolean = true AND Tour.transport_bus = ${params.busTransport}::boolean) OR
-                        (${params.planeTransport}::boolean = true AND Tour.transport_plane = ${params.planeTransport}::boolean) OR
-                        (${params.ownTransport}::boolean = true AND Tour.transport_own = ${params.ownTransport}::boolean)
+                        (${params.bus}::boolean = true AND Tour.transport_bus = ${params.bus}::boolean) OR
+                        (${params.plane}::boolean = true AND Tour.transport_plane = ${params.plane}::boolean) OR
+                        (${params.own}::boolean = true AND Tour.transport_own = ${params.own}::boolean)
                     )
                 )
 
                 --Logic for handling property type filters, at least one filter must be selected to return results
-                AND ((${params.appartment}::text IS NULL AND ${params.hotel}::text IS NULL) OR
+                AND ((${params.apartment}::text IS NULL AND ${params.hotel}::text IS NULL) OR
                     (
-                        (${params.appartment}::boolean = true AND Property.type = ANY(${paramPropertyTypes}::Property_Type[])) OR
+                        (${params.apartment}::boolean = true AND Property.type = ANY(${paramPropertyTypes}::Property_Type[])) OR
                         (${params.hotel}::boolean = true AND Property.type = ANY(${paramPropertyTypes}::Property_Type[]))
                     )
                 )

@@ -2,13 +2,15 @@
 
 import { getUserId, validateUser } from '@/app/api/actions/auth'
 import prisma from '@/app/lib/db'
-import { ReservationStatus, Role } from '@prisma/client'
+import { Prisma, ReservationStatus, Role } from '@prisma/client'
 
-export async function reserve(tourId: string, roomId: string, numAdults: number, children: number, price: number): Promise<string | undefined> {
+export async function reserve(tourRoomId: string, numAdults: number, children: string, transport: string): Promise<string | undefined> {
     const [role, userId] = await Promise.all([
         validateUser(),
         getUserId()
     ])
+    //calc price from db
+    const price = 0
 
     if (!userId) {
         return 'Morate biti ulogovani!'
@@ -19,8 +21,8 @@ export async function reserve(tourId: string, roomId: string, numAdults: number,
 
     try {
         await prisma.$executeRaw`
-            INSERT INTO reservation (status,num_adults,children,user_id,tour_id,room_id,price)
-            VALUES (${ReservationStatus.PENDING},${numAdults},${children},${userId},${tourId},${roomId},${price})
+            INSERT INTO reservation (status,num_adults,children,user_id,tour_room_id,price,transport)
+            VALUES (${ReservationStatus.PENDING},${numAdults},${children},${userId},${tourRoomId},${price},${transport})
         `
     } catch (error) {
         console.error('Greška pri rezervaciji:', error)
@@ -44,7 +46,7 @@ export async function updateReservation(reservationStatus: { reservationId: stri
     try {
         await prisma.$executeRaw`
             UPDATE reservation
-            SET status = ${reservationStatus.newStatus}::Reservation_Status, updated_at = ${new Date()}
+            SET status = ${reservationStatus.newStatus}::Reservation_Status, updated_at = NOW()
             WHERE id = ${reservationStatus.reservationId}::uuid
         `
     } catch (error) {
@@ -54,20 +56,114 @@ export async function updateReservation(reservationStatus: { reservationId: stri
 }
 
 export async function markReservationsAsSeen(): Promise<string | undefined> {
-    const userId = await getUserId()
+    const [role, userId] = await Promise.all([
+        validateUser(),
+        getUserId()
+    ])
 
     if (!userId) {
         return 'Morate biti ulogovani!'
     }
 
+    const markAgencies = Prisma.sql`
+        EXISTS (
+            SELECT 1
+            FROM Reservation
+            INNER JOIN Agency ON Reservation.agency_id = Agency.id
+            WHERE Agency.user_id = ${userId}::uuid
+        )
+    `
+    const markUsers = Prisma.sql`
+        user_id = ${userId}::uuid
+    `
+
     try {
         await prisma.$executeRaw`
             UPDATE reservation
             SET seen = TRUE
-            WHERE user_id = ${userId}::uuid
+            WHERE ${role == Role.USER ? markUsers : markAgencies}
         `
     } catch (error) {
         console.error('Greška pri označavanju rezervacije kao vidljive:', error instanceof Error ? error.message : 'Unknown error')
         return 'Greška pri označavanju rezervacije kao vidljive!'
+    }
+}
+
+export async function cancelReservation(reservationId: string): Promise<string | undefined> {
+    const [role, userId] = await Promise.all([
+        validateUser(),
+        getUserId()
+    ])
+
+    if (!userId) {
+        return 'Morate biti ulogovani!'
+    }
+
+    const status: { status: ReservationStatus }[] = await prisma.$queryRaw`
+        SELECT status 
+        FROM reservation 
+        WHERE id = ${reservationId}::uuid
+    `
+    const prevStatus = status[0].status
+
+    if (role == Role.VENDOR && prevStatus == ReservationStatus.APPROVED) {
+    }
+    else if (role == Role.USER && prevStatus == ReservationStatus.APPROVED) {
+    }
+    else if (role == Role.USER && prevStatus == ReservationStatus.PENDING) {
+        //return reserved money or do nothing
+    }
+
+    try {
+        await prisma.$executeRaw`
+            UPDATE reservation
+            SET status = ${ReservationStatus.CANCELLED}::Reservation_Status, updated_at = NOW()
+            WHERE id = ${reservationId}::uuid
+        `
+    } catch (error) {
+        console.error('Greška pri otkazivanju rezervacije:', error instanceof Error ? error.message : 'Unknown error')
+        return 'Greška pri otkazivanju rezervacije!'
+    }
+}
+
+export async function expireReservations(): Promise<void> {
+    const [role, userId] = await Promise.all([
+        validateUser(),
+        getUserId()
+    ])
+
+    if (!userId) {
+        return
+    }
+
+    const expireUser: Prisma.Sql = Prisma.sql`
+        Reservation.user_id = ${userId}::uuid
+    `
+    const expireAgency: Prisma.Sql = Prisma.sql`
+        EXISTS (
+            SELECT 1
+            FROM Agency
+            INNER JOIN Reservation ON Reservation.agency_id = Agency.id
+            WHERE Agency.user_id = ${userId}::uuid
+        )
+    `
+
+    try {
+        await prisma.$executeRaw`
+            UPDATE Reservation
+            SET status = ${ReservationStatus.EXPIRED}::Reservation_Status, updated_at = NOW()
+            WHERE ${role == Role.USER ? expireUser : expireAgency}
+            AND Reservation.status = ${ReservationStatus.PENDING}::Reservation_Status 
+            AND (Reservation.created_at < NOW() - INTERVAL '48 hours' 
+            OR EXISTS (
+                SELECT 1 
+                FROM Tour
+                INNER JOIN Tour_Room ON Tour_Room.tour_id = Tour.id
+                WHERE Tour_Room.id = Reservation.tour_room_id
+                AND Tour.start_date <= NOW()
+            ))
+        `
+    } catch (error) {
+        console.error('Greška pri setovanju isteklih rezervacija:', error instanceof Error ? error.message : 'Unknown error')
     }
 }

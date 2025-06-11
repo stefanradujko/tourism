@@ -29,11 +29,11 @@ export default function Filters() {
         priceTo: params.get('priceTo') || '4000',
         numDays: params.get('numDays') || 'Sve',
         agency: params.get('agency') || 'Sve',
-        appartment: params.get('appartment') || 'true',
+        apartment: params.get('apartment') || 'true',
         hotel: params.get('hotel') || 'true',
-        busTransport: params.get('busTransport') || 'true',
-        planeTransport: params.get('planeTransport') || 'true',
-        ownTransport: params.get('ownTransport') || 'true',
+        bus: params.get('bus') || 'true',
+        plane: params.get('plane') || 'true',
+        own: params.get('own') || 'true',
         sortBy: params.get('sortBy') || 'date'
     })
     const filters: Variable<SearchFilters> = new Variable(filterParams, setFilterParams)
@@ -44,11 +44,11 @@ export default function Filters() {
         params.set('priceTo', filters.get.priceTo)
         params.set('numDays', filters.get.numDays)
         params.set('agency', filters.get.agency)
-        params.set('appartment', filters.get.appartment)
+        params.set('apartment', filters.get.apartment)
         params.set('hotel', filters.get.hotel)
-        params.set('busTransport', String(filters.get.busTransport))
-        params.set('planeTransport', String(filters.get.planeTransport))
-        params.set('ownTransport', String(filters.get.ownTransport))
+        params.set('bus', String(filters.get.bus))
+        params.set('plane', String(filters.get.plane))
+        params.set('own', String(filters.get.own))
         params.set('sortBy', filters.get.sortBy)
 
         replace(`${pathname}?${params.toString()}`)
@@ -200,8 +200,8 @@ function TransportFilter({ filters }: { filters: Variable<SearchFilters> }) {
     const transportationOptions: CheckboxOption[] = transportOptions.map(option => ({
         label: option.label,
         value: new Variable(
-            filters.get[option.key as keyof SearchFilters] === 'true',
-            (value: boolean) => filters.set({ ...filters.get, [option.key as keyof SearchFilters]: String(value) })
+            filters.get[option.key.toLowerCase() as keyof SearchFilters] == 'true',
+            (value: boolean) => filters.set({ ...filters.get, [option.key.toLowerCase() as keyof SearchFilters]: String(value) })
         ),
         icon: <option.icon />
     }))
@@ -219,8 +219,8 @@ function PropertyTypeFilter({ filters }: { filters: Variable<SearchFilters> }) {
     const propertyTypeCheckboxOptions: CheckboxOption[] = propertyTypeOptions.map(option => ({
         label: option.label,
         value: new Variable(
-            filters.get[option.key as keyof SearchFilters] === 'true',
-            (value: boolean) => filters.set({ ...filters.get, [option.key as keyof SearchFilters]: String(value) })
+            filters.get[option.key.toLowerCase() as keyof SearchFilters] == 'true',
+            (value: boolean) => filters.set({ ...filters.get, [option.key.toLowerCase() as keyof SearchFilters]: String(value) })
         ),
         icon: <option.icon />
     }))
@@ -322,5 +322,5 @@ function PriceFilter({ filters }: { filters: Variable<SearchFilters> }) {
                 ariaLabel='Maksimalna cena'
             />
         </div>
-    );
+    )
 }

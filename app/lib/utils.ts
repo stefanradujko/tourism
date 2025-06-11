@@ -72,14 +72,14 @@ export type SearchResultsParams = PropertyParams & {
     priceFrom: string | undefined
     priceTo: string | undefined
     numDays: string | undefined
-    appartment: string | undefined
+    apartment: string | undefined
     hotel: string | undefined
     oneBed: string | undefined
     twoBeds: string | undefined
     threeBeds: string | undefined
-    busTransport: string  | undefined
-    planeTransport: string  | undefined
-    ownTransport: string  | undefined
+    bus: string | undefined
+    plane: string | undefined
+    own: string | undefined
     stars: string | undefined
     sortBy: string | undefined
     page: string | undefined
@@ -157,6 +157,7 @@ export type PropertyAggregate = {
     ski_track: boolean
     agency_logo_url: string
     agency_name: string
+    cancellation_policy: JSONContent
 }
 
 export type RoomAggregate = {
@@ -185,11 +186,11 @@ export type ReservationAggregate = {
     num_adults: number
     children: string
     price: number
+    transport: string
     property_name: string
     room_name: string
     start_date: Date
     end_date: Date
-    transport: string
     property_id: string
 }
 
@@ -220,10 +221,10 @@ export type Filters = {
     priceTo: string
     numDays: string
     agency: string
-    busTransport: string
-    planeTransport: string
-    ownTransport: string
-    appartment: string
+    bus: string
+    plane: string
+    own: string
+    apartment: string
     hotel: string
     sortBy: string
 }

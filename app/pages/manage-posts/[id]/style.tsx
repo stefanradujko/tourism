@@ -1,6 +1,5 @@
 'use client'
 
-import Button from '@/app/components/ui/button'
 import Select from '@/app/components/ui/select'
 import { Variable } from '@/app/lib/utils'
 import { useState } from 'react'
@@ -20,6 +19,7 @@ import Collapsable from '@/app/components/ui/collapsable'
 import AddIcon from '@mui/icons-material/Add'
 import DeclineButton from '@/app/components/ui/decline-button'
 import ApproveButton from '@/app/components/ui/approve-button'
+import ConfirmationDialog from '@/app/components/ui/confirmation-dialog'
 
 export default function Style({ paramProperty, paramImages, paramTours, paramRooms }: { paramProperty: Property, paramImages: Image[], paramTours: Tour[], paramRooms: Room_Type[] }) {
     const [property, setProperty] = useState<Property>(paramProperty)
@@ -54,7 +54,6 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
                 <Footer isPending={pending} handleSubmit={handleSubmit} handleDelete={() => setShowDeleteDialog(true)} />
             </form >
             {showDeleteDialog && <ConfirmationDialog
-                isOpen={showDeleteDialog}
                 onClose={() => setShowDeleteDialog(false)}
                 onConfirm={handleDelete}
                 title='Brisanje objekta'
@@ -179,7 +178,6 @@ function Images({ images }: { images: Variable<Image[]> }) {
                 ))}
                 <AddButton onClick={handleAddImage} className='h-36' />
                 {imageToDelete && <ConfirmationDialog
-                    isOpen={imageToDelete != undefined}
                     onClose={() => setImageToDelete(undefined)}
                     onConfirm={() => handleDeleteImage(imageToDelete)}
                     title='Brisanje Slike'
@@ -282,7 +280,6 @@ function Rooms({ rooms }: { rooms: Variable<Room_Type[]> }) {
                 ))}
                 <AddButton onClick={handleAddRoom} className='min-h-[545px]' />
                 {roomToDelete && <ConfirmationDialog
-                    isOpen={roomToDelete != undefined}
                     onClose={() => setRoomToDelete(undefined)}
                     onConfirm={() => handleDeleteRoom(roomToDelete)}
                     title='Brisanje Sobe'
@@ -390,7 +387,6 @@ function Tours({ tours }: { tours: Variable<Tour[]> }) {
                 ))}
                 <AddButton onClick={handleAddTour} className='min-h-[545px]' />
                 {tourToDelete && <ConfirmationDialog
-                    isOpen={tourToDelete != undefined}
                     onClose={() => setTourToDelete(undefined)}
                     onConfirm={() => handleDeleteTour(tourToDelete)}
                     title='Brisanje Ture'
@@ -416,29 +412,6 @@ function Footer({ isPending, handleSubmit, handleDelete }: { isPending: boolean,
             </div>
         </div>
     )
-}
-
-function ConfirmationDialog({ isOpen, onClose, onConfirm, title, message }: { isOpen: boolean, onClose: () => void, onConfirm: () => void, title: string, message: string }) {
-    return (
-        isOpen && <div className='fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50'>
-            <div className='bg-white border shadow rounded max-w-md p-5 space-y-5'>
-                <div className='text-xl font-semibold text-center leading-none'>{title}</div>
-                <div>{message}</div>
-                <div className='flex justify-between gap-4'>
-                    <div>
-                        <Button onClick={onClose} className='bg-gray-600 hover:bg-gray-500'>
-                            Otkaži
-                        </Button>
-                    </div>
-                    <div>
-                        <Button onClick={() => { onConfirm(); onClose() }} className='bg-red-600 hover:bg-red-500' >
-                            Obriši
-                        </Button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
 }
 
 function Label({ label }: { label: string }) {

@@ -32,15 +32,24 @@ export const reservationStatusOptions: Option[] = [
     { key: 'PENDING', label: 'Na Čekanju', icon: DirectionsBusRoundedIcon },
     { key: 'APPROVED', label: 'Odobreno', icon: DirectionsCarRoundedIcon },
     { key: 'REJECTED', label: 'Odbijeno', icon: CommuteIcon },
+    { key: 'EXPIRED', label: 'Isteklo', icon: DirectionsBusRoundedIcon },
+    { key: 'CANCELLED', label: 'Otkazano', icon: DirectionsBusRoundedIcon },
 ]
 
 export const transportOptions: Option[] = [
-    { key: 'busTransport', label: 'Prevoz autobusom', icon: DirectionsBusRoundedIcon },
-    { key: 'planeTransport', label: 'Prevoz avionom', icon: DirectionsCarRoundedIcon }, //TO DO: Add plane icon
-    { key: 'ownTransport', label: 'Sopstveni prevoz', icon: DirectionsCarRoundedIcon },
+    { key: 'OWN', label: 'Sopstveni Prevoz', icon: DirectionsBusRoundedIcon },
+    { key: 'BUS', label: 'Autobuski Prevoz', icon: DirectionsCarRoundedIcon },
+    { key: 'PLANE', label: 'Avio Prevoz', icon: CommuteIcon },
+]
+
+export const tourTransportOptions: Option[] = [
+    { key: 'transport_own', label: 'Sopstveni Prevoz', icon: DirectionsBusRoundedIcon },
+    { key: 'transport_bus', label: 'Autobuski Prevoz', icon: DirectionsCarRoundedIcon },
+    { key: 'transport_plane', label: 'Avio Prevoz', icon: CommuteIcon },
 ]
 
 export const mealOptions: Option[] = [
+    { key: 'OWN', label: 'Sopstveni', icon: RestaurantRoundedIcon },
     { key: 'BREAKFAST', label: 'Doručak', icon: RestaurantRoundedIcon },
     { key: 'HALF_BOARD', label: 'Polupansion', icon: RestaurantRoundedIcon },
     { key: 'FULL_BOARD', label: 'Pun Pansion', icon: RestaurantRoundedIcon },
@@ -48,8 +57,8 @@ export const mealOptions: Option[] = [
 ]
 
 export const propertyTypeOptions: Option[] = [
-    { key: 'hotel', label: 'Hotel', icon: HolidayVillageIcon },
-    { key: 'appartment', label: 'Apartman', icon: ApartmentIcon },
+    { key: 'HOTEL', label: 'Hotel', icon: HolidayVillageIcon },
+    { key: 'APARTMENT', label: 'Apartman', icon: ApartmentIcon },
 ]
 
 export const offerOptions: Option[] = [

@@ -19,6 +19,7 @@ enum MealPlan {
   HALF_BOARD
   FULL_BOARD
   ALL_INCLUSIVE
+  OWN
 }
 
 enum Offer {
@@ -43,6 +44,8 @@ enum ReservationStatus {
   PENDING
   APPROVED
   REJECTED
+  CANCELLED
+  EXPIRED
 }
 
 model Property {
@@ -91,7 +94,7 @@ model Room_Type {
 }
 
 model Tour {
-  id               String    @id
+  id               String   @id
   offer            Offer
   start_date       DateTime
   meal_plan        MealPlan
@@ -105,40 +108,41 @@ model Tour {
 }
 
 model Tour_Room {
-  id                 String @id
-  num_rooms          Int
-  first_child_free   Boolean
-  tour_id            String
-  room_id            String
+  id               String   @id
+  num_rooms        Int
+  first_child_free Boolean?
+  tour_id          String
+  room_id          String
 }
 
 model Price {
-  id                  String @id
-  base_price          Int
-  fixed_room_price    Int
-  single_adult_price  Int
-  sofa_adult_price    Int
-  transport_type      Transport
-  tour_room_id        String
+  id                 String    @id
+  base_price         Int
+  fixed_room_price   Int?
+  single_adult_price Int?
+  sofa_adult_price   Int?
+  transport_type     Transport
+  tour_room_id       String
 }
 
 model Child_Price {
-  id              String @id
-  price           Int
-  age_to          Int
-  transport_type  Transport
-  tour_room_id    String
+  id             String    @id
+  price          Int
+  age_to         Int
+  transport_type Transport
+  tour_room_id   String
 }
 
 model Agency {
-  id          String @id
-  name        String
-  description Json
-  phone       String
-  email       String
-  website     String
-  logo_url    String
-  user_id     String
+  id                 String @id
+  name               String
+  description        Json
+  phone              String
+  email              String
+  website            String
+  logo_url           String
+  user_id            String
+  canellation_policy Json
 }
 
 model Reservation {
@@ -153,6 +157,7 @@ model Reservation {
   price        Int
   seen         Boolean
   transport    Transport
+  agency_id    String
 }
 
 model Image {

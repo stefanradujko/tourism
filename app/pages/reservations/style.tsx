@@ -3,33 +3,38 @@
 import { Role, ReservationStatus } from '@prisma/client'
 import { useEffect, useState } from 'react'
 import { format } from 'date-fns'
-import { markReservationsAsSeen, updateReservation } from '@/app/api/actions/reservations'
+import { cancelReservation, markReservationsAsSeen, updateReservation } from '@/app/api/actions/reservations'
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'
 import PeopleIcon from '@mui/icons-material/People'
 import KingBedIcon from '@mui/icons-material/KingBed'
 import EuroIcon from '@mui/icons-material/Euro'
-import { ReservationAggregate } from '@/app/lib/utils'
+import { ReservationAggregate, Variable } from '@/app/lib/utils'
 import { transportOptions, offerOptions, Option, reservationStatusOptions } from '@/app/lib/options'
 import ApproveButton from '@/app/components/ui/approve-button'
 import DeclineButton from '@/app/components/ui/decline-button'
 import Link from 'next/link'
 import AccessTimeFilledRoundedIcon from '@mui/icons-material/AccessTimeFilledRounded'
-import LaunchRoundedIcon from '@mui/icons-material/LaunchRounded'
 import ScheduleSendRoundedIcon from '@mui/icons-material/ScheduleSendRounded'
 import dayjs from 'dayjs'
 import Alert from '@/app/components/ui/alert'
+import ConfirmationDialog from '@/app/components/ui/confirmation-dialog'
 
 export default function Style({ reservations, role }: { reservations: ReservationAggregate[], role: Role }) {
-    const [filteredReservations, setFilteredReservations] = useState(reservations)
+    const [allReservations, setAllReservations] = useState(reservations)
+    const [currentFilter, setCurrentFilter] = useState<string>('ALL')
+    const filteredReservations = currentFilter == 'ALL' ? allReservations : allReservations.filter(r => r.status == currentFilter)
+
     const [pending, setPending] = useState(false)
     const [alert, setAlert] = useState(false)
     const [alertMessage, setAlertMessage] = useState('')
+
+    const [cancelReservationId, setCancelReservationId] = useState<string | undefined>(undefined)
 
     useEffect(() => {
         markReservationsAsSeen()
     }, [])
 
-    const handleReservation = async (reservationId: string, newStatus: ReservationStatus) => {
+    const handleReservation = async (reservationId: string, newStatus: ReservationStatus): Promise<void> => {
         setPending(true)
         const error = await updateReservation({ reservationId, newStatus })
         if (error) {
@@ -37,9 +42,22 @@ export default function Style({ reservations, role }: { reservations: Reservatio
             setAlertMessage(error)
         }
         else {
-            setFilteredReservations(prev => prev.map(res =>
+            setAllReservations(allReservations.map(res =>
                 res.id == reservationId ? { ...res, status: newStatus } : res
             ))
+        }
+        setPending(false)
+    }
+
+    const handleCancellation = async (reservationId: string): Promise<void> => {
+        setPending(true)
+        const error = await cancelReservation(reservationId)
+        if (error) {
+            setAlert(true)
+            setAlertMessage(error)
+        }
+        else {
+            setAllReservations(allReservations.map(res => res.id == reservationId ? { ...res, status: ReservationStatus.CANCELLED } : res))
         }
         setPending(false)
     }
@@ -50,8 +68,16 @@ export default function Style({ reservations, role }: { reservations: Reservatio
                 <h1 className='text-3xl font-bold'>
                     Rezervacije
                 </h1>
-                <Filters reservations={reservations} onChange={setFilteredReservations} />
+                <Filters currentFilter={new Variable(currentFilter, setCurrentFilter)} />
                 <Alert enabled={alert} message={alertMessage} onClose={() => setAlert(false)} />
+                {cancelReservationId &&
+                    <ConfirmationDialog
+                        onClose={() => setCancelReservationId(undefined)}
+                        onConfirm={() => handleCancellation(cancelReservationId)}
+                        title='Otkazivanje'
+                        message='Da li ste sigurni da želite da otkažete rezervaciju?'
+                    />
+                }
             </div>
 
             {filteredReservations.length == 0 ? (
@@ -61,7 +87,7 @@ export default function Style({ reservations, role }: { reservations: Reservatio
             ) : (
                 <div className='space-y-4'>
                     {filteredReservations.map((reservation, i) => (
-                        <Card key={i} reservation={reservation} role={role} handleReservation={handleReservation} pending={pending} />
+                        <Card key={i} reservation={reservation} role={role} handleReservation={handleReservation} handleCancellation={() => setCancelReservationId(reservation.id)} pending={pending} />
                     ))}
                 </div>
             )}
@@ -69,14 +95,14 @@ export default function Style({ reservations, role }: { reservations: Reservatio
     )
 }
 
-function Card({ reservation, role, handleReservation, pending }: { reservation: ReservationAggregate, role: Role, handleReservation: (reservationId: string, newStatus: ReservationStatus) => Promise<void>, pending: boolean }) {
+function Card({ reservation, role, handleReservation, handleCancellation, pending }: { reservation: ReservationAggregate, role: Role, handleReservation: (reservationId: string, newStatus: ReservationStatus) => Promise<void>, handleCancellation: (reservationId: string) => void, pending: boolean }) {
     return (
         <div className='bg-white rounded shadow hover:shadow-hover transition-shadow duration-200 flex flex-col px-7 py-5 gap-3.5'>
             <CardHeader reservation={reservation} />
             <div className='flex flex-col sm:flex-row justify-between gap-3.5'>
                 <CardLeftColumn reservation={reservation} />
                 <CardMiddleColumn reservation={reservation} />
-                <CardRightColumn reservation={reservation} role={role} handleReservation={handleReservation} pending={pending} />
+                <CardRightColumn reservation={reservation} role={role} handleReservation={handleReservation} handleCancellation={handleCancellation} pending={pending} />
             </div>
         </div>
     )
@@ -86,14 +112,21 @@ function CardHeader({ reservation }: { reservation: ReservationAggregate }) {
     const statusBubble: { [key: string]: string } = {
         [ReservationStatus.PENDING]: 'bg-yellow-100 text-yellow-600',
         [ReservationStatus.APPROVED]: 'bg-green-100 text-green-600',
-        [ReservationStatus.REJECTED]: 'bg-red-100 text-red-600'
+        [ReservationStatus.REJECTED]: 'bg-red-100 text-red-600',
+        [ReservationStatus.EXPIRED]: 'bg-gray-100 text-gray-600',
+        [ReservationStatus.CANCELLED]: 'bg-orange-100 text-orange-600'
     }
 
     return (
         <div className='flex flex-col sm:flex-row justify-between items-center gap-1.5'>
-            <h2 className='text-2xl font-semibold'>
-                {reservation.property_name}
-            </h2>
+            <Link
+                href={`/pages/search-results/${reservation.property_id}?offer=${reservation.offer}&startDate=${dayjs(reservation.start_date).format('DD.MM.YYYY')}&numAdults=${reservation.num_adults}&children=${reservation.children}`}
+                className='hover:text-blue-600 hover:underline'
+            >
+                <h2 className='text-2xl font-semibold'>
+                    {reservation.property_name}
+                </h2>
+            </Link>
             <span className={`px-3 py-1.5 rounded-full font-semibold text-sm ${statusBubble[reservation.status]}`}>
                 {reservationStatusOptions.find(s => s.key == reservation.status)!.label.toUpperCase()}
             </span>
@@ -116,7 +149,7 @@ function CardLeftColumn({ reservation }: { reservation: ReservationAggregate }) 
                 <span>{children.length} {children.length == 1 ? 'Dete' : 'Dece'} uzrasta {children.join(', ')}</span>
             </div>
             <div className='flex items-center gap-2'>
-                <CalendarMonthIcon className='text-primary' />
+                <CalendarMonthIcon className='text-primary mb-1' />
                 <span className='flex flex-wrap'>
                     {format(new Date(reservation.start_date), 'dd.MM.yyyy')} - {format(new Date(reservation.end_date), 'dd.MM.yyyy')}
                 </span>
@@ -140,14 +173,14 @@ function CardMiddleColumn({ reservation }: { reservation: ReservationAggregate }
                 <span>{offerOption.label}</span>
             </div>
             <div className='flex items-center gap-2'>
-                <EuroIcon className='text-primary' />
+                <EuroIcon className='text-primary mb-1' />
                 <span className='text-lg leading-none font-medium'>{reservation.price}€</span>
             </div>
         </div>
     )
 }
 
-function CardRightColumn({ reservation, role, handleReservation, pending }: { reservation: ReservationAggregate, role: Role, handleReservation: (reservationId: string, newStatus: ReservationStatus) => Promise<void>, pending: boolean }) {
+function CardRightColumn({ reservation, role, handleReservation, handleCancellation, pending }: { reservation: ReservationAggregate, role: Role, handleReservation: (reservationId: string, newStatus: ReservationStatus) => Promise<void>, handleCancellation: (reservationId: string) => void, pending: boolean }) {
     return (
         <div className='space-y-3.5'>
             <div className='flex items-center gap-2'>
@@ -160,13 +193,6 @@ function CardRightColumn({ reservation, role, handleReservation, pending }: { re
                     <span>Ažurirano: {format(new Date(reservation.updated_at), 'dd.MM.yyyy')}</span>
                 </div>
             }
-            <Link
-                href={`/pages/search-results/${reservation.property_id}?offer=${reservation.offer}&startDate=${dayjs(reservation.start_date).format('DD.MM.YYYY')}&numAdults=${reservation.num_adults}&children=${reservation.children}`}
-                className='flex items-center gap-2 hover:text-blue-600'
-            >
-                <LaunchRoundedIcon className='text-primary' />
-                <span>Link ka oglasu</span>
-            </Link>
             {role == Role.VENDOR && reservation.status == ReservationStatus.PENDING &&
                 <div className='flex justify-between'>
                     <ApproveButton
@@ -183,26 +209,30 @@ function CardRightColumn({ reservation, role, handleReservation, pending }: { re
                     </DeclineButton>
                 </div>
             }
+            {(reservation.status == ReservationStatus.APPROVED || (role == Role.USER && reservation.status == ReservationStatus.PENDING)) &&
+                <div className='flex justify-end'>
+                    <DeclineButton
+                        disabled={pending}
+                        onClick={() => handleCancellation(reservation.id)}
+                    >
+                        Otkaži
+                    </DeclineButton>
+                </div>
+            }
         </div>
     )
 }
 
-function Filters({ reservations, onChange }: { reservations: ReservationAggregate[], onChange: (reservations: ReservationAggregate[]) => void }) {
-    const [currentFilter, setCurrentFilter] = useState<string>('ALL')
+function Filters({ currentFilter }: { currentFilter: Variable<string> }) {
     const filters = [{ key: 'ALL', label: 'Sve' }, ...reservationStatusOptions]
-
-    const filterReservations = (filter: string) => {
-        setCurrentFilter(filter)
-        onChange(filter == 'ALL' ? reservations : reservations.filter(r => r.status == filter))
-    }
 
     return (
         <div className='flex flex-wrap gap-2'>
             {filters.map(filter => (
                 <button
                     key={filter.key}
-                    onClick={() => filterReservations(filter.key)}
-                    className={`px-4 py-1.5 rounded-full text-lg font-medium shadow transition-colors duration-200 ${currentFilter == filter.key
+                    onClick={() => currentFilter.set(filter.key)}
+                    className={`px-4 py-1.5 rounded-full text-lg font-medium shadow transition-colors duration-200 ${currentFilter.get == filter.key
                         ? 'bg-primary text-white'
                         : 'bg-white hover:bg-secondary'
                         }`}
