@@ -12,6 +12,7 @@ export default function Select<T extends string | number>({
     paddingX = '4',
     paddingY = '3',
     ariaLabel,
+    disabled = false,
 }: {
     options: SelectOption<T>[],
     selectedOption: Variable<T>,
@@ -19,6 +20,7 @@ export default function Select<T extends string | number>({
     paddingX?: string,
     paddingY?: string,
     ariaLabel?: string,
+    disabled?: boolean,
 }) {
     const [isOpen, setIsOpen] = useState<boolean>(false)
     const dropdownRef = useRef<HTMLDivElement>(null)
@@ -28,8 +30,8 @@ export default function Select<T extends string | number>({
     }, [])
 
     const handleSelect = (value: SelectOption<T>): void => {
-        selectedOption.set(value.value);
-        setIsOpen(false);
+        selectedOption.set(value.value)
+        setIsOpen(false)
     }
 
     return (
@@ -45,12 +47,16 @@ export default function Select<T extends string | number>({
             <button
                 type='button'
                 onClick={() => setIsOpen(!isOpen)}
-                className={`w-full border rounded shadow hover:shadow-hover hover:border-primary hover:text-primary transition-colors flex items-center justify-between px-${paddingX} py-${paddingY}`}
+                className={`w-full border rounded shadow  flex items-center justify-between px-${paddingX} py-${paddingY} ${disabled ? '' : 'hover:shadow-hover hover:border-primary hover:text-primary transition-colors'} `}
                 aria-controls='select-listbox'
+                disabled={disabled}
             >
-                {isOpen ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
-                {options.find((option) => option.value == selectedOption.get)?.label}
-                <span aria-hidden='true'>{selectedIcon || options.find((option) => option.value == selectedOption.get)?.icon || <div className="w-6" />}</span>
+                {isOpen ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon className={disabled ? 'text-secondary' : ''} />}
+                {disabled ?
+                    '-'
+                    :
+                    options.find((option) => option.value == selectedOption.get)?.label}
+                <span aria-hidden='true'>{selectedIcon || options.find((option) => option.value == selectedOption.get)?.icon || <div className='w-6' />}</span>
             </button>
 
             {isOpen && (
@@ -65,7 +71,7 @@ export default function Select<T extends string | number>({
                             role='option'
                             onClick={() => handleSelect(option)}
                             aria-selected={selectedOption.get === option.value}
-                            className={`w-full px-4 py-3 flex items-center justify-center first:rounded-t last:rounded-b 
+                            className={`text-center w-full px-4 py-3 flex items-center justify-center first:rounded-t last:rounded-b 
                                 ${selectedOption.get == option.value ? 'bg-pink-50 hover:bg-pink-100' : 'hover:bg-zinc-50'}
                                 ${option.icon && 'justify-between'}`}
                         >

@@ -3,6 +3,7 @@ export default function Slider({
     max,
     step,
     value,
+    disabled = false,
     onChange,
     ariaLabel,
 }: {
@@ -10,6 +11,7 @@ export default function Slider({
     max: number,
     step: number,
     value: number,
+    disabled?: boolean,
     onChange: (value: number) => void,
     ariaLabel?: string,
 }) {
@@ -20,8 +22,9 @@ export default function Slider({
             max={max}
             step={step}
             value={value}
+            disabled={disabled}
             onChange={(e) => onChange(parseInt(e.target.value))}
-            className='w-full h-2 bg-secondary rounded appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary'
+            className={`w-full h-2 bg-secondary rounded appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full ${disabled ? '[&::-webkit-slider-thumb]:bg-secondary' : '[&::-webkit-slider-thumb]:bg-primary'}`}
             role='slider'
             aria-label={ariaLabel}
         />

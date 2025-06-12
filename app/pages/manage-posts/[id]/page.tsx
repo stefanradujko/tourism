@@ -4,7 +4,8 @@ import prisma from '@/app/lib/db'
 import Style from './style'
 import { notFound } from 'next/navigation'
 import { getUserId, validateUser } from '@/app/api/actions/auth'
-import { Property, PropertyType, Role, Room_Type, Tour, Image } from '@prisma/client'
+import { Property, Role, Room_Type, Tour, Image, Tour_Room, Price, Child_Price } from '@prisma/client'
+import { createEmptyProperty } from '@/app/lib/utils'
 
 export default async function ManagePost({ params }: { params: Promise<{ id: string }> }) {
     const id = (await params).id
@@ -14,39 +15,22 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
     }
     const userId = await getUserId()
 
-    const emptyProperty: Property = {
-        id: '',
-        name: '',
-        country: '',
-        location: '',
-        description: {
-            type: 'doc',
-            content: []
-        },
-        additional_info: {
-            type: 'doc',
-            content: []
-        },
-        type: PropertyType.HOTEL,
-        stars: 0,
-        restaurant: false,
-        bar: false,
-        gym: false,
-        parking: false,
-        spa: false,
-        pool: false,
-        wifi: false,
-        beach: false,
-        ski_track: false,
-        max_child_age: 0,
-        agency_id: userId!
-    }
+    const emptyProperty: Property = createEmptyProperty(userId!)
     if (id == 'new') {
-        return <Style paramProperty={emptyProperty} paramImages={[]} paramTours={[]} paramRooms={[]} />
+        return <Style
+            newProperty={true}
+            paramProperty={emptyProperty}
+            paramImages={[]}
+            paramTours={[]}
+            paramRooms={[]}
+            paramTourRooms={[]}
+            paramPrices={[]}
+            paramChildPrices={[]}
+        />
     }
 
     try {
-        const [property, images, tours, rooms] = await Promise.all([
+        const [property, images, tours, rooms, tourRooms, prices, childPrices] = await Promise.all([
             prisma.$queryRaw<Property[]>`
                 SELECT Property.*
                 FROM Property
@@ -67,6 +51,26 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
                 SELECT *
                 FROM Room_Type
                 WHERE property_id = ${id}::uuid
+            `,
+            prisma.$queryRaw<Tour_Room[]>`
+                SELECT Tour_Room.*
+                FROM Tour_Room
+                INNER JOIN Tour ON Tour_Room.tour_id = Tour.id
+                WHERE Tour.property_id = ${id}::uuid
+            `,
+            prisma.$queryRaw<Price[]>`
+                SELECT Price.*
+                FROM Price
+                INNER JOIN Tour_Room ON Price.tour_room_id = Tour_Room.id
+                INNER JOIN Tour ON Tour_Room.tour_id = Tour.id
+                WHERE Tour.property_id = ${id}::uuid
+            `,
+            prisma.$queryRaw<Child_Price[]>`
+                SELECT Child_Price.*
+                FROM Child_Price
+                INNER JOIN Tour_Room ON Child_Price.tour_room_id = Tour_Room.id
+                INNER JOIN Tour ON Tour_Room.tour_id = Tour.id
+                WHERE Tour.property_id = ${id}::uuid
             `
         ])
         for (const image of images) {
@@ -78,10 +82,14 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
 
         return (
             <Style
+                newProperty={false}
                 paramProperty={property[0]}
                 paramImages={images}
                 paramTours={tours}
                 paramRooms={rooms}
+                paramTourRooms={tourRooms}
+                paramPrices={prices}
+                paramChildPrices={childPrices}
             />
         )
     } catch (error) {

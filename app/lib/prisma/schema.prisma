@@ -54,7 +54,6 @@ model Property {
   country         String
   location        String
   // address     String
-  // mapsCoordinates String
   description     Json
   additional_info Json
   type            PropertyType
@@ -128,6 +127,7 @@ model Price {
 model Child_Price {
   id             String    @id
   price          Int
+  age_from       Int
   age_to         Int
   transport_type Transport
   tour_room_id   String

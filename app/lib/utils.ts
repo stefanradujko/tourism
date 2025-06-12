@@ -1,6 +1,7 @@
 import { ReactElement } from 'react'
 import { Dayjs } from 'dayjs'
 import { JSONContent } from '@tiptap/react'
+import { Child_Price, Price, Property, PropertyType, Room_Type, Tour, Tour_Room, Transport, Image } from '@prisma/client'
 
 export function handleClickOutside(dropdownRef: React.RefObject<HTMLElement>, callback: () => void): () => void {
     const handleClick = (event: MouseEvent) => {
@@ -15,11 +16,11 @@ export function handleClickOutside(dropdownRef: React.RefObject<HTMLElement>, ca
 
 export class CheckboxOption {
     value: Variable<boolean>
-    label: string
-    icon: ReactElement
-    constructor(label: string, value: Variable<boolean>, icon: ReactElement) {
-        this.label = label
+    label?: string
+    icon?: ReactElement
+    constructor(value: Variable<boolean>, label?: string, icon?: ReactElement) {
         this.value = value
+        this.label = label
         this.icon = icon
     }
 }
@@ -237,4 +238,114 @@ export type EmailData = {
     react: React.ReactElement
     html: string
     text: string
+}
+
+export function createEmptyProperty(agencyId: string): Property {
+    return {
+        id: crypto.randomUUID(),
+        name: '',
+        country: '',
+        location: '',
+        description: {
+            type: 'doc',
+            content: []
+        },
+        additional_info: {
+            type: 'doc',
+            content: []
+        },
+        type: PropertyType.HOTEL,
+        stars: 0,
+        restaurant: false,
+        bar: false,
+        gym: false,
+        parking: false,
+        spa: false,
+        pool: false,
+        wifi: false,
+        beach: false,
+        ski_track: false,
+        max_child_age: 0,
+        agency_id: agencyId
+    }
+}
+
+export function createEmptyRoomType(propertyId: string): Room_Type {
+    return {
+        id: crypto.randomUUID(),
+        name: '',
+        single_beds: 0,
+        double_beds: 0,
+        sofa_beds: 0,
+        size: 0,
+        capacity: 0,
+        min_adults: 0,
+        max_adults: 0,
+        max_children: 0,
+        additional_baby: false,
+        balcony: false,
+        air_condition: false,
+        fridge: false,
+        kitchen: false,
+        private_bathroom: false,
+        tv: false,
+        property_id: propertyId
+    }
+}
+
+export function createEmptyTour(propertyId: string): Tour {
+    return {
+        id: crypto.randomUUID(),
+        offer: 'STANDARD',
+        start_date: new Date(),
+        meal_plan: 'OWN',
+        property_id: propertyId,
+        discount: null,
+        additional_costs: null,
+        end_date: new Date(),
+        transport_own: false,
+        transport_bus: false,
+        transport_plane: false,
+    }
+}
+
+export function createEmptyTourRoom(tourId: string, roomId: string): Tour_Room {
+    return {
+        id: crypto.randomUUID(),
+        num_rooms: 0,
+        first_child_free: false,
+        tour_id: tourId,
+        room_id: roomId
+    }
+}
+
+export function createEmptyPrice(tourRoomId: string, transport: Transport): Price {
+    return {
+        id: crypto.randomUUID(),
+        base_price: 0,
+        fixed_room_price: null,
+        sofa_adult_price: null,
+        single_adult_price: null,
+        transport_type: transport,
+        tour_room_id: tourRoomId
+    }
+}
+
+export function createEmptyChildPrice(tourRoomId: string, transport: Transport): Child_Price {
+    return {
+        id: crypto.randomUUID(),
+        price: 0,
+        age_from: 0,
+        age_to: 0,
+        transport_type: transport,
+        tour_room_id: tourRoomId
+    }
+}
+
+export function createEmptyImage(propertyId: string, imageUrl: string): Image {
+    return {
+        id: crypto.randomUUID(),
+        image_url: imageUrl,
+        property_id: propertyId
+    }
 }

@@ -7,6 +7,7 @@ export default function TextField<T extends string | number>({
     label,
     placeholder,
     isError,
+    disabled = false,
     className,
     ariaLabel,
 }: {
@@ -16,6 +17,7 @@ export default function TextField<T extends string | number>({
     label?: string,
     placeholder?: string,
     isError?: boolean,
+    disabled?: boolean,
     className?: string,
     ariaLabel?: string,
 }) {
@@ -25,7 +27,7 @@ export default function TextField<T extends string | number>({
         const inputValue = event.target.value
         if (type == 'number') {
             if (isValidNumber(inputValue)) {
-                onChange(parseInt(inputValue) as T);
+                onChange(parseInt(inputValue) as T)
             }
         } else {
             onChange(inputValue as T);
@@ -34,12 +36,13 @@ export default function TextField<T extends string | number>({
 
     return (
         <div className='relative'>
-            {label && <span className='absolute left-3 top-1/2 -translate-y-1/2 text-faint'>{label}</span>}
+            {label && !disabled && <span className='absolute right-4 top-1/2 -translate-y-1/2 text-faint'>{label}</span>}
             <input
-                value={value}
-                className={`w-full shadow border rounded hover:shadow-hover hover:border-primary px-4 py-3 transition-colors focus:border-primary ${label ? 'pl-8' : ''} ${isError ? 'border-red-500 hover:border-red-500 focus:border-red-500' : ''} ${className}`}
+                value={disabled ? '-' : value}
+                className={`w-full bg-transparent shadow border rounded px-4 py-3 ${disabled ? 'bg-secondary' : 'hover:shadow-hover hover:border-primary transition-colors focus:border-primary'} ${isError ? 'border-red-500 hover:border-red-500 focus:border-red-500' : ''} ${className}`}
                 placeholder={placeholder}
                 onChange={handleChange}
+                disabled={disabled}
                 role='textbox'
                 aria-invalid={isError ? 'true' : 'false'}
                 aria-label={ariaLabel}

@@ -8,13 +8,15 @@ import { propertyTypeOptions } from '@/app/lib/options'
 import Rating from '@/app/components/ui/rating'
 import { Suspense } from 'react'
 import dayjs from 'dayjs'
+import PostAddIcon from '@mui/icons-material/PostAdd'
 
 export default function Style({ numPages, posts, numRoomsPerTour }: { numPages: number, posts: DashboardPost[], numRoomsPerTour: NumRoomsPerTour[] }) {
     return (
         <main className='grid sm:pt-12 place-items-center gap-3'>
             <Link href='/pages/manage-posts/new'>
-                <Button className='drop-shadow'>
-                    Dodaj Oglas
+                <Button className='space-x-1 drop-shadow-faint'>
+                    <span>Dodaj Oglas</span>
+                    <PostAddIcon className='pb-0.5' />
                 </Button>
             </Link>
             <div className='grid sm:grid-cols-2 xl:grid-cols-3 gap-4'>
@@ -58,7 +60,7 @@ function Card({ post, numRoomsPerTour }: { post: DashboardPost, numRoomsPerTour:
 
 function CardHeader({ post }: { post: DashboardPost }) {
     return (
-        <div className="flex flex-wrap items-center justify-between gap-3 text-2xl font-bold">
+        <div className='flex flex-wrap items-center justify-between gap-3 text-2xl font-bold'>
             <Link href={`/pages/search-results/${post.id}`} className='hover:text-blue-600 hover:underline'>
                 <h2 className='mt-1 leading-none'> {post.name} </h2>
             </Link>
