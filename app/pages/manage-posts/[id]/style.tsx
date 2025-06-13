@@ -761,7 +761,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
 
     return (
         <div className='space-y-7'>
-            <div className='flex justify-center gap-2.5 mt-1'>
+            <div className='flex flex-wrap justify-center gap-2.5 mt-1'>
                 {availableTransport.map((transport, i) => {
                     const transportOption = transportOptions.find(t => t.key == transport)
                     return (

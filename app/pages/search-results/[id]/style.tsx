@@ -176,7 +176,7 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
                 ))}
             </div>
 
-            <div className='flex gap-3 mx-auto justify-center mb-10 bg-secondary rounded p-2 w-fit shadow'>
+            <div className='flex flex-col sm:flex-row gap-3 mx-auto mb-10 bg-secondary rounded p-2 w-fit shadow'>
                 {transportOptions.map((option, i) => {
                     if (!availableTransport.includes(option.key)) {
                         return null
