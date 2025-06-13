@@ -25,6 +25,7 @@ import Button from '@/app/components/ui/button'
 import Link from 'next/link'
 import Collapsable from '@/app/components/ui/collapsable'
 import { JSONContent } from '@tiptap/react'
+import SearchBar from '@/app/components/search-bar/search-bar'
 
 export default function Style({ property, images, tours, rooms, numAdults, childrenArray }: { property: PropertyAggregate, images: ImageBasics[], tours: Tour[], rooms: RoomAggregate[], numAdults: number, childrenArray: number[] }) {
     const [currentTour, setCurrentTour] = React.useState<number>(0)
@@ -33,11 +34,14 @@ export default function Style({ property, images, tours, rooms, numAdults, child
         <main className='grid gap-10 p-5 sm:p-10 sm:pt-12 bg-white'>
             <PropertyHeader property={property} />
             <PropertyInfo property={property} images={images} />
-            <Divider />
             <Description title='Opis objekta' content={property.description} className='md:px-20 xl:px-28' />
             <PropertyAmenities property={property} />
+            <Divider />
             {tours.length > 0 ?
                 <div className='space-y-10'>
+                    <div className='flex justify-center'>
+                        <SearchBar propertyPage={true} />
+                    </div>
                     <TourTable tours={tours} rooms={rooms} currentTour={new Variable<number>(currentTour, setCurrentTour)} numAdults={numAdults} childrenArray={childrenArray} />
                     <div className='flex flex-col sm:flex-row md:px-20 xl:px-28 gap-10 md:gap-20 xl:gap-28'>
                         <TourAmenities tour={tours[currentTour]} />

@@ -16,7 +16,7 @@ import Button from '@/app/components/ui/button'
 import Alert from '@/app/components/ui/alert'
 import Tooltip from '@/app/components/ui/tooltip'
 
-export default function SearchBar() {
+export default function SearchBar({ propertyPage = false }: { propertyPage?: boolean }) {
     const [alert, setAlert] = React.useState<boolean>(false)
 
     const router = useRouter()
@@ -39,20 +39,22 @@ export default function SearchBar() {
     const handleSubmit = (type: string): void => {
         const yesterday = new Date()
         yesterday.setDate(yesterday.getDate() - 1)
-        if (baseParams.location == null || baseParams.startDate == null || baseParams.startDate <= dayjs(yesterday)) {
+        if (baseParams.startDate == null || baseParams.startDate <= dayjs(yesterday) || (!propertyPage && baseParams.location == null)) {
             setAlert(true)
             return
         }
         setAlert(false)
 
-        params.set('location', baseParams.location)
+        if (baseParams.location != null) {
+            params.set('location', baseParams.location)
+        }
         params.set('startDate', baseParams.startDate.format('DD.MMMM.YYYY'))
         params.set('numAdults', baseParams.numAdults.toString())
         params.set('children', baseParams.children.join(','))
         params.set('offer', type)
 
         const pathname = window.location.pathname
-        if (pathname.startsWith('/pages/search-results/')) {
+        if (propertyPage && pathname.startsWith(`/pages/search-results/`)) {
             const propertyId = pathname.split('/').pop()
             router.push(`/pages/search-results/${propertyId}?${params.toString()}`)
         } else {
@@ -63,10 +65,12 @@ export default function SearchBar() {
     return (
         <section className='relative' role='search' aria-label='Pretraga putovanja'>
             <form onSubmit={(e) => { e.preventDefault(); handleSubmit('STANDARD') }} className='sm:h-16 flex-row sm:flex rounded-3xl bg-white z-50 shadow'>
-                <h2 className="sr-only">Pretraga turističkih ponuda</h2>
-                <fieldset className='sm:w-48 h-full rounded-3xl hover:bg-secondary p-1 flex items-center'>
-                    <Location baseParams={baseParamsVariable} />
-                </fieldset>
+                <h2 className='sr-only'>Pretraga turističkih ponuda</h2>
+                {!propertyPage &&
+                    <fieldset className='sm:w-48 h-full rounded-3xl hover:bg-secondary p-1 flex items-center'>
+                        <Location baseParams={baseParamsVariable} />
+                    </fieldset>
+                }
                 <fieldset className='sm:w-48 h-full rounded-3xl hover:bg-secondary p-1 flex items-center'>
                     <StartDatePicker baseParams={baseParamsVariable} />
                 </fieldset>
@@ -83,22 +87,24 @@ export default function SearchBar() {
                     </Button>
                 </div>
             </form>
-            <nav className='absolute w-[85%] sm:w-[50%] top-full sm:top-0 grid grid-cols-2 left-1/2 sm:-translate-y-full -translate-x-1/2 text-sm'>
-                <Button
-                    className='rounded-none rounded-bl-3xl sm:rounded-bl-none sm:rounded-tl-3xl sm:hover:-translate-y-[1px]'
-                    onClick={() => handleSubmit('FIRST_MINUTE')}
-                    ariaLabel='Pretraži First Minute ponude'
-                >
-                    First Minute
-                </Button>
-                <Button
-                    className='rounded-none rounded-br-3xl sm:rounded-br-none sm:rounded-tr-3xl sm:hover:-translate-y-[1px]'
-                    onClick={() => handleSubmit('LAST_MINUTE')}
-                    ariaLabel='Pretraži Last Minute ponude'
-                >
-                    Last Minute
-                </Button>
-            </nav>
+            {!propertyPage &&
+                <nav className='absolute w-[85%] sm:w-[50%] top-full sm:top-0 grid grid-cols-2 left-1/2 sm:-translate-y-full -translate-x-1/2 text-sm'>
+                    <Button
+                        className='rounded-none rounded-bl-3xl sm:rounded-bl-none sm:rounded-tl-3xl sm:hover:-translate-y-[1px]'
+                        onClick={() => handleSubmit('FIRST_MINUTE')}
+                        ariaLabel='Pretraži First Minute ponude'
+                    >
+                        First Minute
+                    </Button>
+                    <Button
+                        className='rounded-none rounded-br-3xl sm:rounded-br-none sm:rounded-tr-3xl sm:hover:-translate-y-[1px]'
+                        onClick={() => handleSubmit('LAST_MINUTE')}
+                        ariaLabel='Pretraži Last Minute ponude'
+                    >
+                        Last Minute
+                    </Button>
+                </nav>
+            }
             <Alert enabled={alert} message='Unesite lokaciju i datum u budućnosti!' onClose={() => setAlert(false)} />
         </section >
     )
