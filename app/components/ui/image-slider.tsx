@@ -48,7 +48,7 @@ export default function ImageSlider({
     }
 
     return (
-        <div className='space-y-4' role='region' aria-label='Galerija slika objekta'>
+        <div className='space-y-3' role='region' aria-label='Galerija slika objekta'>
             <div className='relative rounded bg-secondary overflow-hidden'>
                 <CurrentImage currentIndex={currentIndex} images={images} slideDirection={slideDirection} />
                 <ArrowButton direction='left' onClick={handlePrev} />

@@ -69,6 +69,8 @@ model Property {
   beach           Boolean
   ski_track       Boolean
   agency_id       String
+  map_latitude    Float
+  map_longitude   Float
 }
 
 model Room_Type {

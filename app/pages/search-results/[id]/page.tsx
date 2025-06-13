@@ -50,7 +50,7 @@ export default async function SearchResult({ params, searchParams }: { params: P
         const [property, images, tours, rooms] = await Promise.all([
             prisma.$queryRaw<PropertyAggregate[]>`
                 SELECT Property.id, Property.name, Property.country, Property.location, 
-                       Property.description, Property.additional_info, Property.type, Property.stars, Property.restaurant, Property.bar, Property.gym, Property.parking, Property.spa, Property.pool, Property.wifi, Property.beach, Property.ski_track, Agency.logo_url as agency_logo_url, Agency.name as agency_name
+                       Property.description, Property.additional_info, Property.type, Property.stars, Property.restaurant, Property.bar, Property.gym, Property.parking, Property.spa, Property.pool, Property.wifi, Property.beach, Property.ski_track, Agency.logo_url as agency_logo_url, Agency.name as agency_name, Property.map_latitude, Property.map_longitude
                 FROM Property
                 INNER JOIN Agency on Agency.id=Property.agency_id
                 WHERE Property.id=${id}::uuid

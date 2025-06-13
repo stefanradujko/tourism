@@ -28,6 +28,7 @@ import { JSONContent } from '@tiptap/react'
 import SearchBar from '@/app/components/search-bar/search-bar'
 import FilterButton from '@/app/components/ui/filter-button'
 import Tab from '@/app/components/ui/tab'
+import GoogleMap from '@/app/components/ui/map'
 
 export default function Style({ property, images, tours, rooms, numAdults, childrenArray }: { property: PropertyAggregate, images: ImageBasics[], tours: Tour[], rooms: RoomAggregate[], numAdults: number, childrenArray: number[] }) {
     const [currentTour, setCurrentTour] = React.useState<number>(0)
@@ -80,8 +81,8 @@ function Description({ title, content, className }: { title: string, content: JS
 
 function PropertyInfo({ property, images }: { property: PropertyAggregate, images: ImageBasics[] }) {
     return (
-        <div className='grid md:grid-cols-3 gap-10'>
-            <div className='space-y-4'>
+        <div className='grid md:grid-cols-3 gap-5'>
+            <div className='flex flex-col h-full gap-3'>
                 <div className='flex justify-between items-center'>
                     <span aria-label='Lokacija objekta'>
                         <LocationOnIcon fontSize='small' className='text-primary mr-1' />
@@ -100,19 +101,19 @@ function PropertyInfo({ property, images }: { property: PropertyAggregate, image
                         height={30}
                     />
                 </div>
-                <Map />
+                <Map property={property} />
             </div>
             <section className='md:col-span-2' aria-label='Slike objekta'>
                 <ImageSlider images={images} />
             </section>
-        </div >
+        </div>
     )
 }
 
-function Map() {
+function Map({ property }: { property: PropertyAggregate }) {
     return (
-        <section aria-label='Mapa objekta'>
-            Mape
+        <section aria-label='Mapa objekta' className='h-full w-full flex-1 min-h-56'>
+            <GoogleMap latitude={property.map_latitude} longitude={property.map_longitude} />
         </section>
     )
 }

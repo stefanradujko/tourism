@@ -160,6 +160,8 @@ export type PropertyAggregate = {
     agency_logo_url: string
     agency_name: string
     cancellation_policy: JSONContent
+    map_latitude: number
+    map_longitude: number
 }
 
 export type RoomAggregate = {
@@ -268,7 +270,9 @@ export function createEmptyProperty(agencyId: string): Property {
         beach: false,
         ski_track: false,
         max_child_age: 0,
-        agency_id: agencyId
+        agency_id: agencyId,
+        map_latitude: 44.816,
+        map_longitude: 20.457
     }
 }
 

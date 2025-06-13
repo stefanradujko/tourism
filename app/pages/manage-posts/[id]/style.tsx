@@ -31,6 +31,7 @@ import LibraryBooksIcon from '@mui/icons-material/LibraryBooks'
 import { deleteProperty } from '@/app/api/actions/delete'
 import Button from '@/app/components/ui/button'
 import FilterButton from '@/app/components/ui/filter-button'
+import GoogleMap from '@/app/components/ui/map'
 
 export default function Style({ newProperty, paramProperty, paramImages, paramTours, paramRooms, paramTourRooms, paramPrices, paramChildPrices }: { newProperty: boolean, paramProperty: Property, paramImages: Image[], paramTours: Tour[], paramRooms: Room_Type[], paramTourRooms: Tour_Room[], paramPrices: Price[], paramChildPrices: Child_Price[] }) {
     const [property, setProperty] = useState<Property>(paramProperty)
@@ -203,6 +204,18 @@ function PropertySection({ property }: { property: Variable<Property> }) {
                 <div className='space-y-5 sm:col-span-2 lg:col-span-3'>
                     <Field label='Opis Objekta'>
                         <Description content={property.get.description as JSONContent} onChange={(content) => handlePropertyChange('description', content)} />
+                    </Field>
+                    <Field label='Lokacija na Mapi'>
+                        <GoogleMap
+                            interactive={true}
+                            latitude={property.get.map_latitude}
+                            longitude={property.get.map_longitude}
+                            onPlaceSelect={(lat, lng) => {
+                                handlePropertyChange('map_latitude', lat)
+                                handlePropertyChange('map_longitude', lng)
+                            }}
+                            className='space-y-2.5'
+                        />
                     </Field>
                     <Field label='Plan Putovanja'>
                         <Description content={property.get.additional_info as JSONContent} onChange={(content) => handlePropertyChange('additional_info', content)} />
