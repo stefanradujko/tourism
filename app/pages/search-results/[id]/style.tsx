@@ -37,8 +37,8 @@ export default function Style({ property, images, tours, rooms, numAdults, child
         <main className='grid gap-10 p-5 sm:p-10 sm:pt-12 bg-white'>
             <PropertyHeader property={property} />
             <PropertyInfo property={property} images={images} />
-            <Description title='Opis objekta' content={property.description} className='md:px-20 xl:px-28' />
             <PropertyAmenities property={property} />
+            <Description title='Opis objekta' content={property.description} className='md:px-20 xl:px-28' />
             <Divider />
             {tours.length > 0 ?
                 <div className='space-y-10'>
@@ -176,7 +176,7 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
                 ))}
             </div>
 
-            <div className='flex gap-4 mx-auto justify-center mb-10 bg-secondary rounded p-2 w-fit shadow'>
+            <div className='flex gap-3 mx-auto justify-center mb-10 bg-secondary rounded p-2 w-fit shadow'>
                 {transportOptions.map((option, i) => {
                     if (!availableTransport.includes(option.key)) {
                         return null
