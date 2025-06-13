@@ -26,7 +26,7 @@ import React from 'react'
 import Alert from '@/app/components/ui/alert'
 import ChildFriendlyIcon from '@mui/icons-material/ChildFriendly'
 import Slider from '@/app/components/ui/slider'
-import Tabs from '@/app/components/ui/tabs'
+import Tab from '@/app/components/ui/tab'
 import LibraryBooksIcon from '@mui/icons-material/LibraryBooks'
 import { deleteProperty } from '@/app/api/actions/delete'
 import Button from '@/app/components/ui/button'
@@ -619,7 +619,16 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
         <div className='fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50'>
             <div key={selectedTab} className='relative animate-slide-right'>
                 <div className='w-fit bg-secondary overflow-none rounded-t p-2'>
-                    <Tabs tabs={tabs} selected={new Variable(selectedTab, setSelectedTab)} />
+                    <div className='flex gap-2'>
+                        {tabs.map((tab, i) => (
+                            <Tab
+                                key={i}
+                                label={tab}
+                                selected={selectedTab == tab}
+                                onClick={() => setSelectedTab(tab)}
+                            />
+                        ))}
+                    </div>
                 </div>
                 <div className='bg-white shadow rounded rounded-tl-none max-w-7xl max-h-[80vh] overflow-y-auto p-7 grid gap-7'>
                     <div className='overflow-y-auto'>
@@ -739,7 +748,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
 
     return (
         <div className='space-y-7'>
-            <div className='flex justify-center gap-3'>
+            <div className='flex justify-center gap-2.5 mt-1'>
                 {availableTransport.map((transport, i) => {
                     const transportOption = transportOptions.find(t => t.key == transport)
                     return (

@@ -18,6 +18,7 @@ import ScheduleSendRoundedIcon from '@mui/icons-material/ScheduleSendRounded'
 import dayjs from 'dayjs'
 import Alert from '@/app/components/ui/alert'
 import ConfirmationDialog from '@/app/components/ui/confirmation-dialog'
+import FilterButton from '@/app/components/ui/filter-button'
 
 export default function Style({ reservations, role }: { reservations: ReservationAggregate[], role: Role }) {
     const [allReservations, setAllReservations] = useState(reservations)
@@ -229,16 +230,13 @@ function Filters({ currentFilter }: { currentFilter: Variable<string> }) {
     return (
         <div className='flex flex-wrap gap-2'>
             {filters.map(filter => (
-                <button
+                <FilterButton
                     key={filter.key}
+                    label={filter.label}
+                    selected={currentFilter.get == filter.key}
                     onClick={() => currentFilter.set(filter.key)}
-                    className={`px-4 py-1.5 rounded-full text-lg font-medium shadow transition-colors duration-200 ${currentFilter.get == filter.key
-                        ? 'bg-primary text-white'
-                        : 'bg-white hover:bg-secondary'
-                        }`}
-                >
-                    {filter.label}
-                </button>
+                    className='text-lg px-4 py-1.5'
+                />
             ))}
         </div>
     )
