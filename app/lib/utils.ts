@@ -14,6 +14,7 @@ export function handleClickOutside(dropdownRef: React.RefObject<HTMLElement>, ca
     return () => document.removeEventListener('mousedown', handleClick)
 }
 
+
 export class CheckboxOption {
     value: Variable<boolean>
     label?: string
@@ -176,6 +177,7 @@ export type RoomAggregate = {
     tv: boolean
     tour_id: string
     total_price: number
+    transport_type : Transport
 }
 
 export type ReservationAggregate = {
