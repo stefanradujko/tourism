@@ -1,5 +1,7 @@
 import SearchBar from '@/app/components/search-bar/search-bar'
 import { Suspense } from 'react'
+import PersonIcon from '@mui/icons-material/Person'
+import Link from 'next/link'
 
 export default function Home() {
   return (
@@ -13,6 +15,9 @@ export default function Home() {
         playsInline
         aria-hidden='true'
       />
+      <Link href='/pages/auth/login' className='absolute top-7 right-7 z-10 p-2 rounded-full bg-primary hover:bg-highlight shadow transition-all duration-200 text-white' aria-label='Login'>
+        <PersonIcon />
+      </Link>
       <div className='justify-self-center self-center z-20'>
         <Suspense>
           <SearchBar />
