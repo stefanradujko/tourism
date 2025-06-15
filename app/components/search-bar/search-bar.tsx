@@ -86,7 +86,7 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
                 </div>
             </form>
             {!propertyPage &&
-                <nav className='absolute w-[85%] sm:w-[50%] top-full sm:top-0 grid grid-cols-2 left-1/2 sm:-translate-y-full -translate-x-1/2 text-sm'>
+                <nav className='absolute w-[85%] sm:w-[50%] top-full sm:top-0 grid grid-cols-2 left-1/2 sm:-translate-y-full -translate-x-1/2 text-sm overlow-hidden rounded-b-3xl sm:rounded-b-none sm:rounded-t-3xl  bg-primary -z-10'>
                     <Button
                         className='rounded-none rounded-bl-3xl sm:rounded-bl-none sm:rounded-tl-3xl sm:hover:-translate-y-[1px]'
                         onClick={() => handleSubmit('FIRST_MINUTE')}
