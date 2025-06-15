@@ -52,7 +52,7 @@ export default function DatePicker({
                     },
                 }} />
                 <MuiDatePicker
-                    className={`w-full h-full [&_.MuiInputAdornment-root_.MuiSvgIcon-root]:text-primary [&_.MuiOutlinedInput-root_fieldset]:border-none ${centered ? '[&_.MuiInputBase-input]:text-center' : ''} ${label ? '[&_.MuiInputLabel-root]:-mt-[2px] [&_.MuiInputBase-input]:translate-y-[3px] [&_.MuiInputLabel-root]:font-bold [&_.MuiInputLabel-root]:text-lg [&_.MuiInputLabel-root]:text-primary [&_.MuiInputLabel-root.MuiInputLabel-shrink]:mt-[8px]' : ''} ${paddingY ? '[&_.MuiInputBase-input]:py-3' : ''}`}
+                    className={`w-full h-full [&_.MuiInputAdornment-root_.MuiSvgIcon-root]:text-primary [&_.MuiOutlinedInput-root_fieldset]:border-none max-sm:[&_.MuiInputAdornment-root]:hidden ${centered ? '[&_.MuiInputBase-input]:text-center' : ''} ${label ? '[&_.MuiInputLabel-root]:-mt-[2px] [&_.MuiInputBase-input]:translate-y-[3px] [&_.MuiInputLabel-root]:font-bold [&_.MuiInputLabel-root]:text-lg [&_.MuiInputLabel-root]:text-primary [&_.MuiInputLabel-root.MuiInputLabel-shrink]:mt-[8px]' : ''} ${paddingY ? '[&_.MuiInputBase-input]:py-3' : ''}`}
                     value={date.get}
                     onChange={(newDate) => date.set(newDate)}
                     label={label}

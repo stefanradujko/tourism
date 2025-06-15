@@ -62,40 +62,45 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
 
     return (
         <section className='relative' role='search' aria-label='Pretraga putovanja'>
-            <form onSubmit={(e) => { e.preventDefault(); handleSubmit('STANDARD') }} className='sm:h-16 flex-row sm:flex rounded-3xl bg-white z-50 shadow'>
+            <form onSubmit={(e) => { e.preventDefault(); handleSubmit('STANDARD') }} className='flex flex-col sm:flex-row sm:h-16 rounded-2xl sm:rounded-3xl bg-white z-50 shadow p-2 sm:p-0 gap-2 sm:gap-0'>
                 <h2 className='sr-only'>Pretraga turističkih ponuda</h2>
                 {!propertyPage &&
-                    <fieldset className='sm:w-48 h-full rounded-3xl hover:bg-secondary p-1 flex items-center'>
+                    <fieldset className='sm:w-48 rounded-xl sm:rounded-3xl hover:bg-secondary sm:p-1 flex items-center border sm:border-0'>
                         <Location baseParams={baseParams} />
                     </fieldset>
                 }
-                <fieldset className='sm:w-48 h-full rounded-3xl hover:bg-secondary p-1 flex items-center'>
+                <fieldset className='sm:w-48 rounded-xl sm:rounded-3xl hover:bg-secondary sm:p-1 flex items-center border sm:border-0'>
                     <StartDatePicker baseParams={baseParams} />
                 </fieldset>
-                <fieldset className='h-full rounded-3xl hover:bg-secondary'>
+                <fieldset className='h-full rounded-xl sm:rounded-3xl hover:bg-secondary border sm:border-0'>
                     <People baseParams={baseParams} />
                 </fieldset>
-                <div className='h-16 sm:h-full p-[2.5px]'>
+                <div className='sm:h-full sm:p-[2.5px]'>
                     <Button
                         type='submit'
                         ariaLabel='Pretraži putovanja'
-                        className='rounded-3xl px-5 h-full'
+                        className='rounded-xl sm:rounded-3xl px-5 h-full'
                     >
-                        <SearchIcon />
+                        <SearchIcon className='mr-2 sm:mr-0' />
+                        <span className='sm:hidden'>Pretraži</span>
                     </Button>
                 </div>
             </form>
             {!propertyPage &&
-                <nav className='absolute w-[85%] sm:w-[50%] top-full sm:top-0 grid grid-cols-2 left-1/2 sm:-translate-y-full -translate-x-1/2 text-sm overlow-hidden rounded-b-3xl sm:rounded-b-none sm:rounded-t-3xl  bg-primary -z-10'>
+                <nav className='absolute w-[90%] sm:w-[50%] top-full sm:top-0 grid grid-cols-2 left-1/2 sm:-translate-y-full -translate-x-1/2 text-sm rounded-b-2xl sm:rounded-b-none sm:rounded-t-3xl bg-primary -z-10'>
                     <Button
-                        className='rounded-none rounded-bl-3xl sm:rounded-bl-none sm:rounded-tl-3xl sm:hover:-translate-y-[1px]'
+                        paddingX='2'
+                        paddingY='4'
+                        className='rounded-none rounded-bl-2xl sm:rounded-bl-none sm:rounded-tl-3xl sm:hover:-translate-y-[1px] sm:px-4 sm:py-3'
                         onClick={() => handleSubmit('FIRST_MINUTE')}
                         ariaLabel='Pretraži First Minute ponude'
                     >
                         First Minute
                     </Button>
                     <Button
-                        className='rounded-none rounded-br-3xl sm:rounded-br-none sm:rounded-tr-3xl sm:hover:-translate-y-[1px]'
+                        paddingX='2'
+                        paddingY='4'
+                        className='rounded-none rounded-br-2xl sm:rounded-br-none sm:rounded-tr-3xl sm:hover:-translate-y-[1px] sm:px-4 sm:py-3'
                         onClick={() => handleSubmit('LAST_MINUTE')}
                         ariaLabel='Pretraži Last Minute ponude'
                     >
@@ -139,7 +144,7 @@ function StartDatePicker({ baseParams }: { baseParams: MutableRefObject<SearchBa
 
     return (
         <div className='relative'
-            onMouseEnter={() => setShowTooltip(true)}
+            onMouseEnter={() => { if (window.innerWidth > 640) setShowTooltip(true) }}
             onMouseLeave={() => setShowTooltip(false)}
             aria-label='Izaberite datum putovanja'
         >
@@ -201,7 +206,7 @@ function People({ baseParams }: { baseParams: MutableRefObject<SearchBarParams> 
             <button
                 type='button'
                 onClick={() => setIsOpen(!isOpen)}
-                className='h-full w-full flex items-center justify-center gap-1 px-4 py-2'
+                className='h-full w-full flex items-center justify-center gap-1 px-4 py-2.5'
                 aria-expanded={isOpen}
                 aria-controls='travelers-dropdown'
             >
