@@ -119,13 +119,9 @@ function CardFooter({ post }: { post: SearchResultsPost }) {
     return (
         <div className='flex flex-wrap gap-3 justify-between -mt-2'>
             <div className='self-end'>
-                <span className='font-medium mr-1'>Polasci:</span>
+                <span className='font-medium mr-1'>Polasci od:</span>
                 <span itemProp='checkinTime' aria-label='Najraniji datum polaska' className='mr-1'>
                     {dayjs(Number(post.min_start_date)).format('DD.MM.YY')}
-                </span>
-                -
-                <span aria-label='Najkasniji datum polaska' className='ml-1'>
-                    {dayjs(Number(post.max_start_date)).format('DD.MM.YY')}
                 </span>
             </div>
             <div className='flex gap-2 items-end'>

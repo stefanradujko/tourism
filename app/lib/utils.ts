@@ -106,7 +106,6 @@ export type SearchResultsPost = {
     discount: number | null
     image_url: string
     min_start_date: bigint
-    max_start_date: bigint
     agency_logo_url: string
     agency_name: string
     min_price: number
