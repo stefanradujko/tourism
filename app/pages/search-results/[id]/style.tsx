@@ -1,10 +1,9 @@
 'use client'
 
 import { PropertyAggregate, RoomAggregate, Variable, SelectOption } from '@/app/lib/utils'
-import { mealOptions, propertyAmenities, roomAmenities, transportOptions, /*transportOptions*/ } from '@/app/lib/options'
+import { mealOptions, propertyAmenities, roomAmenities, transportOptions } from '@/app/lib/options'
 import React, { useState } from 'react'
 import LocationOnIcon from '@mui/icons-material/LocationOn'
-import NextImage from 'next/image'
 import Rating from '@/app/components/ui/rating'
 import RichTextEditor from '@/app/components/ui/rich-text-editor'
 import ImageSlider from '@/app/components/ui/image-slider'
@@ -20,6 +19,7 @@ import ZoomOutMapIcon from '@mui/icons-material/ZoomOutMap'
 import { ImageBasics } from '@/app/lib/utils'
 import { Tour } from '@prisma/client'
 import InfoRoundedIcon from '@mui/icons-material/InfoRounded'
+import TravelExploreIcon from '@mui/icons-material/TravelExplore'
 import Message from '@/app/components/ui/message'
 import Button from '@/app/components/ui/button'
 import Link from 'next/link'
@@ -63,9 +63,17 @@ export default function Style({ property, images, tours, rooms, numAdults, child
 
 function PropertyHeader({ property }: { property: PropertyAggregate }) {
     return (
-        <div className='text-4xl font-bold flex flex-wrap items-center justify-center gap-3 leading-none -mb-2'>
-            <h1 className='mt-1'>{property.name}</h1>
-            <Rating value={property.stars} readOnly={true} />
+        <div className='flex justify-between items-center w-full -mb-2'>
+            <div className='w-20' />
+            <div className='text-4xl font-bold flex flex-wrap gap-3 leading-none'>
+                <h1 className='mt-1'>{property.name}</h1>
+                <Rating value={property.stars} readOnly={true} />
+            </div>
+            <img
+                className='h-9 w-auto'
+                src={'/' + property.agency_logo_url}
+                alt={`${property.name} logo`}
+            />
         </div>
     )
 }
@@ -80,26 +88,25 @@ function Description({ title, content, className }: { title: string, content: JS
 }
 
 function PropertyInfo({ property, images }: { property: PropertyAggregate, images: ImageBasics[] }) {
+    const propertyType = propertyTypeOptions.find(option => option.key == property.type)!
     return (
         <div className='grid md:grid-cols-3 gap-5'>
             <div className='flex flex-col h-full gap-3'>
                 <div className='flex justify-between items-center'>
-                    <span aria-label='Lokacija objekta'>
-                        <LocationOnIcon fontSize='small' className='text-primary mr-1' />
-                        <span>{property.location} · {property.country}</span>
-                    </span>
-                    <span className='px-3 py-1 bg-secondary rounded-full text-sm'>
-                        {propertyTypeOptions.find(option => option.key == property.type)?.label}
+                    <div className='flex gap-1 items-center font-medium text-white bg-primary rounded-full px-3 py-2'>
+                        <TravelExploreIcon fontSize='small' className='pb-0.5' />
+                        <span>{property.country} · {property.location}</span>
+                    </div>
+                    <span className='px-3 py-2 font-medium text-white bg-primary rounded-full flex items-center gap-1'>
+                        <propertyType.icon fontSize='small' className='pb-0.5' />
+                        {propertyType.label}
                     </span>
                 </div>
-                <div className='bg-secondary p-3 rounded'>
-                    <NextImage
-                        className='h-7 w-auto'
-                        src={'/' + property.agency_logo_url}
-                        alt={`${property.name} logo`}
-                        width={45}
-                        height={30}
-                    />
+                <div className='flex gap-1 items-center bg-secondary rounded p-3'>
+                    <LocationOnIcon fontSize='small' className='text-primary pb-0.5' />
+                    <span aria-label='Adresa objekta'>
+                        {property.address}
+                    </span>
                 </div>
                 <Map property={property} />
             </div>

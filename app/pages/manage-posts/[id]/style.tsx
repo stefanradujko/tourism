@@ -187,7 +187,8 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
     const textFields = [
         { key: 'name', label: 'Ime Objekta' },
         { key: 'country', label: 'Država' },
-        { key: 'location', label: 'Lokacija' }
+        { key: 'location', label: 'Lokacija' },
+        { key: 'address', label: 'Adresa' }
     ]
 
     const handlePropertyChange = <T extends keyof Property>(field: T, value: Property[T]) => {

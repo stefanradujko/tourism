@@ -143,6 +143,7 @@ export type PropertyAggregate = {
     name: string
     country: string
     location: string
+    address: string
     description: JSONContent
     additional_info: JSONContent
     type: string
@@ -249,6 +250,7 @@ export function createEmptyProperty(agencyId: string): Property {
         name: '',
         country: '',
         location: '',
+        address: '',
         description: createEmptyDescription(),
         additional_info: createEmptyDescription(),
         type: PropertyType.HOTEL,

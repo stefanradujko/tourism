@@ -1,7 +1,7 @@
 import 'server-only'
 
 import prisma from '@/app/lib/db'
-import { PropertyAggregate, RoomAggregate, PropertyParams, ImageBasics} from '@/app/lib/utils'
+import { PropertyAggregate, RoomAggregate, PropertyParams, ImageBasics } from '@/app/lib/utils'
 import Style from './style'
 import { notFound } from 'next/navigation'
 import { Tour } from '@prisma/client'
@@ -26,15 +26,15 @@ export default async function SearchResult({ params, searchParams }: { params: P
     const endDate: Date = new Date(startDate)
     endDate.setDate(startDate.getDate() + 60)
 
-    let babyPresent : boolean = false;
+    let babyPresent: boolean = false;
 
     const mapChildArray = () => {
         const array = propertyParams?.children ? propertyParams.children.split(',').map(Number) : []
         for (const child of array) {
-            if (isNaN(child) || child < 0 || child > 14){
+            if (isNaN(child) || child < 0 || child > 14) {
                 return []
             }
-            if(child <= 2){
+            if (child <= 2) {
                 babyPresent = true
             }
         }
@@ -49,7 +49,7 @@ export default async function SearchResult({ params, searchParams }: { params: P
     try {
         const [property, images, tours, rooms] = await Promise.all([
             prisma.$queryRaw<PropertyAggregate[]>`
-                SELECT Property.id, Property.name, Property.country, Property.location, 
+                SELECT Property.id, Property.name, Property.country, Property.location, Property.address,
                        Property.description, Property.additional_info, Property.type, Property.stars, Property.restaurant, Property.bar, Property.gym, Property.parking, Property.spa, Property.pool, Property.wifi, Property.beach, Property.ski_track, Agency.logo_url as agency_logo_url, Agency.name as agency_name, Property.map_latitude, Property.map_longitude
                 FROM Property
                 INNER JOIN Agency on Agency.id=Property.agency_id
