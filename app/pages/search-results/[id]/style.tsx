@@ -162,7 +162,7 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
     return (
         <section>
             <h2 className='sr-only'>Dostupne ture</h2>
-            <div className='flex flex-wrap justify-center gap-4 px-1 mb-10'>
+            <div className='flex flex-wrap justify-center gap-3 mb-10'>
                 {tours.map((tour, i) => (
                     <FilterButton
                         key={i}
@@ -176,7 +176,7 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
                 ))}
             </div>
 
-            <div className='flex flex-col sm:flex-row gap-3 mx-auto mb-10 bg-secondary rounded p-2 w-fit shadow'>
+            <div className='flex flex-col sm:flex-row gap-2 mx-auto mb-10 bg-secondary rounded p-2 w-fit shadow'>
                 {transportOptions.map((option, i) => {
                     if (!availableTransport.includes(option.key)) {
                         return null
