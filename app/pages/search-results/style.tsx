@@ -35,7 +35,7 @@ export default function Style({ posts, offer, location, numAdults, childrenArray
 function Card({ post, href }: { post: SearchResultsPost, href: string }) {
     return (
         <article
-            className='rounded border shadow hover:shadow-lg bg-white transition-all duration-200 active:transform active:translate-y-1'
+            className='rounded shadow hover:shadow-lg bg-white transition-all duration-200 active:transform active:translate-y-1'
             itemScope
             itemType='https://schema.org/LodgingBusiness'
         >
