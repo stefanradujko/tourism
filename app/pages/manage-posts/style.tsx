@@ -44,7 +44,7 @@ function Card({ post, numRoomsPerTour }: { post: DashboardPost, numRoomsPerTour:
                     className='object-cover'
                 />
             </div>
-            <div className='flex flex-col gap-3 p-3 flex-1 justify-between'>
+            <div className='flex flex-col gap-3 p-4 flex-1 justify-between -mt-1'>
                 <div className='space-y-3'>
                     <CardHeader post={post} />
                     <CardMidsection post={post} />
@@ -85,27 +85,30 @@ function CardMidsection({ post }: { post: DashboardPost }) {
 
 function RoomsPerTour({ propertyId, numRoomsPerTour }: { propertyId: string, numRoomsPerTour: NumRoomsPerTour[] }) {
     return (
-        <div className='flex gap-3 justify-between'>
-            <div className='space-y-3'>
-                <div className='font-medium'>Ture:</div>
-                {numRoomsPerTour.map((numRoomsPerTour, i) => {
-                    if (numRoomsPerTour.property_id == propertyId) {
-                        return (
-                            <div key={i}>{dayjs(numRoomsPerTour.start_date).format('DD.MM.YYYY')} - {dayjs(numRoomsPerTour.end_date).format('DD.MM.YYYY')}</div>
-                        )
-                    }
-                })}
+        <div>
+            <div className='flex gap-3 justify-between'>
+                <div className='space-y-3'>
+                    <div className='font-semibold'>Ture:</div>
+                    {numRoomsPerTour.map((numRoomsPerTour, i) => {
+                        if (numRoomsPerTour.property_id == propertyId) {
+                            return (
+                                <div key={i}>{dayjs(numRoomsPerTour.start_date).format('DD.MM.YYYY')} - {dayjs(numRoomsPerTour.end_date).format('DD.MM.YYYY')}</div>
+                            )
+                        }
+                    })}
+                </div>
+                <div className='flex flex-col gap-3 items-end'>
+                    <div className='font-semibold'>Preostale Sobe:</div>
+                    {numRoomsPerTour.map((numRoomsPerTour, i) => {
+                        if (numRoomsPerTour.property_id == propertyId) {
+                            return (
+                                <div className='font-bold' key={i}>{numRoomsPerTour.num_rooms}</div>
+                            )
+                        }
+                    })}
+                </div>
             </div>
-            <div className='flex flex-col gap-3 items-end'>
-                <div className='font-medium'>Br. slobodnih soba:</div>
-                {numRoomsPerTour.map((numRoomsPerTour, i) => {
-                    if (numRoomsPerTour.property_id == propertyId) {
-                        return (
-                            <div className='font-bold' key={i}>{numRoomsPerTour.num_rooms}</div>
-                        )
-                    }
-                })}
-            </div>
+            {numRoomsPerTour.length == 4 && <div className='flex justify-center text-2xl -my-1 leading-none'>. . .</div>}
         </div>
     )
 }
