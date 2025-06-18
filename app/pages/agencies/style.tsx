@@ -52,7 +52,7 @@ function Card({ agency, onClick }: { agency: Agency, onClick: () => void }) {
             className='group cursor-pointer rounded p-4 bg-white flex flex-col shadow hover:shadow-hover transition-shadow duration-200'
         >
             <Logo agency={agency} />
-            <div className='group-hover:translate-x-2 transition-transform duration-200 space-y-1'>
+            <div className='group-hover:translate-x-2 transition-transform duration-200 space-y-1 px-2'>
                 <h2 className='font-bold text-xl'>
                     {agency.name}
                 </h2>
