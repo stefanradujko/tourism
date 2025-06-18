@@ -1,4 +1,5 @@
 import FitnessCenterRoundedIcon from '@mui/icons-material/FitnessCenterRounded'
+import LocalAirportIcon from '@mui/icons-material/LocalAirport'
 import LocalParkingIcon from '@mui/icons-material/LocalParking'
 import SpaIcon from '@mui/icons-material/Spa'
 import WifiRoundedIcon from '@mui/icons-material/WifiRounded'
@@ -37,15 +38,15 @@ export const reservationStatusOptions: Option[] = [
 ]
 
 export const transportOptions: Option[] = [
-    { key: 'OWN', label: 'Sopstveni Prevoz', icon: DirectionsBusRoundedIcon },
-    { key: 'BUS', label: 'Autobuski Prevoz', icon: DirectionsCarRoundedIcon },
-    { key: 'PLANE', label: 'Avio Prevoz', icon: CommuteIcon },
+    { key: 'OWN', label: 'Sopstveni Prevoz', icon: DirectionsCarRoundedIcon },
+    { key: 'BUS', label: 'Autobuski Prevoz', icon: DirectionsBusRoundedIcon },
+    { key: 'PLANE', label: 'Avio Prevoz', icon: LocalAirportIcon },
 ]
 
 export const tourTransportOptions: Option[] = [
-    { key: 'transport_own', label: 'Sopstveni Prevoz', icon: DirectionsBusRoundedIcon },
-    { key: 'transport_bus', label: 'Autobuski Prevoz', icon: DirectionsCarRoundedIcon },
-    { key: 'transport_plane', label: 'Avio Prevoz', icon: CommuteIcon },
+    { key: 'transport_own', label: 'Sopstveni Prevoz', icon: DirectionsCarRoundedIcon },
+    { key: 'transport_bus', label: 'Autobuski Prevoz', icon: DirectionsBusRoundedIcon },
+    { key: 'transport_plane', label: 'Avio Prevoz', icon: LocalAirportIcon },
 ]
 
 export const mealOptions: Option[] = [
