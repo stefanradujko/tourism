@@ -236,7 +236,7 @@ function Filters({ currentFilter }: { currentFilter: Variable<string> }) {
     const filters = [{ key: 'ALL', label: 'Sve' }, ...reservationStatusOptions]
 
     return (
-        <div className='flex flex-wrap gap-2'>
+        <div className='flex flex-wrap justify-center gap-2'>
             {filters.map(filter => (
                 <FilterButton
                     key={filter.key}
