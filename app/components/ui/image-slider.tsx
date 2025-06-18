@@ -49,7 +49,7 @@ export default function ImageSlider({
 
     return (
         <div className='space-y-3' role='region' aria-label='Galerija slika objekta'>
-            <div className='relative rounded bg-secondary overflow-hidden'>
+            <div className='relative rounded sm:bg-secondary overflow-hidden'>
                 <CurrentImage currentIndex={currentIndex} images={images} slideDirection={slideDirection} />
                 <ArrowButton direction='left' onClick={handlePrev} />
                 <ArrowButton direction='right' onClick={handleNext} />
@@ -69,14 +69,12 @@ export default function ImageSlider({
 
 function CurrentImage({ currentIndex, images, slideDirection }: { currentIndex: number, images: ImageBasics[], slideDirection: 'left' | 'right' | undefined }) {
     return (
-        <div className='relative w-full h-64 md:h-80'>
-            <NextImage
+        <div className='relative w-full h-64 md:h-80 rounded sm:rounded-none'>
+            <img
                 key={currentIndex}
                 src={'/' + images[currentIndex].image_url}
                 alt='Trenutna slika objekta'
-                fill={true}
-                sizes='(max-width: 1024px) 80vw, (max-width: 1536px) 33vw, 20vw'
-                className={`object-contain transition-all duration-500 ease-out ${slideDirection == 'left' ? 'animate-slide-left' : slideDirection == 'right' ? 'animate-slide-right' : ''}`}
+                className={`w-full h-full object-cover sm:object-contain transition-all duration-500 ease-out ${slideDirection == 'left' ? 'sm:animate-slide-left' : slideDirection == 'right' ? 'sm:animate-slide-right' : ''}`}
             />
         </div>
     )
