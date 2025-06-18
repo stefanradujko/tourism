@@ -1,6 +1,8 @@
 import FitnessCenterRoundedIcon from '@mui/icons-material/FitnessCenterRounded'
 import LocalAirportIcon from '@mui/icons-material/LocalAirport'
+import ReceiptIcon from '@mui/icons-material/Receipt'
 import LocalParkingIcon from '@mui/icons-material/LocalParking'
+import DiscountIcon from '@mui/icons-material/Discount'
 import SpaIcon from '@mui/icons-material/Spa'
 import WifiRoundedIcon from '@mui/icons-material/WifiRounded'
 import LocalBarRoundedIcon from '@mui/icons-material/LocalBarRounded'
@@ -9,6 +11,7 @@ import PoolIcon from '@mui/icons-material/Pool'
 import DownhillSkiingRoundedIcon from '@mui/icons-material/DownhillSkiingRounded'
 import CommuteIcon from '@mui/icons-material/Commute'
 import RestaurantRoundedIcon from '@mui/icons-material/RestaurantRounded'
+import LocalOfferIcon from '@mui/icons-material/LocalOffer'
 import NoMealsRoundedIcon from '@mui/icons-material/NoMealsRounded'
 import DirectionsBusRoundedIcon from '@mui/icons-material/DirectionsBusRounded'
 import DirectionsCarRoundedIcon from '@mui/icons-material/DirectionsCarRounded'
@@ -63,9 +66,9 @@ export const propertyTypeOptions: Option[] = [
 ]
 
 export const offerOptions: Option[] = [
-    { key: 'STANDARD', label: 'Standard', icon: RestaurantRoundedIcon },
-    { key: 'FIRST_MINUTE', label: 'First Minute', icon: RestaurantRoundedIcon },
-    { key: 'LAST_MINUTE', label: 'Last Minute', icon: RestaurantRoundedIcon },
+    { key: 'STANDARD', label: 'Standard Ponuda', icon: ReceiptIcon },
+    { key: 'FIRST_MINUTE', label: 'First Minute Ponuda', icon: LocalOfferIcon },
+    { key: 'LAST_MINUTE', label: 'Last Minute Ponuda', icon: DiscountIcon },
 ]
 
 export const roomAmenities: Option[] = [

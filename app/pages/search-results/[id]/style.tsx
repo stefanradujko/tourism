@@ -1,7 +1,7 @@
 'use client'
 
 import { PropertyAggregate, RoomAggregate, Variable, SelectOption } from '@/app/lib/utils'
-import { mealOptions, propertyAmenities, roomAmenities, transportOptions } from '@/app/lib/options'
+import { mealOptions, offerOptions, propertyAmenities, roomAmenities, transportOptions } from '@/app/lib/options'
 import React, { useState } from 'react'
 import LocationOnIcon from '@mui/icons-material/LocationOn'
 import Rating from '@/app/components/ui/rating'
@@ -46,7 +46,7 @@ export default function Style({ property, images, tours, rooms, numAdults, child
                         <SearchBar propertyPage={true} />
                     </div>
                     <TourTable tours={tours} rooms={rooms} currentTour={new Variable<number>(currentTour, setCurrentTour)} numAdults={numAdults} childrenArray={childrenArray} />
-                    <div className='flex flex-col sm:flex-row md:px-20 xl:px-28 gap-10 md:gap-20 xl:gap-28'>
+                    <div className='flex flex-col md:px-20 xl:px-28 gap-10'>
                         <TourAmenities tour={tours[currentTour]} />
                         <Description title='Dodatne informacije' content={property.additional_info} />
                     </div>
@@ -224,7 +224,7 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
                                         )}
                                     </div>
                                 </div>
-                                <div className='flex gap-1 md:gap-4 items-center justify-center'>
+                                <div className='flex flex-wrap gap-1 md:gap-4 items-center justify-center'>
                                     <div className='bg-secondary p-3 rounded flex flex-col items-center gap-0.5 shadow-sm'>
                                         <div className='font-medium'>
                                             {room.double_beds} x <BedOutlinedIcon className='text-primary' />
@@ -244,7 +244,7 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
                                         <span className='text-xs text-center md:text-nowrap'>Pomoćni ležaji</span>
                                     </div>
                                 </div>
-                                <div className='flex gap-4 justify-between md:min-w-[180px]'>
+                                <div className='flex gap-4 justify-between md:min-w-[180px] lg:ml-10'>
                                     <div className='flex justify-center gap-1 font-medium text-xl items-center'>
                                         <div className='mt-1'>{Number(room.total_price)}</div>
                                         <div className='grid'>
@@ -275,18 +275,18 @@ function TourAmenities({ tour }: { tour: Tour }) {
     const [activeTooltip, setActiveTooltip] = useState<string | undefined>(undefined);
     const activeTooltipVariable = new Variable<string | undefined>(activeTooltip, setActiveTooltip)
 
-    // const transportOption = transportOptions.find((option) => tour.transport == option.key)!
+    const offerOption = offerOptions.find((option) => tour.offer == option.key)!
     const mealOption = mealOptions.find((option) => tour.meal_plan == option.key)!
 
-    // const transport: SelectOption = { value: transportOption.key, label: transportOption.label, icon: <transportOption.icon /> }
+    const offer: SelectOption = { value: offerOption.key, label: offerOption.label, icon: <offerOption.icon /> }
     const meal: SelectOption = { value: mealOption.key, label: mealOption.label, icon: <mealOption.icon /> }
     const dateDiff = dayjs(tour.end_date.getTime()).diff(tour.start_date.getTime(), 'day')
     const numDays: SelectOption = { value: 'numDays', icon: <span className='font-bold'>{dateDiff}</span>, label: dateDiff + ' dana' }
 
     return (
-        <div className='flex sm:flex-col justify-evenly items-center gap-4'>
+        <div className='flex justify-evenly items-center gap-4'>
             <h3 className='sr-only'>Karakteristike ture</h3>
-            {/* <TourIcon option={transport} activeTooltip={activeTooltipVariable} /> */}
+            <TourIcon option={offer} activeTooltip={activeTooltipVariable} />
             <TourIcon option={meal} activeTooltip={activeTooltipVariable} />
             <TourIcon option={numDays} activeTooltip={activeTooltipVariable} />
         </div>
