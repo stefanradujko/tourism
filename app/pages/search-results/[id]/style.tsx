@@ -64,13 +64,16 @@ export default function Style({ property, images, tours, rooms, numAdults, child
 function PropertyHeader({ property }: { property: PropertyAggregate }) {
     return (
         <div className='flex justify-between items-center w-full -mb-2'>
-            <div className='w-20' />
-            <div className='text-4xl font-bold flex flex-wrap gap-3 leading-none'>
-                <h1 className='mt-1'>{property.name}</h1>
+            <div className='w-20 hidden sm:block' />
+            <div className='text-4xl font-bold flex flex-wrap gap-3 leading-none justify-center'>
+                <h1 className='mt-2'>
+                    {property.name}
+                    <div className='w-[85%] h-1 bg-primary rounded mx-auto' aria-hidden='true' role='presentation' />
+                </h1>
                 <Rating value={property.stars} readOnly={true} />
             </div>
             <img
-                className='h-9 w-auto'
+                className='h-9 w-auto hidden sm:block'
                 src={'/' + property.agency_logo_url}
                 alt={`${property.name} logo`}
             />
@@ -92,6 +95,13 @@ function PropertyInfo({ property, images }: { property: PropertyAggregate, image
     return (
         <div className='grid md:grid-cols-3 gap-5'>
             <div className='flex flex-col h-full gap-3'>
+                <div className='flex justify-between items-center sm:hidden'>
+                    <img
+                        className='h-9 w-auto'
+                        src={'/' + property.agency_logo_url}
+                        alt={`${property.name} logo`}
+                    />
+                </div>
                 <div className='flex justify-between items-center'>
                     <div className='flex gap-1 items-center font-medium text-white bg-primary rounded-full px-3 py-2'>
                         <TravelExploreIcon fontSize='small' className='pb-0.5' />

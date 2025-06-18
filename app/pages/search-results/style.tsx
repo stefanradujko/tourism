@@ -8,14 +8,15 @@ import Paging from '@/app/components/ui/paging'
 import Link from 'next/link'
 import { propertyAmenities } from '@/app/lib/options'
 import { propertyTypeOptions } from '@/app/lib/options'
-import Divider from '@mui/material/Divider'
 import { Suspense } from 'react'
 
 export default function Style({ posts, offer, location, numAdults, childrenArray, startDate, numPages }: { posts: SearchResultsPost[], offer: string, location: string, numAdults: string, childrenArray: string | undefined, startDate: string, numPages: number }) {
     return (
         <main className='sm:flex sm:pt-12 gap-4'>
             <Suspense>
-                <Filters />
+                <div className='pb-4'>
+                    <Filters />
+                </div>
             </Suspense>
             <div className='flex flex-col place-items-center gap-4 w-full'>
                 <h1 className='sr-only'>Rezultati pretrage za {location}</h1>
@@ -35,25 +36,25 @@ export default function Style({ posts, offer, location, numAdults, childrenArray
 function Card({ post, href }: { post: SearchResultsPost, href: string }) {
     return (
         <article
-            className='rounded shadow hover:shadow-lg bg-white transition-all duration-200 active:transform active:translate-y-1'
+            className='rounded shadow hover:shadow-lg group bg-white transition-shadow duration-200'
             itemScope
             itemType='https://schema.org/LodgingBusiness'
         >
             {post.discount && (<DiscountBadge discount={post.discount} />)}
-            <Link href={href} className='grid md:grid-cols-3'>
+            <Link href={href} className='grid md:grid-cols-3' target='_blank' rel='noopener noreferrer'>
                 <div className='relative w-full h-40 md:h-full rounded-t md:rounded-tr-none md:rounded-l overflow-hidden'>
                     <img
                         src={'/' + post.image_url}
                         alt={`${post.name}`}
-                        className='object-cover w-full h-full'
+                        className='sm:rounded-l object-cover w-full h-full transition-all duration-300 sm:group-hover:scale-95 sm:group-hover:rotate-1 sm:group-hover:rounded-r'
                         itemProp='image'
                     />
                 </div>
-                <div className='md:col-span-2 flex flex-col gap-3 p-3'>
+                <div className='md:col-span-2 flex flex-col gap-2.5 py-3 px-4 sm:group-hover:pr-3 sm:group-hover:ml-1 transition-all duration-200'>
                     <CardHeader post={post} />
                     <CardMidsection post={post} />
                     <Amenities post={post} />
-                    <Divider />
+                    <div className='border-t' />
                     <CardFooter post={post} />
                 </div>
             </Link>
@@ -63,8 +64,11 @@ function Card({ post, href }: { post: SearchResultsPost, href: string }) {
 
 function CardHeader({ post }: { post: SearchResultsPost }) {
     return (
-        <div className='flex flex-wrap items-center justify-between gap-3'>
-            <h2 className='text-2xl font-bold leading-none' itemProp='name'> {post.name} </h2>
+        <div className='flex flex-wrap items-center justify-between gap-3 mb-0.5'>
+            <h2 className='text-2xl font-bold leading-none mt-1' itemProp='name'>
+                {post.name}
+                <div className='w-[85%] h-[3px] bg-primary rounded mx-auto' aria-hidden='true' role='presentation' />
+            </h2>
             <Rating value={post.stars} readOnly={true} itemProp='starRating' />
         </div>
     )
@@ -100,7 +104,7 @@ function Amenities({ post }: { post: SearchResultsPost }) {
     )
 
     return (
-        <div className='flex flex-wrap gap-3 text-green-600 text-sm' aria-label='Pogodnosti objekta'>
+        <div className='flex flex-wrap gap-2.5 text-green-600 text-sm' aria-label='Pogodnosti objekta'>
             {availableAmenities.map(({ key, label }) =>
                 post[key as keyof SearchResultsPost] && (
                     <span key={key} className='px-3 py-1 bg-green-50 rounded-full' itemProp='amenityFeature'>
@@ -135,7 +139,6 @@ function CardFooter({ post }: { post: SearchResultsPost }) {
         </div>
     )
 }
-
 function DiscountBadge({ discount }: { discount: number }) {
     return (
         <div className='absolute left-0 top-3 rounded-r font-medium bg-primary text-white px-3 py-1 text-lg z-10' aria-label='Popust'>
@@ -143,3 +146,4 @@ function DiscountBadge({ discount }: { discount: number }) {
         </div>
     )
 }
+
