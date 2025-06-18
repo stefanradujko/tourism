@@ -42,13 +42,10 @@ function Card({ post, href }: { post: SearchResultsPost, href: string }) {
             {post.discount && (<DiscountBadge discount={post.discount} />)}
             <Link href={href} className='grid md:grid-cols-3'>
                 <div className='relative w-full h-40 md:h-full rounded-t md:rounded-tr-none md:rounded-l overflow-hidden'>
-                    <NextImage
+                    <img
                         src={'/' + post.image_url}
                         alt={`${post.name}`}
-                        fill={true}
-                        sizes='(max-width: 1024px) 80vw, (max-width: 1280px) 33vw, 20vw'
-                        priority={true}
-                        className='object-cover'
+                        className='object-cover w-full h-full'
                         itemProp='image'
                     />
                 </div>
@@ -117,7 +114,7 @@ function Amenities({ post }: { post: SearchResultsPost }) {
 
 function CardFooter({ post }: { post: SearchResultsPost }) {
     return (
-        <div className='flex flex-wrap gap-3 justify-between -mt-2'>
+        <div className='flex flex-wrap gap-3 justify-between'>
             <div className='self-end'>
                 <span className='font-medium mr-1'>Polasci od:</span>
                 <span itemProp='checkinTime' aria-label='Najraniji datum polaska' className='mr-1'>
