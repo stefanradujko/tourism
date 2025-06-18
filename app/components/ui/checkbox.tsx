@@ -36,7 +36,7 @@ export default function Checkbox({
                     <CheckIcon fontSize='small' className={`${disabled ? option.value.get ? 'bg-secondary' : 'bg-secondary text-secondary' : ''}`} />
                 </div>
             </div>
-            {option.label}
+            <span className='flex-1 flex flex-col items-center text-center min-w-0'>{option.label}</span>
             <span aria-hidden='true'>{option.icon}</span>
         </label>
     )
