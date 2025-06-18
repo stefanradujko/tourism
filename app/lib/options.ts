@@ -1,4 +1,9 @@
 import FitnessCenterRoundedIcon from '@mui/icons-material/FitnessCenterRounded'
+import SoupKitchenRoundedIcon from '@mui/icons-material/SoupKitchenRounded'
+import KebabDiningRoundedIcon from '@mui/icons-material/KebabDiningRounded'
+import BrunchDiningRoundedIcon from '@mui/icons-material/BrunchDiningRounded'
+import BakeryDiningRoundedIcon from '@mui/icons-material/BakeryDiningRounded'
+import NoMealsIcon from '@mui/icons-material/NoMeals'
 import LocalAirportIcon from '@mui/icons-material/LocalAirport'
 import ReceiptIcon from '@mui/icons-material/Receipt'
 import LocalParkingIcon from '@mui/icons-material/LocalParking'
@@ -12,7 +17,6 @@ import DownhillSkiingRoundedIcon from '@mui/icons-material/DownhillSkiingRounded
 import CommuteIcon from '@mui/icons-material/Commute'
 import RestaurantRoundedIcon from '@mui/icons-material/RestaurantRounded'
 import LocalOfferIcon from '@mui/icons-material/LocalOffer'
-import NoMealsRoundedIcon from '@mui/icons-material/NoMealsRounded'
 import DirectionsBusRoundedIcon from '@mui/icons-material/DirectionsBusRounded'
 import DirectionsCarRoundedIcon from '@mui/icons-material/DirectionsCarRounded'
 import { OverridableComponent } from "@mui/material/OverridableComponent"
@@ -53,11 +57,11 @@ export const tourTransportOptions: Option[] = [
 ]
 
 export const mealOptions: Option[] = [
-    { key: 'OWN', label: 'Sopstveni', icon: RestaurantRoundedIcon },
-    { key: 'BREAKFAST', label: 'Doručak', icon: RestaurantRoundedIcon },
-    { key: 'HALF_BOARD', label: 'Polupansion', icon: RestaurantRoundedIcon },
-    { key: 'FULL_BOARD', label: 'Pun Pansion', icon: RestaurantRoundedIcon },
-    { key: 'ALL_INCLUSIVE', label: 'All Inclusive', icon: NoMealsRoundedIcon },
+    { key: 'OWN', label: 'Sopstvena Prehrana', icon: NoMealsIcon },
+    { key: 'BREAKFAST', label: 'Doručak', icon: BakeryDiningRoundedIcon },
+    { key: 'HALF_BOARD', label: 'Polupansion', icon: SoupKitchenRoundedIcon },
+    { key: 'FULL_BOARD', label: 'Pun Pansion', icon: BrunchDiningRoundedIcon },
+    { key: 'ALL_INCLUSIVE', label: 'All Inclusive', icon: KebabDiningRoundedIcon },
 ]
 
 export const propertyTypeOptions: Option[] = [
