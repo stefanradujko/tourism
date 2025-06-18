@@ -21,7 +21,7 @@ export default function Checkbox({
     }
 
     return (
-        <label htmlFor={id || option.label} className={`w-full p-3 border rounded ${disabled ? '' : 'cursor-pointer shadow hover:shadow-hover hover:border-primary hover:text-primary transition-colors'} flex items-center ${option.label && option.icon ? 'justify-between' : 'justify-center'} ${className}`}>
+        <label htmlFor={id || option.label} className={`w-full p-3 px-4 border rounded ${disabled ? '' : 'cursor-pointer shadow hover:shadow-hover hover:border-primary hover:text-primary transition-colors'} flex items-center ${option.label && option.icon ? 'justify-between' : 'justify-center'} ${className}`}>
             <div>
                 <input
                     id={id || option.label}

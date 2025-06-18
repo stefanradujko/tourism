@@ -72,7 +72,7 @@ export default function Filters() {
                 </Button>
             </div>
             {showFilter &&
-                <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }} className='max-w-[95%] sm:max-w-md fixed sm:static inset-3 bottom-20 bg-white rounded shadow overflow-auto space-y-4 p-4'>
+                <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }} className='max-w-[95%] sm:max-w-md fixed sm:static inset-3 bottom-20 bg-white rounded shadow overflow-auto space-y-4 py-4 px-10 sm:px-6'>
                     <h2 className='text-center font-bold text-xl border-b border-primary pb-3'>
                         <FilterListIcon className='text-primary mb-1 mr-1' aria-hidden='true' />
                         Filteri
@@ -207,7 +207,7 @@ function TransportFilter({ filters }: { filters: MutableRefObject<SearchFilters>
     }))
 
     return (
-        <div className='w-full space-y-2.5' role='group' aria-label='Opcije prevoza'>
+        <div className='w-full space-y-3' role='group' aria-label='Opcije prevoza'>
             {transportationOptions.map((option, index) => (
                 <Checkbox key={index} option={option} />
             ))}
@@ -226,7 +226,7 @@ function PropertyTypeFilter({ filters }: { filters: MutableRefObject<SearchFilte
     }))
 
     return (
-        <div className='w-full space-y-2.5' role='group' aria-label='Tipovi smeštaja'>
+        <div className='w-full space-y-3' role='group' aria-label='Tipovi smeštaja'>
             {propertyTypeCheckboxOptions.map((option, index) => (
                 <Checkbox key={index} option={option} />
             ))}
