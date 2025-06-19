@@ -35,7 +35,7 @@ export default function Style({ property, images, tours, rooms, numAdults, child
     const [currentTour, setCurrentTour] = React.useState<number>(0)
 
     return (
-        <main className='grid gap-10 p-5 sm:p-10 sm:pt-12 bg-white'>
+        <main className='grid gap-10 p-5 md:pt-8 xl:p-10 xl:pt-12 bg-white'>
             <PropertyHeader property={property} />
             <PropertyInfo property={property} images={images} />
             <PropertyAmenities property={property} />
@@ -64,7 +64,7 @@ export default function Style({ property, images, tours, rooms, numAdults, child
 
 function PropertyHeader({ property }: { property: PropertyAggregate }) {
     return (
-        <div className='flex justify-between items-center w-full -mb-2'>
+        <div className='flex justify-center sm:justify-between items-center w-full -mb-2'>
             <div className='w-20 hidden sm:block' />
             <div className='text-4xl font-bold flex flex-wrap gap-3 leading-none justify-center'>
                 <div className='mt-1'>
@@ -191,7 +191,7 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
                             ariaLabel={`Izaberite turu ${tourDates(tour)}`}
                             ariaPressed={currentTour.get == i}
                         />
-                        {tour.discount && <div className={`absolute -top-4 -right-3 px-1.5 py-1 text-sm font-semibold shadow rounded-full ${currentTour.get == i ? 'bg-white text-primary scale-105' : 'bg-primary text-white'} transition-all duration-200 ease-linear`}>
+                        {tour.discount && <div className={`absolute -top-4 -right-3 px py-1 text-sm font-semibold shadow rounded-full ${currentTour.get == i ? 'bg-white text-primary scale-105' : 'bg-primary text-white'} transition-all duration-200 ease-linear`}>
                             {tour.discount * 100}%
                         </div>}
                     </div>
