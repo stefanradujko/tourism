@@ -182,15 +182,19 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
             <h2 className='sr-only'>Dostupne ture</h2>
             <div className='flex flex-wrap justify-center gap-3 mb-10'>
                 {tours.map((tour, i) => (
-                    <FilterButton
-                        key={i}
-                        label={tourDates(tour)}
-                        selected={currentTour.get == i}
-                        onClick={() => handleTabClick(i)}
-                        className='p-3.5 px-4'
-                        ariaLabel={`Izaberite turu ${tourDates(tour)}`}
-                        ariaPressed={currentTour.get == i}
-                    />
+                    <div key={i} className='relative'>
+                        <FilterButton
+                            label={tourDates(tour)}
+                            selected={currentTour.get == i}
+                            onClick={() => handleTabClick(i)}
+                            className='p-3.5 px-4'
+                            ariaLabel={`Izaberite turu ${tourDates(tour)}`}
+                            ariaPressed={currentTour.get == i}
+                        />
+                        {tour.discount && <div className={`absolute -top-4 -right-3 px-1.5 py-1 text-sm font-semibold shadow rounded-full ${currentTour.get == i ? 'bg-white text-primary scale-105' : 'bg-primary text-white'} transition-all duration-200 ease-linear`}>
+                            {tour.discount * 100}%
+                        </div>}
+                    </div>
                 ))}
             </div>
 
