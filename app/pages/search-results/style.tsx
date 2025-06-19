@@ -9,6 +9,7 @@ import Link from 'next/link'
 import { propertyAmenities } from '@/app/lib/options'
 import { propertyTypeOptions } from '@/app/lib/options'
 import { Suspense } from 'react'
+import Underline from '@/app/components/ui/underline'
 
 export default function Style({ posts, offer, location, numAdults, childrenArray, startDate, numPages }: { posts: SearchResultsPost[], offer: string, location: string, numAdults: string, childrenArray: string | undefined, startDate: string, numPages: number }) {
     return (
@@ -65,10 +66,10 @@ function Card({ post, href }: { post: SearchResultsPost, href: string }) {
 function CardHeader({ post }: { post: SearchResultsPost }) {
     return (
         <div className='flex flex-wrap items-center justify-between gap-3 mb-0.5'>
-            <h2 className='text-2xl font-bold leading-none mt-1' itemProp='name'>
-                {post.name}
-                <div className='w-[85%] h-[3px] bg-primary rounded mx-auto' aria-hidden='true' role='presentation' />
-            </h2>
+            <div className='text-2xl font-bold leading-none mt-1' itemProp='name'>
+                <h2>{post.name}</h2>
+                <Underline />
+            </div>
             <Rating value={post.stars} readOnly={true} itemProp='starRating' />
         </div>
     )

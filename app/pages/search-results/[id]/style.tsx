@@ -29,6 +29,7 @@ import SearchBar from '@/app/components/search-bar/search-bar'
 import FilterButton from '@/app/components/ui/filter-button'
 import Tab from '@/app/components/ui/tab'
 import GoogleMap from '@/app/components/ui/map'
+import Underline from '@/app/components/ui/underline'
 
 export default function Style({ property, images, tours, rooms, numAdults, childrenArray }: { property: PropertyAggregate, images: ImageBasics[], tours: Tour[], rooms: RoomAggregate[], numAdults: number, childrenArray: number[] }) {
     const [currentTour, setCurrentTour] = React.useState<number>(0)
@@ -66,10 +67,10 @@ function PropertyHeader({ property }: { property: PropertyAggregate }) {
         <div className='flex justify-between items-center w-full -mb-2'>
             <div className='w-20 hidden sm:block' />
             <div className='text-4xl font-bold flex flex-wrap gap-3 leading-none justify-center'>
-                <h1 className='mt-2'>
-                    {property.name}
-                    <div className='w-[85%] h-1 bg-primary rounded mx-auto' aria-hidden='true' role='presentation' />
-                </h1>
+                <div className='mt-1'>
+                    <h1>{property.name}</h1>
+                    <Underline />
+                </div>
                 <Rating value={property.stars} readOnly={true} />
             </div>
             <img

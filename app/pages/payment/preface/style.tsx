@@ -5,11 +5,11 @@ import Link from 'next/link'
 import TaskAltIcon from '@mui/icons-material/TaskAlt'
 import LoginIcon from '@mui/icons-material/Login'
 import { Divider } from '@mui/material'
-
+import Underline from '@/app/components/ui/underline'
 export default function Style({ numAdults, childrenArray, propertyName, tour, room }: { numAdults: number, childrenArray: number[], propertyName: string, tour: Tour, room: Room_Type }) {
     return (
         <div className='h-full w-full flex items-center justify-center'>
-            <div className='max-w-2xl w-full bg-white rounded shadow p-7 space-y-5'>
+            <div className='max-w-2xl w-full bg-white rounded shadow p-8 space-y-5'>
                 <Header />
                 <Body numAdults={numAdults} childrenArray={childrenArray} propertyName={propertyName} tour={tour} room={room} />
                 <Footer link={`/pages/payment/checkout?tourId=${tour.id}&roomId=${room.id}&numAdults=${numAdults}&children=${childrenArray}`} />
@@ -20,9 +20,9 @@ export default function Style({ numAdults, childrenArray, propertyName, tour, ro
 
 function Header() {
     return (
-        <div className='text-center space-y-1'>
+        <div className='space-y-1 leading-none w-fit mx-auto'>
             <h1 className='text-3xl font-bold'>Rezervacija</h1>
-            <div className='h-1 w-20 bg-highlight mx-auto rounded-full' />
+            <Underline />
         </div>
     )
 }
@@ -43,7 +43,7 @@ function Body({ numAdults, childrenArray, propertyName, tour, room }: { numAdult
                     ].map((item, i) => (
                         <li key={i} className='flex items-center gap-3'>
                             <TaskAltIcon className='text-highlight' />
-                            <span className={i === 3 ? 'font-bold' : ''}>{item}</span>
+                            <span className={i == 3 ? 'font-bold' : ''}>{item}</span>
                         </li>
                     ))}
                 </ul>

@@ -32,6 +32,7 @@ import { deleteProperty } from '@/app/api/actions/delete'
 import Button from '@/app/components/ui/button'
 import FilterButton from '@/app/components/ui/filter-button'
 import GoogleMap from '@/app/components/ui/map'
+import Underline from '@/app/components/ui/underline'
 
 export default function Style({ newProperty, paramProperty, paramImages, paramTours, paramRooms, paramTourRooms, paramPrices, paramChildPrices }: { newProperty: boolean, paramProperty: Property, paramImages: Image[], paramTours: Tour[], paramRooms: Room_Type[], paramTourRooms: Tour_Room[], paramPrices: Price[], paramChildPrices: Child_Price[] }) {
     const property = useRef<Property>(paramProperty)
@@ -197,7 +198,7 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
 
     return (
         <Collapsable title='Informacije o Objektu'>
-            <div className='grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-8 p-8'>
+            <div className='grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-8 p-8 pt-6 '>
                 <div className='space-y-5'>
                     {textFields.map((item) => (
                         <Field key={item.key} label={item.label}>
@@ -578,7 +579,7 @@ function TourCard({ index, tour, onDelete, onTourChange, onOpenPrice }: {
                             />
                         ))}
                     </Field>
-                    <Button onClick={() => onOpenPrice(index)} className='space-x-1 text-nowrap'>
+                    <Button onClick={() => onOpenPrice(index)} className='space-x-1'>
                         <span>Raspoloživost i Cene</span>
                         <LibraryBooksIcon fontSize='small' />
                     </Button>
@@ -1277,8 +1278,9 @@ function Label({ label }: { label: string }) {
 
 function SectionTitle({ title }: { title: string }) {
     return (
-        <div className='text-xl font-bold text-center leading-none -mt-2'>
+        <div className='text-xl font-bold leading-none -mt-2 w-fit mx-auto tracking-wide'>
             {title}
+            <Underline />
         </div>
     )
 }
