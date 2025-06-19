@@ -65,7 +65,7 @@ export default function Style({ role }: { role: Role }) {
 
 function SlidingButton({ children, direction, className, isOpen }: { children: React.ReactNode, direction: 'left' | 'right', className?: string, isOpen: boolean }) {
     return (
-        <div className={`sm:hidden sm:group-hover:block absolute right-0 w-44 h-16 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-500 z-50 ${direction == 'left' ? 'animate-slide-left' : 'animate-slide-right'} ${className} ${isOpen ? 'block' : 'hidden'}`}>
+        <div className={`md:group-hover:block absolute right-0 w-44 h-16 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-500 z-50 ${direction == 'left' ? 'animate-slide-left' : 'animate-slide-right'} ${className} ${isOpen ? 'block' : 'hidden'}`}>
             {children}
         </div>
     )
