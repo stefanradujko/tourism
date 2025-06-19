@@ -157,7 +157,7 @@ export default function Style({ newProperty, paramProperty, paramImages, paramTo
     }
 
     return (
-        <div className='sm:p-8 sm:pt-12'>
+        <div className='sm:p-8 xl:pt-12'>
             <form className='space-y-5'>
                 <PropertySection property={property} />
                 <Images property={property} images={images} />

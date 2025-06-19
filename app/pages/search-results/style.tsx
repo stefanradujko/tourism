@@ -13,9 +13,9 @@ import Underline from '@/app/components/ui/underline'
 
 export default function Style({ posts, offer, location, numAdults, childrenArray, startDate, numPages }: { posts: SearchResultsPost[], offer: string, location: string, numAdults: string, childrenArray: string | undefined, startDate: string, numPages: number }) {
     return (
-        <main className='sm:flex sm:pt-12 gap-4'>
+        <main className='sm:flex md:pt-8 xl:pt-12 gap-4'>
             <Suspense>
-                <div className='pb-4'>
+                <div className='sm:pb-4'>
                     <Filters />
                 </div>
             </Suspense>
@@ -42,16 +42,16 @@ function Card({ post, href }: { post: SearchResultsPost, href: string }) {
             itemType='https://schema.org/LodgingBusiness'
         >
             {post.discount && (<DiscountBadge discount={post.discount} />)}
-            <Link href={href} className='grid md:grid-cols-3' target='_blank' rel='noopener noreferrer'>
-                <div className='relative w-full h-40 md:h-full rounded-t md:rounded-tr-none md:rounded-l overflow-hidden'>
+            <Link href={href} className='grid lg:grid-cols-3' target='_blank' rel='noopener noreferrer'>
+                <div className='relative w-full h-40 lg:h-full rounded-t lg:rounded-tr-none lg:rounded-l overflow-hidden'>
                     <img
                         src={'/' + post.image_url}
                         alt={`${post.name}`}
-                        className='sm:rounded-l object-cover w-full h-full transition-all duration-300 sm:group-hover:scale-95 sm:group-hover:rotate-1 sm:group-hover:rounded-r'
+                        className='md:rounded-l object-cover w-full h-full transition-all duration-300 md:group-hover:scale-95 md:group-hover:rotate-1 md:group-hover:rounded-r'
                         itemProp='image'
                     />
                 </div>
-                <div className='md:col-span-2 flex flex-col gap-2.5 py-3 px-4 sm:group-hover:pr-3 sm:group-hover:ml-1 transition-all duration-200'>
+                <div className='lg:col-span-2 flex flex-col gap-2.5 py-3 px-4 lg:group-hover:pr-3 lg:group-hover:ml-1 transition-all duration-200'>
                     <CardHeader post={post} />
                     <CardMidsection post={post} />
                     <Amenities post={post} />

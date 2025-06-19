@@ -13,7 +13,7 @@ import Underline from '@/app/components/ui/underline'
 
 export default function Style({ numPages, posts, numRoomsPerTour }: { numPages: number, posts: DashboardPost[], numRoomsPerTour: NumRoomsPerTour[] }) {
     return (
-        <main className='grid sm:pt-12 place-items-center gap-3'>
+        <main className='grid md:pt-8 xl:pt-12 place-items-center gap-3'>
             <Link href='/pages/manage-posts/new'>
                 <Button className='space-x-1 drop-shadow-faint'>
                     <span>Dodaj Oglas</span>
