@@ -19,7 +19,7 @@ import Checkbox from '@/app/components/ui/checkbox'
 import { transportOptions, propertyTypeOptions } from '@/app/lib/options'
 
 export default function Filters() {
-    const [showFilter, setShowFilter] = React.useState<boolean>(true)
+    const [showFilter, setShowFilter] = React.useState<boolean>(false)
 
     const params = new URLSearchParams(useSearchParams())
     const pathname = usePathname()
@@ -55,12 +55,6 @@ export default function Filters() {
         replace(`${pathname}?${params.toString()}`)
     }
 
-    useEffect(() => {
-        if (window.innerWidth < 640) {
-            setShowFilter(false)
-        }
-    }, [])
-
     return (
         <section className='relative z-30 sm:z-0' role='complementary' aria-label='Filteri za putovanja'>
             <div className='sm:hidden fixed bottom-0 left-0 right-0 bg-white w-screen p-3 border-t'>
@@ -71,47 +65,52 @@ export default function Filters() {
                     <TuneIcon />
                 </Button>
             </div>
-            {showFilter &&
-                <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }} className='max-w-[95%] sm:max-w-md fixed sm:static inset-3 bottom-20 bg-white rounded shadow overflow-auto space-y-4 py-4 px-10 sm:px-6'>
-                    <h2 className='text-center font-bold text-xl border-b border-primary pb-3'>
-                        <FilterListIcon className='text-primary mb-1 mr-1' aria-hidden='true' />
-                        Filteri
-                    </h2>
-                    <fieldset className='space-y-4'>
-                        <Legend>Poređaj po</Legend>
-                        <SortingFilter filters={filters} />
-                    </fieldset>
-                    <fieldset className='space-y-4'>
-                        <Legend>Cena</Legend>
-                        <PriceFilter filters={filters} />
-                    </fieldset>
-                    <fieldset className='space-y-4'>
-                        <Legend>Dužina putovanja</Legend>
-                        <NumDaysFilter filters={filters} />
-                    </fieldset>
-                    <fieldset className='space-y-4'>
-                        <Legend>Agencija</Legend>
-                        <AgencyFilter filters={filters} />
-                    </fieldset>
-                    <fieldset className='space-y-4'>
-                        <Legend>Prevoz</Legend>
-                        <TransportFilter filters={filters} />
-                    </fieldset>
-                    <fieldset className='space-y-4'>
-                        <Legend>Smeštaj</Legend>
-                        <PropertyTypeFilter filters={filters} />
-                    </fieldset>
-                    <fieldset className='space-y-4'>
-                        <Legend>Zvezdice smeštaja</Legend>
-                        <StarsFilter filters={filters} />
-                    </fieldset>
-                    <Button type='submit' ariaLabel='Primeni filtere za pretragu'>
-                        <FilterListIcon fontSize='small' className='mb-1 mr-1' aria-hidden='true' />
-                        Primeni Filtere
-                    </Button>
-                </form>
-            }
+            {showFilter && <FiltersCard filters={filters} handleSubmit={handleSubmit} className='sm:hidden' />}
+            <FiltersCard filters={filters} handleSubmit={handleSubmit} className='hidden sm:block' />
         </section>
+    )
+}
+
+function FiltersCard({ filters, handleSubmit, className }: { filters: MutableRefObject<SearchFilters>, handleSubmit: () => void, className?: string }) {
+    return (
+        <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }} className={`max-w-[95%] sm:max-w-md fixed sm:static inset-3 bottom-20 bg-white rounded shadow overflow-auto space-y-4 py-4 px-10 sm:px-6 ${className}`}>
+            <h2 className='text-center font-bold text-xl border-b border-primary pb-3'>
+                <FilterListIcon className='text-primary mb-1 mr-1' aria-hidden='true' />
+                Filteri
+            </h2>
+            <fieldset className='space-y-4'>
+                <Legend>Poređaj po</Legend>
+                <SortingFilter filters={filters} />
+            </fieldset>
+            <fieldset className='space-y-4'>
+                <Legend>Cena</Legend>
+                <PriceFilter filters={filters} />
+            </fieldset>
+            <fieldset className='space-y-4'>
+                <Legend>Dužina putovanja</Legend>
+                <NumDaysFilter filters={filters} />
+            </fieldset>
+            <fieldset className='space-y-4'>
+                <Legend>Agencija</Legend>
+                <AgencyFilter filters={filters} />
+            </fieldset>
+            <fieldset className='space-y-4'>
+                <Legend>Prevoz</Legend>
+                <TransportFilter filters={filters} />
+            </fieldset>
+            <fieldset className='space-y-4'>
+                <Legend>Smeštaj</Legend>
+                <PropertyTypeFilter filters={filters} />
+            </fieldset>
+            <fieldset className='space-y-4'>
+                <Legend>Zvezdice smeštaja</Legend>
+                <StarsFilter filters={filters} />
+            </fieldset>
+            <Button type='submit' ariaLabel='Primeni filtere za pretragu'>
+                <FilterListIcon fontSize='small' className='mb-1 mr-1' aria-hidden='true' />
+                Primeni Filtere
+            </Button>
+        </form>
     )
 }
 
