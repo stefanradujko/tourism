@@ -19,12 +19,12 @@ export default function TopBar() {
                         <MobileDropdown />
                     </Item>
                     <Item className='hidden sm:block'>
-                        <Link href='/pages/agencies' className='h-full w-full flex items-center justify-center drop-shadow group-hover/button:drop-shadow-faint'>
+                        <Link href='/pages/agencies' className='h-full flex items-center justify-center drop-shadow'>
                             Agencije
                         </Link>
                     </Item>
                     <Item className='hidden sm:block'>
-                        <Link href='/pages/summer' className='h-full w-full flex items-center justify-center drop-shadow group-hover/button:drop-shadow-faint'>
+                        <Link href='/pages/summer' className='h-full flex items-center justify-center drop-shadow'>
                             Letovanje
                         </Link>
                     </Item>
@@ -36,7 +36,7 @@ export default function TopBar() {
                         </Suspense>
                     </Item>
                 </ul>
-                <div className='hidden sm:block absolute left-1/2 -translate-x-1/2 -translate-y-1/2 z-50'>
+                <div className='hidden md:block absolute left-1/2 -translate-x-1/2 -translate-y-1/2 z-50'>
                     <Suspense>
                         <SearchBar />
                     </Suspense>
@@ -48,8 +48,7 @@ export default function TopBar() {
 
 function Item({ children, className }: { children: React.ReactNode, className?: string }) {
     return (
-        <li className={`h-full group-hover/topbar:bg-primary group/button relative hover:!bg-white hover:text-primary transition-colors duration-300 ease-in font-extrabold text-xl text-white flex-none w-1/3 sm:w-[15%] lg:w-[10%] 2xl:w-1/12 ${className}`}>
-            <span className='absolute bottom-0 left-0 w-0 h-1 bg-primary transition-all duration-1000 group-hover/button:w-full' aria-hidden='true' />
+        <li className={`h-full group-hover/topbar:bg-primary hover:!bg-highlight transition-colors duration-300 ease-linear font-extrabold text-xl text-white flex-none w-1/3 md:w-[15%] lg:w-[10%] 2xl:w-1/12 ${className}`}>
             {children}
         </li>
     )

@@ -7,7 +7,7 @@ export default async function Profile() {
 
     return (
         userRole ? <Style role={userRole} /> :
-            <Link href='/pages/auth/login' className='h-full w-full flex justify-center items-center drop-shadow group-hover/button:drop-shadow-faint'>
+            <Link href='/pages/auth/login' className='h-full w-full flex justify-center items-center drop-shadow'>
                 Login
             </Link>
     )
