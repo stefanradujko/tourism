@@ -1,6 +1,7 @@
 import { pink } from '@mui/material/colors'
 import { Variable } from '@/app/lib/utils'
 import { Autocomplete as MuiAutocomplete, TextField, createTheme, ThemeProvider, GlobalStyles } from '@mui/material'
+import Loading from './loading';
 
 export default function Autocomplete({
     locations,
@@ -43,6 +44,7 @@ export default function Autocomplete({
                 disablePortal
                 options={locations}
                 renderInput={(params) => <TextField {...params} label={label} />}
+                noOptionsText={<LoadingLocations />}
                 aria-label={ariaLabel}
                 slotProps={{
                     listbox: {
@@ -56,6 +58,14 @@ export default function Autocomplete({
                 }}
             />
         </ThemeProvider>
-    );
+    )
+}
+
+function LoadingLocations() {
+    return (
+        <div className='h-14'>
+            <Loading className='h-7 w-7 border-y-2' />
+        </div>
+    )
 }
 
