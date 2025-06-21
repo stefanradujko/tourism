@@ -93,6 +93,42 @@ export default function Style({ newProperty, paramProperty, paramImages, paramTo
     }, [rooms, tours])
 
     async function handleSubmit(): Promise<void> {
+        for (const tour of tours) {
+            if (!tour.start_date || !dayjs(tour.start_date).isValid()) {
+                setAlert(true)
+                setAlertMessage('Datum polaska je neispravan!')
+                return
+            }
+            if (!tour.end_date || !dayjs(tour.end_date).isValid()) {
+                setAlert(true)
+                setAlertMessage('Datum povratka je neispravan!')
+                return
+            }
+            if (tour.end_date < tour.start_date) {
+                setAlert(true)
+                setAlertMessage('Datum povratka je pre datuma polaska!')
+                return
+            }
+        }
+
+        for (const room of rooms) {
+            if (room.max_adults > room.capacity) {
+                setAlert(true)
+                setAlertMessage('Maksimalan broj odraslih je veći od kapaciteta sobe!')
+                return
+            }
+            if (room.max_children > room.capacity - room.min_adults) {
+                setAlert(true)
+                setAlertMessage('Maksimalan broj dece je veći od kapaciteta sobe!')
+                return
+            }
+            if (2 * room.double_beds + room.single_beds + room.sofa_beds != room.capacity) {
+                setAlert(true)
+                setAlertMessage('Kapacitet sobe se ne podudara sa kapacitetom kreveta!')
+                return
+            }
+        }
+
         setPending(true)
         const error = await upsert({ property, rooms, tours, images, tourRooms, prices, childPrices })
         if (error) {

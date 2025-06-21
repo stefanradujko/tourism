@@ -26,7 +26,9 @@ export default function TextField<T extends string | number>({
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const inputValue = event.target.value
         if (type == 'number') {
-            if (isValidNumber(inputValue)) {
+            if (inputValue == '') {
+                onChange(0 as T)
+            } else if (isValidNumber(inputValue)) {
                 onChange(parseInt(inputValue) as T)
             }
         } else {
