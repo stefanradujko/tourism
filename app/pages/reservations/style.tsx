@@ -68,7 +68,7 @@ export default function Style({ reservations, role, numPages }: { reservations: 
     }
 
     return (
-        <main className='min-h-screen max-w-4xl mx-auto md:pt-8 xl:pt-12 space-y-4'>
+        <main className='min-h-screen max-w-4xl mx-auto pt-3 lg:pt-12 space-y-4'>
             <div className='relative flex flex-col sm:flex-row items-center justify-between gap-4'>
                 <h1 className='text-3xl font-bold'>
                     Rezervacije

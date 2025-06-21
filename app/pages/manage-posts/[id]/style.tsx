@@ -157,7 +157,7 @@ export default function Style({ newProperty, paramProperty, paramImages, paramTo
     }
 
     return (
-        <div className='sm:p-8 xl:pt-12'>
+        <div className='pt-3 lg:p-10 lg:pt-12'>
             <form className='space-y-5'>
                 <PropertySection property={property} />
                 <Images property={property} images={images} />
@@ -198,7 +198,7 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
 
     return (
         <Collapsable title='Informacije o Objektu'>
-            <div className='grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-8 p-8 pt-6 '>
+            <div className='grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-8 p-8 pt-6'>
                 <div className='space-y-5'>
                     {textFields.map((item) => (
                         <Field key={item.key} label={item.label}>

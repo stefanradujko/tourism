@@ -15,20 +15,20 @@ export default function TopBar() {
                             <NextImage src='/proprietery/logo.svg' alt='Logo' width={45} height={45} />
                         </Link>
                     </Item>
-                    <Item className='sm:hidden'>
+                    <Item className='md:hidden'>
                         <MobileDropdown />
                     </Item>
-                    <Item className='hidden sm:block'>
+                    <Item className='hidden md:block'>
                         <Link href='/pages/agencies' className='h-full flex items-center justify-center drop-shadow'>
                             Agencije
                         </Link>
                     </Item>
-                    <Item className='hidden sm:block'>
+                    <Item className='hidden md:block'>
                         <Link href='/pages/summer' className='h-full flex items-center justify-center drop-shadow'>
                             Letovanje
                         </Link>
                     </Item>
-                    <div className='hidden sm:block col-span-auto flex-grow'>
+                    <div className='hidden md:block col-span-auto flex-grow'>
                     </div>
                     <Item>
                         <Suspense>
@@ -36,7 +36,7 @@ export default function TopBar() {
                         </Suspense>
                     </Item>
                 </ul>
-                <div className='hidden md:block absolute left-1/2 -translate-x-1/2 -translate-y-1/2 z-50'>
+                <div className='hidden lg:block absolute left-1/2 -translate-x-1/2 -translate-y-1/2 z-50'>
                     <Suspense>
                         <SearchBar />
                     </Suspense>

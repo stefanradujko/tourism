@@ -35,7 +35,7 @@ export default function Style({ property, images, tours, rooms, numAdults, child
     const [currentTour, setCurrentTour] = React.useState<number>(0)
 
     return (
-        <main className='grid gap-10 p-5 md:pt-8 xl:p-10 xl:pt-12 bg-white'>
+        <main className='grid gap-10 p-5 pt-3 lg:pt-12 xl:p-10 xl:pt-12 bg-white'>
             <PropertyHeader property={property} />
             <PropertyInfo property={property} images={images} />
             <PropertyAmenities property={property} />

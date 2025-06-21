@@ -31,7 +31,7 @@ export default function Style({ agencies }: { agencies: Agency[] }) {
     }, [])
 
     return (
-        <main className='relative md:pt-8 xl:pt-12' ref={dropdownRef}>
+        <main className='relative pt-3 lg:pt-12' ref={dropdownRef}>
             <h1 className='sr-only'>Turističke agencije</h1>
             <div onClick={collapseCard} className={`grid sm:grid-cols-2 xl:grid-cols-3 gap-4 ${expandedCard != null ? 'blur-md' : ''}`} >
                 {agencies.map((agency, i) => (
