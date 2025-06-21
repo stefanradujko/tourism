@@ -32,6 +32,10 @@ export default {
 				DEFAULT: 'var(--drop-shadow)',
 				faint: 'var(--faint-shadow)',
 			},
+			backgroundImage: {
+				'primary-gradient': 'var(--primary-gradient)',
+				'highlight-gradient': 'var(--highlight-gradient)',
+			},
 			keyframes: {
 				fadeIn: {
 					'0%': { opacity: '0' },

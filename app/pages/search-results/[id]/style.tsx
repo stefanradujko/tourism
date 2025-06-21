@@ -187,11 +187,11 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
                             label={tourDates(tour)}
                             selected={currentTour.get == i}
                             onClick={() => handleTabClick(i)}
-                            className='p-3.5 px-4'
+                            className='py-4 px-4'
                             ariaLabel={`Izaberite turu ${tourDates(tour)}`}
                             ariaPressed={currentTour.get == i}
                         />
-                        {tour.discount && <div className={`absolute -top-4 -right-3 px py-1 text-sm font-semibold shadow rounded-full ${currentTour.get == i ? 'bg-white text-primary scale-105' : 'bg-primary text-white'} transition-all duration-200 ease-linear`}>
+                        {tour.discount && <div className={`absolute -top-4 -right-3 p-1.5 text-sm font-semibold shadow rounded-full ${currentTour.get == i ? 'bg-white text-primary scale-105' : 'bg-primary text-white'} transition-all duration-200 ease-linear`}>
                             {tour.discount * 100}%
                         </div>}
                     </div>
@@ -265,7 +265,7 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
                                         <div className='grid'>
                                             {tours[currentTour.get].discount && (
                                                 <sup className='line-through text-faint'>
-                                                    {Number(room.total_price) / (1 - tours[currentTour.get].discount!)}
+                                                    {Math.round(Number(room.total_price) / (1 - tours[currentTour.get].discount!))}€
                                                 </sup>
                                             )}
                                             <EuroIcon fontSize='small' className='text-primary' />
@@ -315,7 +315,7 @@ function TourIcon({ option, activeTooltip }: { option: SelectOption, activeToolt
             onMouseEnter={() => activeTooltip.set(option.value)}
             onMouseLeave={() => activeTooltip.set(undefined)}
         >
-            <span className='w-12 h-12 flex items-center justify-center text-white bg-primary rounded shadow cursor-default'>
+            <span className='w-12 h-12 flex items-center justify-center text-white bg-primary-gradient rounded shadow cursor-default'>
                 {option.icon}
             </span>
             {activeTooltip.get == option.value && <Tooltip className='text-nowrap'> {option.label} </Tooltip>}

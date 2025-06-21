@@ -115,7 +115,7 @@ function Thumbnail({ image, onClick, selected }: { image: ImageBasics, onClick: 
     return (
         <button
             onClick={onClick}
-            className={`h-16 sm:h-20 xl:h-24 overflow-hidden w-full rounded hover:opacity-90 transition-all duration-150 ease-linear ${selected ? 'border-4 border-transparent' : ''}`}
+            className={`h-16 sm:h-20 xl:h-24 overflow-hidden w-full rounded hover:opacity-85 transition-all duration-150 ease-linear ${selected ? 'border-4 border-transparent' : ''}`}
         >
             <NextImage
                 src={'/' + image.image_url}

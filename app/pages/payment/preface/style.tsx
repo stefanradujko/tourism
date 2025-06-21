@@ -50,10 +50,9 @@ function Body({ numAdults, childrenArray, propertyName, tour, room }: { numAdult
             </div>
 
             <div className='bg-secondary rounded p-5 shadow space-y-4'>
-                <h2 className='font-semibold text-primary text-lg flex items-center leading-none'>
-                    <span>Vaša rezervacija</span>
-                    <div className='h-px flex-grow bg-primary/20'></div>
-                </h2>
+                <div className='font-semibold text-primary text-lg flex items-center leading-none'>
+                    <h2>Vaša rezervacija</h2>
+                </div>
                 <div className='grid sm:grid-cols-2 gap-5'>
                     <div className='space-y-2'>
                         <InfoItem label='Smeštaj' value={propertyName} />

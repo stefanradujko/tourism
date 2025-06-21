@@ -41,15 +41,15 @@ function Card({ post, href }: { post: SearchResultsPost, href: string }) {
             itemScope
             itemType='https://schema.org/LodgingBusiness'
         >
-            {post.discount && (<DiscountBadge discount={post.discount} />)}
             <Link href={href} className='grid lg:grid-cols-3' target='_blank' rel='noopener noreferrer'>
-                <div className='relative w-full h-40 lg:h-full rounded-t lg:rounded-tr-none lg:rounded-l overflow-hidden'>
+                <div className='relative w-full h-40 lg:h-full rounded-t lg:rounded-tr-none lg:rounded-l overflow-hidden lg:group-hover:scale-95 lg:group-hover:rotate-1 lg:group-hover:rounded-r transition-all duration-300'>
                     <img
                         src={'/' + post.image_url}
                         alt={`${post.name}`}
-                        className='md:rounded-l object-cover w-full h-full transition-all duration-300 md:group-hover:scale-95 md:group-hover:rotate-1 md:group-hover:rounded-r'
+                        className='object-cover w-full h-full'
                         itemProp='image'
                     />
+                    {post.discount && (<DiscountBadge discount={post.discount} />)}
                 </div>
                 <div className='lg:col-span-2 flex flex-col gap-2.5 py-3 px-4 lg:group-hover:pr-3 lg:group-hover:ml-1 transition-all duration-200'>
                     <CardHeader post={post} />
@@ -128,12 +128,12 @@ function CardFooter({ post }: { post: SearchResultsPost }) {
             </div>
             <div className='flex gap-2 items-end'>
                 <span>od</span>
-                <div className='text-2xl font-bold text-primary leading-[0.8]' itemProp='priceRange'>
+                <div className='text-2xl font-bold text-primary leading-[0.85]' itemProp='priceRange'>
                     {post.min_price}€
                 </div>
                 {post.discount && (
-                    <span className='line-through text-faint text-lg font-medium' aria-label='Originalna cena'>
-                        {post.min_price / (1 - post.discount)}€
+                    <span className='line-through text-faint text-lg leading-none font-medium self-start' aria-label='Originalna cena'>
+                        {Math.round(post.min_price / (1 - post.discount))}€
                     </span>
                 )}
             </div>
@@ -142,8 +142,8 @@ function CardFooter({ post }: { post: SearchResultsPost }) {
 }
 function DiscountBadge({ discount }: { discount: number }) {
     return (
-        <div className='absolute left-0 top-3 rounded-r font-medium bg-primary text-white px-3 py-1 text-lg z-10' aria-label='Popust'>
-            Popust {Math.round(discount * 100)}%
+        <div className='absolute left-0 top-3 rounded-r font-medium bg-primary-gradient text-white px-3 py-1 text-lg z-10' aria-label='Popust'>
+            Popust {discount * 100}%
         </div>
     )
 }
