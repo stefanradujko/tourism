@@ -1,7 +1,7 @@
 'use client'
 
 import { Role, ReservationStatus } from '@prisma/client'
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { format } from 'date-fns'
 import { cancelReservation, markReservationsAsSeen, updateReservation } from '@/app/api/actions/reservations'
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'
@@ -19,8 +19,9 @@ import dayjs from 'dayjs'
 import Alert from '@/app/components/ui/alert'
 import ConfirmationDialog from '@/app/components/ui/confirmation-dialog'
 import FilterButton from '@/app/components/ui/filter-button'
+import Paging from '@/app/components/ui/paging'
 
-export default function Style({ reservations, role }: { reservations: ReservationAggregate[], role: Role }) {
+export default function Style({ reservations, role, numPages }: { reservations: ReservationAggregate[], role: Role, numPages: number }) {
     const [allReservations, setAllReservations] = useState(reservations)
     const [currentFilter, setCurrentFilter] = useState<string>('ALL')
     const filteredReservations = currentFilter == 'ALL' ? allReservations : allReservations.filter(r => r.status == currentFilter)
@@ -92,6 +93,11 @@ export default function Style({ reservations, role }: { reservations: Reservatio
                     ))}
                 </div>
             )}
+            <div className='flex justify-center'>
+                <Suspense>
+                    <Paging totalPages={numPages} />
+                </Suspense>
+            </div>
         </main>
     )
 }
