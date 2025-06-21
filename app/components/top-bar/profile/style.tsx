@@ -1,12 +1,14 @@
 'use client'
 
 import { logout } from '@/app/api/actions/auth'
+import { handleClickOutside } from '@/app/lib/utils'
 import { Role } from '@prisma/client'
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 export default function Style({ role }: { role: Role }) {
     const [isOpen, setIsOpen] = useState(false)
+    const dropdownRef = useRef<HTMLDivElement>(null)
     const [numReservations, setNumReservations] = useState<number>(0)
     const signOut = async () => {
         await logout()
@@ -23,8 +25,12 @@ export default function Style({ role }: { role: Role }) {
         fetchNumReservations()
     })
 
+    useEffect(() => {
+        return handleClickOutside(dropdownRef, () => setIsOpen(false))
+    }, [])
+
     return (
-        <div className='relative group h-full'>
+        <div className='relative group h-full' ref={dropdownRef}>
             <NotificationBanner numReservations={numReservations} />
             <button
                 className='h-full w-full flex items-center justify-center drop-shadow group-hover/button:drop-shadow-faint cursor-pointer'
