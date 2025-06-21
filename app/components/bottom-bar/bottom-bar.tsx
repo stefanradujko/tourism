@@ -2,14 +2,17 @@ import Link from 'next/link'
 import InstagramIcon from '@mui/icons-material/Instagram'
 import FacebookIcon from '@mui/icons-material/Facebook'
 import LinkedInIcon from '@mui/icons-material/LinkedIn'
-
+import NextImage from 'next/image'
 export default function BottomBar() {
     return (
         <footer className='w-full h-full bg-[url("/proprietery/bottom-bar.jpg")] bg-fixed bg-contain p-6 grid items-center justify-items-center gap-10 text-center sm:text-left'>
             <nav className='grid sm:grid-cols-3 gap-8 sm:gap-20 font-medium' aria-label='Navigacija u podnožju sajta'>
                 <section className='space-y-1.5'>
                     <Title>O NAMA</Title>
-                    <div>Runo Technologies</div>
+                    <div className='flex items-center gap-1.5'>
+                        <NextImage src='/proprietery/company_logo.png' alt='Runo Technologies logo' width={30} height={30} />
+                        <div>Runo Technologies</div>
+                    </div>
                     <div>Mail: <BottomBarLink href='mailto:info@runotech.com' ariaLabel='Kontaktirajte nas putem e-pošte' className=' text-blue-600 inline'>info@runotech.com</BottomBarLink></div>
                     <div className='space-x-2' aria-label='Linkovi društvenih mreža'>
                         <BottomBarLink href='https://www.instagram.com/runotech' ariaLabel='Posetite naš Instagram profil' className='inline'>
