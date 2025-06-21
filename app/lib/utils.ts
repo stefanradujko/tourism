@@ -179,7 +179,7 @@ export type RoomAggregate = {
     tv: boolean
     tour_id: string
     total_price: number
-    transport_type : Transport
+    transport_type: Transport
 }
 
 export type ReservationAggregate = {
@@ -250,14 +250,8 @@ export function createEmptyProperty(agencyId: string): Property {
         name: '',
         country: '',
         location: '',
-        description: {
-            type: 'doc',
-            content: []
-        },
-        additional_info: {
-            type: 'doc',
-            content: []
-        },
+        description: createEmptyDescription(),
+        additional_info: createEmptyDescription(),
         type: PropertyType.HOTEL,
         stars: 0,
         restaurant: false,
@@ -353,5 +347,16 @@ export function createEmptyImage(propertyId: string, imageUrl: string): Image {
         id: crypto.randomUUID(),
         image_url: imageUrl,
         property_id: propertyId
+    }
+}
+
+export function createEmptyDescription(): JSONContent {
+    return {
+        type: 'doc',
+        content: [
+            {
+                type: 'paragraph'
+            }
+        ]
     }
 }

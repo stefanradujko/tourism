@@ -1,5 +1,7 @@
 'use client'
 
+import { useState, useEffect } from 'react'
+
 export default function TextField<T extends string | number>({
     type = 'text',
     onChange,
@@ -23,16 +25,25 @@ export default function TextField<T extends string | number>({
 }) {
     const isValidNumber = (str: string) => /^\d+$/.test(str)
 
+    const [localValue, setLocalValue] = useState<T>(value)
+
+    useEffect(() => {
+        setLocalValue(value)
+    }, [value])
+
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const inputValue = event.target.value
         if (type == 'number') {
             if (inputValue == '') {
                 onChange(0 as T)
+                setLocalValue(0 as T)
             } else if (isValidNumber(inputValue)) {
+                setLocalValue(parseInt(inputValue) as T)
                 onChange(parseInt(inputValue) as T)
             }
         } else {
-            onChange(inputValue as T);
+            setLocalValue(inputValue as T)
+            onChange(inputValue as T)
         }
     }
 
@@ -40,7 +51,7 @@ export default function TextField<T extends string | number>({
         <div className='relative'>
             {label && !disabled && <span className='absolute right-4 top-1/2 -translate-y-1/2 text-faint'>{label}</span>}
             <input
-                value={disabled ? '-' : value}
+                value={disabled ? '-' : localValue}
                 className={`w-full bg-transparent shadow border rounded px-4 py-3 ${disabled ? 'bg-secondary' : 'hover:shadow-hover hover:border-primary transition-colors focus:border-primary'} ${isError ? 'border-red-500 hover:border-red-500 focus:border-red-500' : ''} ${className}`}
                 placeholder={placeholder}
                 onChange={handleChange}

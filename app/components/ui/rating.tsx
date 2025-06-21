@@ -1,6 +1,7 @@
 'use client'
 
 import { Rating as MuiRating } from '@mui/material'
+import { useState } from 'react'
 
 export default function Rating({
     value,
@@ -21,6 +22,14 @@ export default function Rating({
     readOnly?: boolean,
     itemProp?: string,
 }) {
+    const [localValue, setLocalValue] = useState<number>(value)
+
+    const handleChange = (value: number | null) => {
+        if (value == null) return
+        setLocalValue(value)
+        onChange?.(value)
+    }
+
     const starLabels: { [index: number]: string } = {
         1: '1+',
         2: '2+',
@@ -31,8 +40,8 @@ export default function Rating({
     return (
         <div className={`flex items-center gap-3 font-semibold text-lg ${className}`}>
             <MuiRating
-                value={value}
-                onChange={onChange ? (_event, value) => onChange(value) : undefined}
+                value={localValue}
+                onChange={(event, value) => handleChange(value)}
                 size={size}
                 aria-label={ariaLabel}
                 readOnly={readOnly}

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect } from 'react'
+import React, { MutableRefObject, useEffect, useRef } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import NextImage from 'next/image'
 import { AgencyBasics, CheckboxOption, Filters as SearchFilters, SelectOption, Variable } from '@/app/lib/utils'
@@ -19,11 +19,13 @@ import Checkbox from '@/app/components/ui/checkbox'
 import { transportOptions, propertyTypeOptions } from '@/app/lib/options'
 
 export default function Filters() {
+    const [showFilter, setShowFilter] = React.useState<boolean>(true)
+
     const params = new URLSearchParams(useSearchParams())
     const pathname = usePathname()
     const { replace } = useRouter()
 
-    const [filterParams, setFilterParams] = React.useState<SearchFilters>({
+    const filters = useRef<SearchFilters>({
         numStars: params.get('stars') || '1',
         priceFrom: params.get('priceFrom') || '0',
         priceTo: params.get('priceTo') || '4000',
@@ -36,25 +38,23 @@ export default function Filters() {
         own: params.get('own') || 'true',
         sortBy: params.get('sortBy') || 'date'
     })
-    const filters: Variable<SearchFilters> = new Variable(filterParams, setFilterParams)
 
     const handleSubmit = (): void => {
-        params.set('stars', filters.get.numStars)
-        params.set('priceFrom', filters.get.priceFrom)
-        params.set('priceTo', filters.get.priceTo)
-        params.set('numDays', filters.get.numDays)
-        params.set('agency', filters.get.agency)
-        params.set('apartment', filters.get.apartment)
-        params.set('hotel', filters.get.hotel)
-        params.set('bus', String(filters.get.bus))
-        params.set('plane', String(filters.get.plane))
-        params.set('own', String(filters.get.own))
-        params.set('sortBy', filters.get.sortBy)
+        params.set('stars', filters.current.numStars)
+        params.set('priceFrom', filters.current.priceFrom)
+        params.set('priceTo', filters.current.priceTo)
+        params.set('numDays', filters.current.numDays)
+        params.set('agency', filters.current.agency)
+        params.set('apartment', filters.current.apartment)
+        params.set('hotel', filters.current.hotel)
+        params.set('bus', String(filters.current.bus))
+        params.set('plane', String(filters.current.plane))
+        params.set('own', String(filters.current.own))
+        params.set('sortBy', filters.current.sortBy)
 
         replace(`${pathname}?${params.toString()}`)
     }
 
-    const [showFilter, setShowFilter] = React.useState<boolean>(true)
     useEffect(() => {
         if (window.innerWidth < 640) {
             setShowFilter(false)
@@ -119,7 +119,7 @@ function Legend({ children }: { children: React.ReactNode }) {
     return <legend className='font-semibold text-center w-full'>{children}</legend>
 }
 
-function NumDaysFilter({ filters }: { filters: Variable<SearchFilters> }) {
+function NumDaysFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) {
     const [options, setOptions] = React.useState<SelectOption[]>([new SelectOption('Sve', 'Sve')])
 
     useEffect(() => {
@@ -137,14 +137,14 @@ function NumDaysFilter({ filters }: { filters: Variable<SearchFilters> }) {
     return (
         <Select
             options={options}
-            selectedOption={new Variable(filters.get.numDays, (value: string) => filters.set({ ...filters.get, numDays: value }))}
+            selectedOption={new Variable(filters.current.numDays, (value: string) => filters.current.numDays = value)}
             selectedIcon={<CalendarMonthIcon aria-hidden='true' />}
             ariaLabel='Izaberite dužinu putovanja'
         />
     )
 }
 
-function AgencyFilter({ filters }: { filters: Variable<SearchFilters> }) {
+function AgencyFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) {
     const [options, setOptions] = React.useState<SelectOption[]>([new SelectOption('Sve', 'Sve')])
 
     useEffect(() => {
@@ -163,13 +163,13 @@ function AgencyFilter({ filters }: { filters: Variable<SearchFilters> }) {
     return (
         <Select
             options={options}
-            selectedOption={new Variable(filters.get.agency, (value: string) => filters.set({ ...filters.get, agency: value }))}
+            selectedOption={new Variable(filters.current.agency, (value: string) => filters.current.agency = value)}
             ariaLabel='Izaberite turističku agenciju'
         />
     )
 }
 
-function SortingFilter({ filters }: { filters: Variable<SearchFilters> }) {
+function SortingFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) {
     const options: SelectOption[] = [
         {
             value: 'date',
@@ -190,18 +190,18 @@ function SortingFilter({ filters }: { filters: Variable<SearchFilters> }) {
     return (
         <Select
             options={options}
-            selectedOption={new Variable(filters.get.sortBy, (value: string) => filters.set({ ...filters.get, sortBy: value }))}
+            selectedOption={new Variable(filters.current.sortBy, (value: string) => filters.current.sortBy = value)}
             ariaLabel='Izaberite način sortiranja'
         />
     )
 }
 
-function TransportFilter({ filters }: { filters: Variable<SearchFilters> }) {
+function TransportFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) {
     const transportationOptions: CheckboxOption[] = transportOptions.map(option => ({
         label: option.label,
         value: new Variable(
-            filters.get[option.key.toLowerCase() as keyof SearchFilters] == 'true',
-            (value: boolean) => filters.set({ ...filters.get, [option.key.toLowerCase() as keyof SearchFilters]: String(value) })
+            filters.current[option.key.toLowerCase() as keyof SearchFilters] == 'true',
+            (value: boolean) => filters.current[option.key.toLowerCase() as keyof SearchFilters] = String(value)
         ),
         icon: <option.icon />
     }))
@@ -215,12 +215,12 @@ function TransportFilter({ filters }: { filters: Variable<SearchFilters> }) {
     )
 }
 
-function PropertyTypeFilter({ filters }: { filters: Variable<SearchFilters> }) {
+function PropertyTypeFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) {
     const propertyTypeCheckboxOptions: CheckboxOption[] = propertyTypeOptions.map(option => ({
         label: option.label,
         value: new Variable(
-            filters.get[option.key.toLowerCase() as keyof SearchFilters] == 'true',
-            (value: boolean) => filters.set({ ...filters.get, [option.key.toLowerCase() as keyof SearchFilters]: String(value) })
+            filters.current[option.key.toLowerCase() as keyof SearchFilters] == 'true',
+            (value: boolean) => filters.current[option.key.toLowerCase() as keyof SearchFilters] = String(value)
         ),
         icon: <option.icon />
     }))
@@ -234,15 +234,15 @@ function PropertyTypeFilter({ filters }: { filters: Variable<SearchFilters> }) {
     )
 }
 
-function StarsFilter({ filters }: { filters: Variable<SearchFilters> }) {
+function StarsFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) {
     const handleSubmit = (stars: number | null): void => {
-        filters.set({ ...filters.get, numStars: stars?.toString() || '1' })
+        filters.current.numStars = stars?.toString() || '1'
     }
 
     return (
         <div className='flex justify-center' aria-label='Mišelinove zvezde smeštaja'>
             <Rating
-                value={parseInt(filters.get.numStars)}
+                value={parseInt(filters.current.numStars)}
                 onChange={(value) => handleSubmit(value)}
                 label={true}
                 className='-mt-1.5'
@@ -252,9 +252,9 @@ function StarsFilter({ filters }: { filters: Variable<SearchFilters> }) {
     )
 }
 
-function PriceFilter({ filters }: { filters: Variable<SearchFilters> }) {
+function PriceFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) {
     const [isError, setIsError] = React.useState<boolean>(false)
-    const [textField, setTextField] = React.useState<number[]>([parseInt(filters.get.priceFrom), parseInt(filters.get.priceTo)])
+    const [textField, setTextField] = React.useState<number[]>([parseInt(filters.current.priceFrom), parseInt(filters.current.priceTo)])
 
     const minPrice: number = 0
     const maxPrice: number = 4000
@@ -263,7 +263,8 @@ function PriceFilter({ filters }: { filters: Variable<SearchFilters> }) {
         setTextField([from, to])
 
         if (from <= to && from >= minPrice && to <= maxPrice) {
-            filters.set({ ...filters.get, priceFrom: from.toString(), priceTo: to.toString() })
+            filters.current.priceFrom = from.toString()
+            filters.current.priceTo = to.toString()
             setIsError(false)
         } else {
             setIsError(true)
@@ -272,7 +273,8 @@ function PriceFilter({ filters }: { filters: Variable<SearchFilters> }) {
 
     const setPriceSlider = (from: number, to: number): void => {
         if (from <= to) {
-            filters.set({ ...filters.get, priceFrom: from.toString(), priceTo: to.toString() })
+            filters.current.priceFrom = from.toString()
+            filters.current.priceTo = to.toString()
             setTextField([from, to])
             setIsError(false)
         }
@@ -302,23 +304,23 @@ function PriceFilter({ filters }: { filters: Variable<SearchFilters> }) {
                 />
             </div>
             <div className='flex justify-between text-sm'>
-                <span>{filters.get.priceFrom} €</span>
-                <span>{filters.get.priceTo} €</span>
+                <span>{filters.current.priceFrom} €</span>
+                <span>{filters.current.priceTo} €</span>
             </div>
             <Slider
                 min={minPrice}
                 max={maxPrice}
                 step={10}
-                value={parseInt(filters.get.priceFrom)}
-                onChange={(value) => setPriceSlider(value, parseInt(filters.get.priceTo))}
+                value={parseInt(filters.current.priceFrom)}
+                onChange={(value) => setPriceSlider(value, parseInt(filters.current.priceTo))}
                 ariaLabel='Minimalna cena'
             />
             <Slider
                 min={minPrice}
                 max={maxPrice}
                 step={10}
-                value={parseInt(filters.get.priceTo)}
-                onChange={(value) => setPriceSlider(parseInt(filters.get.priceFrom), value)}
+                value={parseInt(filters.current.priceTo)}
+                onChange={(value) => setPriceSlider(parseInt(filters.current.priceFrom), value)}
                 ariaLabel='Maksimalna cena'
             />
         </div>

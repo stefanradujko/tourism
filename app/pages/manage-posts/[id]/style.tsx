@@ -2,7 +2,7 @@
 
 import Select from '@/app/components/ui/select'
 import { CheckboxOption, Variable, createEmptyChildPrice, createEmptyImage, createEmptyPrice, createEmptyRoomType, createEmptyTour, createEmptyTourRoom } from '@/app/lib/utils'
-import { useState, useEffect } from 'react'
+import { useState, useRef, MutableRefObject } from 'react'
 import { upsert } from '@/app/api/actions/upsert'
 import ClearIcon from '@mui/icons-material/Clear'
 import { useRouter } from 'next/navigation'
@@ -34,48 +34,47 @@ import FilterButton from '@/app/components/ui/filter-button'
 import GoogleMap from '@/app/components/ui/map'
 
 export default function Style({ newProperty, paramProperty, paramImages, paramTours, paramRooms, paramTourRooms, paramPrices, paramChildPrices }: { newProperty: boolean, paramProperty: Property, paramImages: Image[], paramTours: Tour[], paramRooms: Room_Type[], paramTourRooms: Tour_Room[], paramPrices: Price[], paramChildPrices: Child_Price[] }) {
-    const [property, setProperty] = useState<Property>(paramProperty)
-    const [images, setImages] = useState<Image[]>(paramImages)
-    const [tours, setTours] = useState<Tour[]>(paramTours)
-    const [rooms, setRooms] = useState<Room_Type[]>(paramRooms)
-    const [tourRooms, setTourRooms] = useState<Tour_Room[]>(paramTourRooms)
-    const [prices, setPrices] = useState<Price[]>(paramPrices)
-    const [childPrices, setChildPrices] = useState<Child_Price[]>(paramChildPrices)
+    const property = useRef<Property>(paramProperty)
+    const images = useRef<Image[]>(paramImages)
+    const tours = useRef<Tour[]>(paramTours)
+    const rooms = useRef<Room_Type[]>(paramRooms)
+    const tourRooms = useRef<Tour_Room[]>(paramTourRooms)
+    const prices = useRef<Price[]>(paramPrices)
+    const childPrices = useRef<Child_Price[]>(paramChildPrices)
 
     const [currentTour, setCurrentTour] = useState<number | undefined>(undefined)
-
     const [showDeleteDialog, setShowDeleteDialog] = useState(false)
 
     const router = useRouter()
 
     const [pending, setPending] = useState<boolean>(false)
     const [alert, setAlert] = useState<boolean>(false)
-    const [alertMessage, setAlertMessage] = useState<string>('')
+    const alertMessage = useRef<string>('')
 
     // Handle creating new tour rooms when rooms or tours change
-    useEffect(() => {
+    const tourRoomsChangeCallback = () => {
         const newTourRooms: Tour_Room[] = []
         const updatedTourRooms: Tour_Room[] = []
 
         // Create a map of valid room-tour combinations
         const validCombinations = new Set<string>()
-        tours.forEach(tour => {
-            rooms.forEach(room => {
+        tours.current.forEach(tour => {
+            rooms.current.forEach(room => {
                 validCombinations.add(`${room.id}-${tour.id}`)
             })
         })
 
         // Filter out tour rooms that no longer have valid combinations
-        tourRooms.forEach(tr => {
+        tourRooms.current.forEach(tr => {
             if (validCombinations.has(`${tr.room_id}-${tr.tour_id}`)) {
                 updatedTourRooms.push(tr)
             }
         })
 
         // Create new tour rooms for missing combinations
-        tours.forEach(tour => {
-            rooms.forEach(room => {
-                const exists = tourRooms.some(tr => tr.room_id == room.id && tr.tour_id == tour.id)
+        tours.current.forEach(tour => {
+            rooms.current.forEach(room => {
+                const exists = tourRooms.current.some(tr => tr.room_id == room.id && tr.tour_id == tour.id)
 
                 if (!exists) {
                     const newTourRoom: Tour_Room = createEmptyTourRoom(tour.id, room.id)
@@ -86,64 +85,69 @@ export default function Style({ newProperty, paramProperty, paramImages, paramTo
         })
 
         // Update tour rooms if there are any changes
-        if (newTourRooms.length > 0 || tourRooms.length != updatedTourRooms.length) {
-            setTourRooms(updatedTourRooms)
+        if (newTourRooms.length > 0 || tourRooms.current.length != updatedTourRooms.length) {
+            tourRooms.current = updatedTourRooms
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [rooms, tours])
+    }
 
     async function handleSubmit(): Promise<void> {
-        for (const tour of tours) {
+        for (const tour of tours.current) {
             if (!tour.start_date || !dayjs(tour.start_date).isValid()) {
                 setAlert(true)
-                setAlertMessage('Datum polaska je neispravan!')
+                alertMessage.current = 'Datum polaska je neispravan!'
                 return
             }
             if (!tour.end_date || !dayjs(tour.end_date).isValid()) {
                 setAlert(true)
-                setAlertMessage('Datum povratka je neispravan!')
+                alertMessage.current = 'Datum povratka je neispravan!'
                 return
             }
             if (tour.end_date < tour.start_date) {
                 setAlert(true)
-                setAlertMessage('Datum povratka je pre datuma polaska!')
+                alertMessage.current = 'Datum povratka je pre datuma polaska!'
+                return
+            }
+            if (tour.start_date < new Date()) {
+                setAlert(true)
+                alertMessage.current = 'Datum polaska je u prošlosti!'
                 return
             }
         }
 
-        for (const room of rooms) {
+        for (const room of rooms.current) {
             if (room.max_adults > room.capacity) {
                 setAlert(true)
-                setAlertMessage('Maksimalan broj odraslih je veći od kapaciteta sobe!')
+                alertMessage.current = 'Maksimalan broj odraslih je veći od kapaciteta sobe!'
                 return
             }
             if (room.max_children > room.capacity - room.min_adults) {
                 setAlert(true)
-                setAlertMessage('Maksimalan broj dece je veći od kapaciteta sobe!')
+                alertMessage.current = 'Maksimalan broj dece je veći od kapaciteta sobe!'
                 return
             }
             if (2 * room.double_beds + room.single_beds + room.sofa_beds != room.capacity) {
                 setAlert(true)
-                setAlertMessage('Kapacitet sobe se ne podudara sa kapacitetom kreveta!')
+                alertMessage.current = 'Kapacitet sobe se ne podudara sa kapacitetom kreveta!'
                 return
             }
         }
 
         setPending(true)
-        const error = await upsert({ property, rooms, tours, images, tourRooms, prices, childPrices })
+        const error = await upsert({ property: property.current, rooms: rooms.current, tours: tours.current, images: images.current, tourRooms: tourRooms.current, prices: prices.current, childPrices: childPrices.current })
         if (error) {
+            alertMessage.current = error
             setAlert(true)
-            setAlertMessage(error)
         }
         setPending(false)
     }
 
     async function handleDelete(): Promise<void> {
         if (!newProperty) {
-            const error = await deleteProperty(property.id)
+            const error = await deleteProperty(paramProperty.id)
             if (error) {
+                alertMessage.current = error
                 setAlert(true)
-                setAlertMessage(error)
                 setShowDeleteDialog(false)
                 return
             }
@@ -154,18 +158,18 @@ export default function Style({ newProperty, paramProperty, paramImages, paramTo
     return (
         <div className='p-5 sm:p-8 sm:pt-12'>
             <form className='space-y-5'>
-                <PropertySection property={new Variable(property, setProperty)} />
-                <Images property={property} images={new Variable(images, setImages)} />
-                <Rooms property={property} rooms={new Variable(rooms, setRooms)} />
-                <Tours property={property} tours={new Variable(tours, setTours)} onOpenPrice={(tourIndex: number) => setCurrentTour(tourIndex)} />
-                <Footer isPending={pending} handleSubmit={handleSubmit} handleDelete={() => setShowDeleteDialog(true)} alert={new Variable(alert, setAlert)} alertMessage={alertMessage} />
+                <PropertySection property={property} />
+                <Images property={property} images={images} />
+                <Rooms property={property} rooms={rooms} callback={tourRoomsChangeCallback} />
+                <Tours property={property} tours={tours} onOpenPrice={(tourIndex: number) => setCurrentTour(tourIndex)} callback={tourRoomsChangeCallback} />
+                <Footer isPending={pending} handleSubmit={handleSubmit} handleDelete={() => setShowDeleteDialog(true)} alert={new Variable(alert, setAlert)} alertMessage={alertMessage.current} />
             </form >
             {currentTour != undefined && <Prices
-                tour={tours[currentTour]}
+                tour={tours.current[currentTour]}
                 rooms={rooms}
-                tourRooms={new Variable(tourRooms, setTourRooms)}
-                prices={new Variable(prices, setPrices)}
-                childPrices={new Variable(childPrices, setChildPrices)}
+                tourRooms={tourRooms}
+                prices={prices}
+                childPrices={childPrices}
                 onClose={() => setCurrentTour(undefined)}
                 property={property}
             />}
@@ -179,7 +183,7 @@ export default function Style({ newProperty, paramProperty, paramImages, paramTo
     )
 }
 
-function PropertySection({ property }: { property: Variable<Property> }) {
+function PropertySection({ property }: { property: MutableRefObject<Property> }) {
     const textFields = [
         { key: 'name', label: 'Ime Objekta' },
         { key: 'country', label: 'Država' },
@@ -187,7 +191,7 @@ function PropertySection({ property }: { property: Variable<Property> }) {
     ]
 
     const handlePropertyChange = <T extends keyof Property>(field: T, value: Property[T]) => {
-        property.set({ ...property.get, [field]: value })
+        property.current = { ...property.current, [field]: value }
     }
 
     return (
@@ -197,7 +201,7 @@ function PropertySection({ property }: { property: Variable<Property> }) {
                     {textFields.map((item) => (
                         <Field key={item.key} label={item.label}>
                             <TextField
-                                value={String(property.get[item.key as keyof Property])}
+                                value={String(property.current[item.key as keyof Property])}
                                 onChange={(value: string) => handlePropertyChange(item.key as keyof Property, value)}
                                 className='py-3.5 text-center'
                             />
@@ -205,7 +209,7 @@ function PropertySection({ property }: { property: Variable<Property> }) {
                     ))}
                     <Field label='Max Uzrast Dece'>
                         <TextField
-                            value={property.get.max_child_age}
+                            value={property.current.max_child_age}
                             type='number'
                             onChange={(value: number) => handlePropertyChange('max_child_age', value)}
                             className='py-3.5 text-center'
@@ -214,12 +218,12 @@ function PropertySection({ property }: { property: Variable<Property> }) {
                     <Field label='Tip Objekta'>
                         <Select
                             options={propertyTypeOptions.map(option => ({ label: option.label, value: option.key }))}
-                            selectedOption={new Variable(String(property.get.type), (value) => handlePropertyChange('type', value as PropertyType))}
+                            selectedOption={new Variable(String(property.current.type), (value) => handlePropertyChange('type', value as PropertyType))}
                         />
                     </Field>
                     <Field label='Broj Zvezdica'>
                         <Rating
-                            value={property.get.stars}
+                            value={property.current.stars}
                             onChange={(value) => { if (value != null) handlePropertyChange('stars', value) }}
                             className='justify-center'
                         />
@@ -230,8 +234,8 @@ function PropertySection({ property }: { property: Variable<Property> }) {
                                 <AmenityButton
                                     key={amenity.key}
                                     amenity={amenity}
-                                    isActive={property.get[amenity.key as keyof Property] == true}
-                                    onClick={() => handlePropertyChange(amenity.key as keyof Property, !property.get[amenity.key as keyof Property])}
+                                    isActive={property.current[amenity.key as keyof Property] == true}
+                                    onClick={() => handlePropertyChange(amenity.key as keyof Property, !property.current[amenity.key as keyof Property])}
                                 />
                             ))}
                         </div>
@@ -239,13 +243,13 @@ function PropertySection({ property }: { property: Variable<Property> }) {
                 </div>
                 <div className='space-y-5 sm:col-span-2 lg:col-span-3'>
                     <Field label='Opis Objekta'>
-                        <Description content={property.get.description as JSONContent} onChange={(content) => handlePropertyChange('description', content)} />
+                        <Description content={property.current.description as JSONContent} onChange={(content) => handlePropertyChange('description', content)} />
                     </Field>
                     <Field label='Lokacija na Mapi'>
                         <GoogleMap
                             interactive={true}
-                            latitude={property.get.map_latitude}
-                            longitude={property.get.map_longitude}
+                            latitude={property.current.map_latitude}
+                            longitude={property.current.map_longitude}
                             onPlaceSelect={(lat, lng) => {
                                 handlePropertyChange('map_latitude', lat)
                                 handlePropertyChange('map_longitude', lng)
@@ -254,7 +258,7 @@ function PropertySection({ property }: { property: Variable<Property> }) {
                         />
                     </Field>
                     <Field label='Plan Putovanja'>
-                        <Description content={property.get.additional_info as JSONContent} onChange={(content) => handlePropertyChange('additional_info', content)} />
+                        <Description content={property.current.additional_info as JSONContent} onChange={(content) => handlePropertyChange('additional_info', content)} />
                     </Field>
                 </div>
             </div>
@@ -262,8 +266,9 @@ function PropertySection({ property }: { property: Variable<Property> }) {
     )
 }
 
-function Images({ property, images }: { property: Property, images: Variable<Image[]> }) {
+function Images({ property, images }: { property: MutableRefObject<Property>, images: MutableRefObject<Image[]> }) {
     const [imageToDelete, setImageToDelete] = useState<string | undefined>(undefined)
+    const [rerender, setRerender] = useState<number>(0)
 
     const handleAddImage = () => {
         const input = document.createElement('input')
@@ -274,8 +279,9 @@ function Images({ property, images }: { property: Property, images: Variable<Ima
             if (file) {
                 const reader = new FileReader()
                 reader.onload = (e) => {
-                    const newImage: Image = createEmptyImage(property.id, e.target?.result as string)
-                    images.set([...images.get, newImage])
+                    const newImage: Image = createEmptyImage(property.current.id, e.target?.result as string)
+                    images.current.push(newImage)
+                    setRerender(rerender + 1)
                 }
                 reader.readAsDataURL(file)
             }
@@ -284,13 +290,13 @@ function Images({ property, images }: { property: Property, images: Variable<Ima
     }
 
     const handleDeleteImage = (id: string) => {
-        images.set(images.get.filter(image => image.id != id))
+        images.current = images.current.filter(image => image.id != id)
     }
 
     return (
         <Collapsable title='Slike'>
             <div className='grid sm:grid-cols-3 md:grid-cols-4 gap-3.5 p-5'>
-                {images.get.map((image, i) => (
+                {images.current.map((image, i) => (
                     <div key={i} className='relative h-36 shadow hover:shadow-hover rounded overflow-hidden transition-shadow duration-200'>
                         <NextImage
                             src={image.image_url}
@@ -314,26 +320,30 @@ function Images({ property, images }: { property: Property, images: Variable<Ima
     )
 }
 
-function Rooms({ property, rooms }: { property: Property, rooms: Variable<Room_Type[]> }) {
+function Rooms({ property, rooms, callback }: { property: MutableRefObject<Property>, rooms: MutableRefObject<Room_Type[]>, callback: () => void }) {
     const [roomToDelete, setRoomToDelete] = useState<string | undefined>(undefined)
+    const [rerender, setRerender] = useState<number>(0)
 
     const handleDeleteRoom = (roomId: string) => {
-        rooms.set(rooms.get.filter(room => room.id != roomId))
+        rooms.current = rooms.current.filter(room => room.id != roomId)
+        callback()
     }
 
     const handleRoomChange = <T extends keyof Room_Type>(roomId: string, field: T, value: Room_Type[T]) => {
-        rooms.set(rooms.get.map(room => room.id == roomId ? { ...room, [field]: value } : room))
+        rooms.current = rooms.current.map(room => room.id == roomId ? { ...room, [field]: value } : room)
     }
 
     const handleAddRoom = () => {
-        const newRoom: Room_Type = createEmptyRoomType(property.id)
-        rooms.set([...rooms.get, newRoom])
+        const newRoom: Room_Type = createEmptyRoomType(property.current.id)
+        rooms.current.push(newRoom)
+        setRerender(rerender + 1)
+        callback()
     }
 
     return (
         <Collapsable title='Tipovi Soba'>
             <div className='grid grid-cols-1 md:grid-cols-2 gap-5 p-5'>
-                {rooms.get.map((room, i) => (
+                {rooms.current.map((room, i) => (
                     <RoomCard
                         key={i}
                         room={room}
@@ -453,28 +463,32 @@ function RoomCard({ room, onDelete, onRoomChange }: {
     )
 }
 
-function Tours({ property, tours, onOpenPrice }: { property: Property, tours: Variable<Tour[]>, onOpenPrice: (tourIndex: number) => void }) {
+function Tours({ property, tours, onOpenPrice, callback }: { property: MutableRefObject<Property>, tours: MutableRefObject<Tour[]>, onOpenPrice: (tourIndex: number) => void, callback: () => void }) {
     const [tourToDelete, setTourToDelete] = useState<string | undefined>(undefined)
+    const [rerender, setRerender] = useState<number>(0)
 
     const handleTourChange = <T extends keyof Tour>(index: number, field: T, value: Tour[T]) => {
-        tours.set(tours.get.map((tour, i) =>
+        tours.current = tours.current.map((tour, i) =>
             i == index ? { ...tour, [field]: value } : tour
-        ))
+        )
     }
 
     const handleAddTour = () => {
-        const newTour: Tour = createEmptyTour(property.id)
-        tours.set([...tours.get, newTour])
+        const newTour: Tour = createEmptyTour(property.current.id)
+        tours.current.push(newTour)
+        setRerender(rerender + 1)
+        callback()
     }
 
     const handleDeleteTour = (tourId: string) => {
-        tours.set(tours.get.filter(t => t.id != tourId))
+        tours.current = tours.current.filter(t => t.id != tourId)
+        callback()
     }
 
     return (
         <Collapsable title='Aranžmani'>
             <div className='grid gap-5 p-5'>
-                {tours.get.map((tour, i) => (
+                {tours.current.map((tour, i) => (
                     <TourCard
                         key={i}
                         index={i}
@@ -496,7 +510,13 @@ function Tours({ property, tours, onOpenPrice }: { property: Property, tours: Va
     )
 }
 
-function TourCard({ index, tour, onDelete, onTourChange, onOpenPrice }: { index: number, tour: Tour, onDelete: () => void, onTourChange: <T extends keyof Tour>(index: number, field: T, value: Tour[T]) => void, onOpenPrice: (tourIndex: number) => void }) {
+function TourCard({ index, tour, onDelete, onTourChange, onOpenPrice }: {
+    index: number,
+    tour: Tour,
+    onDelete: () => void,
+    onTourChange: <T extends keyof Tour>(index: number, field: T, value: Tour[T]) => void,
+    onOpenPrice: (tourIndex: number) => void
+}) {
     const selectFields = [
         { key: 'meal_plan', label: 'Plan Hranjenja', options: mealOptions },
         { key: 'offer', label: 'Ponuda', options: offerOptions },
@@ -531,7 +551,8 @@ function TourCard({ index, tour, onDelete, onTourChange, onOpenPrice }: { index:
                         <Field key={item.key} label={item.label}>
                             <Select
                                 options={item.options.map(option => ({ label: option.label, value: option.key }))}
-                                selectedOption={new Variable(String(tour[item.key as keyof Tour]), (value) => onTourChange(index, item.key as keyof Tour, value))} />
+                                selectedOption={new Variable(String(tour[item.key as keyof Tour]), (value) => onTourChange(index, item.key as keyof Tour, value))}
+                            />
                         </Field>
                     ))}
 
@@ -562,7 +583,10 @@ function TourCard({ index, tour, onDelete, onTourChange, onOpenPrice }: { index:
                     </Button>
                 </div>
                 <Field label='Dodatni troškovi' className='sm:col-span-2 lg:col-span-3'>
-                    <Description content={tour.additional_costs as JSONContent} onChange={(content) => onTourChange(index, 'additional_costs', content)} />
+                    <Description
+                        content={tour.additional_costs as JSONContent}
+                        onChange={(content) => onTourChange(index, 'additional_costs', content)}
+                    />
                 </Field>
             </div>
             <RemoveButton onClick={onDelete} />
@@ -572,61 +596,53 @@ function TourCard({ index, tour, onDelete, onTourChange, onOpenPrice }: { index:
 
 function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property }: {
     tour: Tour,
-    rooms: Room_Type[],
-    tourRooms: Variable<Tour_Room[]>,
-    prices: Variable<Price[]>,
-    childPrices: Variable<Child_Price[]>,
+    rooms: MutableRefObject<Room_Type[]>,
+    tourRooms: MutableRefObject<Tour_Room[]>,
+    prices: MutableRefObject<Price[]>,
+    childPrices: MutableRefObject<Child_Price[]>,
     onClose: () => void,
-    property: Property
+    property: MutableRefObject<Property>
 }) {
-    const [pricesCopy, setPricesCopy] = useState<Price[]>(prices.get)
-    const [childPricesCopy, setChildPricesCopy] = useState<Child_Price[]>(childPrices.get)
-
-    const [isFixedPrice, setIsFixedPrice] = useState<boolean[]>(prices.get.map(price => price.fixed_room_price != null))
-    const [hasSofaAdultPrice, setHasSofaAdultPrice] = useState<boolean[]>(prices.get.map(price => price.sofa_adult_price != null))
-    const [hasSingleAdultPrice, setHasSingleAdultPrice] = useState<boolean[]>(prices.get.map(price => price.single_adult_price != null))
-
-    const [alert, setAlert] = useState<boolean>(false)
+    const pricesCopy = useRef<Price[]>(prices.current)
+    const childPricesCopy = useRef<Child_Price[]>(childPrices.current)
+    const isFixedPrice = useRef<boolean[]>(prices.current.map(price => price.fixed_room_price != null))
+    const hasSofaAdultPrice = useRef<boolean[]>(prices.current.map(price => price.sofa_adult_price != null))
+    const hasSingleAdultPrice = useRef<boolean[]>(prices.current.map(price => price.single_adult_price != null))
 
     // Initialize or update prices when tourRooms change
-    useEffect(() => {
-        const availableTransport: Transport[] = transportOptions.map(option => option.key as Transport)
+    const updatedPrices: Price[] = []
+    const updatedIsFixed: boolean[] = []
+    const updatedHasSofaAdult: boolean[] = []
+    const updatedHasSingleAdult: boolean[] = []
 
-        const updatedPrices: Price[] = []
-        const updatedIsFixed: boolean[] = []
-        const updatedHasSofaAdult: boolean[] = []
-        const updatedHasSingleAdult: boolean[] = []
+    const availableTransport: Transport[] = transportOptions.map(option => option.key as Transport)
+    // Keep existing prices for valid tour rooms and add new ones if needed
+    tourRooms.current.forEach(tourRoom => {
+        availableTransport.forEach(transport => {
+            const existingPriceIndex = pricesCopy.current.findIndex(
+                price => price.tour_room_id == tourRoom.id && price.transport_type == transport
+            )
 
-        // Keep existing prices for valid tour rooms and add new ones if needed
-        tourRooms.get.forEach(tourRoom => {
-            availableTransport.forEach(transport => {
-                const existingPriceIndex = pricesCopy.findIndex(
-                    price => price.tour_room_id == tourRoom.id && price.transport_type == transport
-                )
-
-                if (existingPriceIndex != -1) {
-                    // Keep existing price
-                    updatedPrices.push(pricesCopy[existingPriceIndex])
-                    updatedIsFixed.push(isFixedPrice[existingPriceIndex])
-                    updatedHasSofaAdult.push(hasSofaAdultPrice[existingPriceIndex])
-                    updatedHasSingleAdult.push(hasSingleAdultPrice[existingPriceIndex])
-                } else {
-                    // Create new price
-                    const newPrice: Price = createEmptyPrice(tourRoom.id, transport)
-                    updatedPrices.push(newPrice)
-                    updatedIsFixed.push(false)
-                    updatedHasSofaAdult.push(false)
-                    updatedHasSingleAdult.push(false)
-                }
-            })
+            if (existingPriceIndex != -1) {
+                // Keep existing price
+                updatedPrices.push(pricesCopy.current[existingPriceIndex])
+                updatedIsFixed.push(isFixedPrice.current[existingPriceIndex])
+                updatedHasSofaAdult.push(hasSofaAdultPrice.current[existingPriceIndex])
+                updatedHasSingleAdult.push(hasSingleAdultPrice.current[existingPriceIndex])
+            } else {
+                // Create new price
+                const newPrice: Price = createEmptyPrice(tourRoom.id, transport)
+                updatedPrices.push(newPrice)
+                updatedIsFixed.push(false)
+                updatedHasSofaAdult.push(false)
+                updatedHasSingleAdult.push(false)
+            }
         })
-
-        setPricesCopy(updatedPrices)
-        setIsFixedPrice(updatedIsFixed)
-        setHasSofaAdultPrice(updatedHasSofaAdult)
-        setHasSingleAdultPrice(updatedHasSingleAdult)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [tourRooms])
+    })
+    pricesCopy.current = updatedPrices
+    isFixedPrice.current = updatedIsFixed
+    hasSofaAdultPrice.current = updatedHasSofaAdult
+    hasSingleAdultPrice.current = updatedHasSingleAdult
 
     const tabs = [
         'Cene',
@@ -634,39 +650,40 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
         'Testiranje'
     ]
     const [selectedTab, setSelectedTab] = useState<string>(tabs[0])
+    const [alert, setAlert] = useState<boolean>(false)
 
     const handleSubmit = () => {
-        for (const tourRoom of tourRooms.get) {
-            const childPricesForRoom = childPricesCopy.filter(cp => cp.tour_room_id == tourRoom.id)
+        for (const tourRoom of tourRooms.current) {
+            const childPricesForRoom = childPricesCopy.current.filter(cp => cp.tour_room_id == tourRoom.id)
             if (childPricesForRoom.length == 0) {
                 continue
             }
-            if (!childPricesForRoom.some(cp => cp.age_to == property.max_child_age)) {
+            if (!childPricesForRoom.some(cp => cp.age_to == property.current.max_child_age)) {
                 setAlert(true)
                 return
             }
         }
 
-        pricesCopy.forEach((price, i) => {
-            if (!isFixedPrice[i]) {
+        pricesCopy.current.forEach((price, i) => {
+            if (!isFixedPrice.current[i]) {
                 price.fixed_room_price = null
             }
-            if (!hasSofaAdultPrice[i]) {
+            if (!hasSofaAdultPrice.current[i]) {
                 price.sofa_adult_price = null
             }
-            if (!hasSingleAdultPrice[i]) {
+            if (!hasSingleAdultPrice.current[i]) {
                 price.single_adult_price = null
             }
         })
 
-        prices.set(pricesCopy)
-        childPrices.set(childPricesCopy)
+        prices.current = pricesCopy.current
+        childPrices.current = childPricesCopy.current
         onClose()
     }
 
     return (
         <div className='fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50'>
-            <div key={selectedTab} className='relative animate-slide-right'>
+            <div key={selectedTab} className='relative animate-slide-right px-4'>
                 <div className='w-fit bg-secondary overflow-none rounded-t p-2'>
                     <div className='flex gap-2'>
                         {tabs.map((tab, i) => (
@@ -684,20 +701,20 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
                         {selectedTab == 'Cene' && (
                             <PriceTable
                                 tour={tour}
-                                prices={new Variable(pricesCopy, setPricesCopy)}
+                                prices={pricesCopy}
                                 rooms={rooms}
-                                tourRooms={tourRooms.get}
-                                childPrices={new Variable(childPricesCopy, setChildPricesCopy)}
+                                tourRooms={tourRooms}
+                                childPrices={childPricesCopy}
                                 property={property}
-                                isFixedPrice={new Variable(isFixedPrice, setIsFixedPrice)}
-                                hasSofaAdultPrice={new Variable(hasSofaAdultPrice, setHasSofaAdultPrice)}
-                                hasSingleAdultPrice={new Variable(hasSingleAdultPrice, setHasSingleAdultPrice)}
+                                isFixedPrice={isFixedPrice}
+                                hasSofaAdultPrice={hasSofaAdultPrice}
+                                hasSingleAdultPrice={hasSingleAdultPrice}
                             />
                         )}
                         {selectedTab == 'Preostale Sobe' && (
                             <AvailableRooms
                                 tour={tour}
-                                rooms={rooms}
+                                rooms={rooms.current}
                                 tourRooms={tourRooms}
                             />
                         )}
@@ -711,18 +728,22 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
                             Potvrdi
                         </ApproveButton>
                     </div>
-                    <Alert enabled={alert} message={'Ukoliko postoje cene za decu, moraju pokriti ceo uzrast od 0 do ' + property.max_child_age + '!'} onClose={() => setAlert(false)} className='bottom-5' />
+                    <Alert enabled={alert} message={'Ukoliko postoje cene za decu, moraju pokriti ceo uzrast od 0 do ' + property.current.max_child_age + '!'} onClose={() => setAlert(false)} className='bottom-5' />
                 </div>
             </div>
         </div>
     )
 }
 
-function AvailableRooms({ tour, rooms, tourRooms }: { tour: Tour, rooms: Room_Type[], tourRooms: Variable<Tour_Room[]> }) {
+function AvailableRooms({ tour, rooms, tourRooms }: {
+    tour: Tour,
+    rooms: Room_Type[],
+    tourRooms: MutableRefObject<Tour_Room[]>
+}) {
     const handleTourRoomChange = <T extends keyof Tour_Room>(index: number, field: T, value: Tour_Room[T]) => {
-        tourRooms.set(tourRooms.get.map((tourRoom, i) =>
+        tourRooms.current = tourRooms.current.map((tourRoom, i) =>
             i == index ? { ...tourRoom, [field]: value } : tourRoom
-        ))
+        )
     }
 
     return (
@@ -742,11 +763,11 @@ function AvailableRooms({ tour, rooms, tourRooms }: { tour: Tour, rooms: Room_Ty
                 <tbody>
                     <tr className='divide-x'>
                         {rooms.map((room, i) => {
-                            const tourRoomIndex = tourRooms.get.findIndex(tourRoom => tourRoom.room_id == room.id && tourRoom.tour_id == tour.id)
+                            const tourRoomIndex = tourRooms.current.findIndex(tourRoom => tourRoom.room_id == room.id && tourRoom.tour_id == tour.id)
                             return (
                                 <td key={i}>
                                     <TextField
-                                        value={tourRooms.get[tourRoomIndex].num_rooms}
+                                        value={tourRooms.current[tourRoomIndex].num_rooms}
                                         type='number'
                                         onChange={(value: number) => handleTourRoomChange(tourRoomIndex, 'num_rooms', value)}
                                         className='border-none shadow-none hover:shadow-none text-center py-4'
@@ -763,41 +784,37 @@ function AvailableRooms({ tour, rooms, tourRooms }: { tour: Tour, rooms: Room_Ty
 
 function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isFixedPrice, hasSofaAdultPrice, hasSingleAdultPrice }: {
     tour: Tour,
-    prices: Variable<Price[]>,
-    rooms: Room_Type[],
-    tourRooms: Tour_Room[],
-    childPrices: Variable<Child_Price[]>,
-    property: Property,
-    isFixedPrice: Variable<boolean[]>,
-    hasSofaAdultPrice: Variable<boolean[]>,
-    hasSingleAdultPrice: Variable<boolean[]>
+    prices: MutableRefObject<Price[]>,
+    rooms: MutableRefObject<Room_Type[]>,
+    tourRooms: MutableRefObject<Tour_Room[]>,
+    childPrices: MutableRefObject<Child_Price[]>,
+    property: MutableRefObject<Property>,
+    isFixedPrice: MutableRefObject<boolean[]>,
+    hasSofaAdultPrice: MutableRefObject<boolean[]>,
+    hasSingleAdultPrice: MutableRefObject<boolean[]>
 }) {
     const availableTransport: string[] = []
     if (tour.transport_own) availableTransport.push('OWN')
     if (tour.transport_bus) availableTransport.push('BUS')
     if (tour.transport_plane) availableTransport.push('PLANE')
 
+    const [rerender, setRerender] = useState<number>(0)
     const [transportFilter, setTransportFilter] = useState<string>(availableTransport[0])
 
-    const filteredPrices: Price[] = prices.get.filter(price => {
-        const tourRoom = tourRooms.find(tr => tr.id === price.tour_room_id)
-        return tourRoom?.tour_id === tour.id && price.transport_type === transportFilter
-    })
-
-    const filteredChildPrices: Child_Price[] = childPrices.get.filter(price => {
-        const tourRoom = tourRooms.find(tr => tr.id === price.tour_room_id)
-        return tourRoom?.tour_id === tour.id && price.transport_type === transportFilter
+    const filteredPrices: Price[] = prices.current.filter(price => {
+        const tourRoom = tourRooms.current.find(tr => tr.id == price.tour_room_id)
+        return tourRoom?.tour_id == tour.id && price.transport_type == transportFilter
     })
 
     const handlePriceChange = <T extends keyof Price>(id: string, field: T, value: Price[T]) => {
-        prices.set(prices.get.map((price) =>
+        prices.current = prices.current.map((price) =>
             price.id == id ? { ...price, [field]: value } : price
-        ))
+        )
     }
 
     return (
         <div className='space-y-7'>
-            <div className='flex flex-wrap justify-center gap-2.5 mt-1'>
+            <div className='flex flex-wrap justify-center gap-2.5 mt-1 px-1.5'>
                 {availableTransport.map((transport, i) => {
                     const transportOption = transportOptions.find(t => t.key == transport)
                     return (
@@ -812,7 +829,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                 })}
             </div>
             {/* Desktop Table View */}
-            <div key={transportFilter} className='hidden xl:block w-full rounded border animate-fadeIn'>
+            <div key={`desktop-${transportFilter}`} className='hidden xl:block w-full rounded border animate-fadeIn'>
                 <table>
                     <thead className='bg-secondary shadow rounded-t'>
                         <tr>
@@ -839,9 +856,9 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                     </thead>
                     <tbody className='divide-y'>
                         {filteredPrices.map((price, i) => {
-                            const tourRoomIndex = tourRooms.findIndex(tourRoom => tourRoom.id == price.tour_room_id)
-                            const room = rooms.find(r => r.id == tourRooms[tourRoomIndex].room_id)
-                            const indexOfBooleanFields = prices.get.findIndex(p => p.id == price.id)
+                            const tourRoomIndex = tourRooms.current.findIndex(tourRoom => tourRoom.id == price.tour_room_id)
+                            const room = rooms.current.find(r => r.id == tourRooms.current[tourRoomIndex].room_id)
+                            const indexOfBooleanFields = prices.current.findIndex(p => p.id == price.id)
 
                             return (
                                 <tr key={i} className='divide-x'>
@@ -852,7 +869,10 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                         <Checkbox
                                             id={'fixed-price-' + i}
                                             option={new CheckboxOption(
-                                                new Variable(isFixedPrice.get[indexOfBooleanFields], (value) => isFixedPrice.set(isFixedPrice.get.map((_, index) => index == indexOfBooleanFields ? value : _)))
+                                                new Variable(isFixedPrice.current[indexOfBooleanFields], (value) => {
+                                                    isFixedPrice.current[indexOfBooleanFields] = value
+                                                    setRerender(rerender + 1)
+                                                })
                                             )}
                                             className='border-none shadow-none hover:shadow-none'
                                         />
@@ -863,7 +883,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                             label='€'
                                             type='number'
                                             onChange={(value: number) => handlePriceChange(price.id, 'fixed_room_price', value)}
-                                            disabled={!isFixedPrice.get[indexOfBooleanFields]}
+                                            disabled={!isFixedPrice.current[indexOfBooleanFields]}
                                             className='border-none shadow-none hover:shadow-none text-center py-4'
                                         />
                                     </td>
@@ -873,7 +893,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                             label='€'
                                             type='number'
                                             onChange={(value: number) => handlePriceChange(price.id, 'base_price', value)}
-                                            disabled={isFixedPrice.get[indexOfBooleanFields]}
+                                            disabled={isFixedPrice.current[indexOfBooleanFields]}
                                             className='border-none shadow-none hover:shadow-none text-center py-4'
                                         />
                                     </td>
@@ -881,9 +901,12 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                         <Checkbox
                                             id={'sofa-adult-price-' + i}
                                             option={new CheckboxOption(
-                                                new Variable(hasSofaAdultPrice.get[indexOfBooleanFields], (value) => hasSofaAdultPrice.set(hasSofaAdultPrice.get.map((_, index) => index == indexOfBooleanFields ? value : _))),
+                                                new Variable(hasSofaAdultPrice.current[indexOfBooleanFields], (value) => {
+                                                    hasSofaAdultPrice.current[indexOfBooleanFields] = value
+                                                    setRerender(rerender + 1)
+                                                })
                                             )}
-                                            disabled={isFixedPrice.get[indexOfBooleanFields]}
+                                            disabled={isFixedPrice.current[indexOfBooleanFields]}
                                             className='border-none shadow-none hover:shadow-none'
                                         />
                                     </td>
@@ -893,7 +916,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                             label='€'
                                             type='number'
                                             onChange={(value: number) => handlePriceChange(price.id, 'sofa_adult_price', value)}
-                                            disabled={isFixedPrice.get[indexOfBooleanFields] || !hasSofaAdultPrice.get[indexOfBooleanFields]}
+                                            disabled={isFixedPrice.current[indexOfBooleanFields] || !hasSofaAdultPrice.current[indexOfBooleanFields]}
                                             className='border-none shadow-none hover:shadow-none text-center py-4'
                                         />
                                     </td>
@@ -901,9 +924,12 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                         <Checkbox
                                             id={'single-adult-price-' + i}
                                             option={new CheckboxOption(
-                                                new Variable(hasSingleAdultPrice.get[indexOfBooleanFields], (value) => hasSingleAdultPrice.set(hasSingleAdultPrice.get.map((_, index) => index == indexOfBooleanFields ? value : _))),
+                                                new Variable(hasSingleAdultPrice.current[indexOfBooleanFields], (value) => {
+                                                    hasSingleAdultPrice.current[indexOfBooleanFields] = value
+                                                    setRerender(rerender + 1)
+                                                })
                                             )}
-                                            disabled={isFixedPrice.get[indexOfBooleanFields]}
+                                            disabled={isFixedPrice.current[indexOfBooleanFields]}
                                             className='border-none shadow-none hover:shadow-none'
                                         />
                                     </td>
@@ -913,17 +939,19 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                             label='€'
                                             type='number'
                                             onChange={(value: number) => handlePriceChange(price.id, 'single_adult_price', value)}
-                                            disabled={isFixedPrice.get[indexOfBooleanFields] || !hasSingleAdultPrice.get[indexOfBooleanFields]}
+                                            disabled={isFixedPrice.current[indexOfBooleanFields] || !hasSingleAdultPrice.current[indexOfBooleanFields]}
                                             className='border-none shadow-none hover:shadow-none text-center py-4'
                                         />
                                     </td>
                                     <td className='px-3 sm:px-3 py-2 sm:py-3'>
                                         <ChildPrices
-                                            allChildPrices={new Variable(filteredChildPrices, childPrices.set)}
-                                            maxChildAge={property.max_child_age}
+                                            childPrices={childPrices}
+                                            tourRooms={tourRooms.current}
+                                            tour={tour}
+                                            maxChildAge={property.current.max_child_age}
                                             tourRoomId={price.tour_room_id}
                                             transport={transportFilter as Transport}
-                                            disabled={isFixedPrice.get[indexOfBooleanFields]}
+                                            disabled={isFixedPrice.current[indexOfBooleanFields]}
                                         />
                                     </td>
                                 </tr>
@@ -934,11 +962,11 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
             </div>
 
             {/* Mobile Card View */}
-            <div className='xl:hidden space-y-4'>
+            <div key={`mobile-${transportFilter}`} className='xl:hidden space-y-4'>
                 {filteredPrices.map((price, i) => {
-                    const tourRoomIndex = tourRooms.findIndex(tourRoom => tourRoom.id == price.tour_room_id)
-                    const room = rooms.find(r => r.id == tourRooms[tourRoomIndex].room_id)
-                    const indexOfBooleanFields = prices.get.findIndex(p => p.id == price.id)
+                    const tourRoomIndex = tourRooms.current.findIndex(tourRoom => tourRoom.id == price.tour_room_id)
+                    const room = rooms.current.find(r => r.id == tourRooms.current[tourRoomIndex].room_id)
+                    const indexOfBooleanFields = prices.current.findIndex(p => p.id == price.id)
 
                     return (
                         <div key={i} className='border rounded shadow p-4 space-y-4'>
@@ -950,7 +978,10 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                         <Checkbox
                                             id={'fixed-price-mobile-' + i}
                                             option={new CheckboxOption(
-                                                new Variable(isFixedPrice.get[indexOfBooleanFields], (value) => isFixedPrice.set(isFixedPrice.get.map((_, index) => index == indexOfBooleanFields ? value : _)))
+                                                new Variable(isFixedPrice.current[indexOfBooleanFields], (value) => {
+                                                    isFixedPrice.current[indexOfBooleanFields] = value
+                                                    setRerender(rerender + 1)
+                                                })
                                             )}
                                         />
                                         <TextField
@@ -958,7 +989,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                             label='€'
                                             type='number'
                                             onChange={(value: number) => handlePriceChange(price.id, 'fixed_room_price', value)}
-                                            disabled={!isFixedPrice.get[indexOfBooleanFields]}
+                                            disabled={!isFixedPrice.current[indexOfBooleanFields]}
                                             className='text-center'
                                         />
                                     </div>
@@ -970,7 +1001,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                         label='€'
                                         type='number'
                                         onChange={(value: number) => handlePriceChange(price.id, 'base_price', value)}
-                                        disabled={isFixedPrice.get[indexOfBooleanFields]}
+                                        disabled={isFixedPrice.current[indexOfBooleanFields]}
                                         className='text-center'
                                     />
                                 </Field>
@@ -983,16 +1014,19 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                         <Checkbox
                                             id={'sofa-adult-price-mobile-' + i}
                                             option={new CheckboxOption(
-                                                new Variable(hasSofaAdultPrice.get[indexOfBooleanFields], (value) => hasSofaAdultPrice.set(hasSofaAdultPrice.get.map((_, index) => index == indexOfBooleanFields ? value : _))),
+                                                new Variable(hasSofaAdultPrice.current[indexOfBooleanFields], (value) => {
+                                                    hasSofaAdultPrice.current[indexOfBooleanFields] = value
+                                                    setRerender(rerender + 1)
+                                                })
                                             )}
-                                            disabled={isFixedPrice.get[indexOfBooleanFields]}
+                                            disabled={isFixedPrice.current[indexOfBooleanFields]}
                                         />
                                         <TextField
                                             value={price.sofa_adult_price || 0}
                                             label='€'
                                             type='number'
                                             onChange={(value: number) => handlePriceChange(price.id, 'sofa_adult_price', value)}
-                                            disabled={isFixedPrice.get[indexOfBooleanFields] || !hasSofaAdultPrice.get[indexOfBooleanFields]}
+                                            disabled={isFixedPrice.current[indexOfBooleanFields] || !hasSofaAdultPrice.current[indexOfBooleanFields]}
                                             className='text-center'
                                         />
                                     </div>
@@ -1006,16 +1040,19 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                         <Checkbox
                                             id={'single-adult-price-mobile-' + i}
                                             option={new CheckboxOption(
-                                                new Variable(hasSingleAdultPrice.get[indexOfBooleanFields], (value) => hasSingleAdultPrice.set(hasSingleAdultPrice.get.map((_, index) => index == indexOfBooleanFields ? value : _))),
+                                                new Variable(hasSingleAdultPrice.current[indexOfBooleanFields], (value) => {
+                                                    hasSingleAdultPrice.current[indexOfBooleanFields] = value
+                                                    setRerender(rerender + 1)
+                                                })
                                             )}
-                                            disabled={isFixedPrice.get[indexOfBooleanFields]}
+                                            disabled={isFixedPrice.current[indexOfBooleanFields]}
                                         />
                                         <TextField
                                             value={price.single_adult_price || 0}
                                             label='€'
                                             type='number'
                                             onChange={(value: number) => handlePriceChange(price.id, 'single_adult_price', value)}
-                                            disabled={isFixedPrice.get[indexOfBooleanFields] || !hasSingleAdultPrice.get[indexOfBooleanFields]}
+                                            disabled={isFixedPrice.current[indexOfBooleanFields] || !hasSingleAdultPrice.current[indexOfBooleanFields]}
                                             className='text-center'
                                         />
                                     </div>
@@ -1023,11 +1060,13 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
 
                                 <Field label='Cena Za Decu'>
                                     <ChildPrices
-                                        allChildPrices={new Variable(filteredChildPrices, childPrices.set)}
-                                        maxChildAge={property.max_child_age}
+                                        childPrices={childPrices}
+                                        tourRooms={tourRooms.current}
+                                        tour={tour}
+                                        maxChildAge={property.current.max_child_age}
                                         tourRoomId={price.tour_room_id}
                                         transport={transportFilter as Transport}
-                                        disabled={isFixedPrice.get[indexOfBooleanFields]}
+                                        disabled={isFixedPrice.current[indexOfBooleanFields]}
                                     />
                                 </Field>
                             </div>
@@ -1039,15 +1078,23 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
     )
 }
 
-function ChildPrices({ allChildPrices, maxChildAge, tourRoomId, transport, disabled }: {
-    allChildPrices: Variable<Child_Price[]>,
+function ChildPrices({ childPrices, tourRooms, tour, maxChildAge, tourRoomId, transport, disabled }: {
+    childPrices: MutableRefObject<Child_Price[]>,
+    tourRooms: Tour_Room[],
+    tour: Tour,
     maxChildAge: number,
     tourRoomId: string,
     transport: Transport,
-    disabled: boolean
+    disabled: boolean,
 }) {
+    const [rerender, setRerender] = useState<number>(0)
+    const filteredChildPrices: Child_Price[] = childPrices.current.filter(price => {
+        const tourRoom = tourRooms.find(tr => tr.id == price.tour_room_id)
+        return tourRoom?.tour_id == tour.id && price.transport_type == transport
+    })
+
     // Sort by age_from for correct order
-    const childPricesRoom: Child_Price[] = allChildPrices.get
+    const childPricesRoom: Child_Price[] = filteredChildPrices
         .filter(cp => cp.tour_room_id == tourRoomId)
         .sort((a, b) => a.age_from - b.age_from)
 
@@ -1068,6 +1115,8 @@ function ChildPrices({ allChildPrices, maxChildAge, tourRoomId, transport, disab
             if (updated[i].age_to < updated[i].age_from) updated[i].age_to = updated[i].age_from
             if (updated[i].age_to > maxChildAge) updated[i].age_to = maxChildAge
         }
+        childPrices.current = updated
+        setRerender(rerender + 1)
         return updated
     }
 
@@ -1079,17 +1128,17 @@ function ChildPrices({ allChildPrices, maxChildAge, tourRoomId, transport, disab
         if (field == 'age_to') {
             const updatedRoomPrices = updateRanges(roomPrices, currentIndex, value)
             // Merge back into allChildPrices.get
-            const updatedAll = allChildPrices.get.map(price => {
+            const updatedAll = childPrices.current.map(price => {
                 const idx = roomPrices.findIndex(p => p.id == price.id)
                 return idx != -1 ? updatedRoomPrices[idx] : price
             })
-            allChildPrices.set(updatedAll)
-            return
+            childPrices.current = updatedAll
         }
-        // For price or other fields
-        allChildPrices.set(allChildPrices.get.map((price) =>
-            price.id == id ? { ...price, [field]: value } : price
-        ))
+        else {
+            childPrices.current = childPrices.current.map(price =>
+                price.id == id ? { ...price, [field]: value } : price
+            )
+        }
     }
 
     const addChildPrice = () => {
@@ -1099,7 +1148,9 @@ function ChildPrices({ allChildPrices, maxChildAge, tourRoomId, transport, disab
             const newChildPrice: Child_Price = createEmptyChildPrice(tourRoomId, lastPrice?.transport_type || transport)
             newChildPrice.age_from = fromAge
             newChildPrice.age_to = fromAge // Start as a single year, user can expand
-            allChildPrices.set([...allChildPrices.get, newChildPrice])
+            childPrices.current = [...childPrices.current, newChildPrice]
+
+            setRerender(rerender + 1)
         }
     }
 
@@ -1115,9 +1166,11 @@ function ChildPrices({ allChildPrices, maxChildAge, tourRoomId, transport, disab
             if (updatedRoomPrices[i].age_to < updatedRoomPrices[i].age_from) updatedRoomPrices[i].age_to = updatedRoomPrices[i].age_from
         }
         // Merge back into allChildPrices.get
-        const updatedAll = allChildPrices.get.filter(price => price.tour_room_id != tourRoomId)
+        const updatedAll = childPrices.current.filter(price => price.tour_room_id != tourRoomId)
             .concat(updatedRoomPrices)
-        allChildPrices.set(updatedAll)
+        childPrices.current = updatedAll
+
+        setRerender(rerender + 1)
     }
 
     return (
@@ -1210,12 +1263,19 @@ function SectionTitle({ title }: { title: string }) {
 }
 
 function AmenityButton({ amenity, isActive, onClick }: { amenity: Option, isActive: boolean, onClick: () => void }) {
+    const [localValue, setLocalValue] = useState<boolean>(isActive)
+
+    const onChange = () => {
+        setLocalValue(!localValue)
+        onClick()
+    }
+
     return (
         <button
             key={amenity.key}
             type='button'
-            onClick={onClick}
-            className={`px-4 py-3 rounded-full font-medium border ${isActive
+            onClick={onChange}
+            className={`px-4 py-3 rounded-full font-medium border ${localValue
                 ? 'bg-primary text-white border-primary hover:bg-highlight' : 'bg-white hover:text-primary hover:border-primary'}`}
         >
             {amenity.label}

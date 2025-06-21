@@ -1,7 +1,7 @@
 'use client'
 
 import { Role, ReservationStatus } from '@prisma/client'
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { format } from 'date-fns'
 import { cancelReservation, markReservationsAsSeen, updateReservation } from '@/app/api/actions/reservations'
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'
@@ -24,13 +24,15 @@ import Paging from '@/app/components/ui/paging'
 export default function Style({ reservations, role, numPages }: { reservations: ReservationAggregate[], role: Role, numPages: number }) {
     const [allReservations, setAllReservations] = useState(reservations)
     const [currentFilter, setCurrentFilter] = useState<string>('ALL')
+
     const filteredReservations = currentFilter == 'ALL' ? allReservations : allReservations.filter(r => r.status == currentFilter)
 
     const [pending, setPending] = useState(false)
     const [alert, setAlert] = useState(false)
-    const [alertMessage, setAlertMessage] = useState('')
-
     const [cancelReservationId, setCancelReservationId] = useState<string | undefined>(undefined)
+
+    const alertMessage = useRef('')
+
 
     useEffect(() => {
         markReservationsAsSeen()
@@ -40,8 +42,8 @@ export default function Style({ reservations, role, numPages }: { reservations: 
         setPending(true)
         const error = await updateReservation({ reservationId, newStatus })
         if (error) {
+            alertMessage.current = error
             setAlert(true)
-            setAlertMessage(error)
         }
         else {
             setAllReservations(allReservations.map(res =>
@@ -55,8 +57,8 @@ export default function Style({ reservations, role, numPages }: { reservations: 
         setPending(true)
         const error = await cancelReservation(reservationId)
         if (error) {
+            alertMessage.current = error
             setAlert(true)
-            setAlertMessage(error)
         }
         else {
             setAllReservations(allReservations.map(res => res.id == reservationId ? { ...res, status: ReservationStatus.CANCELLED } : res))
@@ -71,7 +73,7 @@ export default function Style({ reservations, role, numPages }: { reservations: 
                     Rezervacije
                 </h1>
                 <Filters currentFilter={new Variable(currentFilter, setCurrentFilter)} />
-                <Alert enabled={alert} message={alertMessage} onClose={() => setAlert(false)} />
+                <Alert enabled={alert} message={alertMessage.current} onClose={() => setAlert(false)} />
                 {cancelReservationId &&
                     <ConfirmationDialog
                         onClose={() => setCancelReservationId(undefined)}

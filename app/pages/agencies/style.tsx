@@ -7,7 +7,7 @@ import RichTextEditor from '@/app/components/ui/rich-text-editor'
 import PhoneIcon from '@mui/icons-material/Phone'
 import MailIcon from '@mui/icons-material/Mail'
 import LanguageIcon from '@mui/icons-material/Language'
-import CloseIcon from '@mui/icons-material/Close';
+import CloseIcon from '@mui/icons-material/Close'
 import { Agency } from '@prisma/client'
 import { JSONContent } from '@tiptap/react'
 

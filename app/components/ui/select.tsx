@@ -22,6 +22,7 @@ export default function Select<T extends string | number>({
     ariaLabel?: string,
     disabled?: boolean,
 }) {
+    const [localValue, setLocalValue] = useState<T>(selectedOption.get)
     const [isOpen, setIsOpen] = useState<boolean>(false)
     const dropdownRef = useRef<HTMLDivElement>(null)
 
@@ -31,6 +32,7 @@ export default function Select<T extends string | number>({
 
     const handleSelect = (value: SelectOption<T>): void => {
         selectedOption.set(value.value)
+        setLocalValue(value.value)
         setIsOpen(false)
     }
 
@@ -55,8 +57,8 @@ export default function Select<T extends string | number>({
                 {disabled ?
                     '-'
                     :
-                    options.find((option) => option.value == selectedOption.get)?.label}
-                <span aria-hidden='true'>{selectedIcon || options.find((option) => option.value == selectedOption.get)?.icon || <div className='w-6' />}</span>
+                    options.find((option) => option.value == localValue)?.label}
+                <span aria-hidden='true'>{selectedIcon || options.find((option) => option.value == localValue)?.icon || <div className='w-6' />}</span>
             </button>
 
             {isOpen && (
@@ -70,9 +72,9 @@ export default function Select<T extends string | number>({
                             key={i}
                             role='option'
                             onClick={() => handleSelect(option)}
-                            aria-selected={selectedOption.get === option.value}
+                            aria-selected={localValue == option.value}
                             className={`text-center w-full px-4 py-3 flex items-center justify-center first:rounded-t last:rounded-b 
-                                ${selectedOption.get == option.value ? 'bg-pink-50 hover:bg-pink-100' : 'hover:bg-zinc-50'}
+                                ${localValue == option.value ? 'bg-pink-50 hover:bg-pink-100' : 'hover:bg-zinc-50'}
                                 ${option.icon && 'justify-between'}`}
                         >
                             {option.label}

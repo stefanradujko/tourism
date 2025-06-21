@@ -3,7 +3,7 @@
 import { SearchBarParams, SelectOption, Variable } from '@/app/lib/utils'
 import { useRouter, useSearchParams } from 'next/navigation'
 import dayjs, { Dayjs } from 'dayjs'
-import React, { useEffect } from 'react'
+import React, { MutableRefObject, useEffect, useRef } from 'react'
 import { handleClickOutside } from '@/app/lib/utils'
 import Autocomplete from '@/app/components/ui/autocomplete'
 import DatePicker from '@/app/components/ui/date-picker'
@@ -17,13 +17,11 @@ import Alert from '@/app/components/ui/alert'
 import Tooltip from '@/app/components/ui/tooltip'
 
 export default function SearchBar({ propertyPage = false }: { propertyPage?: boolean }) {
-    const [alert, setAlert] = React.useState<boolean>(false)
-
     const router = useRouter()
     const params = new URLSearchParams(useSearchParams())
 
-    const [baseParams, setBaseParams] = React.useState<SearchBarParams>({ location: null, startDate: null, numAdults: 2, children: [] })
-    const baseParamsVariable = new Variable(baseParams, setBaseParams)
+    const [alert, setAlert] = React.useState<boolean>(false)
+    const baseParams = useRef<SearchBarParams>({ location: null, startDate: null, numAdults: 2, children: [] })
 
     useEffect(() => {
         const paramLocation: string | null = params.get('location')
@@ -32,25 +30,25 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
         const paramChildren: number[] = params.get('children') ? params.get('children')!.split(',').map(Number) : []
         const newBaseParams: SearchBarParams = { location: paramLocation, startDate: paramStartDate, numAdults: paramNumAdults, children: paramChildren }
 
-        setBaseParams(newBaseParams)
+        baseParams.current = newBaseParams
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
     const handleSubmit = (type: string): void => {
         const yesterday = new Date()
         yesterday.setDate(yesterday.getDate() - 1)
-        if (baseParams.startDate == null || baseParams.startDate <= dayjs(yesterday) || (!propertyPage && baseParams.location == null)) {
+        if (baseParams.current.startDate == null || baseParams.current.startDate <= dayjs(yesterday) || (!propertyPage && baseParams.current.location == null)) {
             setAlert(true)
             return
         }
         setAlert(false)
 
-        if (baseParams.location != null) {
-            params.set('location', baseParams.location)
+        if (baseParams.current.location != null) {
+            params.set('location', baseParams.current.location)
         }
-        params.set('startDate', baseParams.startDate.format('DD.MMMM.YYYY'))
-        params.set('numAdults', baseParams.numAdults.toString())
-        params.set('children', baseParams.children.join(','))
+        params.set('startDate', baseParams.current.startDate.format('DD.MMMM.YYYY'))
+        params.set('numAdults', baseParams.current.numAdults.toString())
+        params.set('children', baseParams.current.children.join(','))
         params.set('offer', type)
 
         const pathname = window.location.pathname
@@ -68,14 +66,14 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
                 <h2 className='sr-only'>Pretraga turističkih ponuda</h2>
                 {!propertyPage &&
                     <fieldset className='sm:w-48 h-full rounded-3xl hover:bg-secondary p-1 flex items-center'>
-                        <Location baseParams={baseParamsVariable} />
+                        <Location baseParams={baseParams} />
                     </fieldset>
                 }
                 <fieldset className='sm:w-48 h-full rounded-3xl hover:bg-secondary p-1 flex items-center'>
-                    <StartDatePicker baseParams={baseParamsVariable} />
+                    <StartDatePicker baseParams={baseParams} />
                 </fieldset>
                 <fieldset className='h-full rounded-3xl hover:bg-secondary'>
-                    <People baseParams={baseParamsVariable} />
+                    <People baseParams={baseParams} />
                 </fieldset>
                 <div className='h-16 sm:h-full p-[2.5px]'>
                     <Button
@@ -110,7 +108,7 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
     )
 }
 
-function Location({ baseParams }: { baseParams: Variable<SearchBarParams> }) {
+function Location({ baseParams }: { baseParams: MutableRefObject<SearchBarParams> }) {
     const [locations, setLocations] = React.useState<string[]>([])
 
     useEffect(() => {
@@ -128,7 +126,7 @@ function Location({ baseParams }: { baseParams: Variable<SearchBarParams> }) {
         <div className='relative w-full'>
             <Autocomplete
                 locations={locations}
-                chosenLocation={new Variable(baseParams.get.location, (value: string | null) => baseParams.set({ ...baseParams.get, location: value }))}
+                chosenLocation={new Variable(baseParams.current.location, (value: string | null) => baseParams.current.location = value)}
                 label='Lokacija'
                 ariaLabel='Izaberite lokaciju putovanja'
             />
@@ -136,8 +134,9 @@ function Location({ baseParams }: { baseParams: Variable<SearchBarParams> }) {
     )
 }
 
-function StartDatePicker({ baseParams }: { baseParams: Variable<SearchBarParams> }) {
+function StartDatePicker({ baseParams }: { baseParams: MutableRefObject<SearchBarParams> }) {
     const [showTooltip, setShowTooltip] = React.useState<boolean>(false)
+
     return (
         <div className='relative'
             onMouseEnter={() => setShowTooltip(true)}
@@ -145,7 +144,7 @@ function StartDatePicker({ baseParams }: { baseParams: Variable<SearchBarParams>
             aria-label='Izaberite datum putovanja'
         >
             <DatePicker
-                date={new Variable(baseParams.get.startDate, (value: Dayjs | null) => baseParams.set({ ...baseParams.get, startDate: value }))}
+                date={new Variable(baseParams.current.startDate, (value: Dayjs | null) => baseParams.current.startDate = value)}
                 label='Najraniji datum'
                 ariaLabel='Izaberite najraniji datum putovanja'
             />
@@ -154,23 +153,23 @@ function StartDatePicker({ baseParams }: { baseParams: Variable<SearchBarParams>
     )
 }
 
-function People({ baseParams }: { baseParams: Variable<SearchBarParams> }) {
-    const ages: SelectOption<number>[] = Array.from({ length: 15 }, (_, index) => new SelectOption(index, index.toString()))
-    const [numChildren, setNumChildren] = React.useState<number>(baseParams.get.children.length)
+function People({ baseParams }: { baseParams: MutableRefObject<SearchBarParams> }) {
+    const [numAdults, setNumAdults] = React.useState<number>(baseParams.current.numAdults)
+    const [numChildren, setNumChildren] = React.useState<number>(baseParams.current.children.length)
     const [isOpen, setIsOpen] = React.useState<boolean>(false)
+
     const dropdownRef = React.useRef<HTMLDivElement>(null)
+
+    const ages: SelectOption<number>[] = Array.from({ length: 15 }, (_, index) => new SelectOption(index, index.toString()))
 
     useEffect(() => {
         return handleClickOutside(dropdownRef, () => setIsOpen(false))
     }, [])
 
-    useEffect(() => {
-        setNumChildren(baseParams.get.children.length);
-    }, [baseParams.get.children.length]);
-
     const changeNumAdults = (value: number): void => {
         if (value >= 1 && value <= 5) {
-            baseParams.set({ ...baseParams.get, numAdults: value })
+            setNumAdults(value)
+            baseParams.current.numAdults = value
         }
     }
 
@@ -178,23 +177,23 @@ function People({ baseParams }: { baseParams: Variable<SearchBarParams> }) {
         if (value >= 0 && value < 5) {
             setNumChildren(value)
 
-            if (value > baseParams.get.children.length) {
-                const newAges = [...baseParams.get.children]
-                for (let i = baseParams.get.children.length; i < value; i++) {
+            if (value > baseParams.current.children.length) {
+                const newAges = [...baseParams.current.children]
+                for (let i = baseParams.current.children.length; i < value; i++) {
                     newAges.push(0)
                 }
-                baseParams.set({ ...baseParams.get, children: newAges })
-            } else if (value < baseParams.get.children.length) {
-                const newAges = baseParams.get.children.slice(0, value)
-                baseParams.set({ ...baseParams.get, children: newAges })
+                baseParams.current.children = newAges
+            } else if (value < baseParams.current.children.length) {
+                const newAges = baseParams.current.children.slice(0, value)
+                baseParams.current.children = newAges
             }
         }
     }
 
     const changeChildAge = (age: number, index: number): void => {
-        const newAges = [...baseParams.get.children]
+        const newAges = [...baseParams.current.children]
         newAges[index] = age
-        baseParams.set({ ...baseParams.get, children: newAges })
+        baseParams.current.children = newAges
     }
 
     return (
@@ -206,18 +205,18 @@ function People({ baseParams }: { baseParams: Variable<SearchBarParams> }) {
                 aria-expanded={isOpen}
                 aria-controls='travelers-dropdown'
             >
-                <div className='mt-1 text-lg'>{baseParams.get.numAdults + numChildren}</div>
+                <div className='mt-1 text-lg'>{numAdults + numChildren}</div>
                 <HailIcon className='text-primary' aria-hidden='true' />
             </button>
             {isOpen &&
                 <div id='travelers-dropdown' className='w-fit absolute mt-1 left-1/2 -translate-x-1/2 shadow z-50 rounded bg-white p-4 border space-y-2'>
                     <div className='flex items-center gap-3'>
                         <div className='w-16'> Odrasli:</div>
-                        <IconButton onClick={() => changeNumAdults(baseParams.get.numAdults - 1)} ariaLabel='Smanji broj odraslih'>
+                        <IconButton onClick={() => changeNumAdults(numAdults - 1)} ariaLabel='Smanji broj odraslih'>
                             <RemoveIcon />
                         </IconButton>
-                        <div>{baseParams.get.numAdults}</div>
-                        <IconButton onClick={() => changeNumAdults(baseParams.get.numAdults + 1)} ariaLabel='Povećaj broj odraslih'>
+                        <div>{numAdults}</div>
+                        <IconButton onClick={() => changeNumAdults(numAdults + 1)} ariaLabel='Povećaj broj odraslih'>
                             <AddIcon />
                         </IconButton>
                     </div>
@@ -232,7 +231,7 @@ function People({ baseParams }: { baseParams: Variable<SearchBarParams> }) {
                         </IconButton>
                     </div>
                     {numChildren > 0 &&
-                        baseParams.get.children.map((child, index) => (
+                        baseParams.current.children.map((child, index) => (
                             <div key={index} className='flex items-center gap-3'>
                                 <div className='w-16'>Dete {index + 1}:</div>
                                 <div className='w-24'>

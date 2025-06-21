@@ -70,17 +70,17 @@ export const offerOptions: Option[] = [
 export const roomAmenities: Option[] = [
     { key: 'tv', label: 'TV', icon: PersonalVideoIcon },
     { key: 'balcony', label: 'Terasa', icon: BalconyIcon },
-    { key: 'airCondition', label: 'Klima', icon: HeatPumpOutlinedIcon },
+    { key: 'air_condition', label: 'Klima', icon: HeatPumpOutlinedIcon },
     { key: 'fridge', label: 'Frižider', icon: KitchenOutlinedIcon },
     { key: 'kitchen', label: 'Kuhinja', icon: CountertopsOutlinedIcon },
-    { key: 'privateBathroom', label: 'Privatno kupatilo', icon: BathtubOutlinedIcon },
+    { key: 'private_bathroom', label: 'Privatno kupatilo', icon: BathtubOutlinedIcon },
 ]
 
 export const propertyAmenities: Option[] = [
     { key: 'parking', label: 'Parking', icon: LocalParkingIcon },
     { key: 'pool', label: 'Bazen', icon: PoolIcon },
     { key: 'beach', label: 'Sopstena Plaža', icon: BeachAccessRoundedIcon },
-    { key: 'skiTrack', label: 'Na Stazi', icon: DownhillSkiingRoundedIcon },
+    { key: 'ski_track', label: 'Na Stazi', icon: DownhillSkiingRoundedIcon },
     { key: 'restaurant', label: 'Restoran', icon: RestaurantRoundedIcon },
     { key: 'bar', label: 'Bar', icon: LocalBarRoundedIcon },
     { key: 'gym', label: 'Teretana', icon: FitnessCenterRoundedIcon },

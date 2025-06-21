@@ -1,5 +1,6 @@
 import { CheckboxOption } from '@/app/lib/utils'
 import CheckIcon from '@mui/icons-material/Check'
+import { ChangeEvent, useState } from 'react'
 
 export default function Checkbox({
     id,
@@ -12,16 +13,23 @@ export default function Checkbox({
     disabled?: boolean,
     className?: string
 }) {
+    const [checked, setChecked] = useState(option.value.get)
+
+    const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+        setChecked(e.target.checked)
+        option.value.set(e.target.checked)
+    }
+
     return (
         <label htmlFor={id || option.label} className={`w-full p-3 border rounded ${disabled ? '' : 'cursor-pointer shadow hover:shadow-hover hover:border-primary hover:text-primary transition-colors'} flex items-center ${option.label && option.icon ? 'justify-between' : 'justify-center'} ${className}`}>
             <div>
                 <input
                     id={id || option.label}
                     type='checkbox'
-                    checked={option.value.get}
-                    onChange={(e) => option.value.set(e.target.checked)}
+                    checked={checked}
+                    onChange={handleChange}
                     className='peer sr-only'
-                    aria-checked={option.value.get}
+                    aria-checked={checked}
                     disabled={disabled}
                 />
                 <div className={`w-5 h-5 border rounded-sm ${disabled ? '' : 'peer-checked:border-primary peer-checked:bg-primary peer-hover:border-primary transition-colors'} text-white flex items-center justify-center`}>
