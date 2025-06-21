@@ -328,7 +328,7 @@ function AdditonalCosts({ tour }: { tour: Tour }) {
         tour.additional_costs &&
         <div className='md:px-20 xl:px-28'>
             <Collapsable title='Dodatni Troškovi' open={false}>
-                <Description title='Dodatni Troškovi' content={tour.additional_costs as unknown as JSONContent} className='py-7 px-10' />
+                <Description title='Dodatni Troškovi' content={tour.additional_costs as unknown as JSONContent} className='pb-7 pt-8 px-10' />
             </Collapsable>
         </div>
     )
