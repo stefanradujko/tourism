@@ -38,7 +38,7 @@ export default function Autocomplete({
                 }
             }} />
             <MuiAutocomplete
-                className={`w-full h-full [&_.MuiOutlinedInput-root_fieldset]:border-none ${label ? '[&_.MuiInputLabel-root]:-mt-[2px] [&_.MuiInputBase-input]:translate-y-[3px] [&_.MuiInputLabel-root]:font-bold [&_.MuiInputLabel-root]:text-lg [&_.MuiInputLabel-root]:text-primary [&_.MuiInputLabel-root.MuiInputLabel-shrink]:mt-[8px]' : ''}`}
+                className={`w-full h-full [&_.MuiOutlinedInput-root_fieldset]:border-none ${label ? '[&_.MuiInputBase-input]:translate-y-[3px] [&_.MuiInputLabel-root]:font-bold [&_.MuiInputLabel-root]:text-primary [&_.MuiInputLabel-root.MuiInputLabel-shrink]:mt-[8px] [&_.MuiInputLabel-root.MuiInputLabel-shrink]:text-lg' : ''}`}
                 onChange={(_event, value) => chosenLocation.set(value)}
                 value={chosenLocation.get}
                 disablePortal
