@@ -21,6 +21,7 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
     const params = new URLSearchParams(useSearchParams())
 
     const [alert, setAlert] = React.useState<boolean>(false)
+    const [rerender, setRerender] = React.useState<number>(0)
     const baseParams = useRef<SearchBarParams>({ location: null, startDate: null, numAdults: 2, children: [] })
 
     useEffect(() => {
@@ -31,6 +32,7 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
         const newBaseParams: SearchBarParams = { location: paramLocation, startDate: paramStartDate, numAdults: paramNumAdults, children: paramChildren }
 
         baseParams.current = newBaseParams
+        setRerender(rerender + 1)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
@@ -166,6 +168,11 @@ function People({ baseParams }: { baseParams: MutableRefObject<SearchBarParams> 
     const dropdownRef = React.useRef<HTMLDivElement>(null)
 
     const ages: SelectOption<number>[] = Array.from({ length: 15 }, (_, index) => new SelectOption(index, index.toString()))
+
+    useEffect(() => {
+        setNumAdults(baseParams.current.numAdults)
+        setNumChildren(baseParams.current.children.length)
+    }, [baseParams.current])
 
     useEffect(() => {
         return handleClickOutside(dropdownRef, () => setIsOpen(false))
