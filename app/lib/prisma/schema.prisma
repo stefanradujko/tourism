@@ -156,7 +156,7 @@ model Agency {
   website            String
   logo_url           String
   user_id            String
-  canellation_policy Json
+  cancellation_policy Json
   @@map("agency")
 }
 

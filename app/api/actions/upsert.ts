@@ -3,10 +3,25 @@
 import { Property, Room_Type, Tour, Image, Child_Price, Price, Tour_Room } from '@prisma/client'
 import prisma from '@/app/lib/db'
 import { Prisma } from '@prisma/client'
+import { validateUser, getUserId } from './auth'
+import { Role } from '@prisma/client'
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export async function upsert({ property, rooms, tours, images, tourRooms, prices, childPrices }: { property: Property, rooms: Room_Type[], tours: Tour[], images: Image[], tourRooms: Tour_Room[], prices: Price[], childPrices: Child_Price[] }): Promise<{ success: boolean, error?: string }> {
     try {
+        const role = await validateUser();
+        if (role !== Role.VENDOR) {
+            return { success: false, error: 'Unauthorized: Nemate potrebne dozvole za dodavanje/menjanje!' };
+        }
+        const userId = await getUserId();
+        if (!userId) {
+            return { success: false, error: 'Unauthorized' };
+        }
+        // Check if the property.agency_id belongs to the current user
+        const agency = await prisma.agency.findFirst({ where: { id: property.agency_id, user_id: userId } });
+        if (!agency) {
+            return { success: false, error: 'Unauthorized: Nemate pristup ovoj agenciji!' };
+        }
         await prisma.$transaction(async (tx) => {
             // Upsert property first and get the ID
             const upsertedProperty = await tx.property.upsert({
@@ -59,21 +74,21 @@ export async function upsert({ property, rooms, tours, images, tourRooms, prices
             });
             const savedPropertyId = upsertedProperty.id;
 
-            // Delete and recreate related Room_Type
-            await tx.room_Type.deleteMany({ where: { property_id: savedPropertyId } });
-            if (rooms.length > 0) {
-                await tx.room_Type.createMany({ data: rooms.map(room => ({ ...room, property_id: savedPropertyId })) });
-            }
-
-            // Delete and recreate related Tour
-            await tx.tour.deleteMany({ where: { property_id: savedPropertyId } });
-            if (tours.length > 0) {
-                await tx.tour.createMany({ data: tours.map(tour => ({
-                    ...tour,
-                    property_id: savedPropertyId,
-                    additional_costs: (tour.additional_costs ?? undefined) as Prisma.InputJsonValue | undefined,
-                })) });
-            }
+            // Parallel room and tour deletions and inserts
+            await Promise.all([
+                tx.room_Type.deleteMany({ where: { property_id: savedPropertyId } }),
+                tx.tour.deleteMany({ where: { property_id: savedPropertyId } }),
+                rooms.length > 0
+                    ? tx.room_Type.createMany({ data: rooms.map(room => ({ ...room, property_id: savedPropertyId })) })
+                    : Promise.resolve(),
+                tours.length > 0
+                    ? tx.tour.createMany({ data: tours.map(tour => ({
+                        ...tour,
+                        property_id: savedPropertyId,
+                        additional_costs: (tour.additional_costs ?? undefined) as Prisma.InputJsonValue | undefined,
+                    })) })
+                    : Promise.resolve(),
+            ]);
 
             // Delete and recreate related Image
             // await tx.image.deleteMany({ where: { property_id: savedPropertyId } });
@@ -89,20 +104,22 @@ export async function upsert({ property, rooms, tours, images, tourRooms, prices
                 await tx.tour_Room.createMany({ data: tourRooms });
             }
 
-            // Delete and recreate related Price
-            if (tourRooms.length > 0) {
-                await tx.price.deleteMany({ where: { tour_room_id: { in: tourRooms.map(tr => tr.id) } } });
-            }
-            if (prices.length > 0) {
-                await tx.price.createMany({ data: prices });
-            }
-
-            // Delete and recreate related Child_Price
-            if (tourRooms.length > 0) {
-                await tx.child_Price.deleteMany({ where: { tour_room_id: { in: tourRooms.map(tr => tr.id) } } });
-            }
-            if (childPrices.length > 0) {
-                await tx.child_Price.createMany({ data: childPrices });
+            // Parallel price and child price deletions and inserts
+            if (tourRooms.length > 0 || prices.length > 0 || childPrices.length > 0) {
+                await Promise.all([
+                    tourRooms.length > 0
+                        ? tx.price.deleteMany({ where: { tour_room_id: { in: tourRooms.map(tr => tr.id) } } })
+                        : Promise.resolve(),
+                    tourRooms.length > 0
+                        ? tx.child_Price.deleteMany({ where: { tour_room_id: { in: tourRooms.map(tr => tr.id) } } })
+                        : Promise.resolve(),
+                    prices.length > 0
+                        ? tx.price.createMany({ data: prices })
+                        : Promise.resolve(),
+                    childPrices.length > 0
+                        ? tx.child_Price.createMany({ data: childPrices })
+                        : Promise.resolve(),
+                ]);
             }
         });
         return { success: true };
