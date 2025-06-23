@@ -134,12 +134,14 @@ export default function Style({ newProperty, paramProperty, paramImages, paramTo
         }
 
         setPending(true)
-        const error = await upsert({ property: property.current, rooms: rooms.current, tours: tours.current, images: images.current, tourRooms: tourRooms.current, prices: prices.current, childPrices: childPrices.current })
-        if (error) {
-            alertMessage.current = error
-            setAlert(true)
-        }
+        const result = await upsert({ property: property.current, rooms: rooms.current, tours: tours.current, images: images.current, tourRooms: tourRooms.current, prices: prices.current, childPrices: childPrices.current })
         setPending(false)
+        if (result.success) {
+            router.push('/pages/manage-posts')
+        } else {
+            setAlert(true)
+            alertMessage.current = result.error || 'Unknown error'
+        }
     }
 
     async function handleDelete(): Promise<void> {
