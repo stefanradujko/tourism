@@ -83,11 +83,11 @@ function FiltersCard({ filters, handleSubmit, className }: { filters: MutableRef
                 <SortingFilter filters={filters} />
             </fieldset>
             <fieldset className='space-y-4'>
-                <Legend>Cena</Legend>
+                <Legend>Cena po Osobi</Legend>
                 <PriceFilter filters={filters} />
             </fieldset>
             <fieldset className='space-y-4'>
-                <Legend>Dužina putovanja</Legend>
+                <Legend>Dužina Putovanja</Legend>
                 <NumDaysFilter filters={filters} />
             </fieldset>
             <fieldset className='space-y-4'>
@@ -103,7 +103,7 @@ function FiltersCard({ filters, handleSubmit, className }: { filters: MutableRef
                 <PropertyTypeFilter filters={filters} />
             </fieldset>
             <fieldset className='space-y-4'>
-                <Legend>Zvezdice smeštaja</Legend>
+                <Legend>Zvezdice Smeštaja</Legend>
                 <StarsFilter filters={filters} />
             </fieldset>
             <Button type='submit' ariaLabel='Primeni filtere za pretragu'>
@@ -303,8 +303,12 @@ function PriceFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) 
                 />
             </div>
             <div className='flex justify-between text-sm'>
-                <span>{filters.current.priceFrom} €</span>
-                <span>{filters.current.priceTo} €</span>
+                <div>
+                    od <span className='font-medium'>{filters.current.priceFrom}</span> €
+                </div>
+                <div>
+                    do <span className='font-medium'>{filters.current.priceTo}</span> €
+                </div>
             </div>
             <Slider
                 min={minPrice}
