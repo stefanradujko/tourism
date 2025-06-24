@@ -20,6 +20,7 @@ import Alert from '@/app/components/ui/alert'
 import ConfirmationDialog from '@/app/components/ui/confirmation-dialog'
 import FilterButton from '@/app/components/ui/filter-button'
 import Paging from '@/app/components/ui/paging'
+import Underline from '@/app/components/ui/underline'
 
 export default function Style({ reservations, role, numPages }: { reservations: ReservationAggregate[], role: Role, numPages: number }) {
     const [allReservations, setAllReservations] = useState(reservations)
@@ -67,7 +68,7 @@ export default function Style({ reservations, role, numPages }: { reservations: 
     }
 
     return (
-        <main className='min-h-screen max-w-4xl mx-auto p-3 sm:pt-12 space-y-4'>
+        <main className='min-h-screen max-w-4xl mx-auto pt-3 lg:pt-12 space-y-4'>
             <div className='relative flex flex-col sm:flex-row items-center justify-between gap-4'>
                 <h1 className='text-3xl font-bold'>
                     Rezervacije
@@ -110,7 +111,7 @@ function Card({ reservation, role, handleReservation, handleCancellation, pendin
             <CardHeader reservation={reservation} />
             <div className='flex flex-col sm:flex-row justify-between gap-3.5'>
                 <CardLeftColumn reservation={reservation} />
-                <CardMiddleColumn reservation={reservation} />
+                <CardMiddleColumn reservation={reservation} role={role} />
                 <CardRightColumn reservation={reservation} role={role} handleReservation={handleReservation} handleCancellation={handleCancellation} pending={pending} />
             </div>
         </div>
@@ -130,10 +131,11 @@ function CardHeader({ reservation }: { reservation: ReservationAggregate }) {
         <div className='flex flex-col sm:flex-row justify-between items-center gap-1.5'>
             <Link
                 href={`/pages/search-results/${reservation.property_id}?offer=${reservation.offer}&startDate=${dayjs(reservation.start_date).format('DD.MM.YYYY')}&numAdults=${reservation.num_adults}&children=${reservation.children}`}
-                className='hover:text-blue-600 hover:underline'
+                className='group'
             >
-                <h2 className='text-2xl font-semibold'>
+                <h2 className='text-2xl font-semibold leading-none group-hover:text-blue-600'>
                     {reservation.property_name}
+                    <Underline className='group-hover:bg-blue-600' />
                 </h2>
             </Link>
             <span className={`px-3 py-1.5 rounded-full font-semibold text-sm ${statusBubble[reservation.status]}`}>
@@ -167,7 +169,7 @@ function CardLeftColumn({ reservation }: { reservation: ReservationAggregate }) 
     )
 }
 
-function CardMiddleColumn({ reservation }: { reservation: ReservationAggregate }) {
+function CardMiddleColumn({ reservation, role }: { reservation: ReservationAggregate, role: Role }) {
     const transportOption: Option = transportOptions.find(t => t.key == reservation.transport)!
     const offerOption: Option = offerOptions.find(o => o.key == reservation.offer)!
 
@@ -183,7 +185,13 @@ function CardMiddleColumn({ reservation }: { reservation: ReservationAggregate }
             </div>
             <div className='flex items-center gap-2'>
                 <EuroIcon className='text-primary mb-1' />
-                <span className='text-lg leading-none font-medium'>{reservation.price}€</span>
+                <div className='text-lg leading-none flex gap-2'>
+                    <span className='font-semibold self-center'>{reservation.price - reservation.price * 0.11}€</span>
+                    {role == Role.VENDOR && <div className='mb-1.5 flex gap-1'>
+                        <span className='text-sm line-through'>{reservation.price}€</span>
+                        <span className='text-xs font-medium text-primary'>11%</span>
+                    </div>}
+                </div>
             </div>
         </div>
     )
@@ -236,7 +244,7 @@ function Filters({ currentFilter }: { currentFilter: Variable<string> }) {
     const filters = [{ key: 'ALL', label: 'Sve' }, ...reservationStatusOptions]
 
     return (
-        <div className='flex flex-wrap gap-2'>
+        <div className='flex flex-wrap justify-center gap-2'>
             {filters.map(filter => (
                 <FilterButton
                     key={filter.key}

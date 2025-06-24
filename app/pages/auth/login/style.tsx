@@ -9,6 +9,7 @@ import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import LoginIcon from '@mui/icons-material/Login'
 import React from 'react'
 import { login } from '@/app/api/actions/auth'
+import Underline from '@/app/components/ui/underline'
 
 export default function Style() {
     const [alert, setAlert] = React.useState<boolean>(false)
@@ -34,12 +35,12 @@ export default function Style() {
 
     return (
         <main className='w-full h-full flex justify-center items-center'>
-            <div className='relative w-full max-w-md p-7 bg-white rounded shadow' aria-label='Forma za prijavu'>
+            <div className='relative w-full max-w-md p-8 bg-white rounded shadow' aria-label='Forma za prijavu'>
                 <form onSubmit={(e) => handleSubmit(e)} className='space-y-5'>
-                    <h1 className='text-3xl font-bold text-center leading-none space-y-1.5'>
-                        <span>Prijava</span>
-                        <div className='h-1 w-16 bg-highlight mx-auto rounded-full' />
-                    </h1>
+                    <div className='text-3xl font-bold leading-none space-y-1.5 w-fit mx-auto'>
+                        <h1>Prijava</h1>
+                        <Underline />
+                    </div>
                     <Email />
                     <Password />
                     <Button type='submit' disabled={pending} className='flex items-center justify-center gap-2'>

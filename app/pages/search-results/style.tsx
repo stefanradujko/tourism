@@ -8,14 +8,16 @@ import Paging from '@/app/components/ui/paging'
 import Link from 'next/link'
 import { propertyAmenities } from '@/app/lib/options'
 import { propertyTypeOptions } from '@/app/lib/options'
-import Divider from '@mui/material/Divider'
 import { Suspense } from 'react'
+import Underline from '@/app/components/ui/underline'
 
 export default function Style({ posts, offer, location, numAdults, childrenArray, startDate, numPages }: { posts: SearchResultsPost[], offer: string, location: string, numAdults: string, childrenArray: string | undefined, startDate: string, numPages: number }) {
     return (
-        <main className='sm:flex sm:pt-12 gap-4'>
+        <main className='sm:flex pt-3 lg:pt-12 gap-4'>
             <Suspense>
-                <Filters />
+                <div className='sm:pb-4'>
+                    <Filters />
+                </div>
             </Suspense>
             <div className='flex flex-col place-items-center gap-4 w-full'>
                 <h1 className='sr-only'>Rezultati pretrage za {location}</h1>
@@ -35,28 +37,25 @@ export default function Style({ posts, offer, location, numAdults, childrenArray
 function Card({ post, href }: { post: SearchResultsPost, href: string }) {
     return (
         <article
-            className='rounded border shadow hover:shadow-lg bg-white transition-all duration-200 active:transform active:translate-y-1'
+            className='rounded shadow hover:shadow-lg group bg-white transition-shadow duration-200'
             itemScope
             itemType='https://schema.org/LodgingBusiness'
         >
-            {post.discount && (<DiscountBadge discount={post.discount} />)}
-            <Link href={href} className='grid md:grid-cols-3'>
-                <div className='relative w-full h-40 md:h-full rounded-t md:rounded-tr-none md:rounded-l overflow-hidden'>
-                    <NextImage
+            <Link href={href} className='grid lg:grid-cols-3' target='_blank' rel='noopener noreferrer'>
+                <div className='relative w-full h-40 lg:h-full rounded-t lg:rounded-tr-none lg:rounded-l overflow-hidden lg:group-hover:scale-95 lg:group-hover:rotate-1 lg:group-hover:rounded-r transition-all duration-300'>
+                    <img
                         src={'/' + post.image_url}
                         alt={`${post.name}`}
-                        fill={true}
-                        sizes='(max-width: 1024px) 80vw, (max-width: 1280px) 33vw, 20vw'
-                        priority={true}
-                        className='object-cover'
+                        className='object-cover w-full h-full'
                         itemProp='image'
                     />
+                    {post.discount && (<DiscountBadge discount={post.discount} />)}
                 </div>
-                <div className='md:col-span-2 flex flex-col gap-3 p-3'>
+                <div className='lg:col-span-2 flex flex-col gap-2.5 py-3 px-4 lg:group-hover:pr-3 lg:group-hover:ml-1 transition-all duration-200'>
                     <CardHeader post={post} />
                     <CardMidsection post={post} />
                     <Amenities post={post} />
-                    <Divider />
+                    <div className='border-t' />
                     <CardFooter post={post} />
                 </div>
             </Link>
@@ -66,8 +65,11 @@ function Card({ post, href }: { post: SearchResultsPost, href: string }) {
 
 function CardHeader({ post }: { post: SearchResultsPost }) {
     return (
-        <div className='flex flex-wrap items-center justify-between gap-3'>
-            <h2 className='text-2xl font-bold leading-none' itemProp='name'> {post.name} </h2>
+        <div className='flex flex-wrap items-center justify-between gap-3 mb-0.5'>
+            <div className='text-2xl font-bold leading-none mt-1' itemProp='name'>
+                <h2>{post.name}</h2>
+                <Underline />
+            </div>
             <Rating value={post.stars} readOnly={true} itemProp='starRating' />
         </div>
     )
@@ -103,7 +105,7 @@ function Amenities({ post }: { post: SearchResultsPost }) {
     )
 
     return (
-        <div className='flex flex-wrap gap-3 text-green-600 text-sm' aria-label='Pogodnosti objekta'>
+        <div className='flex flex-wrap gap-2.5 text-green-600 text-sm' aria-label='Pogodnosti objekta'>
             {availableAmenities.map(({ key, label }) =>
                 post[key as keyof SearchResultsPost] && (
                     <span key={key} className='px-3 py-1 bg-green-50 rounded-full' itemProp='amenityFeature'>
@@ -117,36 +119,32 @@ function Amenities({ post }: { post: SearchResultsPost }) {
 
 function CardFooter({ post }: { post: SearchResultsPost }) {
     return (
-        <div className='flex flex-wrap gap-3 justify-between -mt-2'>
+        <div className='flex flex-wrap gap-3 justify-between'>
             <div className='self-end'>
-                <span className='font-medium mr-1'>Polasci:</span>
+                <span className='font-medium mr-1'>Polasci od:</span>
                 <span itemProp='checkinTime' aria-label='Najraniji datum polaska' className='mr-1'>
                     {dayjs(Number(post.min_start_date)).format('DD.MM.YY')}
-                </span>
-                -
-                <span aria-label='Najkasniji datum polaska' className='ml-1'>
-                    {dayjs(Number(post.max_start_date)).format('DD.MM.YY')}
                 </span>
             </div>
             <div className='flex gap-2 items-end'>
                 <span>od</span>
-                <div className='text-2xl font-bold text-primary leading-[0.8]' itemProp='priceRange'>
+                <div className='text-2xl font-bold text-primary leading-[0.85]' itemProp='priceRange'>
                     {post.min_price}€
                 </div>
                 {post.discount && (
-                    <span className='line-through text-faint text-lg font-medium' aria-label='Originalna cena'>
-                        {post.min_price / (1 - post.discount)}€
+                    <span className='line-through text-faint text-lg leading-none font-medium self-start' aria-label='Originalna cena'>
+                        {Math.round(post.min_price / (1 - post.discount))}€
                     </span>
                 )}
             </div>
         </div>
     )
 }
-
 function DiscountBadge({ discount }: { discount: number }) {
     return (
-        <div className='absolute left-0 top-3 rounded-r font-medium bg-primary text-white px-3 py-1 text-lg z-10' aria-label='Popust'>
-            Popust {Math.round(discount * 100)}%
+        <div className='absolute left-0 top-3 rounded-r font-medium bg-primary-gradient text-white px-3 py-1 text-lg z-10' aria-label='Popust'>
+            Popust {discount * 100}%
         </div>
     )
 }
+

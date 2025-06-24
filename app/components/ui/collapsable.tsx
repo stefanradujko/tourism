@@ -41,18 +41,18 @@ export default function Collapsable({
             <button
                 type='button'
                 onClick={() => setIsOpen(!isOpen)}
-                className='-mb-0.5 drop-shadow-faint w-full flex items-center justify-between p-1 text-white bg-gradient-to-r from-primary to-highlight rounded shadow'
+                className='w-full flex items-center justify-between p-2 text-primary bg-white rounded shadow relative z-10'
             >
                 <div className='w-[35px]' />
-                <span className='text-lg font-semibold tracking-wide'>{title}</span>
+                <span className='text-lg font-bold tracking-wide'>{title}</span>
                 <div className={`transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}>
-                    <ExpandMoreIcon fontSize='medium' className="text-white/90" />
+                    <ExpandMoreIcon fontSize='medium' className='text-primary' />
                 </div>
             </button>
             <div
                 ref={contentRef}
                 style={{ height: height != undefined ? `${height}px` : 'auto' }}
-                className={`bg-white w-[93%] sm:w-[97%] mx-auto overflow-hidden transition-all duration-300 ease-in-out border rounded-b shadow`}
+                className={`bg-white w-[93%] sm:w-[97%] mx-auto overflow-hidden transition-all duration-300 ease-in-out border rounded-b shadow -mt-1`}
             >
                 <div ref={innerContentRef}>
                     {children}

@@ -59,7 +59,7 @@ model Property {
   name            String
   country         String
   location        String
-  // address     String
+  address         String
   description     Json
   additional_info Json
   type            PropertyType

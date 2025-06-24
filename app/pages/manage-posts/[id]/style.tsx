@@ -32,6 +32,7 @@ import { deleteProperty } from '@/app/api/actions/delete'
 import Button from '@/app/components/ui/button'
 import FilterButton from '@/app/components/ui/filter-button'
 import GoogleMap from '@/app/components/ui/map'
+import Underline from '@/app/components/ui/underline'
 
 export default function Style({ newProperty, paramProperty, paramImages, paramTours, paramRooms, paramTourRooms, paramPrices, paramChildPrices }: { newProperty: boolean, paramProperty: Property, paramImages: Image[], paramTours: Tour[], paramRooms: Room_Type[], paramTourRooms: Tour_Room[], paramPrices: Price[], paramChildPrices: Child_Price[] }) {
     const property = useRef<Property>(paramProperty)
@@ -158,7 +159,7 @@ export default function Style({ newProperty, paramProperty, paramImages, paramTo
     }
 
     return (
-        <div className='p-5 sm:p-8 sm:pt-12'>
+        <div className='pt-3 lg:p-10 lg:pt-12'>
             <form className='space-y-5'>
                 <PropertySection property={property} />
                 <Images property={property} images={images} />
@@ -189,7 +190,8 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
     const textFields = [
         { key: 'name', label: 'Ime Objekta' },
         { key: 'country', label: 'Država' },
-        { key: 'location', label: 'Lokacija' }
+        { key: 'location', label: 'Lokacija' },
+        { key: 'address', label: 'Adresa' }
     ]
 
     const handlePropertyChange = <T extends keyof Property>(field: T, value: Property[T]) => {
@@ -198,7 +200,7 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
 
     return (
         <Collapsable title='Informacije o Objektu'>
-            <div className='grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-5 p-5'>
+            <div className='grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-8 p-8 pt-6'>
                 <div className='space-y-5'>
                     {textFields.map((item) => (
                         <Field key={item.key} label={item.label}>
@@ -231,7 +233,7 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
                         />
                     </Field>
                     <Field label='Benefiti Objekta'>
-                        <div className='grid gap-4'>
+                        <div className='grid grid-cols-2 sm:grid-cols-1 gap-4'>
                             {propertyAmenities.map((amenity) => (
                                 <AmenityButton
                                     key={amenity.key}
@@ -297,7 +299,7 @@ function Images({ property, images }: { property: MutableRefObject<Property>, im
 
     return (
         <Collapsable title='Slike'>
-            <div className='grid sm:grid-cols-3 md:grid-cols-4 gap-3.5 p-5'>
+            <div className='grid sm:grid-cols-3 md:grid-cols-4 gap-3.5 p-8'>
                 {images.current.map((image, i) => (
                     <div key={i} className='relative h-36 shadow hover:shadow-hover rounded overflow-hidden transition-shadow duration-200'>
                         <NextImage
@@ -344,7 +346,7 @@ function Rooms({ property, rooms, callback }: { property: MutableRefObject<Prope
 
     return (
         <Collapsable title='Tipovi Soba'>
-            <div className='grid grid-cols-1 md:grid-cols-2 gap-5 p-5'>
+            <div className='grid grid-cols-1 lg:grid-cols-2 gap-8 p-8'>
                 {rooms.current.map((room, i) => (
                     <RoomCard
                         key={i}
@@ -353,7 +355,7 @@ function Rooms({ property, rooms, callback }: { property: MutableRefObject<Prope
                         onRoomChange={handleRoomChange}
                     />
                 ))}
-                <AddButton onClick={handleAddRoom} className='min-h-[545px]' />
+                <AddButton onClick={handleAddRoom} className='min-h-[722px]' />
                 {roomToDelete && <ConfirmationDialog
                     onClose={() => setRoomToDelete(undefined)}
                     onConfirm={() => handleDeleteRoom(roomToDelete)}
@@ -378,9 +380,9 @@ function RoomCard({ room, onDelete, onRoomChange }: {
     ]
 
     return (
-        <div className='relative border rounded p-4 shadow hover:shadow-hover transition-shadow duration-200 grid gap-5'>
+        <div className='relative border rounded p-8 shadow hover:shadow-hover transition-shadow duration-200 grid gap-5'>
             <SectionTitle title='Soba' />
-            <div className='grid grid-cols-1 sm:grid-cols-2 gap-5'>
+            <div className='grid grid-cols-1 sm:grid-cols-2 gap-8'>
                 <div className='space-y-5'>
                     <Field label='Ime Sobe'>
                         <TextField
@@ -449,7 +451,7 @@ function RoomCard({ room, onDelete, onRoomChange }: {
                 </div >
             </div >
             <Field label='Benefiti Sobe'>
-                <div className='grid grid-cols-2 gap-4'>
+                <div className='grid sm:grid-cols-2 gap-x-8 gap-y-4'>
                     {roomAmenities.map((amenity) => (
                         <AmenityButton
                             key={amenity.key}
@@ -489,7 +491,7 @@ function Tours({ property, tours, onOpenPrice, callback }: { property: MutableRe
 
     return (
         <Collapsable title='Aranžmani'>
-            <div className='grid gap-5 p-5'>
+            <div className='grid gap-8 p-8'>
                 {tours.current.map((tour, i) => (
                     <TourCard
                         key={i}
@@ -500,7 +502,7 @@ function Tours({ property, tours, onOpenPrice, callback }: { property: MutableRe
                         onOpenPrice={onOpenPrice}
                     />
                 ))}
-                <AddButton onClick={handleAddTour} className='min-h-[545px]' />
+                <AddButton onClick={handleAddTour} className='min-h-[720px]' />
                 {tourToDelete && <ConfirmationDialog
                     onClose={() => setTourToDelete(undefined)}
                     onConfirm={() => handleDeleteTour(tourToDelete)}
@@ -525,9 +527,9 @@ function TourCard({ index, tour, onDelete, onTourChange, onOpenPrice }: {
     ]
 
     return (
-        <div className='relative border rounded p-4 shadow hover:shadow-hover transition-shadow duration-200'>
+        <div className='relative border rounded p-8 shadow hover:shadow-hover transition-shadow duration-200'>
             <SectionTitle title='Tura' />
-            <div className='grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-5 mt-5'>
+            <div className='grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-8 mt-5'>
                 <div className='space-y-5'>
                     <Field label='Datum Polaska'>
                         <div className='rounded border shadow hover:shadow-hover hover:border-primary focus-within:border-primary transition-all duration-200'>
@@ -698,7 +700,7 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
                         ))}
                     </div>
                 </div>
-                <div className='bg-white shadow rounded rounded-tl-none max-w-7xl max-h-[80vh] overflow-y-auto p-7 grid gap-7'>
+                <div className='bg-white shadow rounded rounded-tl-none max-w-7xl max-h-[80vh] overflow-y-auto p-5 sm:p-7 grid gap-7'>
                     <div className='overflow-y-auto'>
                         {selectedTab == 'Cene' && (
                             <PriceTable
@@ -749,38 +751,58 @@ function AvailableRooms({ tour, rooms, tourRooms }: {
     }
 
     return (
-        <div className='w-fit mx-auto border rounded overflow-hidden animate-fadeIn'>
-            <table>
-                <thead className='bg-secondary shadow'>
-                    <tr>
-                        {rooms.map((room, i) => {
-                            return (
-                                <th key={i} className='py-2 sm:py-3 text-xs font-medium text-faint tracking-wide'>
-                                    {room.name.toUpperCase()}
-                                </th>
-                            )
-                        })}
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr className='divide-x'>
-                        {rooms.map((room, i) => {
-                            const tourRoomIndex = tourRooms.current.findIndex(tourRoom => tourRoom.room_id == room.id && tourRoom.tour_id == tour.id)
-                            return (
-                                <td key={i}>
-                                    <TextField
-                                        value={tourRooms.current[tourRoomIndex].num_rooms}
-                                        type='number'
-                                        onChange={(value: number) => handleTourRoomChange(tourRoomIndex, 'num_rooms', value)}
-                                        className='border-none shadow-none hover:shadow-none text-center py-4'
-                                    />
-                                </td>
-                            )
-                        })}
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+        <>
+            {/* Desktop Table View */}
+            <div className='w-fit mx-auto border rounded overflow-hidden animate-fadeIn hidden sm:block'>
+                <table>
+                    <thead className='bg-secondary shadow'>
+                        <tr>
+                            {rooms.map((room, i) => {
+                                return (
+                                    <th key={i} className='py-2 sm:py-3 text-xs font-medium text-faint tracking-wide'>
+                                        {room.name.toUpperCase()}
+                                    </th>
+                                )
+                            })}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr className='divide-x'>
+                            {rooms.map((room, i) => {
+                                const tourRoomIndex = tourRooms.current.findIndex(tourRoom => tourRoom.room_id == room.id && tourRoom.tour_id == tour.id)
+                                return (
+                                    <td key={i}>
+                                        <TextField
+                                            value={tourRooms.current[tourRoomIndex].num_rooms}
+                                            type='number'
+                                            onChange={(value: number) => handleTourRoomChange(tourRoomIndex, 'num_rooms', value)}
+                                            className='border-none shadow-none hover:shadow-none text-center py-4'
+                                        />
+                                    </td>
+                                )
+                            })}
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            {/* Mobile Card View */}
+            <div className='sm:hidden space-y-5'>
+                {rooms.map((room, i) => {
+                    const tourRoomIndex = tourRooms.current.findIndex(tourRoom => tourRoom.room_id == room.id && tourRoom.tour_id == tour.id)
+                    return (
+                        <div key={i} className='flex flex-col items-center'>
+                            <div className='text-lg font-semibold mb-2'>{room.name.toUpperCase()}</div>
+                            <TextField
+                                value={tourRooms.current[tourRoomIndex].num_rooms}
+                                type='number'
+                                onChange={(value: number) => handleTourRoomChange(tourRoomIndex, 'num_rooms', value)}
+                                className='text-center w-24'
+                            />
+                        </div>
+                    )
+                })}
+            </div>
+        </>
     )
 }
 
@@ -1250,7 +1272,7 @@ function Footer({ isPending, handleSubmit, handleDelete, alert, alertMessage }: 
 
 function Label({ label }: { label: string }) {
     return (
-        <div className='font-medium text-center leading-none'>
+        <div className='font-semibold text-center leading-none'>
             {label}
         </div>
     )
@@ -1258,8 +1280,9 @@ function Label({ label }: { label: string }) {
 
 function SectionTitle({ title }: { title: string }) {
     return (
-        <div className='text-xl font-bold text-center'>
+        <div className='text-xl font-bold leading-none -mt-2 w-fit mx-auto tracking-wide'>
             {title}
+            <Underline />
         </div>
     )
 }
@@ -1273,15 +1296,12 @@ function AmenityButton({ amenity, isActive, onClick }: { amenity: Option, isActi
     }
 
     return (
-        <button
-            key={amenity.key}
-            type='button'
+        <FilterButton
+            label={amenity.label}
+            selected={localValue}
             onClick={onChange}
-            className={`px-4 py-3 rounded-full font-medium border ${localValue
-                ? 'bg-primary text-white border-primary hover:bg-highlight' : 'bg-white hover:text-primary hover:border-primary'}`}
-        >
-            {amenity.label}
-        </button>
+            className='flex justify-center py-3 duration-100'
+        />
     )
 }
 
@@ -1291,7 +1311,7 @@ function Description({ content, onChange }: { content: JSONContent, onChange: (c
             <RichTextEditor
                 content={content}
                 onChange={onChange}
-                className='p-5'
+                className='p-5 px-7'
             />
         </div>
     )
@@ -1302,7 +1322,7 @@ function RemoveButton({ onClick }: { onClick: () => void }) {
         <button
             type='button'
             onClick={onClick}
-            className='absolute top-2.5 left-2.5 bg-red-600 hover:bg-red-500 text-white p-1.5 rounded-full'
+            className='absolute top-4 left-4 bg-red-600 hover:bg-red-500 text-white p-1.5 rounded-full'
         >
             <ClearIcon fontSize='small' />
         </button>
@@ -1334,7 +1354,7 @@ function TooltipLabel({ label }: { label: string }) {
 
     return (
         <div className='absolute -top-1 right-0 cursor-pointer' onMouseEnter={() => setShowTooltip(true)} onMouseLeave={() => setShowTooltip(false)}>
-            <div className='text-primary text-xs font-medium'>?</div>
+            <div className='text-primary sm:text-xs font-medium'>?</div>
             {showTooltip &&
                 <Tooltip position='left' className='w-44'>
                     {label}

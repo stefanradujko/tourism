@@ -129,7 +129,6 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
                     Property.wifi, Property.beach, Property.ski_track, Tour.discount,
                     MIN(Image.image_url) as image_url,
                     MIN(Tour.start_date) as min_start_date, 
-                    MAX(Tour.start_date) as max_start_date,
                     MIN(Agency.logo_url) as agency_logo_url,
                     MIN(Agency.name) as agency_name
                 FROM Property 

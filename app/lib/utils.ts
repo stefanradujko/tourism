@@ -106,7 +106,6 @@ export type SearchResultsPost = {
     discount: number | null
     image_url: string
     min_start_date: bigint
-    max_start_date: bigint
     agency_logo_url: string
     agency_name: string
     min_price: number
@@ -144,6 +143,7 @@ export type PropertyAggregate = {
     name: string
     country: string
     location: string
+    address: string
     description: JSONContent
     additional_info: JSONContent
     type: string
@@ -250,6 +250,7 @@ export function createEmptyProperty(agencyId: string): Property {
         name: '',
         country: '',
         location: '',
+        address: '',
         description: createEmptyDescription(),
         additional_info: createEmptyDescription(),
         type: PropertyType.HOTEL,

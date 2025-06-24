@@ -1,10 +1,28 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import NextImage from 'next/image'
 import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft'
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight'
 import { ImageBasics } from '@/app/lib/utils'
+
+// Custom hook to get maxThumbnails based on screen size
+function useResponsiveMaxThumbnails(defaultMax: number) {
+    const [max, setMax] = useState(defaultMax)
+    useEffect(() => {
+        function handleResize() {
+            if (window.innerWidth < 640) {
+                setMax(4)
+            } else {
+                setMax(defaultMax)
+            }
+        }
+        handleResize()
+        window.addEventListener('resize', handleResize)
+        return () => window.removeEventListener('resize', handleResize)
+    }, [defaultMax])
+    return max
+}
 
 export default function ImageSlider({
     images,
@@ -13,13 +31,14 @@ export default function ImageSlider({
     images: ImageBasics[],
     maxThumbnails?: number,
 }) {
-    const [currentIndex, setCurrentIndex] = React.useState<number>(0)
-    const [thumbnailStartIndex, setThumbnailStartIndex] = React.useState<number>(0)
-    const [slideDirection, setSlideDirection] = React.useState<'left' | 'right' | undefined>(undefined)
-    const visibleThumbnails = images.length > maxThumbnails ? maxThumbnails : images.length
+    const [currentIndex, setCurrentIndex] = useState<number>(0)
+    const [thumbnailStartIndex, setThumbnailStartIndex] = useState<number>(0)
+    const slideDirectionRef = useRef<'left' | 'right' | undefined>(undefined)
+    const effectiveMaxThumbnails = useResponsiveMaxThumbnails(maxThumbnails)
+    const visibleThumbnails = images.length > effectiveMaxThumbnails ? effectiveMaxThumbnails : images.length
 
     const handlePrev = () => {
-        setSlideDirection('right')
+        slideDirectionRef.current = 'right'
         const newIndex: number = currentIndex == 0 ? images.length - 1 : currentIndex - 1
         setCurrentIndex(newIndex)
 
@@ -31,7 +50,7 @@ export default function ImageSlider({
     }
 
     const handleNext = () => {
-        setSlideDirection('left')
+        slideDirectionRef.current = 'left'
         const newIndex: number = currentIndex == images.length - 1 ? 0 : currentIndex + 1
         setCurrentIndex(newIndex)
 
@@ -43,14 +62,14 @@ export default function ImageSlider({
     }
 
     const handleThumbnailClick = (index: number) => {
-        setSlideDirection(index > currentIndex ? 'left' : 'right')
+        slideDirectionRef.current = index > currentIndex ? 'left' : 'right'
         setCurrentIndex(index)
     }
 
     return (
         <div className='space-y-3' role='region' aria-label='Galerija slika objekta'>
-            <div className='relative rounded bg-secondary overflow-hidden'>
-                <CurrentImage currentIndex={currentIndex} images={images} slideDirection={slideDirection} />
+            <div className='relative rounded sm:bg-secondary overflow-hidden'>
+                <CurrentImage currentIndex={currentIndex} images={images} slideDirection={slideDirectionRef.current} />
                 <ArrowButton direction='left' onClick={handlePrev} />
                 <ArrowButton direction='right' onClick={handleNext} />
             </div>
@@ -58,9 +77,13 @@ export default function ImageSlider({
                 className='relative rounded overflow-hidden grid gap-1'
                 style={{ gridTemplateColumns: `repeat(${visibleThumbnails}, minmax(0, 1fr))` }}
             >
-                <ThumbnailBorder currentIndex={currentIndex} thumbnailStartIndex={thumbnailStartIndex} visibleThumbnails={visibleThumbnails} />
                 {images.slice(thumbnailStartIndex, thumbnailStartIndex + visibleThumbnails).map((image, index) => (
-                    <Thumbnail key={thumbnailStartIndex + index} image={image} onClick={() => handleThumbnailClick(thumbnailStartIndex + index)} />
+                    <Thumbnail
+                        key={thumbnailStartIndex + index}
+                        image={image}
+                        onClick={() => handleThumbnailClick(thumbnailStartIndex + index)}
+                        selected={currentIndex == thumbnailStartIndex + index}
+                    />
                 ))}
             </div>
         </div>
@@ -69,14 +92,12 @@ export default function ImageSlider({
 
 function CurrentImage({ currentIndex, images, slideDirection }: { currentIndex: number, images: ImageBasics[], slideDirection: 'left' | 'right' | undefined }) {
     return (
-        <div className='relative w-full h-64 md:h-80'>
-            <NextImage
+        <div className='relative w-full h-64 md:h-80 rounded sm:rounded-none'>
+            <img
                 key={currentIndex}
                 src={'/' + images[currentIndex].image_url}
                 alt='Trenutna slika objekta'
-                fill={true}
-                sizes='(max-width: 1024px) 80vw, (max-width: 1536px) 33vw, 20vw'
-                className={`object-contain transition-all duration-500 ease-out ${slideDirection == 'left' ? 'animate-slide-left' : slideDirection == 'right' ? 'animate-slide-right' : ''}`}
+                className={`w-full h-full object-cover sm:object-contain transition-all duration-500 ease-out ${slideDirection == 'left' ? 'sm:animate-slide-left' : slideDirection == 'right' ? 'sm:animate-slide-right' : ''}`}
             />
         </div>
     )
@@ -90,11 +111,11 @@ function ArrowButton({ direction, onClick }: { direction: 'left' | 'right', onCl
     )
 }
 
-function Thumbnail({ image, onClick }: { image: ImageBasics, onClick: () => void }) {
+function Thumbnail({ image, onClick, selected }: { image: ImageBasics, onClick: () => void, selected: boolean }) {
     return (
         <button
             onClick={onClick}
-            className='h-16 sm:h-20 xl:h-24 overflow-hidden'
+            className={`h-16 sm:h-20 xl:h-24 overflow-hidden w-full rounded hover:opacity-85 transition-all duration-150 ease-linear ${selected ? 'border-4 border-transparent' : ''}`}
         >
             <NextImage
                 src={'/' + image.image_url}
@@ -104,19 +125,5 @@ function Thumbnail({ image, onClick }: { image: ImageBasics, onClick: () => void
                 height={50}
             />
         </button>
-    )
-}
-
-function ThumbnailBorder({ currentIndex, thumbnailStartIndex, visibleThumbnails }: { currentIndex: number, thumbnailStartIndex: number, visibleThumbnails: number }) {
-    return (
-        <div
-            className={`absolute h-16 sm:h-20 xl:h-24 border-4 border-foreground transition-transform duration-300 ease-in-out
-                         ${currentIndex == thumbnailStartIndex ? 'rounded-l' : currentIndex == thumbnailStartIndex + visibleThumbnails - 1 ? 'rounded-r' : ''}`}
-            style={{
-                transform: `translateX(${(currentIndex - thumbnailStartIndex) * 100}%)`,
-                width: `${100 / visibleThumbnails}%`
-            }}
-            aria-hidden="true"
-        />
     )
 }

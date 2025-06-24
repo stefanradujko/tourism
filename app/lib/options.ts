@@ -1,5 +1,13 @@
 import FitnessCenterRoundedIcon from '@mui/icons-material/FitnessCenterRounded'
+import SoupKitchenRoundedIcon from '@mui/icons-material/SoupKitchenRounded'
+import KebabDiningRoundedIcon from '@mui/icons-material/KebabDiningRounded'
+import BrunchDiningRoundedIcon from '@mui/icons-material/BrunchDiningRounded'
+import BakeryDiningRoundedIcon from '@mui/icons-material/BakeryDiningRounded'
+import NoMealsIcon from '@mui/icons-material/NoMeals'
+import LocalAirportIcon from '@mui/icons-material/LocalAirport'
+import ReceiptIcon from '@mui/icons-material/Receipt'
 import LocalParkingIcon from '@mui/icons-material/LocalParking'
+import DiscountIcon from '@mui/icons-material/Discount'
 import SpaIcon from '@mui/icons-material/Spa'
 import WifiRoundedIcon from '@mui/icons-material/WifiRounded'
 import LocalBarRoundedIcon from '@mui/icons-material/LocalBarRounded'
@@ -8,7 +16,7 @@ import PoolIcon from '@mui/icons-material/Pool'
 import DownhillSkiingRoundedIcon from '@mui/icons-material/DownhillSkiingRounded'
 import CommuteIcon from '@mui/icons-material/Commute'
 import RestaurantRoundedIcon from '@mui/icons-material/RestaurantRounded'
-import NoMealsRoundedIcon from '@mui/icons-material/NoMealsRounded'
+import LocalOfferIcon from '@mui/icons-material/LocalOffer'
 import DirectionsBusRoundedIcon from '@mui/icons-material/DirectionsBusRounded'
 import DirectionsCarRoundedIcon from '@mui/icons-material/DirectionsCarRounded'
 import { OverridableComponent } from "@mui/material/OverridableComponent"
@@ -37,23 +45,23 @@ export const reservationStatusOptions: Option[] = [
 ]
 
 export const transportOptions: Option[] = [
-    { key: 'OWN', label: 'Sopstveni Prevoz', icon: DirectionsBusRoundedIcon },
-    { key: 'BUS', label: 'Autobuski Prevoz', icon: DirectionsCarRoundedIcon },
-    { key: 'PLANE', label: 'Avio Prevoz', icon: CommuteIcon },
+    { key: 'OWN', label: 'Sopstveni Prevoz', icon: DirectionsCarRoundedIcon },
+    { key: 'BUS', label: 'Autobuski Prevoz', icon: DirectionsBusRoundedIcon },
+    { key: 'PLANE', label: 'Avio Prevoz', icon: LocalAirportIcon },
 ]
 
 export const tourTransportOptions: Option[] = [
-    { key: 'transport_own', label: 'Sopstveni Prevoz', icon: DirectionsBusRoundedIcon },
-    { key: 'transport_bus', label: 'Autobuski Prevoz', icon: DirectionsCarRoundedIcon },
-    { key: 'transport_plane', label: 'Avio Prevoz', icon: CommuteIcon },
+    { key: 'transport_own', label: 'Sopstveni Prevoz', icon: DirectionsCarRoundedIcon },
+    { key: 'transport_bus', label: 'Autobuski Prevoz', icon: DirectionsBusRoundedIcon },
+    { key: 'transport_plane', label: 'Avio Prevoz', icon: LocalAirportIcon },
 ]
 
 export const mealOptions: Option[] = [
-    { key: 'OWN', label: 'Sopstveni', icon: RestaurantRoundedIcon },
-    { key: 'BREAKFAST', label: 'Doručak', icon: RestaurantRoundedIcon },
-    { key: 'HALF_BOARD', label: 'Polupansion', icon: RestaurantRoundedIcon },
-    { key: 'FULL_BOARD', label: 'Pun Pansion', icon: RestaurantRoundedIcon },
-    { key: 'ALL_INCLUSIVE', label: 'All Inclusive', icon: NoMealsRoundedIcon },
+    { key: 'OWN', label: 'Sopstvena Prehrana', icon: NoMealsIcon },
+    { key: 'BREAKFAST', label: 'Doručak', icon: BakeryDiningRoundedIcon },
+    { key: 'HALF_BOARD', label: 'Polupansion', icon: SoupKitchenRoundedIcon },
+    { key: 'FULL_BOARD', label: 'Pun Pansion', icon: BrunchDiningRoundedIcon },
+    { key: 'ALL_INCLUSIVE', label: 'All Inclusive', icon: KebabDiningRoundedIcon },
 ]
 
 export const propertyTypeOptions: Option[] = [
@@ -62,9 +70,9 @@ export const propertyTypeOptions: Option[] = [
 ]
 
 export const offerOptions: Option[] = [
-    { key: 'STANDARD', label: 'Standard', icon: RestaurantRoundedIcon },
-    { key: 'FIRST_MINUTE', label: 'First Minute', icon: RestaurantRoundedIcon },
-    { key: 'LAST_MINUTE', label: 'Last Minute', icon: RestaurantRoundedIcon },
+    { key: 'STANDARD', label: 'Standard Ponuda', icon: ReceiptIcon },
+    { key: 'FIRST_MINUTE', label: 'First Minute Ponuda', icon: LocalOfferIcon },
+    { key: 'LAST_MINUTE', label: 'Last Minute Ponuda', icon: DiscountIcon },
 ]
 
 export const roomAmenities: Option[] = [

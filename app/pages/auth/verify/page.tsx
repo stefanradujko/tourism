@@ -48,7 +48,7 @@ function Verify() {
 
     return (
         <main className='w-full h-full flex justify-center items-center'>
-            <div className='w-full max-w-md p-7 bg-white rounded shadow text-center space-y-6'>
+            <div className='w-full max-w-md p-8 bg-white rounded shadow text-center space-y-6'>
                 <div className='flex justify-center'>
                     {status == 'pending' && (
                         <InfoIcon className='text-blue-500' style={{ fontSize: '3.5rem' }} aria-hidden='true' />

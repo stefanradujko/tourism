@@ -31,7 +31,7 @@ export default function Style({ agencies }: { agencies: Agency[] }) {
     }, [])
 
     return (
-        <main className='relative sm:pt-12' ref={dropdownRef}>
+        <main className='relative pt-3 lg:pt-12' ref={dropdownRef}>
             <h1 className='sr-only'>Turističke agencije</h1>
             <div onClick={collapseCard} className={`grid sm:grid-cols-2 xl:grid-cols-3 gap-4 ${expandedCard != null ? 'blur-md' : ''}`} >
                 {agencies.map((agency, i) => (
@@ -49,10 +49,10 @@ function Card({ agency, onClick }: { agency: Agency, onClick: () => void }) {
     return (
         <article
             onClick={onClick}
-            className='group cursor-pointer rounded p-4 bg-white border flex flex-col shadow hover:shadow-hover transition-shadow duration-200'
+            className='group cursor-pointer rounded p-4 bg-white flex flex-col shadow hover:shadow-hover transition-shadow duration-200'
         >
             <Logo agency={agency} />
-            <div className='group-hover:translate-x-2 transition-transform duration-200 space-y-1'>
+            <div className='group-hover:translate-x-2 transition-transform duration-200 space-y-1 px-2'>
                 <h2 className='font-bold text-xl'>
                     {agency.name}
                 </h2>

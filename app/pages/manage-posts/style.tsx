@@ -9,10 +9,11 @@ import Rating from '@/app/components/ui/rating'
 import { Suspense } from 'react'
 import dayjs from 'dayjs'
 import PostAddIcon from '@mui/icons-material/PostAdd'
+import Underline from '@/app/components/ui/underline'
 
 export default function Style({ numPages, posts, numRoomsPerTour }: { numPages: number, posts: DashboardPost[], numRoomsPerTour: NumRoomsPerTour[] }) {
     return (
-        <main className='grid sm:pt-12 place-items-center gap-3'>
+        <main className='grid pt-3 lg:pt-12 place-items-center gap-3'>
             <Link href='/pages/manage-posts/new'>
                 <Button className='space-x-1 drop-shadow-faint'>
                     <span>Dodaj Oglas</span>
@@ -44,7 +45,7 @@ function Card({ post, numRoomsPerTour }: { post: DashboardPost, numRoomsPerTour:
                     className='object-cover'
                 />
             </div>
-            <div className='flex flex-col gap-3 p-3 flex-1 justify-between'>
+            <div className='flex flex-col gap-3 p-4 flex-1 justify-between -mt-1'>
                 <div className='space-y-3'>
                     <CardHeader post={post} />
                     <CardMidsection post={post} />
@@ -61,8 +62,9 @@ function Card({ post, numRoomsPerTour }: { post: DashboardPost, numRoomsPerTour:
 function CardHeader({ post }: { post: DashboardPost }) {
     return (
         <div className='flex flex-wrap items-center justify-between gap-3 text-2xl font-bold'>
-            <Link href={`/pages/search-results/${post.id}`} className='hover:text-blue-600 hover:underline'>
-                <h2 className='mt-1 leading-none'> {post.name} </h2>
+            <Link href={`/pages/search-results/${post.id}`} className='group'>
+                <h2 className='mt-1 leading-none group-hover:text-blue-600'> {post.name} </h2>
+                <Underline className='group-hover:bg-blue-600' />
             </Link>
             <Rating value={post.stars} size='medium' readOnly={true} />
         </div>
@@ -85,27 +87,30 @@ function CardMidsection({ post }: { post: DashboardPost }) {
 
 function RoomsPerTour({ propertyId, numRoomsPerTour }: { propertyId: string, numRoomsPerTour: NumRoomsPerTour[] }) {
     return (
-        <div className='flex gap-3 justify-between'>
-            <div className='space-y-3'>
-                <div className='font-medium'>Ture:</div>
-                {numRoomsPerTour.map((numRoomsPerTour, i) => {
-                    if (numRoomsPerTour.property_id == propertyId) {
-                        return (
-                            <div key={i}>{dayjs(numRoomsPerTour.start_date).format('DD.MM.YYYY')} - {dayjs(numRoomsPerTour.end_date).format('DD.MM.YYYY')}</div>
-                        )
-                    }
-                })}
+        <div>
+            <div className='flex gap-3 justify-between'>
+                <div className='space-y-3'>
+                    <div className='font-semibold'>Ture:</div>
+                    {numRoomsPerTour.map((numRoomsPerTour, i) => {
+                        if (numRoomsPerTour.property_id == propertyId) {
+                            return (
+                                <div key={i}>{dayjs(numRoomsPerTour.start_date).format('DD.MM.YYYY')} - {dayjs(numRoomsPerTour.end_date).format('DD.MM.YYYY')}</div>
+                            )
+                        }
+                    })}
+                </div>
+                <div className='flex flex-col gap-3 items-end'>
+                    <div className='font-semibold'>Preostale Sobe:</div>
+                    {numRoomsPerTour.map((numRoomsPerTour, i) => {
+                        if (numRoomsPerTour.property_id == propertyId) {
+                            return (
+                                <div className='font-bold' key={i}>{numRoomsPerTour.num_rooms}</div>
+                            )
+                        }
+                    })}
+                </div>
             </div>
-            <div className='flex flex-col gap-3 items-end'>
-                <div className='font-medium'>Br. slobodnih soba:</div>
-                {numRoomsPerTour.map((numRoomsPerTour, i) => {
-                    if (numRoomsPerTour.property_id == propertyId) {
-                        return (
-                            <div className='font-bold' key={i}>{numRoomsPerTour.num_rooms}</div>
-                        )
-                    }
-                })}
-            </div>
+            {numRoomsPerTour.length == 4 && <div className='flex justify-center text-2xl -my-1 leading-none'>. . .</div>}
         </div>
     )
 }
