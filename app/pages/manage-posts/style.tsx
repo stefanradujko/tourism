@@ -13,7 +13,7 @@ import PostAddIcon from '@mui/icons-material/PostAdd'
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useRouter } from 'next/navigation';
 import { deleteProperty } from '@/app/api/actions/delete'
-
+import Underline from '@/app/components/ui/underline'
 export default function Style({ numPages, posts, numRoomsPerTour }: { numPages: number, posts: DashboardPost[], numRoomsPerTour: NumRoomsPerTour[] }) {
     return (
         <main className='grid sm:pt-12 place-items-center gap-3'>
@@ -77,11 +77,12 @@ function CardHeader({ post }: { post: DashboardPost }) {
 
     return (
         <div className='flex items-start justify-between gap-3 text-2xl font-bold'>
-            <div className='flex flex-col items-start gap-1 min-w-0'>
-                <Link href={`/pages/search-results/${post.id}`} className='hover:text-blue-600 hover:underline'>
-                    <h2 className='mt-1 leading-none truncate'> {post.name} </h2>
-                </Link>
-                <Rating value={post.stars} size='medium' readOnly={true} />
+              <div className='flex flex-wrap items-center justify-between gap-3 text-2xl font-bold'>
+            <Link href={`/pages/search-results/${post.id}`} className='group'>
+                <h2 className='mt-1 leading-none group-hover:text-blue-600'> {post.name} </h2>
+                <Underline className='group-hover:bg-blue-600' />
+            </Link>
+            <Rating value={post.stars} size='medium' readOnly={true} />
             </div>
             <button
                 type='button'
