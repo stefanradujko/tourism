@@ -133,7 +133,8 @@ function Location({ baseParams }: { baseParams: MutableRefObject<SearchBarParams
         <div className='relative w-full'>
             <Autocomplete
                 locations={locations}
-                chosenLocation={new Variable(baseParams.current.location, (value: string | null) => baseParams.current.location = value)}
+                value={baseParams.current.location}
+                onChange={(value: string | null) => baseParams.current.location = value}
                 label='Lokacija'
                 ariaLabel='Izaberite lokaciju putovanja'
             />

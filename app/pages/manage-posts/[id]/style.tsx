@@ -334,7 +334,16 @@ function Rooms({ property, rooms, callback }: { property: MutableRefObject<Prope
     }
 
     const handleRoomChange = <T extends keyof Room_Type>(roomId: string, field: T, value: Room_Type[T]) => {
-        rooms.current = rooms.current.map(room => room.id == roomId ? { ...room, [field]: value } : room)
+        const roomIndex = rooms.current.findIndex(room => room.id == roomId)
+        if (field == 'capacity') {
+            rooms.current[roomIndex] = { ...rooms.current[roomIndex], [field]: value as number + rooms.current[roomIndex].min_adults }
+        } else {
+            if (field == 'min_adults') {
+                const minAdultsDifference = rooms.current[roomIndex].min_adults - (value as number)
+                rooms.current[roomIndex] = { ...rooms.current[roomIndex], capacity: rooms.current[roomIndex].capacity - minAdultsDifference }
+            }
+            rooms.current[roomIndex] = { ...rooms.current[roomIndex], [field]: value }
+        }
     }
 
     const handleAddRoom = () => {
@@ -417,7 +426,7 @@ function RoomCard({ room, onDelete, onRoomChange }: {
                             <TextField
                                 value={room.capacity - room.min_adults}
                                 type='number'
-                                onChange={(value: number) => onRoomChange(room.id, 'capacity', value + room.min_adults)}
+                                onChange={(value: number) => onRoomChange(room.id, 'capacity', value)}
                                 className='py-3.5 text-center'
                             />
                         </div>

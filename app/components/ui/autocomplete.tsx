@@ -1,19 +1,32 @@
 import { pink } from '@mui/material/colors'
-import { Variable } from '@/app/lib/utils'
 import { Autocomplete as MuiAutocomplete, TextField, createTheme, ThemeProvider, GlobalStyles } from '@mui/material'
-import Loading from './loading';
+import Loading from './loading'
+import React, { useEffect } from 'react'
 
 export default function Autocomplete({
     locations,
-    chosenLocation,
+    value,
+    onChange,
     label,
     ariaLabel,
 }: {
     locations: string[],
-    chosenLocation: Variable<string | null>,
+    value: string | null,
+    onChange: (value: string | null) => void,
     label?: string,
     ariaLabel?: string,
 }) {
+    const [localValue, setLocalValue] = React.useState<string | null>(value)
+
+    const handleChange = (event: React.SyntheticEvent, newValue: string | null) => {
+        setLocalValue(newValue)
+        onChange(newValue)
+    }
+
+    useEffect(() => {
+        setLocalValue(value)
+    }, [value])
+
     const theme = createTheme({
         palette: {
             primary: {
@@ -39,8 +52,8 @@ export default function Autocomplete({
             }} />
             <MuiAutocomplete
                 className={`w-full h-full [&_.MuiOutlinedInput-root_fieldset]:border-none ${label ? '[&_.MuiInputBase-input]:translate-y-[3px] [&_.MuiInputLabel-root]:font-bold [&_.MuiInputLabel-root]:text-primary [&_.MuiInputLabel-root.MuiInputLabel-shrink]:mt-[8px] [&_.MuiInputLabel-root.MuiInputLabel-shrink]:text-lg' : ''}`}
-                onChange={(_event, value) => chosenLocation.set(value)}
-                value={chosenLocation.get}
+                onChange={handleChange}
+                value={localValue}
                 disablePortal
                 options={locations}
                 renderInput={(params) => <TextField {...params} label={label} />}

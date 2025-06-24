@@ -30,6 +30,7 @@ export async function upsert({ property, rooms, tours, images, tourRooms, prices
                     name: property.name,
                     country: property.country,
                     location: property.location,
+                    address: property.address,
                     description: property.description as Prisma.InputJsonValue,
                     additional_info: property.additional_info as Prisma.InputJsonValue,
                     type: property.type,
@@ -53,6 +54,7 @@ export async function upsert({ property, rooms, tours, images, tourRooms, prices
                     name: property.name,
                     country: property.country,
                     location: property.location,
+                    address: property.address,
                     description: property.description as Prisma.InputJsonValue,
                     additional_info: property.additional_info as Prisma.InputJsonValue,
                     type: property.type,
@@ -82,11 +84,13 @@ export async function upsert({ property, rooms, tours, images, tourRooms, prices
                     ? tx.room_Type.createMany({ data: rooms.map(room => ({ ...room, property_id: savedPropertyId })) })
                     : Promise.resolve(),
                 tours.length > 0
-                    ? tx.tour.createMany({ data: tours.map(tour => ({
-                        ...tour,
-                        property_id: savedPropertyId,
-                        additional_costs: (tour.additional_costs ?? undefined) as Prisma.InputJsonValue | undefined,
-                    })) })
+                    ? tx.tour.createMany({
+                        data: tours.map(tour => ({
+                            ...tour,
+                            property_id: savedPropertyId,
+                            additional_costs: (tour.additional_costs ?? undefined) as Prisma.InputJsonValue | undefined,
+                        }))
+                    })
                     : Promise.resolve(),
             ]);
 
