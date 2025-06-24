@@ -146,9 +146,9 @@ export default function Style({ newProperty, paramProperty, paramImages, paramTo
 
     async function handleDelete(): Promise<void> {
         if (!newProperty) {
-            const error = await deleteProperty(paramProperty.id)
-            if (error) {
-                alertMessage.current = error
+            const result = await deleteProperty(paramProperty.id)
+            if (!result.success) {
+                alertMessage.current = result.error || 'Greška prilikom brisanja.'
                 setAlert(true)
                 setShowDeleteDialog(false)
                 return
