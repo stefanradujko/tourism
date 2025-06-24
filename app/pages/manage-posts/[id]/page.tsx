@@ -15,8 +15,13 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
     }
     const userId = await getUserId()
 
-    const emptyProperty: Property = createEmptyProperty(userId!)
     if (id == 'new') {
+        // Get the agency_id for the current user
+        const agencyResult = await prisma.$queryRaw<{ id: string }[]>`
+            SELECT id FROM Agency WHERE user_id = ${userId}::uuid
+        `
+        const agencyId = agencyResult[0]?.id
+        const emptyProperty: Property = createEmptyProperty(agencyId)
         return <Style
             newProperty={true}
             paramProperty={emptyProperty}

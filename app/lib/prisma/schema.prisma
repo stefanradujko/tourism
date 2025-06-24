@@ -12,6 +12,7 @@ enum PropertyType {
   APARTMENT
   HOTEL
   SHIP
+  @@map("property_type")
 }
 
 enum MealPlan {
@@ -20,6 +21,7 @@ enum MealPlan {
   FULL_BOARD
   ALL_INCLUSIVE
   OWN
+  @@map("meal_plan")
 }
 
 enum Offer {
@@ -27,17 +29,20 @@ enum Offer {
   FIRST_MINUTE
   LAST_MINUTE
   CRUISE
+  @@map("offer")
 }
 
 enum Transport {
   BUS
   PLANE
   OWN
+  @@map("transport")
 }
 
 enum Role {
   VENDOR
   USER
+  @@map("role")
 }
 
 enum ReservationStatus {
@@ -46,6 +51,7 @@ enum ReservationStatus {
   REJECTED
   CANCELLED
   EXPIRED
+  @@map("reservation_status")
 }
 
 model Property {
@@ -71,6 +77,7 @@ model Property {
   agency_id       String
   map_latitude    Float
   map_longitude   Float
+  @@map("property")
 }
 
 model Room_Type {
@@ -92,6 +99,7 @@ model Room_Type {
   private_bathroom Boolean
   tv               Boolean
   property_id      String
+  @@map("room_type")
 }
 
 model Tour {
@@ -106,6 +114,7 @@ model Tour {
   transport_bus    Boolean
   transport_plane  Boolean
   transport_own    Boolean
+  @@map("tour")
 }
 
 model Tour_Room {
@@ -114,6 +123,7 @@ model Tour_Room {
   first_child_free Boolean?
   tour_id          String
   room_id          String
+  @@map("tour_room")
 }
 
 model Price {
@@ -124,6 +134,7 @@ model Price {
   sofa_adult_price   Int?
   transport_type     Transport
   tour_room_id       String
+  @@map("price")
 }
 
 model Child_Price {
@@ -133,6 +144,7 @@ model Child_Price {
   age_to         Int
   transport_type Transport
   tour_room_id   String
+  @@map("child_price")
 }
 
 model Agency {
@@ -144,7 +156,8 @@ model Agency {
   website            String
   logo_url           String
   user_id            String
-  canellation_policy Json
+  cancellation_policy Json
+  @@map("agency")
 }
 
 model Reservation {
@@ -160,12 +173,14 @@ model Reservation {
   seen         Boolean
   transport    Transport
   agency_id    String
+  @@map("reservation")
 }
 
 model Image {
   id          String @id
   image_url   String
   property_id String
+  @@map("image")
 }
 
 model User {
@@ -173,10 +188,12 @@ model User {
   email    String @unique
   password String
   role     Role
+  @@map("user")
 }
 
 model User_Verification {
   email    String @id
   password String
   token    String
+  @@map("user_verification")
 }
