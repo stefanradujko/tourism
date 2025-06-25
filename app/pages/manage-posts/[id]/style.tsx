@@ -32,7 +32,7 @@ import FilterButton from '@/app/components/ui/filter-button'
 import GoogleMap from '@/app/components/ui/map'
 import ConfirmationDialog from '@/app/components/ui/confirmation-dialog'
 
-export default function Style({ newProperty, paramProperty, paramImages, paramTours, paramRooms, paramTourRooms, paramPrices, paramChildPrices }: { newProperty: boolean, paramProperty: Property, paramImages: Image[], paramTours: Tour[], paramRooms: Room_Type[], paramTourRooms: Tour_Room[], paramPrices: Price[], paramChildPrices: Child_Price[] }) {
+export default function Style({ paramProperty, paramImages, paramTours, paramRooms, paramTourRooms, paramPrices, paramChildPrices }: { paramProperty: Property, paramImages: Image[], paramTours: Tour[], paramRooms: Room_Type[], paramTourRooms: Tour_Room[], paramPrices: Price[], paramChildPrices: Child_Price[] }) {
     const property = useRef<Property>(paramProperty)
     const images = useRef<Image[]>(paramImages)
     const tours = useRef<Tour[]>(paramTours)
