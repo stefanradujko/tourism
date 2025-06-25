@@ -1,4 +1,4 @@
-"use client";
+"use client"
 import { DashboardPost, NumRoomsPerTour } from '@/app/lib/utils'
 import Link from 'next/link'
 import NextImage from 'next/image'
@@ -7,13 +7,16 @@ import Paging from '@/app/components/ui/paging'
 import Button from '@/app/components/ui/button'
 import { propertyTypeOptions } from '@/app/lib/options'
 import Rating from '@/app/components/ui/rating'
-import { Suspense, useTransition } from 'react'
+import { Suspense } from 'react'
 import dayjs from 'dayjs'
 import PostAddIcon from '@mui/icons-material/PostAdd'
-import DeleteIcon from '@mui/icons-material/Delete';
-import { useRouter } from 'next/navigation';
+import DeleteIcon from '@mui/icons-material/Delete'
+import { useRouter } from 'next/navigation'
 import { deleteProperty } from '@/app/api/actions/delete'
 import Underline from '@/app/components/ui/underline'
+import ConfirmationDialog from '@/app/components/ui/confirmation-dialog'
+import React from 'react'
+
 export default function Style({ numPages, posts, numRoomsPerTour }: { numPages: number, posts: DashboardPost[], numRoomsPerTour: NumRoomsPerTour[] }) {
     return (
         <main className='grid sm:pt-12 place-items-center gap-3'>
@@ -63,36 +66,46 @@ function Card({ post, numRoomsPerTour }: { post: DashboardPost, numRoomsPerTour:
 }
 
 function CardHeader({ post }: { post: DashboardPost }) {
-    const router = useRouter();
-    const [isPending, startTransition] = useTransition();
+    const router = useRouter()
+    const [isPending, setIsPending] = React.useState(false)
+    const [showDeleteDialog, setShowDeleteDialog] = React.useState(false)
 
-    const handleDelete = () => {
-        startTransition(async () => {
-            const res = await deleteProperty(post.id);
-            if (res.success) {
-                router.refresh();
-            }
-        });
-    };
+    const handleDelete = async () => {
+        setIsPending(true)
+        const res = await deleteProperty(post.id)
+        if (res.success) {
+            router.refresh()
+        }
+        setIsPending(false)
+        setShowDeleteDialog(false)
+    }
 
     return (
-        <div className='flex items-start justify-between gap-3 text-2xl font-bold'>
-              <div className='flex flex-wrap items-center justify-between gap-3 text-2xl font-bold'>
-            <Link href={`/pages/search-results/${post.id}`} className='group'>
-                <h2 className='mt-1 leading-none group-hover:text-blue-600'> {post.name} </h2>
-                <Underline className='group-hover:bg-blue-600' />
-            </Link>
-            <Rating value={post.stars} size='medium' readOnly={true} />
+        <>
+            <div className='flex items-center justify-between gap-3 text-2xl font-bold'>
+                <div className='flex flex-wrap items-center gap-2 text-2xl font-bold'>
+                    <Link href={`/pages/search-results/${post.id}`} className='group'>
+                        <h2 className='mt-1 leading-none group-hover:text-blue-600'> {post.name} </h2>
+                        <Underline className='group-hover:bg-blue-600' />
+                    </Link>
+                    <Rating value={post.stars} size='medium' readOnly={true} />
+                </div>
+                <button
+                    type='button'
+                    className='text-primary hover:text-highlight transition-colors duration-200  hover:scale-105'
+                    disabled={isPending}
+                    onClick={() => setShowDeleteDialog(true)}
+                >
+                    <DeleteIcon fontSize='medium' />
+                </button>
             </div>
-            <button
-                type='button'
-                className='text-[#AE174D] transition-colors'
-                disabled={isPending}
-                onClick={handleDelete}
-            >
-                <DeleteIcon fontSize='medium' />
-            </button>
-        </div>
+            {showDeleteDialog && <ConfirmationDialog
+                onClose={() => setShowDeleteDialog(false)}
+                onConfirm={handleDelete}
+                title='Brisanje objekta'
+                message='Da li ste sigurni da želite da obrišete ovaj oglas? Ova akcija je nepovratna.'
+            />}
+        </>
     )
 }
 

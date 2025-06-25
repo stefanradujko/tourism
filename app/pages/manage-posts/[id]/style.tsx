@@ -19,7 +19,6 @@ import Collapsable from '@/app/components/ui/collapsable'
 import AddIcon from '@mui/icons-material/Add'
 import DeclineButton from '@/app/components/ui/decline-button'
 import ApproveButton from '@/app/components/ui/approve-button'
-import ConfirmationDialog from '@/app/components/ui/confirmation-dialog'
 import Tooltip from '@/app/components/ui/tooltip'
 import Checkbox from '@/app/components/ui/checkbox'
 import React from 'react'
@@ -28,10 +27,10 @@ import ChildFriendlyIcon from '@mui/icons-material/ChildFriendly'
 import Slider from '@/app/components/ui/slider'
 import Tab from '@/app/components/ui/tab'
 import LibraryBooksIcon from '@mui/icons-material/LibraryBooks'
-import { deleteProperty } from '@/app/api/actions/delete'
 import Button from '@/app/components/ui/button'
 import FilterButton from '@/app/components/ui/filter-button'
 import GoogleMap from '@/app/components/ui/map'
+import ConfirmationDialog from '@/app/components/ui/confirmation-dialog'
 
 export default function Style({ newProperty, paramProperty, paramImages, paramTours, paramRooms, paramTourRooms, paramPrices, paramChildPrices }: { newProperty: boolean, paramProperty: Property, paramImages: Image[], paramTours: Tour[], paramRooms: Room_Type[], paramTourRooms: Tour_Room[], paramPrices: Price[], paramChildPrices: Child_Price[] }) {
     const property = useRef<Property>(paramProperty)
@@ -43,7 +42,6 @@ export default function Style({ newProperty, paramProperty, paramImages, paramTo
     const childPrices = useRef<Child_Price[]>(paramChildPrices)
 
     const [currentTour, setCurrentTour] = useState<number | undefined>(undefined)
-    const [showDeleteDialog, setShowDeleteDialog] = useState(false)
 
     const router = useRouter()
 
@@ -144,19 +142,6 @@ export default function Style({ newProperty, paramProperty, paramImages, paramTo
         }
     }
 
-    async function handleDelete(): Promise<void> {
-        if (!newProperty) {
-            const result = await deleteProperty(paramProperty.id)
-            if (!result.success) {
-                alertMessage.current = result.error || 'Greška prilikom brisanja.'
-                setAlert(true)
-                setShowDeleteDialog(false)
-                return
-            }
-        }
-        router.push('/pages/manage-posts')
-    }
-
     return (
         <div className='p-5 sm:p-8 sm:pt-12'>
             <form className='space-y-5'>
@@ -164,7 +149,7 @@ export default function Style({ newProperty, paramProperty, paramImages, paramTo
                 <Images property={property} images={images} />
                 <Rooms property={property} rooms={rooms} callback={tourRoomsChangeCallback} />
                 <Tours property={property} tours={tours} onOpenPrice={(tourIndex: number) => setCurrentTour(tourIndex)} callback={tourRoomsChangeCallback} />
-                <Footer isPending={pending} handleSubmit={handleSubmit} handleDelete={() => setShowDeleteDialog(true)} alert={new Variable(alert, setAlert)} alertMessage={alertMessage.current} />
+                <Footer isPending={pending} handleSubmit={handleSubmit} alert={new Variable(alert, setAlert)} alertMessage={alertMessage.current} />
             </form >
             {currentTour != undefined && <Prices
                 tour={tours.current[currentTour]}
@@ -174,12 +159,6 @@ export default function Style({ newProperty, paramProperty, paramImages, paramTo
                 childPrices={childPrices}
                 onClose={() => setCurrentTour(undefined)}
                 property={property}
-            />}
-            {showDeleteDialog && <ConfirmationDialog
-                onClose={() => setShowDeleteDialog(false)}
-                onConfirm={handleDelete}
-                title='Brisanje objekta'
-                message='Da li ste sigurni da želite da obrišete ovaj oglas? Ova akcija je nepovratna.'
             />}
         </div>
     )
@@ -1230,14 +1209,10 @@ function ChildPrices({ childPrices, tourRooms, tour, maxChildAge, tourRoomId, tr
     )
 }
 
-function Footer({ isPending, handleSubmit, handleDelete, alert, alertMessage }: { isPending: boolean, handleSubmit: () => void, handleDelete: () => void, alert: Variable<boolean>, alertMessage: string }) {
+function Footer({ isPending, handleSubmit, alert, alertMessage }: { isPending: boolean, handleSubmit: () => void, alert: Variable<boolean>, alertMessage: string }) {
     return (
         <div className='flex justify-between relative'>
-            <div>
-                <DeclineButton onClick={handleDelete} >
-                    Obriši Oglas
-                </DeclineButton>
-            </div>
+            <div />
             <div>
                 <ApproveButton onClick={handleSubmit} >
                     {isPending ? 'Čuvanje...' : 'Sačuvaj Izmene'}
