@@ -97,14 +97,15 @@ function CardHeader({ post, setAlertEnabled, setAlertMessage }: { post: Dashboar
                     </Link>
                     <Rating value={post.stars} size='medium' readOnly={true} />
                 </div>
-                <button
-                    type='button'
-                    className='text-primary hover:text-highlight transition-colors duration-200  hover:scale-105'
+                <Button
+                    paddingX='2'
+                    paddingY='0'
                     disabled={isPending}
                     onClick={() => setShowDeleteDialog(true)}
+                    className='text-primary w-min'
                 >
-                    <DeleteIcon fontSize='medium' />
-                </button>
+                    <DeleteIcon fontSize='small' />
+                </Button>
             </div>
             {showDeleteDialog && <ConfirmationDialog
                 onClose={() => setShowDeleteDialog(false)}
