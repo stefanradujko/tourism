@@ -64,7 +64,7 @@ function CardHeader({ post }: { post: DashboardPost }) {
         <div className='flex flex-wrap items-center justify-between gap-3 text-2xl font-bold'>
             <Link href={`/pages/search-results/${post.id}`} className='group'>
                 <h2 className='mt-1 leading-none group-hover:text-blue-600'> {post.name} </h2>
-                <Underline className='group-hover:bg-blue-600' />
+                <Underline className='group-hover:bg-none group-hover:bg-blue-600' />
             </Link>
             <Rating value={post.stars} size='medium' readOnly={true} />
         </div>

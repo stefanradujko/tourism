@@ -135,7 +135,7 @@ function CardHeader({ reservation }: { reservation: ReservationAggregate }) {
             >
                 <h2 className='text-2xl font-semibold leading-none group-hover:text-blue-600'>
                     {reservation.property_name}
-                    <Underline className='group-hover:bg-blue-600' />
+                    <Underline className='group-hover:bg-none group-hover:bg-blue-600' />
                 </h2>
             </Link>
             <span className={`px-3 py-1.5 rounded-full font-semibold text-sm ${statusBubble[reservation.status]}`}>

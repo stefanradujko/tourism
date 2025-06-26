@@ -25,6 +25,7 @@ import Checkbox from '@/app/components/ui/checkbox'
 import React from 'react'
 import Alert from '@/app/components/ui/alert'
 import ChildFriendlyIcon from '@mui/icons-material/ChildFriendly'
+import SaveAltIcon from '@mui/icons-material/SaveAlt'
 import Slider from '@/app/components/ui/slider'
 import Tab from '@/app/components/ui/tab'
 import LibraryBooksIcon from '@mui/icons-material/LibraryBooks'
@@ -1270,8 +1271,9 @@ function Footer({ isPending, handleSubmit, handleDelete, alert, alertMessage }: 
                 </DeclineButton>
             </div>
             <div>
-                <ApproveButton onClick={handleSubmit} >
+                <ApproveButton onClick={handleSubmit} className='flex items-center gap-1'>
                     {isPending ? 'Čuvanje...' : 'Sačuvaj Izmene'}
+                    <SaveAltIcon fontSize='small' />
                 </ApproveButton>
             </div>
             <Alert enabled={alert.get} message={alertMessage} onClose={() => alert.set(false)} />
