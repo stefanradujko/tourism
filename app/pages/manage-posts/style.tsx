@@ -1,4 +1,4 @@
-"use client"
+'use client'
 import { DashboardPost, NumRoomsPerTour } from '@/app/lib/utils'
 import Link from 'next/link'
 import NextImage from 'next/image'
@@ -13,9 +13,9 @@ import PostAddIcon from '@mui/icons-material/PostAdd'
 import DeleteIcon from '@mui/icons-material/Delete'
 import { useRouter } from 'next/navigation'
 import { deleteProperty } from '@/app/api/actions/delete'
-import Underline from '@/app/components/ui/underline'
 import ConfirmationDialog from '@/app/components/ui/confirmation-dialog'
 import React from 'react'
+import Alert from '@/app/components/ui/alert'
 
 export default function Style({ numPages, posts, numRoomsPerTour }: { numPages: number, posts: DashboardPost[], numRoomsPerTour: NumRoomsPerTour[] }) {
     return (
@@ -39,6 +39,8 @@ export default function Style({ numPages, posts, numRoomsPerTour }: { numPages: 
 }
 
 function Card({ post, numRoomsPerTour }: { post: DashboardPost, numRoomsPerTour: NumRoomsPerTour[] }) {
+    const [alertEnabled, setAlertEnabled] = React.useState(false)
+    const [alertMessage, setAlertMessage] = React.useState('')
     return (
         <div className='bg-white rounded border shadow hover:shadow-hover transition-shadow duration-200 flex flex-col' >
             <div className='relative h-40 w-full rounded-t overflow-hidden'>
@@ -53,19 +55,21 @@ function Card({ post, numRoomsPerTour }: { post: DashboardPost, numRoomsPerTour:
             </div>
             <div className='flex flex-col gap-3 p-3 flex-1 justify-between'>
                 <div className='space-y-3'>
-                    <CardHeader post={post} />
+                    <CardHeader post={post} setAlertEnabled={setAlertEnabled} setAlertMessage={setAlertMessage} />
                     <CardMidsection post={post} />
+                    <Alert enabled={alertEnabled} message={alertMessage} onClose={() => setAlertEnabled(false)} />
                     <RoomsPerTour propertyId={post.id} numRoomsPerTour={numRoomsPerTour} />
                 </div>
                 <div className='space-y-3'>
                     <CardFooter post={post} />
+                    
                 </div>
             </div>
         </div>
     )
 }
 
-function CardHeader({ post }: { post: DashboardPost }) {
+function CardHeader({ post, setAlertEnabled, setAlertMessage }: { post: DashboardPost, setAlertEnabled: (v: boolean) => void, setAlertMessage: (msg: string) => void }) {
     const router = useRouter()
     const [isPending, setIsPending] = React.useState(false)
     const [showDeleteDialog, setShowDeleteDialog] = React.useState(false)
@@ -75,6 +79,9 @@ function CardHeader({ post }: { post: DashboardPost }) {
         const res = await deleteProperty(post.id)
         if (res.success) {
             router.refresh()
+        } else {
+            setAlertMessage(res.error || 'Greška prilikom brisanja oglasa.')
+            setAlertEnabled(true)
         }
         setIsPending(false)
         setShowDeleteDialog(false)
@@ -86,7 +93,7 @@ function CardHeader({ post }: { post: DashboardPost }) {
                 <div className='flex flex-wrap items-center gap-2 text-2xl font-bold'>
                     <Link href={`/pages/search-results/${post.id}`} className='group'>
                         <h2 className='mt-1 leading-none group-hover:text-blue-600'> {post.name} </h2>
-                        <Underline className='group-hover:bg-blue-600' />
+                        
                     </Link>
                     <Rating value={post.stars} size='medium' readOnly={true} />
                 </div>
