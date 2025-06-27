@@ -23,7 +23,6 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
         const agencyId = agencyResult[0]?.id
         const emptyProperty: Property = createEmptyProperty(agencyId)
         return <Style
-            newProperty={true}
             paramProperty={emptyProperty}
             paramImages={[]}
             paramTours={[]}
@@ -87,7 +86,6 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
 
         return (
             <Style
-                newProperty={false}
                 paramProperty={property[0]}
                 paramImages={images}
                 paramTours={tours}
