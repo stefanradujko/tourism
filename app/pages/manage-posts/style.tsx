@@ -40,7 +40,7 @@ export default function Style({ numPages, posts, numRoomsPerTour }: { numPages: 
 
 function Card({ post, numRoomsPerTour }: { post: DashboardPost, numRoomsPerTour: NumRoomsPerTour[] }) {
     const [alertEnabled, setAlertEnabled] = React.useState(false)
-    const [alertMessage, setAlertMessage] = React.useState('')
+    const alertMessage = React.useRef<string>('')
     return (
         <div className='bg-white rounded border shadow hover:shadow-hover transition-shadow duration-200 flex flex-col' >
             <div className='relative h-40 w-full rounded-t overflow-hidden'>
@@ -55,9 +55,9 @@ function Card({ post, numRoomsPerTour }: { post: DashboardPost, numRoomsPerTour:
             </div>
             <div className='flex flex-col gap-3 p-3 flex-1 justify-between'>
                 <div className='space-y-3'>
-                    <CardHeader post={post} setAlertEnabled={setAlertEnabled} setAlertMessage={setAlertMessage} />
+                    <CardHeader post={post} setAlertEnabled={setAlertEnabled} alertMessage={alertMessage} />
                     <CardMidsection post={post} />
-                    <Alert enabled={alertEnabled} message={alertMessage} onClose={() => setAlertEnabled(false)} />
+                    <Alert enabled={alertEnabled} message={alertMessage.current} onClose={() => setAlertEnabled(false)} />
                     <RoomsPerTour propertyId={post.id} numRoomsPerTour={numRoomsPerTour} />
                 </div>
                 <div className='space-y-3'>
@@ -69,7 +69,7 @@ function Card({ post, numRoomsPerTour }: { post: DashboardPost, numRoomsPerTour:
     )
 }
 
-function CardHeader({ post, setAlertEnabled, setAlertMessage }: { post: DashboardPost, setAlertEnabled: (v: boolean) => void, setAlertMessage: (msg: string) => void }) {
+function CardHeader({ post, setAlertEnabled, alertMessage }: { post: DashboardPost, setAlertEnabled: (v: boolean) => void, alertMessage: React.MutableRefObject<string> }) {
     const router = useRouter()
     const [isPending, setIsPending] = React.useState(false)
     const [showDeleteDialog, setShowDeleteDialog] = React.useState(false)
@@ -80,7 +80,7 @@ function CardHeader({ post, setAlertEnabled, setAlertMessage }: { post: Dashboar
         if (res.success) {
             router.refresh()
         } else {
-            setAlertMessage(res.error || 'Greška prilikom brisanja oglasa.')
+            alertMessage.current = res.error || 'Greška prilikom brisanja oglasa.'
             setAlertEnabled(true)
         }
         setIsPending(false)
