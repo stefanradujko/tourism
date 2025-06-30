@@ -11,7 +11,6 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
         return <></>
     }
 
-    const paramOffer: string = params.offer
     const paramLocation: string = params.location
     const paramStartDate: Date = new Date(params.startDate)
     // const paramNumAdults: number = parseInt(params.numAdults)
@@ -77,8 +76,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
         const whereClause = Prisma.sql`
             WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation}) 
                 AND Tour.start_date>${paramStartDate} 
-                AND Tour.start_date<${endDate} 
-                AND Tour.offer=${paramOffer}::Offer
+                AND Tour.start_date<${endDate}
 
                 --Logic for showing Properties with Tours that have Rooms able to accomodate number of guests that user inputed
                 AND Tour_Room.num_rooms > 0
