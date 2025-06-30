@@ -2,7 +2,6 @@ import Link from 'next/link'
 import InstagramIcon from '@mui/icons-material/Instagram'
 import FacebookIcon from '@mui/icons-material/Facebook'
 import LinkedInIcon from '@mui/icons-material/LinkedIn'
-import NextImage from 'next/image'
 import Underline from '@/app/components/ui/underline'
 
 export default function BottomBar() {
@@ -12,7 +11,7 @@ export default function BottomBar() {
                 <section className='space-y-2'>
                     <Title>O NAMA</Title>
                     <div className='flex items-center gap-1.5'>
-                        <NextImage src='/proprietery/company_logo.png' alt='Runo Technologies logo' width={30} height={30} />
+                        <img src='/proprietery/company_logo.png' alt='Runo Technologies logo' className='h-10' />
                         <div>Runo Technologies</div>
                     </div>
                     <div>Mail: <BottomBarLink href='mailto:info@runotech.com' ariaLabel='Kontaktirajte nas putem e-pošte' className=' text-blue-600 inline'>info@runotech.com</BottomBarLink></div>

@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import SearchBar from '@/app/components/search-bar/search-bar'
 import { Suspense } from 'react'
-import NextImage from 'next/image'
 import Profile from '@/app/components/top-bar/profile/profile'
 import MobileDropdown from './mobile-dropdown/mobile-dropdown'
 
@@ -12,7 +11,7 @@ export default function TopBar() {
                 <ul className='group/topbar flex h-full bg-[url("/proprietery/top_bar_mobile.jpg")] sm:bg-[url("/proprietery/top_bar.jpg")] bg-cover bg-center shadow'>
                     <Item>
                         <Link href='/' className='h-full flex items-center justify-center drop-shadow'>
-                            <NextImage src='/proprietery/logo.svg' alt='Logo' width={45} height={45} />
+                            <img src='/proprietery/logo.png' alt='Logo' className='h-14' />
                         </Link>
                     </Item>
                     <Item className='md:hidden'>
