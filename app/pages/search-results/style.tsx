@@ -136,6 +136,11 @@ function CardFooter({ post }: { post: SearchResultsPost }) {
                         {Math.round(post.min_price / (1 - post.discount))}€
                     </span>
                 )}
+                {post.discount && (
+                  <span className="px-3 py-1 bg-red-600 rounded-full text-sm text-white ml-2">
+                    POPUSTI DO {post.discount * 100}%
+                  </span>
+                )}
             </div>
         </div>
     )
