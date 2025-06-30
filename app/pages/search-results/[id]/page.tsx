@@ -67,6 +67,7 @@ export default async function SearchResult({ params, searchParams }: { params: P
                 AND Tour.start_date>${startDate} 
                 AND Tour.start_date<${endDate}
                 AND Tour.offer=${offer}::Offer
+                ORDER BY Tour.start_date
             `,
             prisma.$queryRaw<RoomAggregate[]>`
                 WITH first_baby AS (
