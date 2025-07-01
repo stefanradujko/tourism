@@ -11,6 +11,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
         return <></>
     }
 
+    const paramOffer: string = params.offer
     const paramLocation: string = params.location
     const paramStartDate: Date = new Date(params.startDate)
     // const paramNumAdults: number = parseInt(params.numAdults)
@@ -77,6 +78,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
             WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation}) 
                 AND Tour.start_date>${paramStartDate} 
                 AND Tour.start_date<${endDate}
+                AND (${paramOffer}::text IS NULL OR ${paramOffer} = 'STANDARD' OR Tour.offer=${paramOffer}::Offer)
 
                 --Logic for showing Properties with Tours that have Rooms able to accomodate number of guests that user inputed
                 AND Tour_Room.num_rooms > 0

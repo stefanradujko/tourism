@@ -136,11 +136,6 @@ function CardFooter({ post }: { post: SearchResultsPost }) {
                         {Math.round(post.min_price / (1 - post.discount))}€
                     </span>
                 )}
-                {post.discount && (
-                  <span className="px-3 py-1 bg-red-600 rounded-full text-sm text-white ml-2">
-                    POPUSTI DO {post.discount * 100}%
-                  </span>
-                )}
             </div>
         </div>
     )
@@ -148,7 +143,7 @@ function CardFooter({ post }: { post: SearchResultsPost }) {
 function DiscountBadge({ discount }: { discount: number }) {
     return (
         <div className='absolute left-0 top-3 rounded-r font-medium bg-primary-gradient text-white px-3 py-1 text-lg z-10' aria-label='Popust'>
-            Popust {discount * 100}%
+            Popusti do {discount * 100}%
         </div>
     )
 }
