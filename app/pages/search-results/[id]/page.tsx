@@ -55,7 +55,7 @@ export default async function SearchResult({ params, searchParams }: { params: P
                 WHERE Tour.property_id=${id}::uuid
                 AND Tour.start_date>${startDate} 
                 AND Tour.start_date<${endDate}
-                AND Tour.offer=${offer}::Offer
+                AND (${offer} = 'STANDARD' OR Tour.offer=${offer}::Offer)
             `,
             prisma.$queryRaw<RoomAggregate[]>`
                 WITH first_baby AS (
