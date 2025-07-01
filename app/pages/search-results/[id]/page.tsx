@@ -9,7 +9,6 @@ import { Tour } from '@prisma/client'
 export default async function SearchResult({ params, searchParams }: { params: Promise<{ id: string }>, searchParams: Promise<PropertyParams> | undefined }) {
     const id: string = (await params).id
     const propertyParams = await searchParams
-    const offer: string = propertyParams?.offer || 'STANDARD'
     const startDate: Date = new Date(propertyParams?.startDate || new Date())
     // const numAdults: number = parseInt(propertyParams?.numAdults || '2')
     // const children: number[] = propertyParams?.children ? propertyParams.children.split(',').map(Number) : []
@@ -66,7 +65,6 @@ export default async function SearchResult({ params, searchParams }: { params: P
                 WHERE Tour.property_id=${id}::uuid
                 AND Tour.start_date>${startDate} 
                 AND Tour.start_date<${endDate}
-                AND Tour.offer=${offer}::Offer
                 ORDER BY Tour.start_date
             `,
             prisma.$queryRaw<RoomAggregate[]>`
@@ -156,7 +154,6 @@ export default async function SearchResult({ params, searchParams }: { params: P
                 WHERE Room_Type.property_id = ${id}::uuid
                 AND Tour.start_date > ${startDate}
                 AND Tour.end_date < ${endDate} 
-                AND Tour.offer = ${offer}::Offer
                 AND Tour_Room.num_rooms > 0
                 AND (Room_Type.min_adults <= ${numAdults} + child_counts.exceeding_count AND Room_Type.max_adults >= ${numAdults} + child_counts.exceeding_count)
                 AND (Room_Type.max_children >= ${numChildren} - child_counts.exceeding_count OR (Room_Type.max_children + 1 = ${numChildren} - child_counts.exceeding_count AND Room_Type.additional_baby AND ${babyPresent}))

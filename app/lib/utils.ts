@@ -37,6 +37,17 @@ export class SelectOption<T = string> {
     }
 }
 
+export class ImageGridOption {
+    imageUrl: string
+    title: string
+    link: string
+    constructor(imageUrl: string, title: string, link: string) {
+        this.imageUrl = imageUrl
+        this.title = title
+        this.link = link
+    }
+}
+
 export class Variable<T> {
     get: T
     set: (value: T) => void
@@ -62,28 +73,33 @@ export type PaymentParams = {
 }
 
 export type PropertyParams = {
-    offer: string | undefined
     location: string | undefined
     startDate: string | undefined
     numAdults: string | undefined
     children: string | undefined
 }
 
-export type SearchResultsParams = PropertyParams & {
-    agency: string | undefined
-    priceFrom: string | undefined
-    priceTo: string | undefined
-    numDays: string | undefined
-    apartment: string | undefined
-    hotel: string | undefined
-    oneBed: string | undefined
-    twoBeds: string | undefined
-    threeBeds: string | undefined
-    bus: string | undefined
-    plane: string | undefined
-    own: string | undefined
-    stars: string | undefined
-    sortBy: string | undefined
+export type Filters = {
+    stars: string
+    priceFrom: string
+    priceTo: string
+    numDays: string
+    agency: string
+    bus: string
+    plane: string
+    own: string
+    apartment: string
+    hotel: string
+    sortBy: string
+}
+
+export type SearchResultsParams = PropertyParams & Filters & {
+    endDate: string | undefined
+    offer: string | undefined
+    page: string | undefined
+}
+
+export type OffersParams = Filters & {
     page: string | undefined
 }
 
@@ -219,21 +235,6 @@ export type RegisterData = {
     password: string
     repeatedPassword: string
 }
-
-export type Filters = {
-    numStars: string
-    priceFrom: string
-    priceTo: string
-    numDays: string
-    agency: string
-    bus: string
-    plane: string
-    own: string
-    apartment: string
-    hotel: string
-    sortBy: string
-}
-
 
 export type EmailData = {
     from: string

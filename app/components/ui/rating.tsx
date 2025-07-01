@@ -47,7 +47,7 @@ export default function Rating({
                 readOnly={readOnly}
                 itemProp={itemProp}
             />
-            {label && <span className='pt-1'>{starLabels[value]}</span>}
+            {label && <span className='pt-1'>{starLabels[localValue]}</span>}
         </div>
     )
 }

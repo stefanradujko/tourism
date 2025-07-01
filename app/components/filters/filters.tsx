@@ -26,7 +26,7 @@ export default function Filters() {
     const { replace } = useRouter()
 
     const filters = useRef<SearchFilters>({
-        numStars: params.get('stars') || '1',
+        stars: params.get('stars') || '1',
         priceFrom: params.get('priceFrom') || '0',
         priceTo: params.get('priceTo') || '4000',
         numDays: params.get('numDays') || 'Sve',
@@ -40,7 +40,7 @@ export default function Filters() {
     })
 
     const handleSubmit = (): void => {
-        params.set('stars', filters.current.numStars)
+        params.set('stars', filters.current.stars)
         params.set('priceFrom', filters.current.priceFrom)
         params.set('priceTo', filters.current.priceTo)
         params.set('numDays', filters.current.numDays)
@@ -182,7 +182,7 @@ function SortingFilter({ filters }: { filters: MutableRefObject<SearchFilters> }
         },
         {
             value: 'numStars',
-            label: 'Broju zvezdica',
+            label: 'Broju Zvezdica',
             icon: <StarHalfIcon />
         },
     ]
@@ -235,13 +235,13 @@ function PropertyTypeFilter({ filters }: { filters: MutableRefObject<SearchFilte
 
 function StarsFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) {
     const handleSubmit = (stars: number | null): void => {
-        filters.current.numStars = stars?.toString() || '1'
+        filters.current.stars = stars?.toString() || '1'
     }
 
     return (
         <div className='flex justify-center' aria-label='Mišelinove zvezde smeštaja'>
             <Rating
-                value={parseInt(filters.current.numStars)}
+                value={parseInt(filters.current.stars)}
                 onChange={(value) => handleSubmit(value)}
                 label={true}
                 className='-mt-1.5'

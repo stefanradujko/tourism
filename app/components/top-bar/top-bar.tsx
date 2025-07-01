@@ -2,29 +2,28 @@ import Link from 'next/link'
 import SearchBar from '@/app/components/search-bar/search-bar'
 import { Suspense } from 'react'
 import Profile from '@/app/components/top-bar/profile/profile'
-import MobileDropdown from './mobile-dropdown/mobile-dropdown'
+import Dropdown from '@/app/components/top-bar/dropdown/dropdown'
+import { MovingUnderline } from '@/app/components/ui/underline'
 
 export default function TopBar() {
     return (
         <header className='site-header' role='banner'>
             <nav aria-label='Glavni meni' className='relative h-full w-full z-20'>
-                <ul className='group/topbar flex h-full bg-[url("/proprietery/top_bar_mobile.jpg")] sm:bg-[url("/proprietery/top_bar.jpg")] bg-cover bg-center shadow'>
+                <ul className='flex h-full bg-[url("/proprietery/top_bar_mobile.jpg")] sm:bg-[url("/proprietery/top_bar.jpg")] bg-cover bg-center shadow'>
                     <Item>
-                        <Link href='/' className='h-full flex items-center justify-center drop-shadow'>
+                        <Link href='/' className='h-full flex items-center justify-center drop-shadow hover:scale-110 active:scale-100 transition-all duration-150 ease-linear'>
                             <img src='/proprietery/logo.png' alt='Logo' className='h-14' />
                         </Link>
                     </Item>
-                    <Item className='md:hidden'>
-                        <MobileDropdown />
+                    <Item>
+                        <Dropdown />
                     </Item>
                     <Item className='hidden md:block'>
                         <Link href='/pages/agencies' className='h-full flex items-center justify-center drop-shadow'>
-                            Agencije
-                        </Link>
-                    </Item>
-                    <Item className='hidden md:block'>
-                        <Link href='/pages/summer' className='h-full flex items-center justify-center drop-shadow'>
-                            Letovanje
+                            <div className='relative'>
+                                Agencije
+                                <MovingUnderline />
+                            </div>
                         </Link>
                     </Item>
                     <div className='hidden md:block col-span-auto flex-grow'>
@@ -47,7 +46,7 @@ export default function TopBar() {
 
 function Item({ children, className }: { children: React.ReactNode, className?: string }) {
     return (
-        <li className={`h-full group-hover/topbar:bg-primary hover:!bg-highlight transition-colors duration-300 ease-linear font-extrabold text-xl text-white flex-none w-1/3 md:w-[15%] lg:w-[10%] 2xl:w-1/12 ${className}`}>
+        <li className={`relative h-full group/button font-extrabold text-xl tracking-wide text-white flex-none w-1/3 md:w-[15%] lg:w-[10%] 2xl:w-1/12 ${className}`}>
             {children}
         </li>
     )

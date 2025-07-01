@@ -14,19 +14,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
     const paramOffer: string = params.offer
     const paramLocation: string = params.location
     const paramStartDate: Date = new Date(params.startDate)
-    // const paramNumAdults: number = parseInt(params.numAdults)
-
-    // if (isNaN(paramStartDate.getTime()) || isNaN(paramNumAdults) || paramNumAdults < 1) {
-    //     return <></>
-    // }
-    // const paramChildren: number[] = params.children ? params.children.split(',').map(Number) : []
-    // for (const child of paramChildren) {
-    //     if (isNaN(child) || child < 0 || child > 14) {
-    //         return <></>
-    //     }
-    // }
-    const endDate: Date = new Date(paramStartDate)
-    endDate.setDate(paramStartDate.getDate() + 60)
+    const endDate: Date = new Date(params.endDate || (new Date(paramStartDate).setDate(paramStartDate.getDate() + 60)))
 
     const paramPropertyTypes: PropertyType[] = []
     if (!params.apartment || params.apartment == 'true') paramPropertyTypes.push(PropertyType.APARTMENT)
