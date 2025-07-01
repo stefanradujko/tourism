@@ -186,7 +186,7 @@ function People({ baseParams }: { baseParams: MutableRefObject<SearchBarParams> 
     useEffect(() => {
         setNumAdults(baseParams.current.numAdults)
         setNumChildren(baseParams.current.children.length)
-    }, [baseParams.current])
+    }, [baseParams])
 
     useEffect(() => {
         return handleClickOutside(dropdownRef, () => setIsOpen(false))

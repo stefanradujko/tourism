@@ -2,7 +2,6 @@
 
 import { Variable } from '@/app/lib/utils'
 import { createTheme, GlobalStyles, ThemeProvider } from '@mui/material'
-import { pink } from '@mui/material/colors'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
 import { DatePicker as MuiDatePicker } from '@mui/x-date-pickers/DatePicker'
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'

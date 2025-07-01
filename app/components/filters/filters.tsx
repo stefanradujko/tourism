@@ -5,7 +5,6 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import NextImage from 'next/image'
 import { AgencyBasics, CheckboxOption, Filters as SearchFilters, SelectOption, Variable } from '@/app/lib/utils'
 import FilterListIcon from '@mui/icons-material/FilterList'
-import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'
 import EventAvailableIcon from '@mui/icons-material/EventAvailable'
 import PaymentIcon from '@mui/icons-material/Payment'
 import StarHalfIcon from '@mui/icons-material/StarHalf'
@@ -31,7 +30,7 @@ export default function Filters() {
         priceFrom: params.get('priceFrom') || '0',
         priceTo: params.get('priceTo') || '4000',
         numDays: params.get('numDays') || '',
-        agency: params.get('agency') || 'Sve',
+        agency: params.get('agency') || '',
         apartment: params.get('apartment') || 'true',
         hotel: params.get('hotel') || 'true',
         bus: params.get('bus') || 'true',
@@ -155,7 +154,7 @@ function AgencyFilter({ filters }: { filters: MutableRefObject<SearchFilters> })
                 throw new Error(await response.statusText)
             }
             const agencies: AgencyBasics[] = await response.json()
-            setOptions((prevOptions) => [...prevOptions, ...agencies.map((agency) => new SelectOption(agency.name, agency.name,
+            setOptions([new SelectOption('Sve', 'Sve'), ...agencies.map((agency) => new SelectOption(agency.name, agency.name,
                 <NextImage src={'/' + agency.logo_url} alt={agency.name} className='h-6 w-auto' width={40} height={25} />))])
         }
         fetchAgencyLogos()

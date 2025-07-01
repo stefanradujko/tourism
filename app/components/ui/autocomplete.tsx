@@ -52,7 +52,7 @@ export default function Autocomplete({
         setInputValue(val)
         setIsOpen(true)
         setHighlightedIndex(0)
-        if (options.find(option => option.label.toLowerCase() == val.toLowerCase()) != null) {
+        if (options.find(option => option.label == val) != null) {
             onChange(val)
         } else {
             onChange(null)
@@ -71,6 +71,7 @@ export default function Autocomplete({
             className={`relative w-full ${centered ? 'text-center' : ''}`}
             ref={dropdownRef}
             role='combobox'
+            aria-controls='autocomplete-listbox'
             aria-expanded={isOpen}
             aria-haspopup='listbox'
             aria-label={ariaLabel}
@@ -89,7 +90,7 @@ export default function Autocomplete({
                         </label>
                     )}
                     <TextField
-                        value={inputValue as string}
+                        value={inputValue}
                         onChange={handleInputChange}
                         onFocus={() => setIsFocused(true)}
                         onBlur={() => setIsFocused(false)}
@@ -97,7 +98,7 @@ export default function Autocomplete({
                         ariaLabel={ariaLabel}
                     />
                 </div>
-                <div className='ml-[-2.7rem] z-50 cursor-pointer'>
+                <div className='ml-[-2.7rem] z-10 cursor-pointer'>
                     {isOpen ? <ArrowDropUpIcon /> : <ArrowDropDownIcon />}
                 </div>
             </div>
