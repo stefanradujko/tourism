@@ -25,8 +25,8 @@ export default function DatePicker({
     const theme = createTheme({
         palette: {
             primary: {
-                main: pink[800],
-                dark: pink[700],
+                main: '#ae174d',
+                dark: '#ae174d',
             },
         },
         typography: {
