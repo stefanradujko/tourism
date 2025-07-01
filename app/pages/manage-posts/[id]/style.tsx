@@ -2,7 +2,7 @@
 
 import Select from '@/app/components/ui/select'
 import { CheckboxOption, Variable, createEmptyChildPrice, createEmptyImage, createEmptyPrice, createEmptyRoomType, createEmptyTour, createEmptyTourRoom } from '@/app/lib/utils'
-import { useState, useRef, MutableRefObject } from 'react'
+import { useState, useRef, MutableRefObject, useEffect } from 'react'
 import { upsert } from '@/app/api/actions/upsert'
 import ClearIcon from '@mui/icons-material/Clear'
 import { useRouter } from 'next/navigation'
@@ -33,6 +33,7 @@ import FilterButton from '@/app/components/ui/filter-button'
 import GoogleMap from '@/app/components/ui/map'
 import ConfirmationDialog from '@/app/components/ui/confirmation-dialog'
 import Underline from '@/app/components/ui/underline'
+import Autocomplete from '@/app/components/ui/autocomplete'
 
 export default function Style({ paramProperty, paramImages, paramTours, paramRooms, paramTourRooms, paramPrices, paramChildPrices }: { paramProperty: Property, paramImages: Image[], paramTours: Tour[], paramRooms: Room_Type[], paramTourRooms: Tour_Room[], paramPrices: Price[], paramChildPrices: Child_Price[] }) {
     const property = useRef<Property>(paramProperty)
@@ -92,6 +93,12 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
     }
 
     async function handleSubmit(): Promise<void> {
+        if (property.current.country == '') {
+            setAlert(true)
+            alertMessage.current = 'Država je obavezna!'
+            return
+        }
+
         for (const tour of tours.current) {
             if (!tour.start_date || !dayjs(tour.start_date).isValid()) {
                 setAlert(true)
@@ -167,12 +174,16 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
 }
 
 function PropertySection({ property }: { property: MutableRefObject<Property> }) {
-    const textFields = [
-        { key: 'name', label: 'Ime Objekta' },
-        { key: 'country', label: 'Država' },
-        { key: 'location', label: 'Lokacija' },
-        { key: 'address', label: 'Adresa' }
-    ]
+    const [countries, setCountries] = useState<string[]>([])
+
+    useEffect(() => {
+        const fetchCountries = async () => {
+            const response = await fetch('/api/countries')
+            const data = await response.json()
+            setCountries(data)
+        }
+        fetchCountries()
+    }, [])
 
     const handlePropertyChange = <T extends keyof Property>(field: T, value: Property[T]) => {
         property.current = { ...property.current, [field]: value }
@@ -182,15 +193,36 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
         <Collapsable title='Informacije o Objektu'>
             <div className='grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-8 p-8 pt-6'>
                 <div className='space-y-5'>
-                    {textFields.map((item) => (
-                        <Field key={item.key} label={item.label}>
-                            <TextField
-                                value={String(property.current[item.key as keyof Property])}
-                                onChange={(value: string) => handlePropertyChange(item.key as keyof Property, value)}
-                                className='py-3.5 text-center'
-                            />
-                        </Field>
-                    ))}
+                    <Field label='Ime Objekta'>
+                        <TextField
+                            value={String(property.current.name)}
+                            onChange={(value: string) => handlePropertyChange('name', value)}
+                            className='py-3.5 text-center'
+                        />
+                    </Field>
+                    <Field label='Država'>
+                        <Autocomplete
+                            options={countries.map(country => ({ label: country, value: country }))}
+                            value={property.current.country}
+                            onChange={(value: string | null) => handlePropertyChange('country', value || '')}
+                            centered={true}
+                            paddingY='3.5'
+                        />
+                    </Field>
+                    <Field label='Lokacija'>
+                        <TextField
+                            value={String(property.current.location)}
+                            onChange={(value: string) => handlePropertyChange('location', value)}
+                            className='py-3.5 text-center'
+                        />
+                    </Field>
+                    <Field label='Adresa'>
+                        <TextField
+                            value={String(property.current.address)}
+                            onChange={(value: string) => handlePropertyChange('address', value)}
+                            className='py-3.5 text-center'
+                        />
+                    </Field>
                     <Field label='Max Uzrast Dece'>
                         <TextField
                             value={property.current.max_child_age}

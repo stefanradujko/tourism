@@ -17,6 +17,7 @@ import Rating from '@/app/components/ui/rating'
 import Button from '@/app/components/ui/button'
 import Checkbox from '@/app/components/ui/checkbox'
 import { transportOptions, propertyTypeOptions } from '@/app/lib/options'
+import Autocomplete from '@/app/components/ui/autocomplete'
 
 export default function Filters() {
     const [showFilter, setShowFilter] = React.useState<boolean>(false)
@@ -29,7 +30,7 @@ export default function Filters() {
         numStars: params.get('stars') || '1',
         priceFrom: params.get('priceFrom') || '0',
         priceTo: params.get('priceTo') || '4000',
-        numDays: params.get('numDays') || 'Sve',
+        numDays: params.get('numDays') || '',
         agency: params.get('agency') || 'Sve',
         apartment: params.get('apartment') || 'true',
         hotel: params.get('hotel') || 'true',
@@ -119,7 +120,7 @@ function Legend({ children }: { children: React.ReactNode }) {
 }
 
 function NumDaysFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) {
-    const [options, setOptions] = React.useState<SelectOption[]>([new SelectOption('Sve', 'Sve')])
+    const [options, setOptions] = React.useState<string[]>(['Sve'])
 
     useEffect(() => {
         const fetchNumDays = async () => {
@@ -127,18 +128,19 @@ function NumDaysFilter({ filters }: { filters: MutableRefObject<SearchFilters> }
             if (!response.ok) {
                 throw new Error(await response.statusText)
             }
-            const numDays: string[] = await response.json()
-            setOptions((prevOptions) => [...prevOptions, ...numDays.map((option) => new SelectOption(option, option))])
+            const numDays: number[] = await response.json()
+            setOptions(['Sve', ...numDays.map((option) => option.toString())])
         }
         fetchNumDays()
     }, [])
 
     return (
-        <Select
-            options={options}
-            selectedOption={new Variable(filters.current.numDays, (value: string) => filters.current.numDays = value)}
-            selectedIcon={<CalendarMonthIcon aria-hidden='true' />}
+        <Autocomplete
+            options={options.map(option => ({ label: option, value: option }))}
+            value={filters.current.numDays}
+            onChange={(value: string | null) => filters.current.numDays = value || 'Sve'}
             ariaLabel='Izaberite dužinu putovanja'
+            centered={true}
         />
     )
 }
@@ -160,10 +162,12 @@ function AgencyFilter({ filters }: { filters: MutableRefObject<SearchFilters> })
     }, [])
 
     return (
-        <Select
+        <Autocomplete
             options={options}
-            selectedOption={new Variable(filters.current.agency, (value: string) => filters.current.agency = value)}
+            value={filters.current.agency}
+            onChange={(value: string | null) => filters.current.agency = value || 'Sve'}
             ariaLabel='Izaberite turističku agenciju'
+            centered={true}
         />
     )
 }
