@@ -16,14 +16,15 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
     const paramStartDate: Date = new Date(params.startDate)
     const endDate: Date = new Date(params.endDate || (new Date(paramStartDate).setDate(paramStartDate.getDate() + 60)))
 
+    const priceFrom = params.priceFrom ? parseInt(params.priceFrom) : 0;
+    const priceTo = params.priceTo ? parseInt(params.priceTo) : 4000;
+
     const paramPropertyTypes: PropertyType[] = []
     if (!params.apartment || params.apartment == 'true') paramPropertyTypes.push(PropertyType.APARTMENT)
     if (!params.hotel || params.hotel == 'true') paramPropertyTypes.push(PropertyType.HOTEL)
     const paramNumDays: number | null = !params.numDays || params.numDays == 'Sve' ? null : parseInt(params.numDays)
     const paramAgency: string | null = !params.agency || params.agency == 'Sve' ? null : params.agency
     const paramStars: number = parseInt(params.stars || '1')
-    // const paramPriceFrom: number = parseInt(params.priceFrom || '10')
-    // const paramPriceTo: number = parseInt(params.priceTo || '4000')
     const paramPage: number = parseInt(params.page || '1')
     const paramSortBy: string = params.sortBy || 'date'
 
@@ -48,10 +49,8 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
     const numPeople = numAdults + numChildren
 
     try {
-        let orderBy: Prisma.Sql = Prisma.sql`ORDER BY min_start_date ASC`
-        if (paramSortBy == 'price')
-            orderBy = Prisma.sql`ORDER BY min_price ASC`
-        else if (paramSortBy == 'numStars')
+        let orderBy: Prisma.Sql = Prisma.sql`ORDER BY min_price ASC, min_start_date ASC`
+        if (paramSortBy == 'numStars')
             orderBy = Prisma.sql`ORDER BY stars DESC`
 
         const withClause = Prisma.sql`
@@ -146,58 +145,66 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
                 ${whereClause}`,
             prisma.$queryRaw<SearchResultsPost[]>`
                 ${withClause}
-                SELECT 
-                    Property.id, Property.name, Property.type, Property.stars, 
-                    Property.country, Property.location, Property.restaurant, Property.bar,
-                    Property.gym, Property.parking, Property.spa, Property.pool, 
-                    Property.wifi, Property.beach, Property.ski_track, 
-                    MIN(Image.image_url) as image_url,
-                    MIN(Tour.start_date) as min_start_date, 
-                    MIN(Agency.logo_url) as agency_logo_url,
-                    MIN(Agency.name) as agency_name,
-                    MAX(Tour.discount) as discount,
-                    MIN(
-                        --Logic for price calculation
+                , calculated_prices AS (
+                    SELECT 
+                        Property.id as property_id,
+                        Property.name, Property.type, Property.stars, 
+                        Property.country, Property.location, Property.restaurant, Property.bar,
+                        Property.gym, Property.parking, Property.spa, Property.pool, 
+                        Property.wifi, Property.beach, Property.ski_track, 
+                        Image.image_url,
+                        Tour.start_date, 
+                        Agency.logo_url as agency_logo_url,
+                        Agency.name as agency_name,
+                        Tour.discount,
                         ROUND(
-                        (
-                            CASE 
-                                --Logic for fixed room price
-                                WHEN Price.fixed_room_price IS NOT NULL THEN Price.fixed_room_price
-                                --Logic for single adult traveling
-                                WHEN Price.single_adult_price IS NOT NULL AND ((${numAdults} = 1 AND ${numChildren} = 0) OR (child_counts.exceeding_count = 1 and ${numAdults} = 0))
-                                    THEN Price.single_adult_price
-                                ELSE
-                                    CASE 
-                                        --Logic for price when there are adults sleeping on sofa beds
-                                        WHEN Price.sofa_adult_price IS NOT NULL AND ${numAdults} + child_counts.exceeding_count > 2 * Room_Type.double_beds + Room_Type.single_beds
-                                            THEN Price.base_price * (Room_Type.double_beds * 2 + Room_Type.single_beds) + 
-                                                Price.sofa_adult_price * (${numAdults} + child_counts.exceeding_count - Room_Type.double_beds * 2 - Room_Type.single_beds)
-                                        --Logic for price when no adults are sleeping on sofa beds    
-                                        ELSE Price.base_price * (${numAdults} + child_counts.exceeding_count)
-                                    END + COALESCE(child_prices.child_total_price, 0) -- adding price for children
-                            END
+                            (
+                                CASE 
+                                    WHEN Price.fixed_room_price IS NOT NULL THEN Price.fixed_room_price
+                                    WHEN Price.single_adult_price IS NOT NULL AND ((${numAdults} = 1 AND ${numChildren} = 0) OR (child_counts.exceeding_count = 1 and ${numAdults} = 0))
+                                        THEN Price.single_adult_price
+                                    ELSE
+                                        CASE 
+                                            WHEN Price.sofa_adult_price IS NOT NULL AND ${numAdults} + child_counts.exceeding_count > 2 * Room_Type.double_beds + Room_Type.single_beds
+                                                THEN Price.base_price * (Room_Type.double_beds * 2 + Room_Type.single_beds) + 
+                                                    Price.sofa_adult_price * (${numAdults} + child_counts.exceeding_count - Room_Type.double_beds * 2 - Room_Type.single_beds)
+                                            ELSE Price.base_price * (${numAdults} + child_counts.exceeding_count)
+                                        END + COALESCE(child_prices.child_total_price, 0)
+                                END
                             ) * (1 - COALESCE(Tour.discount, 0))
-                        )
-                    ) as min_price
-
-                FROM Property 
-                JOIN Agency ON Agency.id = Property.agency_id
-                JOIN Image ON Property.id = Image.property_id
-                JOIN Room_Type ON Property.id = Room_Type.property_id
-                JOIN Tour_Room ON Room_Type.id = Tour_Room.room_id
-                JOIN Tour ON Tour_Room.tour_id = Tour.id
-                JOIN Price ON Price.tour_room_id = Tour_Room.id
-                LEFT JOIN child_prices ON child_prices.tour_room_id = Tour_Room.id 
-                    AND child_prices.transport = Price.transport_type
-                JOIN child_counts ON child_counts.id = Room_Type.property_id
-                ${whereClause}
-                GROUP BY Property.id, Property.name, Property.type, Property.stars, 
-                         Property.country, Property.location, Property.restaurant, Property.bar,
-                         Property.gym, Property.parking, Property.spa, Property.pool, 
-                         Property.wifi, Property.beach, Property.ski_track
+                        ) as calculated_price
+                    FROM Property 
+                    JOIN Agency ON Agency.id = Property.agency_id
+                    JOIN Image ON Property.id = Image.property_id
+                    JOIN Room_Type ON Property.id = Room_Type.property_id
+                    JOIN Tour_Room ON Room_Type.id = Tour_Room.room_id
+                    JOIN Tour ON Tour_Room.tour_id = Tour.id
+                    JOIN Price ON Price.tour_room_id = Tour_Room.id
+                    LEFT JOIN child_prices ON child_prices.tour_room_id = Tour_Room.id 
+                        AND child_prices.transport = Price.transport_type
+                    JOIN child_counts ON child_counts.id = Room_Type.property_id
+                    ${whereClause}
+                )
+                SELECT 
+                    property_id as id,
+                    name, type, stars, 
+                    country, location, restaurant, bar,
+                    gym, parking, spa, pool, 
+                    wifi, beach, ski_track, 
+                    MIN(image_url) as image_url,
+                    MIN(start_date) as min_start_date, 
+                    MIN(agency_logo_url) as agency_logo_url,
+                    MIN(agency_name) as agency_name,
+                    MAX(discount) as discount,
+                    MIN(calculated_price) as min_price
+                FROM calculated_prices
+                WHERE calculated_price >= ${priceFrom} AND calculated_price <= ${priceTo}
+                GROUP BY property_id, name, type, stars, 
+                         country, location, restaurant, bar,
+                         gym, parking, spa, pool, 
+                         wifi, beach, ski_track
                 ${orderBy}
-                OFFSET 10*${paramPage - 1} LIMIT 10`
-        ])
+                OFFSET 10*${paramPage - 1} LIMIT 10`        ])
         return (
             <Style
                 posts={posts}
