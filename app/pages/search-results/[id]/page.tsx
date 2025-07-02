@@ -50,8 +50,10 @@ export default async function SearchResult({ params, searchParams }: { params: P
                 WHERE Image.property_id=${id}::uuid
             `,
             prisma.$queryRaw<Tour[]>`
-                SELECT *
+                SELECT Tour.*
                 FROM Tour
+                JOIN Tour_Room ON Tour.id = Tour_Room.tour_id
+                JOIN Price ON Tour_Room.id = Price.tour_room_id
                 WHERE Tour.property_id=${id}::uuid
                 AND Tour.start_date>${startDate} 
                 AND Tour.start_date<${endDate}
@@ -63,6 +65,7 @@ export default async function SearchResult({ params, searchParams }: { params: P
                     (Price.base_price IS NOT NULL AND Price.base_price != 0)
                 )
                 GROUP BY Tour.id
+                ORDER BY Tour.start_date
             `,
             prisma.$queryRaw<RoomAggregate[]>`
                 WITH first_baby AS (
