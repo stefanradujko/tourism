@@ -74,6 +74,7 @@ model Property {
   wifi            Boolean
   beach           Boolean
   ski_track       Boolean
+  address         String
   agency_id       String
   map_latitude    Float
   map_longitude   Float

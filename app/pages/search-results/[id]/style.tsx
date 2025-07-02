@@ -158,9 +158,9 @@ function PropertyAmenities({ property }: { property: PropertyAggregate }) {
 function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { tours: Tour[], rooms: RoomAggregate[], currentTour: Variable<number>, numAdults: number, childrenArray: number[] }) {
     const roomsForCurrentTour = rooms.filter(room => room.tour_id === tours[currentTour.get].id)
     const availableTransport: string[] = []
-    if (tours[currentTour.get].transport_own && roomsForCurrentTour.some(r => r.transport_type == 'OWN' && r.total_price > 0)) availableTransport.push('OWN')
-    if (tours[currentTour.get].transport_bus && roomsForCurrentTour.some(r => r.transport_type == 'BUS' && r.total_price > 0)) availableTransport.push('BUS')
-    if (tours[currentTour.get].transport_plane && roomsForCurrentTour.some(r => r.transport_type == 'PLANE' && r.total_price > 0)) availableTransport.push('PLANE')
+    if (tours[currentTour.get].transport_own && roomsForCurrentTour.some(r => r.transport_type == 'OWN')) availableTransport.push('OWN')
+    if (tours[currentTour.get].transport_bus && roomsForCurrentTour.some(r => r.transport_type == 'BUS')) availableTransport.push('BUS')
+    if (tours[currentTour.get].transport_plane && roomsForCurrentTour.some(r => r.transport_type == 'PLANE')) availableTransport.push('PLANE')
 
     const [transportFilter, setTransportFilter] = useState<string>(availableTransport[0])
 
@@ -168,7 +168,7 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
         setTransportFilter(availableTransport[0])
     }, [currentTour.get])
 
-    const filteredRooms = roomsForCurrentTour.filter(room => room.transport_type == transportFilter && room.total_price > 0)
+    const filteredRooms = roomsForCurrentTour.filter(room => room.transport_type == transportFilter)
 
     const tourDates = (tour: Tour): string => {
         return (
