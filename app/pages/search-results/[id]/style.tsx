@@ -179,7 +179,6 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
 
     const handleTabClick = (index: number) => {
         currentTour.set(index)
-        setTransportFilter(availableTransport[0])
     }
 
     return (
