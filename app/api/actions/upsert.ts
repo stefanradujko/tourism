@@ -108,6 +108,48 @@ export async function upsert({ property, rooms, tours, images, tourRooms, prices
                 await tx.tour_Room.createMany({ data: tourRooms });
             }
 
+            // Filter prices and childPrices before insertion
+            // Build a map from tour_room_id to tour and transport flags
+            const tourRoomMap = new Map(tourRooms.map(tr => [tr.id, tr.tour_id]));
+            const tourMap = new Map(tours.map(t => [t.id, t]));
+            const filteredPrices = prices.filter(price => {
+                const tourId = tourRoomMap.get(price.tour_room_id);
+                if (!tourId) return false;
+                const tour = tourMap.get(tourId);
+                if (!tour) return false;
+                // Check transport type
+                if (
+                    (price.transport_type === 'BUS' && !tour.transport_bus) ||
+                    (price.transport_type === 'PLANE' && !tour.transport_plane) ||
+                    (price.transport_type === 'OWN' && !tour.transport_own)
+                ) {
+                    return false;
+                }
+                // Check price fields
+                const allNullOrZero =
+                    (price.base_price == null || price.base_price === 0) &&
+                    (price.fixed_room_price == null || price.fixed_room_price === 0) &&
+                    (price.sofa_adult_price == null || price.sofa_adult_price === 0) &&
+                    (price.single_adult_price == null || price.single_adult_price === 0);
+                if (allNullOrZero) return false;
+                return true;
+            });
+            const filteredChildPrices = childPrices.filter(childPrice => {
+                const tourId = tourRoomMap.get(childPrice.tour_room_id);
+                if (!tourId) return false;
+                const tour = tourMap.get(tourId);
+                if (!tour) return false;
+                if (
+                    (childPrice.transport_type === 'BUS' && !tour.transport_bus) ||
+                    (childPrice.transport_type === 'PLANE' && !tour.transport_plane) ||
+                    (childPrice.transport_type === 'OWN' && !tour.transport_own)
+                ) {
+                    return false;
+                }
+                if (childPrice.price === 0) return false;
+                return true;
+            });
+
             // Parallel price and child price deletions and inserts
             if (tourRooms.length > 0 || prices.length > 0 || childPrices.length > 0) {
                 await Promise.all([
@@ -117,11 +159,11 @@ export async function upsert({ property, rooms, tours, images, tourRooms, prices
                     tourRooms.length > 0
                         ? tx.child_Price.deleteMany({ where: { tour_room_id: { in: tourRooms.map(tr => tr.id) } } })
                         : Promise.resolve(),
-                    prices.length > 0
-                        ? tx.price.createMany({ data: prices })
+                    filteredPrices.length > 0
+                        ? tx.price.createMany({ data: filteredPrices })
                         : Promise.resolve(),
-                    childPrices.length > 0
-                        ? tx.child_Price.createMany({ data: childPrices })
+                    filteredChildPrices.length > 0
+                        ? tx.child_Price.createMany({ data: filteredChildPrices })
                         : Promise.resolve(),
                 ]);
             }

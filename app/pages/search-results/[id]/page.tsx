@@ -10,22 +10,11 @@ export default async function SearchResult({ params, searchParams }: { params: P
     const id: string = (await params).id
     const propertyParams = await searchParams
     const startDate: Date = new Date(propertyParams?.startDate || new Date())
-    // const numAdults: number = parseInt(propertyParams?.numAdults || '2')
-    // const children: number[] = propertyParams?.children ? propertyParams.children.split(',').map(Number) : []
-
-    // if (isNaN(startDate.getTime()) || isNaN(numAdults) || numAdults < 1) {
-    //     return <></>
-    // }
-    // for (let child of children) {
-    //     if (isNaN(child) || child < 0 || child > 14) {
-    //         return <></>
-    //     }
-    // }
 
     const endDate: Date = new Date(startDate)
     endDate.setDate(startDate.getDate() + 60)
 
-    let babyPresent: boolean = false;
+    let babyPresent: boolean = false
 
     const mapChildArray = () => {
         const array = propertyParams?.children ? propertyParams.children.split(',').map(Number) : []
@@ -65,6 +54,7 @@ export default async function SearchResult({ params, searchParams }: { params: P
                 WHERE Tour.property_id=${id}::uuid
                 AND Tour.start_date>${startDate} 
                 AND Tour.start_date<${endDate}
+                AND(Tour.transport_bus IS TRUE OR Tour.transport_plane IS TRUE OR Tour.transport_own IS TRUE)
                 ORDER BY Tour.start_date
             `,
             prisma.$queryRaw<RoomAggregate[]>`
@@ -127,23 +117,26 @@ export default async function SearchResult({ params, searchParams }: { params: P
                     Price.transport_type,
                     
                     --Logic for price calculation
-                    CASE 
-                        --Logic for fixed room price
-                        WHEN Price.fixed_room_price IS NOT NULL THEN Price.fixed_room_price
-
-                        --Logic for single adult traveling
-                        WHEN Price.single_adult_price IS NOT NULL AND ((${numAdults} = 1 AND ${numChildren} = 0) OR (child_counts.exceeding_count = 1 and ${numAdults} = 0))
-                            THEN Price.single_adult_price
-                        ELSE
+                    ROUND(
+                        (
                             CASE 
-                            --Logic for price when there are adults sleeping on sofa beds
-                                WHEN Price.sofa_adult_price IS NOT NULL AND ${numAdults} + child_counts.exceeding_count > 2 * Room_Type.double_beds + Room_Type.single_beds
-                                THEN Price.base_price * (Room_Type.double_beds * 2 + Room_Type.single_beds) + 
-                                     Price.sofa_adult_price * (${numAdults} + child_counts.exceeding_count - Room_Type.double_beds * 2 - Room_Type.single_beds)
-                            --Logic for price when no adults are sleeping on sofa beds    
-                                 ELSE Price.base_price * (${numAdults} + child_counts.exceeding_count)
-                            END + COALESCE(child_prices.child_total_price, 0) -- adding price for children
-                    END as total_price
+                                --Logic for fixed room price
+                                WHEN Price.fixed_room_price IS NOT NULL THEN Price.fixed_room_price
+                                --Logic for single adult traveling
+                                WHEN Price.single_adult_price IS NOT NULL AND ((${numAdults} = 1 AND ${numChildren} = 0) OR (child_counts.exceeding_count = 1 and ${numAdults} = 0))
+                                    THEN Price.single_adult_price
+                                ELSE
+                                    CASE 
+                                        --Logic for price when there are adults sleeping on sofa beds
+                                        WHEN Price.sofa_adult_price IS NOT NULL AND ${numAdults} + child_counts.exceeding_count > 2 * Room_Type.double_beds + Room_Type.single_beds
+                                            THEN Price.base_price * (Room_Type.double_beds * 2 + Room_Type.single_beds) + 
+                                                Price.sofa_adult_price * (${numAdults} + child_counts.exceeding_count - Room_Type.double_beds * 2 - Room_Type.single_beds)
+                                        --Logic for price when no adults are sleeping on sofa beds    
+                                        ELSE Price.base_price * (${numAdults} + child_counts.exceeding_count)
+                                    END + COALESCE(child_prices.child_total_price, 0) -- adding price for children
+                            END
+                        ) * (1 - COALESCE(Tour.discount, 0))
+                    ) as total_price
                 FROM Room_Type
                 JOIN Tour_Room ON Room_Type.id = Tour_Room.room_id
                 JOIN Tour ON Tour_Room.tour_id = Tour.id
@@ -153,14 +146,13 @@ export default async function SearchResult({ params, searchParams }: { params: P
                 JOIN child_counts ON child_counts.id = Room_Type.property_id
                 WHERE Room_Type.property_id = ${id}::uuid
                 AND Tour.start_date > ${startDate}
-                AND Tour.end_date < ${endDate} 
+                AND Tour.end_date < ${endDate}
                 AND Tour_Room.num_rooms > 0
                 AND (Room_Type.min_adults <= ${numAdults} + child_counts.exceeding_count AND Room_Type.max_adults >= ${numAdults} + child_counts.exceeding_count)
                 AND (Room_Type.max_children >= ${numChildren} - child_counts.exceeding_count OR (Room_Type.max_children + 1 = ${numChildren} - child_counts.exceeding_count AND Room_Type.additional_baby AND ${babyPresent}))
                 AND (Room_Type.capacity >= ${numPeople} OR
                     (Room_Type.capacity + 1 = ${numPeople} AND Room_Type.additional_baby AND ${babyPresent})
                 )
-               
                 GROUP BY 
                     Room_Type.id, 
                     Room_Type.name, 

@@ -65,8 +65,8 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
         const whereClause = Prisma.sql`
             WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation}) 
                 AND Tour.start_date>${paramStartDate} 
-                AND Tour.start_date<${endDate} 
-                AND Tour.offer=${paramOffer}::Offer
+                AND Tour.start_date<${endDate}
+                AND (${paramOffer}::text IS NULL OR ${paramOffer} = 'STANDARD' OR Tour.offer=${paramOffer}::Offer)
 
                 --Logic for showing Properties with Tours that have Rooms able to accomodate number of guests that user inputed
                 AND Tour_Room.num_rooms > 0
@@ -114,11 +114,12 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
                     Property.id, Property.name, Property.type, Property.stars, 
                     Property.country, Property.location, Property.restaurant, Property.bar,
                     Property.gym, Property.parking, Property.spa, Property.pool, 
-                    Property.wifi, Property.beach, Property.ski_track, Tour.discount,
+                    Property.wifi, Property.beach, Property.ski_track, 
                     MIN(Image.image_url) as image_url,
                     MIN(Tour.start_date) as min_start_date, 
                     MIN(Agency.logo_url) as agency_logo_url,
-                    MIN(Agency.name) as agency_name
+                    MIN(Agency.name) as agency_name,
+                    MAX(Tour.discount) as discount
                 FROM Property 
                 JOIN Room_Type ON Property.id = Room_Type.property_id
                 JOIN Tour ON Property.id = Tour.property_id
@@ -130,7 +131,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
                 GROUP BY Property.id, Property.name, Property.type, Property.stars, 
                          Property.country, Property.location, Property.restaurant, Property.bar,
                          Property.gym, Property.parking, Property.spa, Property.pool, 
-                         Property.wifi, Property.beach, Property.ski_track, Tour.discount
+                         Property.wifi, Property.beach, Property.ski_track
                 ${orderBy}
                 OFFSET 10*${paramPage - 1} LIMIT 10`
         ])

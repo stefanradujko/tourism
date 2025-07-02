@@ -156,14 +156,19 @@ function PropertyAmenities({ property }: { property: PropertyAggregate }) {
 }
 
 function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { tours: Tour[], rooms: RoomAggregate[], currentTour: Variable<number>, numAdults: number, childrenArray: number[] }) {
+    const roomsForCurrentTour = rooms.filter(room => room.tour_id === tours[currentTour.get].id)
     const availableTransport: string[] = []
-    if (tours[currentTour.get].transport_own) availableTransport.push('OWN')
-    if (tours[currentTour.get].transport_bus) availableTransport.push('BUS')
-    if (tours[currentTour.get].transport_plane) availableTransport.push('PLANE')
+    if (tours[currentTour.get].transport_own && roomsForCurrentTour.some(r => r.transport_type == 'OWN')) availableTransport.push('OWN')
+    if (tours[currentTour.get].transport_bus && roomsForCurrentTour.some(r => r.transport_type == 'BUS')) availableTransport.push('BUS')
+    if (tours[currentTour.get].transport_plane && roomsForCurrentTour.some(r => r.transport_type == 'PLANE')) availableTransport.push('PLANE')
 
     const [transportFilter, setTransportFilter] = useState<string>(availableTransport[0])
 
-    const filteredRooms = rooms.filter(room => room.transport_type == transportFilter)
+    React.useEffect(() => {
+        setTransportFilter(availableTransport[0])
+    }, [currentTour.get])
+
+    const filteredRooms = roomsForCurrentTour.filter(room => room.transport_type == transportFilter)
 
     const tourDates = (tour: Tour): string => {
         return (
@@ -174,7 +179,6 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
 
     const handleTabClick = (index: number) => {
         currentTour.set(index)
-        setTransportFilter(availableTransport[0])
     }
 
     return (
@@ -218,8 +222,6 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
             <div className='overflow-hidden pb-1 px-1'>
                 <div key={currentTour.get} className='animate-slide-right border rounded p-4 space-y-4 shadow' aria-label={`Sobe i cene za turu ${tourDates(tours[currentTour.get])}`}>
                     {filteredRooms.map((room, i) => {
-                        if (room.tour_id != tours[currentTour.get].id)
-                            return null
                         return (
                             <div key={i} className='flex flex-col md:flex-row justify-between gap-4 border-b pb-4 last:border-b-0 last:pb-0'>
                                 <div className='space-y-1.5 flex-1'>
@@ -287,7 +289,7 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
 }
 
 function TourAmenities({ tour }: { tour: Tour }) {
-    const [activeTooltip, setActiveTooltip] = useState<string | undefined>(undefined);
+    const [activeTooltip, setActiveTooltip] = useState<string | undefined>(undefined)
     const activeTooltipVariable = new Variable<string | undefined>(activeTooltip, setActiveTooltip)
 
     const offerOption = offerOptions.find((option) => tour.offer == option.key)!
