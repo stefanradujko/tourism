@@ -1,9 +1,9 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'
 import { handleClickOutside, SelectOption, Variable } from '@/app/lib/utils'
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
+import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp'
 
 export default function Select<T extends string | number>({
     options,
@@ -49,16 +49,13 @@ export default function Select<T extends string | number>({
             <button
                 type='button'
                 onClick={() => setIsOpen(!isOpen)}
-                className={`w-full border rounded shadow  flex items-center justify-between px-${paddingX} py-${paddingY} ${disabled ? '' : 'hover:shadow-hover hover:border-primary hover:text-primary transition-colors'} `}
+                className={`w-full border rounded shadow  flex items-center justify-between px-${paddingX} py-${paddingY} ${disabled ? '' : 'hover:shadow-hover hover:border-primary hover:text-primary transition-all duration-200'} `}
                 aria-controls='select-listbox'
                 disabled={disabled}
             >
-                {isOpen ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon className={disabled ? 'text-secondary' : ''} />}
-                {disabled ?
-                    '-'
-                    :
-                    options.find((option) => option.value == localValue)?.label}
                 <span aria-hidden='true'>{selectedIcon || options.find((option) => option.value == localValue)?.icon || <div className='w-6' />}</span>
+                {disabled ? '-' : options.find((option) => option.value == localValue)?.label}
+                {isOpen ? <ArrowDropUpIcon /> : <ArrowDropDownIcon className={disabled ? 'text-secondary' : ''} />}
             </button>
 
             {isOpen && (
@@ -73,9 +70,9 @@ export default function Select<T extends string | number>({
                             role='option'
                             onClick={() => handleSelect(option)}
                             aria-selected={localValue == option.value}
-                            className={`text-center w-full px-4 py-3 flex items-center justify-center first:rounded-t last:rounded-b 
+                            className={`text-center w-full px-4 flex items-center justify-center first:rounded-t last:rounded-b 
                                 ${localValue == option.value ? 'bg-pink-50 hover:bg-pink-100' : 'hover:bg-zinc-50'}
-                                ${option.icon && 'justify-between'}`}
+                                ${option.icon ? 'justify-between py-3' : 'py-3.5'}`}
                         >
                             {option.label}
                             <span aria-hidden='true'>{option.icon}</span>

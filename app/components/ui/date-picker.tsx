@@ -2,7 +2,6 @@
 
 import { Variable } from '@/app/lib/utils'
 import { createTheme, GlobalStyles, ThemeProvider } from '@mui/material'
-import { pink } from '@mui/material/colors'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
 import { DatePicker as MuiDatePicker } from '@mui/x-date-pickers/DatePicker'
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
@@ -25,8 +24,8 @@ export default function DatePicker({
     const theme = createTheme({
         palette: {
             primary: {
-                main: pink[800],
-                dark: pink[700],
+                main: '#ae174d',
+                dark: '#ae174d',
             },
         },
         typography: {

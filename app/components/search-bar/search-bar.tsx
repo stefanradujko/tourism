@@ -67,14 +67,14 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
             <form onSubmit={(e) => { e.preventDefault(); handleSubmit('STANDARD') }} className='flex flex-col sm:flex-row sm:h-16 rounded-2xl sm:rounded-3xl bg-white z-50 shadow p-2 sm:p-0 gap-2 sm:gap-0'>
                 <h2 className='sr-only'>Pretraga turističkih ponuda</h2>
                 {!propertyPage &&
-                    <fieldset className='sm:w-48 rounded-xl sm:rounded-3xl hover:bg-secondary sm:p-1 flex items-center border sm:border-0'>
+                    <fieldset className='sm:w-48 rounded-xl sm:rounded-3xl hover:bg-secondary sm:p-1 flex items-center border sm:border-0 transition-shadow duration-200'>
                         <Location baseParams={baseParams} />
                     </fieldset>
                 }
-                <fieldset className='sm:w-48 rounded-xl sm:rounded-3xl hover:bg-secondary sm:p-1 flex items-center border sm:border-0'>
+                <fieldset className='sm:w-48 rounded-xl sm:rounded-3xl hover:bg-secondary sm:p-1 flex items-center border sm:border-0 transition-shadow duration-200'>
                     <StartDatePicker baseParams={baseParams} />
                 </fieldset>
-                <fieldset className='h-full rounded-xl sm:rounded-3xl hover:bg-secondary border sm:border-0'>
+                <fieldset className='h-full rounded-xl sm:rounded-3xl hover:bg-secondary border sm:border-0 transition-shadow duration-200'>
                     <People baseParams={baseParams} />
                 </fieldset>
                 <div className='sm:h-full sm:p-[2.5px]'>
@@ -116,29 +116,42 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
 }
 
 function Location({ baseParams }: { baseParams: MutableRefObject<SearchBarParams> }) {
-    const [locations, setLocations] = React.useState<string[]>([])
+    const [options, setOptions] = React.useState<string[]>([])
 
     useEffect(() => {
-        const fetchLocations = async () => {
-            const response = await fetch('/api/locations')
-            if (!response.ok) {
-                throw new Error(await response.statusText)
+        const fetchAll = async () => {
+            const [locationsRes, countriesRes, propertiesRes] = await Promise.all([
+                fetch('/api/locations'),
+                fetch('/api/countries'),
+                fetch('/api/properties'),
+            ])
+            if (!locationsRes.ok || !countriesRes.ok || !propertiesRes.ok) {
+                throw new Error(locationsRes.statusText + ' ' + countriesRes.statusText + ' ' + propertiesRes.statusText)
             }
-            setLocations(await response.json())
+            const [locations, countries, properties] = await Promise.all([
+                locationsRes.json(),
+                countriesRes.json(),
+                propertiesRes.json(),
+            ])
+            const merged = new Set([
+                ...countries,
+                ...locations,
+                ...properties,
+            ])
+            setOptions(Array.from(merged))
         }
-        fetchLocations()
+        fetchAll()
     }, [])
 
     return (
-        <div className='relative w-full'>
-            <Autocomplete
-                locations={locations}
-                value={baseParams.current.location}
-                onChange={(value: string | null) => baseParams.current.location = value}
-                label='Lokacija'
-                ariaLabel='Izaberite lokaciju putovanja'
-            />
-        </div>
+        <Autocomplete
+            options={options.map(option => ({ label: option, value: option }))}
+            value={baseParams.current.location}
+            onChange={(value: string | null) => baseParams.current.location = value}
+            label='Lokacija'
+            ariaLabel='Izaberite lokaciju putovanja'
+            className='border-none shadow-none hover:shadow-none'
+        />
     )
 }
 
@@ -156,7 +169,7 @@ function StartDatePicker({ baseParams }: { baseParams: MutableRefObject<SearchBa
                 label='Najraniji datum'
                 ariaLabel='Izaberite najraniji datum putovanja'
             />
-            {showTooltip && <Tooltip ariaLabel='Informacije o datumu putovanja' className='w-full'> Prikazujemo putovanja 2 meseca unapred </Tooltip>}
+            {showTooltip && <Tooltip ariaLabel='Informacije o datumu putovanja' className='w-full' offset={1}> Prikazujemo putovanja 2 meseca unapred </Tooltip>}
         </div>
     )
 }
@@ -173,7 +186,7 @@ function People({ baseParams }: { baseParams: MutableRefObject<SearchBarParams> 
     useEffect(() => {
         setNumAdults(baseParams.current.numAdults)
         setNumChildren(baseParams.current.children.length)
-    }, [baseParams.current])
+    }, [baseParams])
 
     useEffect(() => {
         return handleClickOutside(dropdownRef, () => setIsOpen(false))
@@ -222,7 +235,7 @@ function People({ baseParams }: { baseParams: MutableRefObject<SearchBarParams> 
                 <HailIcon className='text-primary' aria-hidden='true' />
             </button>
             {isOpen &&
-                <div id='travelers-dropdown' className='w-fit absolute mt-1 left-1/2 -translate-x-1/2 shadow z-50 rounded bg-white p-4 border space-y-2'>
+                <div id='travelers-dropdown' className='w-fit absolute left-1/2 -translate-x-1/2 shadow z-50 rounded bg-white p-4 border space-y-2'>
                     <div className='flex items-center gap-3'>
                         <div className='w-16'> Odrasli:</div>
                         <IconButton onClick={() => changeNumAdults(numAdults - 1)} ariaLabel='Smanji broj odraslih'>
