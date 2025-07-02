@@ -127,7 +127,7 @@ function CardFooter({ post }: { post: SearchResultsPost }) {
                 </span>
             </div>
             <div className='flex gap-2 items-end'>
-                <span>od</span>
+                <b>Cene od</b>
                 <div className='text-2xl font-bold text-primary leading-[0.85]' itemProp='priceRange'>
                     {post.min_price}€
                 </div>
