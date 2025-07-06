@@ -2,12 +2,29 @@ import SearchBar from '@/app/components/search-bar/search-bar'
 import { Suspense } from 'react'
 import PersonIcon from '@mui/icons-material/Person'
 import Link from 'next/link'
+import BottomBar from '@/app/components/bottom-bar/bottom-bar'
+import Tooltip from '@/app/components/ui/tooltip'
 
 export default function Home() {
   return (
-    <div className='relative h-screen grid grid-rows-3 justify-items-center gap-10 sm:gap-5'>
+    <main>
+      <div className='relative h-screen'>
+        <BackgroundVideo />
+        <Header />
+        <Midsection />
+      </div>
+      <div>
+        <BottomBar />
+      </div>
+    </main>
+  )
+}
+
+function BackgroundVideo() {
+  return (
+    <div className='absolute inset-0'>
       <video
-        className='absolute top-0 left-0 w-full h-full object-cover z-0'
+        className='absolute inset-0 w-full h-full object-cover'
         src='/proprietery/summer.mp4'
         autoPlay
         loop
@@ -15,24 +32,90 @@ export default function Home() {
         playsInline
         aria-hidden='true'
       />
-      <Link href='/pages/auth/login' className='absolute top-6 right-6 md:top-10 md:right-10 z-10 p-2.5 rounded-full bg-primary hover:bg-highlight shadow transition-all duration-200 text-white' aria-label='Login'>
-        <PersonIcon />
-      </Link>
-      <div className='self-end px-8 flex items-center gap-5 z-20'>
-        <img src='/proprietery/logo.png' alt='logo' className='absolute top-4 left-4 lg:static h-14 md:h-20 lg:h-32' />
-        <h1 className='mt-7 text-5xl sm:text-8xl font-extrabold text-center text-white drop-shadow'>
-          Pick
-          <span className='text-3xl sm:text-6xl'>
-            <br className='sm:hidden' /> and <br className='sm:hidden' />
-          </span>
-          Travel
-        </h1>
-      </div>
-      <div className='z-20 px-16 self-center'>
-        <Suspense>
-          <SearchBar />
-        </Suspense>
-      </div>
+      <div className='absolute inset-0 bg-gradient-to-br from-black/20 to-black/30' />
     </div>
+  )
+}
+
+function Header() {
+  return (
+    <div className='relative z-20 p-5 md:p-10 xl:p-12 flex justify-between items-start'>
+      <img
+        src='/proprietery/logo.png'
+        alt='Pick and Travel Logo'
+        className='h-14 md:h-20 drop-shadow'
+      />
+      <LoginButton />
+    </div>
+  )
+}
+
+function Midsection() {
+  return (
+    <div className='absolute inset-0 z-10 flex flex-col items-center justify-center gap-6 sm:gap-14 xl:gap-20 px-6 h-full'>
+      <div className='text-center space-y-2 sm:space-y-4'>
+        <Title />
+        <Subtitle />
+      </div>
+      <Suspense>
+        <SearchBar />
+      </Suspense>
+      <Features />
+    </div>
+  )
+}
+
+function Title() {
+  return (
+    <h1 className='mt-7 text-5xl md:text-8xl xl:text-9xl font-extrabold text-center text-white drop-shadow'>
+      Pick
+      <span className='block sm:inline text-3xl md:text-5xl lg:text-7xl'> and </span>
+      Travel
+    </h1>
+  )
+}
+
+function Subtitle() {
+  return (
+    <p className='text-lg md:text-2xl text-white font-bold text-center drop-shadow'>
+      Izaberite putovanje agencijom brže i lakše nego ikad
+    </p>
+  )
+}
+
+function Features() {
+  return (
+    <div className='flex flex-wrap justify-center gap-3 md:gap-5 xl:gap-7'>
+      <FeatureItem label='Instant Rezervisanje' />
+      <FeatureItem label='First i Last Minute' />
+      <FeatureItem label='50+ Agencija' />
+      <FeatureItem label='2000+ Ponuda' />
+    </div>
+  )
+}
+
+function FeatureItem({ label }: { label: string }) {
+  return (
+    <div className='flex items-center gap-2 bg-white/15 backdrop-blur-sm px-3 py-2 sm:px-4 rounded-full shadow border border-white/25 text-white font-bold tracking-wide text-sm sm:text-base'>
+      <span className='w-2 h-2 bg-primary rounded-full' aria-hidden='true'></span>
+      <span className='drop-shadow'>{label}</span>
+    </div>
+  )
+}
+
+function LoginButton() {
+  return (
+    <Link
+      href='/pages/auth/login'
+      className='group relative'
+      aria-label='Login to your account'
+    >
+      <button className='p-3 sm:p-4 rounded-full bg-white/15 backdrop-blur-sm text-white shadow border border-white/25 group-hover:bg-white/25 group-hover:scale-105 active:group-hover:scale-100 transition-all duration-100 ease-linear'>
+        <PersonIcon />
+      </button>
+      <Tooltip position='center' offset={2} ariaLabel='Login to your account' >
+        Login
+      </Tooltip>
+    </Link>
   )
 }
