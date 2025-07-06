@@ -133,7 +133,6 @@ function Location({ baseParams }: { baseParams: MutableRefObject<SearchBarParams
 }
 
 function StartDatePicker({ baseParams }: { baseParams: MutableRefObject<SearchBarParams> }) {
-    const [showTooltip, setShowTooltip] = React.useState<boolean>(false)
 
     const handleDateChange = (value: Dayjs | null): void => {
         baseParams.current.startDate = value
@@ -141,17 +140,15 @@ function StartDatePicker({ baseParams }: { baseParams: MutableRefObject<SearchBa
     }
 
     return (
-        <div className='relative'
-            onMouseEnter={() => { if (window.innerWidth > 640) setShowTooltip(true) }}
-            onMouseLeave={() => setShowTooltip(false)}
-            aria-label='Izaberite datum putovanja'
-        >
+        <div className='relative group' aria-label='Izaberite datum putovanja'>
             <DatePicker
                 date={new Variable(baseParams.current.startDate, handleDateChange)}
                 label='Najraniji datum'
                 ariaLabel='Izaberite najraniji datum putovanja'
             />
-            {showTooltip && <Tooltip ariaLabel='Informacije o datumu putovanja' className='w-full' offset={1}> Prikazujemo putovanja 2 meseca unapred </Tooltip>}
+            <Tooltip ariaLabel='Informacije o datumu putovanja' className='w-full' offset={1}>
+                Prikazujemo putovanja 2 meseca unapred
+            </Tooltip>
         </div>
     )
 }

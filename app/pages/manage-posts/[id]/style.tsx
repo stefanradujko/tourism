@@ -1391,16 +1391,12 @@ function Field({ label, tooltip, children, className }: { label: string, tooltip
 }
 
 function TooltipLabel({ label }: { label: string }) {
-    const [showTooltip, setShowTooltip] = useState<boolean>(false)
-
     return (
-        <div className='absolute -top-1 right-0 cursor-pointer' onMouseEnter={() => setShowTooltip(true)} onMouseLeave={() => setShowTooltip(false)}>
-            <div className='text-primary sm:text-xs font-medium'>?</div>
-            {showTooltip &&
-                <Tooltip position='left' className='w-44'>
-                    {label}
-                </Tooltip>
-            }
+        <div className='absolute -top-1 right-0 cursor-pointer group'>
+            <span className='text-primary sm:text-xs font-medium'>?</span>
+            <Tooltip position='left' className='w-44'>
+                {label}
+            </Tooltip>
         </div>
     )
 }
