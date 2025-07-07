@@ -4,6 +4,7 @@ import PersonIcon from '@mui/icons-material/Person'
 import Link from 'next/link'
 import BottomBar from '@/app/components/bottom-bar/bottom-bar'
 import Tooltip from '@/app/components/ui/tooltip'
+import AnimatedCounter from '@/app/components/ui/animated-counter'
 
 export default function Home() {
   return (
@@ -52,7 +53,7 @@ function Header() {
 
 function Midsection() {
   return (
-    <div className='absolute inset-0 z-10 flex flex-col items-center justify-center gap-6 sm:gap-14 xl:gap-20 px-6 h-full'>
+    <div className='absolute inset-0 z-10 flex flex-col items-center justify-center gap-8 sm:gap-14 xl:gap-20 px-6 h-full'>
       <div className='text-center space-y-2 sm:space-y-4'>
         <Title />
         <Subtitle />
@@ -85,20 +86,30 @@ function Subtitle() {
 
 function Features() {
   return (
-    <div className='flex flex-wrap justify-center gap-3 md:gap-5 xl:gap-7'>
-      <FeatureItem label='Instant Rezervisanje' />
-      <FeatureItem label='First i Last Minute' />
-      <FeatureItem label='50+ Agencija' />
-      <FeatureItem label='2000+ Ponuda' />
+    <div className='flex flex-wrap justify-center gap-6 lg:gap-10'>
+      <FeatureItem label='AGENCIJA' count={50} />
+      <FeatureItem label='PONUDA' count={2000} />
     </div>
   )
 }
 
-function FeatureItem({ label }: { label: string }) {
+function FeatureItem({ label, count }: { label: string; count: number }) {
   return (
-    <div className='flex items-center gap-2 bg-white/15 backdrop-blur-sm px-3 py-2 sm:px-4 rounded-full shadow border border-white/25 text-white font-bold tracking-wide text-sm sm:text-base'>
-      <span className='w-2 h-2 bg-primary rounded-full' aria-hidden='true'></span>
-      <span className='drop-shadow'>{label}</span>
+    <div className='relative overflow-hidden'>
+      <div className='absolute inset-0 bg-white/15 rounded backdrop-blur-md border border-white/25' />
+
+      <div className='relative px-6 py-4 sm:px-8 sm:py-6 flex flex-col items-center text-center space-y-2'>
+        <div className='text-2xl sm:text-3xl xl:text-4xl font-black text-white drop-shadow w-20 sm:w-28 flex items-center justify-center'>
+          <AnimatedCounter target={count} />
+          <span className='text-xl sm:text-2xl xl:text-3xl'>+</span>
+        </div>
+
+        <div className='text-sm sm:text-base xl:text-lg font-bold text-white drop-shadow tracking-wide'>
+          {label}
+        </div>
+
+        <div className='w-8 h-0.5 bg-primary rounded-full' />
+      </div>
     </div>
   )
 }
@@ -110,7 +121,7 @@ function LoginButton() {
       className='group relative'
       aria-label='Login to your account'
     >
-      <button className='p-3 sm:p-4 rounded-full bg-white/15 backdrop-blur-sm text-white shadow border border-white/25 group-hover:bg-white/25 group-hover:scale-105 active:group-hover:scale-100 transition-all duration-100 ease-linear'>
+      <button className='p-3 sm:p-4 rounded-full bg-white/15 backdrop-blur-md text-white shadow border border-white/25 group-hover:bg-white/25 group-hover:scale-105 active:group-hover:scale-100 transition-all duration-100 ease-linear'>
         <PersonIcon />
       </button>
       <Tooltip position='center' offset={2} ariaLabel='Login to your account' >
