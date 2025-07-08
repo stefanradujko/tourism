@@ -1,53 +1,61 @@
 'use client'
 
+import WorkIcon from '@mui/icons-material/Work'
 import { handleClickOutside } from '@/app/lib/utils'
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import MenuIcon from '@mui/icons-material/Menu'
 import { MovingUnderline } from '@/app/components/ui/underline'
+import DropdownMenu from '@/app/components/ui/dropdown-menu'
+import BeachAccessIcon from '@mui/icons-material/BeachAccess'
+import { OverridableComponent } from '@mui/material/OverridableComponent'
+import { SvgIconTypeMap } from '@mui/material'
+import React from 'react'
 
 export default function Dropdown() {
+    const [showAgencies, setShowAgencies] = useState(false)
     const [isOpen, setIsOpen] = useState(false)
+
     const dropdownRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
         return handleClickOutside(dropdownRef, () => setIsOpen(false))
     }, [])
 
+    useEffect(() => {
+        function checkXL() {
+            setShowAgencies(window.innerWidth < 1280);
+        }
+        checkXL();
+        window.addEventListener('resize', checkXL)
+        return () => window.removeEventListener('resize', checkXL)
+    }, [])
+
     return (
-        <div className='relative group h-full' ref={dropdownRef}>
+        <div className='group h-full' ref={dropdownRef}>
             <button
                 className='h-full w-full flex items-center justify-center drop-shadow cursor-pointer'
                 onClick={() => setIsOpen(!isOpen)}
             >
-                <span className='md:hidden'><MenuIcon fontSize='large' /></span>
-                <span className='hidden md:block relative'>
+                <span className='xl:hidden'><MenuIcon fontSize='large' /></span>
+                <span className='hidden xl:block relative'>
                     Ponude
                     <MovingUnderline />
                 </span>
             </button>
-            <SlidingButton direction='right' className='top-full' isOpen={isOpen}>
-                <Link href='/pages/offers/summer' className='w-full h-full bg-white text-primary hover:bg-primary hover:text-white transition-colors duration-200 ease-in-out text-lg flex items-center justify-center font-bold'>
-                    Letovanje 2025.
-                </Link>
-            </SlidingButton>
-            <div className='md:hidden'>
-                <SlidingButton direction='left' className='-bottom-32' isOpen={isOpen}>
-                    <Link href='/pages/agencies' className='w-full h-full bg-white text-primary hover:bg-primary hover:text-white transition-colors duration-200 ease-in-out text-lg flex items-center justify-center font-bold'>
-                        Agencije
-                    </Link>
-                </SlidingButton>
-            </div>
+            <DropdownMenu isOpen={isOpen} className='left-0 text-foreground font-medium text-base sm:text-lg rounded-t-none sm:rounded-tr' items={[
+                <Item href='/pages/offers/summer' icon={BeachAccessIcon} text='Letovanje 2025.' />,
+                showAgencies && <Item href='/pages/agencies' icon={WorkIcon} text='Agencije' />,
+            ]} />
         </div >
     )
 }
 
-function SlidingButton({ children, direction, className, isOpen }: { children: React.ReactNode, direction: 'left' | 'right', className?: string, isOpen: boolean }) {
+function Item({ href, icon, text, className }: { href: string, icon: OverridableComponent<SvgIconTypeMap<{}, "svg">>, text: string, className?: string }) {
     return (
-        <div
-            className={`md:hidden md:group-hover:block absolute left-1/2 -ml-[5.5rem] w-44 h-16 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-500 z-50 ${direction == 'left' ? 'animate-slide-left' : 'animate-slide-right'} ${className} ${isOpen ? 'block' : 'hidden'}`}
-        >
-            {children}
-        </div>
+        <Link href={href} className={`h-full w-full px-6 flex flex-col text-center items-center justify-center gap-3 ${className}`}>
+            {React.createElement(icon, { className: 'text-primary', fontSize: 'large' })}
+            <span>{text}</span>
+        </Link>
     )
 }
