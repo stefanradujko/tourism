@@ -239,8 +239,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
                          gym, parking, spa, pool, 
                          wifi, beach, ski_track
                 ${orderBy}
-                OFFSET 1*${paramPage - 1} LIMIT 1`        ])
-        console.table(posts)
+                OFFSET 10*${paramPage - 1} LIMIT 10`        ])
         return (
             <Style
                 posts={posts}
@@ -249,7 +248,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
                 numAdults={params.numAdults}
                 childrenArray={params.children}
                 startDate={params.startDate}
-                numPages={Number(numPosts[0].count) / 1}
+                numPages={Number(numPosts[0].count) / 10}
             />
         )
     } catch (error) {
