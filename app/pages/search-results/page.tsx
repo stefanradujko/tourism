@@ -135,14 +135,49 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
         const [numPosts, posts] = await Promise.all([
             prisma.$queryRaw<{ count: bigint }[]>`
                 ${withClause}
-                SELECT COUNT(DISTINCT Property.id) AS count
-                FROM Property 
-                JOIN Room_Type ON Property.id = Room_Type.property_id
-                JOIN Tour ON Property.id = Tour.property_id
-                JOIN Agency ON Agency.id = Property.agency_id
-                JOIN Tour_Room ON Tour_Room.tour_id = Tour.id AND Tour_Room.room_id = Room_Type.id
-                JOIN child_counts ON child_counts.id = Property.id
-                ${whereClause}`,
+                , calculated_prices AS (
+                    SELECT 
+                        Property.id as property_id,
+                        Property.name, Property.type, Property.stars, 
+                        Property.country, Property.location, Property.restaurant, Property.bar,
+                        Property.gym, Property.parking, Property.spa, Property.pool, 
+                        Property.wifi, Property.beach, Property.ski_track, 
+                        Image.image_url,
+                        Tour.start_date, 
+                        Agency.logo_url as agency_logo_url,
+                        Agency.name as agency_name,
+                        Tour.discount,
+                        ROUND(
+                            (
+                                CASE 
+                                    WHEN Price.fixed_room_price IS NOT NULL THEN Price.fixed_room_price
+                                    WHEN Price.single_adult_price IS NOT NULL AND ((${numAdults} = 1 AND ${numChildren} = 0) OR (child_counts.exceeding_count = 1 and ${numAdults} = 0))
+                                        THEN Price.single_adult_price
+                                    ELSE
+                                        CASE 
+                                            WHEN Price.sofa_adult_price IS NOT NULL AND ${numAdults} + child_counts.exceeding_count > 2 * Room_Type.double_beds + Room_Type.single_beds
+                                                THEN Price.base_price * (Room_Type.double_beds * 2 + Room_Type.single_beds) + 
+                                                    Price.sofa_adult_price * (${numAdults} + child_counts.exceeding_count - Room_Type.double_beds * 2 - Room_Type.single_beds)
+                                            ELSE Price.base_price * (${numAdults} + child_counts.exceeding_count)
+                                        END + COALESCE(child_prices.child_total_price, 0)
+                                END
+                            ) * (1 - COALESCE(Tour.discount, 0))
+                        ) as calculated_price
+                    FROM Property 
+                    JOIN Agency ON Agency.id = Property.agency_id
+                    JOIN Image ON Property.id = Image.property_id
+                    JOIN Room_Type ON Property.id = Room_Type.property_id
+                    JOIN Tour_Room ON Room_Type.id = Tour_Room.room_id
+                    JOIN Tour ON Tour_Room.tour_id = Tour.id
+                    JOIN Price ON Price.tour_room_id = Tour_Room.id
+                    LEFT JOIN child_prices ON child_prices.tour_room_id = Tour_Room.id 
+                        AND child_prices.transport = Price.transport_type
+                    JOIN child_counts ON child_counts.id = Room_Type.property_id
+                    ${whereClause}
+                )
+                SELECT COUNT(DISTINCT property_id) AS count
+                FROM calculated_prices
+                WHERE calculated_price >= ${priceFrom} AND calculated_price <= ${priceTo}`,
             prisma.$queryRaw<SearchResultsPost[]>`
                 ${withClause}
                 , calculated_prices AS (
@@ -204,7 +239,8 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
                          gym, parking, spa, pool, 
                          wifi, beach, ski_track
                 ${orderBy}
-                OFFSET 10*${paramPage - 1} LIMIT 10`        ])
+                OFFSET 1*${paramPage - 1} LIMIT 1`        ])
+        console.table(posts)
         return (
             <Style
                 posts={posts}
@@ -213,7 +249,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
                 numAdults={params.numAdults}
                 childrenArray={params.children}
                 startDate={params.startDate}
-                numPages={Number(numPosts[0].count) / 10}
+                numPages={Number(numPosts[0].count) / 1}
             />
         )
     } catch (error) {
