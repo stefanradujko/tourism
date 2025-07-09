@@ -70,6 +70,7 @@ export type PaymentParams = {
     roomId: string | undefined
     numAdults: string | undefined
     children: string | undefined
+    totalPrice: number | undefined
 }
 
 export type PropertyParams = {

@@ -12,6 +12,7 @@ export default async function PaymentPreface({ searchParams }: { searchParams: P
     }
     const numAdults: number = Number(params.numAdults)
     const children: number[] = params.children ? params.children.split(',').map(Number) : []
+    const totalPrice: number | undefined = params.totalPrice ? Number(params.totalPrice) : undefined
 
     try {
         const [propertyName, tour, room] = await Promise.all([
@@ -39,6 +40,7 @@ export default async function PaymentPreface({ searchParams }: { searchParams: P
                 propertyName={propertyName[0].name}
                 tour={tour[0]}
                 room={room[0]}
+                totalPrice={totalPrice}
             />
         )
     } catch (error) {
