@@ -76,7 +76,7 @@ function InfoItem({ label, value, isHighlighted = false }: { label: string, valu
     return (
         <div className='flex justify-between gap-2'>
             <span className={`${isHighlighted ? 'font-semibold text-lg leading-none' : 'font-medium'}`}>{label}:</span>
-            <span className=''>{value}</span>
+            <span className={`${isHighlighted ? 'font-bold text-lg' : ''}`}>{value}</span>
         </div>
     )
 }
