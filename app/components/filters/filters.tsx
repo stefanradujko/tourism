@@ -11,7 +11,7 @@ import StarHalfIcon from '@mui/icons-material/StarHalf'
 import TuneIcon from '@mui/icons-material/Tune'
 import Select from '@/app/components/ui/select'
 import TextField from '@/app/components/ui/text-field'
-import Slider from '@/app/components/ui/slider'
+import { MultiRangeSlider } from '@/app/components/ui/slider'
 import Rating from '@/app/components/ui/rating'
 import Button from '@/app/components/ui/button'
 import Checkbox from '@/app/components/ui/checkbox'
@@ -274,16 +274,14 @@ function PriceFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) 
     }
 
     const setPriceSlider = (from: number, to: number): void => {
-        if (from <= to) {
-            filters.current.priceFrom = from.toString()
-            filters.current.priceTo = to.toString()
-            setTextField([from, to])
-            setIsError(false)
-        }
+        filters.current.priceFrom = from.toString()
+        filters.current.priceTo = to.toString()
+        setTextField([from, to])
+        setIsError(false)
     }
 
     return (
-        <div className='space-y-2.5' role='group' aria-label='Raspon cena'>
+        <div className='space-y-2.5 pb-2.5' role='group' aria-label='Raspon cena'>
             <div className='flex justify-center items-center gap-2'>
                 <TextField
                     type='number'
@@ -313,21 +311,14 @@ function PriceFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) 
                     do <span className='font-medium'>{filters.current.priceTo}</span> €
                 </div>
             </div>
-            <Slider
+            <MultiRangeSlider
                 min={minPrice}
                 max={maxPrice}
                 step={10}
-                value={parseInt(filters.current.priceFrom)}
-                onChange={(value) => setPriceSlider(value, parseInt(filters.current.priceTo))}
-                ariaLabel='Minimalna cena'
-            />
-            <Slider
-                min={minPrice}
-                max={maxPrice}
-                step={10}
-                value={parseInt(filters.current.priceTo)}
-                onChange={(value) => setPriceSlider(parseInt(filters.current.priceFrom), value)}
-                ariaLabel='Maksimalna cena'
+                minValue={parseInt(filters.current.priceFrom)}
+                maxValue={parseInt(filters.current.priceTo)}
+                onRangeChange={(minValue, maxValue) => setPriceSlider(minValue, maxValue)}
+                ariaLabel='Raspon cena'
             />
         </div>
     )
