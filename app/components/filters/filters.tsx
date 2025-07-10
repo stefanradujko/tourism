@@ -15,8 +15,9 @@ import { MultiRangeSlider } from '@/app/components/ui/slider'
 import Rating from '@/app/components/ui/rating'
 import Button from '@/app/components/ui/button'
 import Checkbox from '@/app/components/ui/checkbox'
-import { transportOptions, propertyTypeOptions } from '@/app/lib/options'
+import { transportOptions, propertyTypeOptions, offerFilterOptions } from '@/app/lib/options'
 import Autocomplete from '@/app/components/ui/autocomplete'
+import FilterButton from '@/app/components/ui/filter-button'
 
 export default function Filters() {
     const [showFilter, setShowFilter] = React.useState<boolean>(false)
@@ -36,7 +37,8 @@ export default function Filters() {
         bus: params.get('bus') || 'true',
         plane: params.get('plane') || 'true',
         own: params.get('own') || 'true',
-        sortBy: params.get('sortBy') || 'date'
+        sortBy: params.get('sortBy') || 'date',
+        offer: params.get('offer') || 'STANDARD'
     })
 
     const handleSubmit = (): void => {
@@ -51,6 +53,7 @@ export default function Filters() {
         params.set('plane', String(filters.current.plane))
         params.set('own', String(filters.current.own))
         params.set('sortBy', filters.current.sortBy)
+        params.set('offer', filters.current.offer)
 
         replace(`${pathname}?${params.toString()}`)
     }
@@ -83,6 +86,10 @@ function FiltersCard({ filters, handleSubmit, className }: { filters: MutableRef
                 <SortingFilter filters={filters} />
             </fieldset>
             <fieldset className='space-y-4'>
+                <Legend>Tip Ponude</Legend>
+                <OfferTypeFilter filters={filters} />
+            </fieldset>
+            <fieldset className='space-y-4'>
                 <Legend>Cena po Osobi</Legend>
                 <PriceFilter filters={filters} />
             </fieldset>
@@ -111,6 +118,32 @@ function FiltersCard({ filters, handleSubmit, className }: { filters: MutableRef
                 Primeni Filtere
             </Button>
         </form>
+    )
+}
+
+function OfferTypeFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) {
+    const [activeButton, setActiveButton] = React.useState<string>(filters.current.offer)
+
+    const handleClick = (offer: string): void => {
+        setActiveButton(offer)
+        filters.current.offer = offer
+    }
+
+    return (
+        <div className='flex justify-center gap-2'>
+            {offerFilterOptions.map((offer) => (
+                <FilterButton
+                    key={offer.key}
+                    label={offer.label}
+                    icon={<offer.icon fontSize='small' />}
+                    selected={activeButton == offer.key}
+                    onClick={() => handleClick(offer.key)}
+                    horizontal={false}
+                    paddingX='2.5'
+                    className='border font-normal'
+                />
+            ))}
+        </div>
     )
 }
 

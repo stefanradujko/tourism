@@ -7,15 +7,15 @@ import Style from './style'
 
 export default async function SearchResults({ searchParams }: { searchParams: Promise<SearchResultsParams> | undefined }) {
     const params: SearchResultsParams | undefined = await searchParams
-    if (!params?.offer || !params?.location || !params?.startDate || !params?.numAdults) {
+    if (!params?.location || !params?.startDate || !params?.numAdults) {
         return <></>
     }
 
-    const paramOffer: string = params.offer
     const paramLocation: string = params.location
     const paramStartDate: Date = new Date(params.startDate)
     const endDate: Date = new Date(params.endDate || (new Date(paramStartDate).setDate(paramStartDate.getDate() + 60)))
 
+    const paramOffer: string = params.offer || 'STANDARD'
     const paramPropertyTypes: PropertyType[] = []
     if (!params.apartment || params.apartment == 'true') paramPropertyTypes.push(PropertyType.APARTMENT)
     if (!params.hotel || params.hotel == 'true') paramPropertyTypes.push(PropertyType.HOTEL)

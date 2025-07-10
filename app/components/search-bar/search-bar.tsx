@@ -36,7 +36,7 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
-    const handleSubmit = (type: string): void => {
+    const handleSubmit = (): void => {
         const yesterday = new Date()
         yesterday.setDate(yesterday.getDate() - 1)
         if (baseParams.current.startDate == null || baseParams.current.startDate <= dayjs(yesterday) || (!propertyPage && baseParams.current.location == null)) {
@@ -51,7 +51,6 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
         params.set('startDate', baseParams.current.startDate.format('DD.MMMM.YYYY'))
         params.set('numAdults', baseParams.current.numAdults.toString())
         params.set('children', baseParams.current.children.join(','))
-        params.set('offer', type)
 
         const pathname = window.location.pathname
         if (propertyPage && pathname.startsWith(`/pages/search-results/`)) {
@@ -64,7 +63,7 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
 
     return (
         <section className='relative' role='search' aria-label='Pretraga putovanja'>
-            <form onSubmit={(e) => { e.preventDefault(); handleSubmit('STANDARD') }} className='flex flex-col sm:flex-row sm:h-16 rounded-2xl sm:rounded-3xl bg-white z-50 shadow p-2 sm:p-0 gap-2 sm:gap-0'>
+            <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }} className='flex flex-col sm:flex-row sm:h-16 rounded-2xl sm:rounded-3xl bg-white z-50 shadow p-2 sm:p-0 gap-2 sm:gap-0'>
                 <h2 className='sr-only'>Pretraga turističkih ponuda</h2>
                 {!propertyPage &&
                     <fieldset className='sm:w-48 rounded-xl sm:rounded-3xl hover:bg-secondary sm:p-1 flex items-center border sm:border-0 transition-shadow duration-200'>
@@ -88,28 +87,6 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
                     </Button>
                 </div>
             </form>
-            {!propertyPage &&
-                <nav className='absolute w-[90%] sm:w-[50%] top-full sm:top-0 grid grid-cols-2 left-1/2 sm:-translate-y-full -translate-x-1/2 text-sm rounded-b-2xl sm:rounded-b-none sm:rounded-t-3xl bg-primary -z-10'>
-                    <Button
-                        paddingX='2'
-                        paddingY='4'
-                        className='rounded-none rounded-bl-2xl sm:rounded-bl-none sm:rounded-tl-3xl sm:hover:-translate-y-[1px] sm:px-4 sm:py-3'
-                        onClick={() => handleSubmit('FIRST_MINUTE')}
-                        ariaLabel='Pretraži First Minute ponude'
-                    >
-                        First Minute
-                    </Button>
-                    <Button
-                        paddingX='2'
-                        paddingY='4'
-                        className='rounded-none rounded-br-2xl sm:rounded-br-none sm:rounded-tr-3xl sm:hover:-translate-y-[1px] sm:px-4 sm:py-3'
-                        onClick={() => handleSubmit('LAST_MINUTE')}
-                        ariaLabel='Pretraži Last Minute ponude'
-                    >
-                        Last Minute
-                    </Button>
-                </nav>
-            }
             <Alert enabled={alert} message='Unesite lokaciju i datum u budućnosti!' onClose={() => setAlert(false)} />
         </section >
     )

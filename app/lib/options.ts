@@ -5,7 +5,6 @@ import BrunchDiningRoundedIcon from '@mui/icons-material/BrunchDiningRounded'
 import BakeryDiningRoundedIcon from '@mui/icons-material/BakeryDiningRounded'
 import NoMealsIcon from '@mui/icons-material/NoMeals'
 import LocalAirportIcon from '@mui/icons-material/LocalAirport'
-import ReceiptIcon from '@mui/icons-material/Receipt'
 import LocalParkingIcon from '@mui/icons-material/LocalParking'
 import DiscountIcon from '@mui/icons-material/Discount'
 import SpaIcon from '@mui/icons-material/Spa'
@@ -22,6 +21,7 @@ import DirectionsCarRoundedIcon from '@mui/icons-material/DirectionsCarRounded'
 import { OverridableComponent } from "@mui/material/OverridableComponent"
 import { SvgIconTypeMap } from "@mui/material"
 import PersonalVideoIcon from '@mui/icons-material/PersonalVideo'
+import DoneIcon from '@mui/icons-material/Done'
 import BalconyIcon from '@mui/icons-material/Balcony'
 import HeatPumpOutlinedIcon from '@mui/icons-material/HeatPumpOutlined'
 import KitchenOutlinedIcon from '@mui/icons-material/KitchenOutlined'
@@ -29,6 +29,7 @@ import BathtubOutlinedIcon from '@mui/icons-material/BathtubOutlined'
 import CountertopsOutlinedIcon from '@mui/icons-material/CountertopsOutlined'
 import ApartmentIcon from '@mui/icons-material/Apartment'
 import HolidayVillageIcon from '@mui/icons-material/HolidayVillage'
+import DoneAllSharpIcon from '@mui/icons-material/DoneAllSharp'
 
 export type Option = {
     key: string
@@ -70,9 +71,15 @@ export const propertyTypeOptions: Option[] = [
 ]
 
 export const offerOptions: Option[] = [
-    { key: 'STANDARD', label: 'Standard Ponuda', icon: ReceiptIcon },
+    { key: 'STANDARD', label: 'Standard Ponuda', icon: DoneIcon },
     { key: 'FIRST_MINUTE', label: 'First Minute Ponuda', icon: LocalOfferIcon },
     { key: 'LAST_MINUTE', label: 'Last Minute Ponuda', icon: DiscountIcon },
+]
+
+export const offerFilterOptions: Option[] = [
+    { key: 'STANDARD', label: 'Sve Ponude', icon: DoneAllSharpIcon },
+    { key: 'FIRST_MINUTE', label: 'First Minute', icon: LocalOfferIcon },
+    { key: 'LAST_MINUTE', label: 'Last Minute', icon: DiscountIcon },
 ]
 
 export const roomAmenities: Option[] = [

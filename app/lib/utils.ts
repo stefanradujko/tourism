@@ -91,11 +91,11 @@ export type Filters = {
     apartment: string
     hotel: string
     sortBy: string
+    offer: string
 }
 
 export type SearchResultsParams = PropertyParams & Filters & {
     endDate: string | undefined
-    offer: string | undefined
     page: string | undefined
 }
 
