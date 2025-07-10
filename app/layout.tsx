@@ -1,9 +1,10 @@
 import '@/app/globals.css'
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter'
-import { Newsreader } from 'next/font/google'
+import { Montserrat } from 'next/font/google'
 
-const newsreader = Newsreader({
+const montserrat = Montserrat({
   subsets: ['latin'],
+  weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
 })
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -11,7 +12,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html>
       <head>
       </head>
-      <body className={newsreader.className}>
+      <body className={montserrat.className}>
         <AppRouterCacheProvider>
           {children}
         </AppRouterCacheProvider>
