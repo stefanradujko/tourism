@@ -1,17 +1,19 @@
 import { Html, Body, Container, Text, Link, Preview, Img, Section, Hr } from '@react-email/components'
 
+const logoUrl = 'http://pickandtravel.com/proprietery/logo.png'
+
 export function VerificationEmail({ link }: { link: string }) {
     return (
         <Html>
-            <Preview>Potvrdite svoju email adresu</Preview>
+            <Preview>Potvrdite Email Adresu</Preview>
             <Body style={main}>
                 <Container style={container}>
                     <Section style={logoContainer}>
                         <Img
-                            src="/proprietery/logo.svg"
-                            width={150}
-                            height={60}
-                            alt="Logo kompanije"
+                            src={logoUrl}
+                            width={200}
+                            height={200}
+                            alt='Logo kompanije'
                             style={logo}
                         />
                     </Section>
@@ -27,6 +29,37 @@ export function VerificationEmail({ link }: { link: string }) {
                         <Text style={doNotReply}>
                             Ovo je automatska poruka. Molimo Vas da ne odgovarate na ovaj email.
                         </Text>
+                    </Section>
+                </Container>
+            </Body>
+        </Html>
+    )
+}
+
+export function ForgotPasswordEmail({ link }: { link: string }) {
+    return (
+        <Html>
+            <Preview>Zaboravljena Šifra</Preview>
+            <Body style={main}>
+                <Container style={container}>
+                    <Section style={logoContainer}>
+                        <Img
+                            src={logoUrl}
+                            width={200}
+                            height={200}
+                            alt='Logo kompanije'
+                            style={logo}
+                        />
+                    </Section>
+                    <Hr style={hr} />
+                    <Section style={content}>
+                        <Text style={heading}>Zaboravljena Šifra</Text>
+                        <Text style={paragraph}>
+                            Molimo Vas da kliknete na dugme ispod kako biste resetovali svoju šifru.
+                        </Text>
+                        <Link href={link} style={button}>
+                            Resetuj Šifru
+                        </Link>
                     </Section>
                 </Container>
             </Body>

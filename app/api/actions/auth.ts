@@ -2,10 +2,10 @@
 
 import { redirect } from 'next/navigation'
 import { createSession, deleteSession, validateSession } from '@/app/lib/sessions'
-import { LoginData, RegisterData, UserPassword, UserRole } from '@/app/lib/utils'
+import { LoginData, RegisterData, ResetPasswordData, UserPassword, UserRole, VerifyEmailData } from '@/app/lib/utils'
 import prisma from '@/app/lib/db'
 import { Role } from '@prisma/client'
-import { sendVerificationEmail } from './email'
+import { sendForgotPasswordEmail, sendVerificationEmail } from './email'
 import { randomBytes } from 'crypto'
 import { User_Verification } from '@prisma/client'
 import bcrypt from 'bcryptjs'
@@ -41,17 +41,18 @@ export async function register(registerData: RegisterData): Promise<string | und
 
         const verificationToken: string = randomBytes(32).toString('hex')
         const hashedPassword = bcrypt.hashSync(password, 10)
+        const hashedToken = bcrypt.hashSync(verificationToken, 10)
 
         await prisma.$executeRaw`
         INSERT INTO User_Verification (email, password, token)
-        VALUES (${email}, ${hashedPassword}, ${verificationToken})
+        VALUES (${email}, ${hashedPassword}, ${hashedToken})
         ON CONFLICT (email) 
         DO UPDATE SET 
             password = EXCLUDED.password,
             token = EXCLUDED.token
         `
 
-        const link = `http://localhost:3000/pages/auth/verify?token=${verificationToken}`
+        const link = `http://pickandtravel.com/pages/auth/verify?email=${email}&token=${verificationToken}`
         sendVerificationEmail(link, email)
     } catch (error) {
         console.error('Greška pri registraciji:', error instanceof Error ? error.message : 'Unknown error')
@@ -60,15 +61,20 @@ export async function register(registerData: RegisterData): Promise<string | und
     redirect('/pages/auth/verify')
 }
 
-export async function verifyUser(token: string): Promise<string | undefined> {
+export async function verifyEmail(verifyEmailData: VerifyEmailData): Promise<string | undefined> {
     try {
         const user: User_Verification[] = await prisma.$queryRaw`
         SELECT * 
         FROM User_Verification
-        WHERE token = ${token}
+        WHERE email = ${verifyEmailData.email}
         `
 
         if (user.length == 0) {
+            return 'Neispravan email!'
+        }
+
+        const isValidToken = await bcrypt.compare(verifyEmailData.token, user[0].token)
+        if (!isValidToken) {
             return 'Neispravan token!'
         }
 
@@ -79,7 +85,7 @@ export async function verifyUser(token: string): Promise<string | undefined> {
 
         await prisma.$executeRaw`
         DELETE FROM User_Verification
-        WHERE token = ${token}
+        WHERE email = ${verifyEmailData.email}
         `
     } catch (error) {
         console.error('Greška pri verifikaciji korisnika:', error instanceof Error ? error.message : 'Unknown error')
@@ -88,9 +94,7 @@ export async function verifyUser(token: string): Promise<string | undefined> {
 }
 
 export async function login(loginData: LoginData): Promise<string | undefined> {
-    const email = loginData.email
-    const password = loginData.password
-    if (!email || !password) {
+    if (!loginData.email || !loginData.password) {
         return 'Greška pri logovanju!'
     }
 
@@ -103,21 +107,21 @@ export async function login(loginData: LoginData): Promise<string | undefined> {
         const user: UserPassword[] = await prisma.$queryRaw`
         SELECT id, password
         FROM public.User
-        WHERE email = ${email}
+        WHERE email = ${loginData.email}
         `
 
         if (user.length == 0) {
             return 'Pogrešan email ili šifra!'
         }
 
-        const isValidPassword = await bcrypt.compare(password, user[0].password)
+        const isValidPassword = await bcrypt.compare(loginData.password, user[0].password)
         if (!isValidPassword) {
             return 'Pogrešan email ili šifra!'
         }
 
         await createSession(user[0].id)
     } catch (error) {
-        console.error('Greška pri logovanju:', error)
+        console.error('Greška pri logovanju:', error instanceof Error ? error.message : 'Unknown error')
         return 'Greška pri logovanju!'
     }
     redirect('/pages/reservations')
@@ -169,5 +173,95 @@ export async function getUserId(): Promise<string | undefined> {
         return user[0].id
     } catch (error) {
         console.error('Greška pri dobijanju ID-a korisnika:', error instanceof Error ? error.message : 'Unknown error')
+    }
+}
+
+export async function forgotPassword(email: string): Promise<string | undefined> {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(email)) {
+        return 'Neispravan email!'
+    }
+
+    try {
+        const user: UserPassword[] = await prisma.$queryRaw`
+        SELECT id, password
+        FROM public.User
+        WHERE email = ${email}
+        `
+
+        if (user.length == 0) {
+            return
+        }
+
+        const verificationToken: string = randomBytes(32).toString('hex')
+        const hashedToken = bcrypt.hashSync(verificationToken, 10)
+
+        await prisma.$executeRaw`
+        INSERT INTO Password_Reset (email, token)
+        VALUES (${email}, ${hashedToken})
+        ON CONFLICT (email) 
+        DO UPDATE SET 
+            token = EXCLUDED.token
+        `
+
+        const link = `http://pickandtravel.com/pages/auth/reset-password?email=${email}&token=${verificationToken}`
+        sendForgotPasswordEmail(link, email)
+    } catch (error) {
+        console.error('Greška pri resetovanju šifre:', error instanceof Error ? error.message : 'Unknown error')
+        return 'Greška pri resetovanju šifre!'
+    }
+}
+
+export async function resetPassword(resetPasswordData: ResetPasswordData): Promise<string | undefined> {
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>])[A-Za-z\d!@#$%^&*(),.?":{}|<>]{8,}$/
+    if (!passwordRegex.test(resetPasswordData.password)) {
+        return 'Šifra mora biti duža od 8 karaktera i sadržati bar jedno veliko slovo, jedno malo slovo, jedan broj i jedan specijalni karakter!'
+    }
+
+    if (resetPasswordData.password != resetPasswordData.repeatedPassword) {
+        return 'Šifre moraju biti iste!'
+    }
+
+    try {
+        const token: { token: string, created_at: Date }[] = await prisma.$queryRaw`
+        SELECT token, created_at
+        FROM Password_Reset
+        WHERE email = ${resetPasswordData.email}
+        `
+
+        if (token.length == 0) {
+            return 'Neispravan email!'
+        }
+
+        const isValidToken = await bcrypt.compare(resetPasswordData.token, token[0].token)
+        if (!isValidToken) {
+            return 'Neispravan token!'
+        }
+
+        const tokenCreatedAt = new Date(token[0].created_at).getTime()
+        const twoDaysAgo = Date.now() - 1000 * 60 * 60 * 48
+        if (tokenCreatedAt < twoDaysAgo) {
+            await prisma.$executeRaw`
+            DELETE FROM Password_Reset
+            WHERE email = ${resetPasswordData.email}
+            `
+            return 'Token je istekao!'
+        }
+
+        const hashedPassword = bcrypt.hashSync(resetPasswordData.password, 10)
+
+        await prisma.$executeRaw`
+        UPDATE public.User
+        SET password = ${hashedPassword}
+        WHERE email = ${resetPasswordData.email}
+        `
+
+        await prisma.$executeRaw`
+        DELETE FROM Password_Reset
+        WHERE email = ${resetPasswordData.email}
+        `
+    } catch (error) {
+        console.error('Greška pri promeni šifre:', error instanceof Error ? error.message : 'Unknown error')
+        return 'Greška pri promeni šifre!'
     }
 }

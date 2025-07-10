@@ -105,7 +105,7 @@ function Password() {
 function ForgotPassword() {
     return (
         <div>
-            <Link href='/pages/forgot-password' className='text-primary hover:underline'>
+            <Link href='/pages/auth/forgot-password' className='text-primary hover:underline'>
                 Zaboravljena šifra?
             </Link>
         </div>
@@ -117,7 +117,7 @@ function Register() {
         <div className='text-center'>
             <span className='mr-1'>Nemate nalog?</span>
             <Link href='/pages/auth/register' className='text-primary hover:underline font-semibold'>
-                Registrujte se
+                Registruj se
             </Link>
         </div>
     )

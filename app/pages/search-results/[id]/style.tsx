@@ -18,7 +18,6 @@ import EuroIcon from '@mui/icons-material/Euro'
 import ZoomOutMapIcon from '@mui/icons-material/ZoomOutMap'
 import { ImageBasics } from '@/app/lib/utils'
 import { Tour } from '@prisma/client'
-import InfoRoundedIcon from '@mui/icons-material/InfoRounded'
 import PriorityHighIcon from '@mui/icons-material/PriorityHigh'
 import TravelExploreIcon from '@mui/icons-material/TravelExplore'
 import Message from '@/app/components/ui/message'
@@ -56,7 +55,7 @@ export default function Style({ property, images, tours, rooms, numAdults, child
                 </div>
                 :
                 <div data-nosnippet>
-                    <Message message='Molimo izaberite datum i broj ljudi.' title='Ture Nisu Nađene!' icon={<InfoRoundedIcon className='text-blue-500' style={{ fontSize: '3rem' }} />} />
+                    <Message message='Molimo izaberite datum i broj ljudi.' title='Ture Nisu Nađene!' type='info' />
                 </div>
             }
         </main>

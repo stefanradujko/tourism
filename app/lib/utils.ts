@@ -238,6 +238,18 @@ export type RegisterData = {
     repeatedPassword: string
 }
 
+export type ResetPasswordData = {
+    email: string
+    password: string
+    repeatedPassword: string
+    token: string
+}
+
+export type VerifyEmailData = {
+    email: string
+    token: string
+}
+
 export type EmailData = {
     from: string
     to: string

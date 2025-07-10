@@ -12,6 +12,7 @@ enum PropertyType {
   APARTMENT
   HOTEL
   SHIP
+
   @@map("property_type")
 }
 
@@ -21,6 +22,7 @@ enum MealPlan {
   FULL_BOARD
   ALL_INCLUSIVE
   OWN
+
   @@map("meal_plan")
 }
 
@@ -29,6 +31,7 @@ enum Offer {
   FIRST_MINUTE
   LAST_MINUTE
   CRUISE
+
   @@map("offer")
 }
 
@@ -36,12 +39,14 @@ enum Transport {
   BUS
   PLANE
   OWN
+
   @@map("transport")
 }
 
 enum Role {
   VENDOR
   USER
+
   @@map("role")
 }
 
@@ -51,6 +56,7 @@ enum ReservationStatus {
   REJECTED
   CANCELLED
   EXPIRED
+
   @@map("reservation_status")
 }
 
@@ -77,6 +83,7 @@ model Property {
   agency_id       String
   map_latitude    Float
   map_longitude   Float
+
   @@map("property")
 }
 
@@ -99,6 +106,7 @@ model Room_Type {
   private_bathroom Boolean
   tv               Boolean
   property_id      String
+
   @@map("room_type")
 }
 
@@ -114,6 +122,7 @@ model Tour {
   transport_bus    Boolean
   transport_plane  Boolean
   transport_own    Boolean
+
   @@map("tour")
 }
 
@@ -123,6 +132,7 @@ model Tour_Room {
   first_child_free Boolean?
   tour_id          String
   room_id          String
+
   @@map("tour_room")
 }
 
@@ -134,6 +144,7 @@ model Price {
   sofa_adult_price   Int?
   transport_type     Transport
   tour_room_id       String
+
   @@map("price")
 }
 
@@ -144,19 +155,21 @@ model Child_Price {
   age_to         Int
   transport_type Transport
   tour_room_id   String
+
   @@map("child_price")
 }
 
 model Agency {
-  id                 String @id
-  name               String
-  description        Json
-  phone              String
-  email              String
-  website            String
-  logo_url           String
-  user_id            String
+  id                  String @id
+  name                String
+  description         Json
+  phone               String
+  email               String
+  website             String
+  logo_url            String
+  user_id             String
   cancellation_policy Json
+
   @@map("agency")
 }
 
@@ -173,6 +186,7 @@ model Reservation {
   seen         Boolean
   transport    Transport
   agency_id    String
+
   @@map("reservation")
 }
 
@@ -180,6 +194,7 @@ model Image {
   id          String @id
   image_url   String
   property_id String
+
   @@map("image")
 }
 
@@ -188,6 +203,7 @@ model User {
   email    String @unique
   password String
   role     Role
+
   @@map("user")
 }
 
@@ -195,5 +211,13 @@ model User_Verification {
   email    String @id
   password String
   token    String
+
   @@map("user_verification")
+}
+
+model Password_Reset {
+  email String @id
+  token String
+
+  @@map("password_reset")
 }
