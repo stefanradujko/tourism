@@ -214,6 +214,7 @@ export type ReservationAggregate = {
     start_date: Date
     end_date: Date
     property_id: string
+    agency_name: string
 }
 
 export type UserRole = {

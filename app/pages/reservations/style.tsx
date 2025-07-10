@@ -4,9 +4,11 @@ import { Role, ReservationStatus } from '@prisma/client'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { format } from 'date-fns'
 import { cancelReservation, markReservationsAsSeen, updateReservation } from '@/app/api/actions/reservations'
+import TimerIcon from '@mui/icons-material/Timer'
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'
 import PeopleIcon from '@mui/icons-material/People'
 import KingBedIcon from '@mui/icons-material/KingBed'
+import BusinessCenterSharpIcon from '@mui/icons-material/BusinessCenterSharp'
 import EuroIcon from '@mui/icons-material/Euro'
 import { ReservationAggregate, Variable } from '@/app/lib/utils'
 import { transportOptions, offerOptions, Option, reservationStatusOptions } from '@/app/lib/options'
@@ -21,6 +23,31 @@ import ConfirmationDialog from '@/app/components/ui/confirmation-dialog'
 import FilterButton from '@/app/components/ui/filter-button'
 import Paging from '@/app/components/ui/paging'
 import Underline from '@/app/components/ui/underline'
+
+function calculateExpirationTime(createdAt: Date): Date {
+    const dayOfWeek = createdAt.getDay()
+
+    if (dayOfWeek == 5 || dayOfWeek == 6 || dayOfWeek == 0) { // Friday, Saturday, or Sunday
+        // Find the next Monday after creation date
+        const daysUntilMonday = dayOfWeek == 0 ? 1 : (8 - dayOfWeek) // Sunday: 1 day, Friday: 3 days, Saturday: 2 days
+        const nextMonday = new Date(createdAt)
+        nextMonday.setDate(createdAt.getDate() + daysUntilMonday)
+        nextMonday.setHours(0, 0, 0, 0) // Set to start of Monday
+
+        // Expire on Tuesday (24 hours after Monday starts)
+        return new Date(nextMonday.getTime() + 24 * 60 * 60 * 1000)
+    } else {
+        // Monday-Thursday: expire after 24 hours
+        return new Date(createdAt.getTime() + 24 * 60 * 60 * 1000)
+    }
+}
+
+function getHoursRemaining(createdAt: Date): number {
+    const now = new Date()
+    const expirationTime = calculateExpirationTime(createdAt)
+    const diffMs = expirationTime.getTime() - now.getTime()
+    return Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60))) // Convert to hours and round up
+}
 
 export default function Style({ reservations, role, numPages }: { reservations: ReservationAggregate[], role: Role, numPages: number }) {
     const [allReservations, setAllReservations] = useState(reservations)
@@ -146,7 +173,7 @@ function CardHeader({ reservation }: { reservation: ReservationAggregate }) {
 }
 
 function CardLeftColumn({ reservation }: { reservation: ReservationAggregate }) {
-    const children = reservation.children.split(',')
+    const children = reservation.children == '' ? [] : reservation.children.split(',')
 
     return (
         <div className='space-y-3.5'>
@@ -156,8 +183,10 @@ function CardLeftColumn({ reservation }: { reservation: ReservationAggregate }) 
             </div>
             <div className='flex items-center gap-2'>
                 <PeopleIcon className='text-primary' />
-                <span>{reservation.num_adults} Odraslih, </span>
-                <span>{children.length} {children.length == 1 ? 'Dete' : 'Dece'} uzrasta {children.join(', ')}</span>
+                <div>
+                    <span>{reservation.num_adults} Odraslih</span>
+                    {children.length > 0 && <span>, {children.length} {children.length == 1 ? 'Dete' : 'Dece'} uzrasta {children.join(', ')}</span>}
+                </div>
             </div>
             <div className='flex items-center gap-2'>
                 <CalendarMonthIcon className='text-primary mb-1' />
@@ -179,14 +208,21 @@ function CardMiddleColumn({ reservation, role }: { reservation: ReservationAggre
                 <transportOption.icon className='text-primary' />
                 <span>{transportOption.label}</span>
             </div>
-            <div className='flex items-center gap-2'>
-                <offerOption.icon className='text-primary' />
-                <span>{offerOption.label}</span>
-            </div>
+            {role == Role.VENDOR ?
+                <div className='flex items-center gap-2'>
+                    <offerOption.icon className='text-primary' />
+                    <span>{offerOption.label}</span>
+                </div>
+                :
+                <div className='flex items-center gap-2'>
+                    <BusinessCenterSharpIcon className='text-primary' />
+                    <span>{reservation.agency_name}</span>
+                </div>
+            }
             <div className='flex items-center gap-2'>
                 <EuroIcon className='text-primary mb-1' />
                 <div className='text-lg leading-none flex gap-2'>
-                    <span className='font-semibold self-center'>{reservation.price - reservation.price * 0.11}€</span>
+                    <span className='font-semibold self-center'>{role == Role.VENDOR ? reservation.price - reservation.price * 0.11 : reservation.price}€</span>
                     {role == Role.VENDOR && <div className='mb-1.5 flex gap-1'>
                         <span className='text-sm line-through'>{reservation.price}€</span>
                         <span className='text-xs font-medium text-primary'>11%</span>
@@ -204,10 +240,15 @@ function CardRightColumn({ reservation, role, handleReservation, handleCancellat
                 <ScheduleSendRoundedIcon className='text-primary' />
                 <span> Poslato: {format(new Date(reservation.created_at), 'dd.MM.yyyy')} </span>
             </div>
-            {reservation.status != ReservationStatus.PENDING &&
+            {reservation.status != ReservationStatus.PENDING ?
                 <div className='flex items-center gap-2'>
                     <AccessTimeFilledRoundedIcon className='text-primary' />
                     <span>Ažurirano: {format(new Date(reservation.updated_at), 'dd.MM.yyyy')}</span>
+                </div>
+                :
+                <div className='flex items-center gap-2'>
+                    <TimerIcon className='text-primary' />
+                    <span>Ističe za: {getHoursRemaining(new Date(reservation.created_at))}h</span>
                 </div>
             }
             {role == Role.VENDOR && reservation.status == ReservationStatus.PENDING &&

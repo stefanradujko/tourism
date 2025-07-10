@@ -9,6 +9,28 @@ import { Prisma } from '@prisma/client'
 import { ReservationAggregate } from '@/app/lib/utils'
 import { expireReservations } from '@/app/api/actions/reservations'
 
+function isReservationExpired(createdAt: Date): boolean {
+    const now = new Date()
+    const dayOfWeek = createdAt.getDay()
+
+    let expirationTime: Date
+    if (dayOfWeek == 5 || dayOfWeek == 6 || dayOfWeek == 0) { // Friday, Saturday, or Sunday
+        // Find the next Monday after creation date
+        const daysUntilMonday = dayOfWeek == 0 ? 1 : (8 - dayOfWeek) // Sunday: 1 day, Friday: 3 days, Saturday: 2 days
+        const nextMonday = new Date(createdAt)
+        nextMonday.setDate(createdAt.getDate() + daysUntilMonday)
+        nextMonday.setHours(0, 0, 0, 0) // Set to start of Monday
+
+        // Expire on Tuesday (24 hours after Monday starts)
+        expirationTime = new Date(nextMonday.getTime() + 24 * 60 * 60 * 1000)
+    } else {
+        // Monday-Thursday: expire after 24 hours
+        expirationTime = new Date(createdAt.getTime() + 24 * 60 * 60 * 1000)
+    }
+
+    return now > expirationTime
+}
+
 export default async function Reservations({ searchParams }: { searchParams: Promise<{ page: string }> | undefined }) {
     const params = await searchParams
     const page = Number(params?.page) || 1
@@ -43,7 +65,7 @@ export default async function Reservations({ searchParams }: { searchParams: Pro
                 ${commonClause}
             `,
             prisma.$queryRaw<ReservationAggregate[]>`
-                SELECT Reservation.id, Reservation.created_at, Reservation.updated_at, Reservation.status, Tour.offer, Reservation.num_adults, Reservation.children, Reservation.price, Reservation.transport, Property.name AS property_name, Room_Type.name AS room_name, Tour.start_date, Tour.end_date, Property.id AS property_id
+                SELECT Reservation.id, Reservation.created_at, Reservation.updated_at, Reservation.status, Tour.offer, Reservation.num_adults, Reservation.children, Reservation.price, Reservation.transport, Property.name AS property_name, Room_Type.name AS room_name, Tour.start_date, Tour.end_date, Property.id AS property_id, Agency.name AS agency_name
                 FROM Reservation
                 ${commonClause}
                 ORDER BY Reservation.updated_at DESC, Reservation.created_at DESC
@@ -53,7 +75,7 @@ export default async function Reservations({ searchParams }: { searchParams: Pro
 
         let hasExpired: boolean = false
         reservations.forEach((reservation) => {
-            if (reservation.status == ReservationStatus.PENDING && (reservation.created_at < new Date(Date.now() - 48 * 60 * 60 * 1000) || reservation.start_date < new Date())) {
+            if (reservation.status == ReservationStatus.PENDING && (isReservationExpired(reservation.created_at) || reservation.start_date < new Date())) {
                 reservation.status = ReservationStatus.EXPIRED
                 hasExpired = true
             }

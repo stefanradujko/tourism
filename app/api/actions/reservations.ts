@@ -19,10 +19,12 @@ export async function reserve(tourRoomId: string, numAdults: number, children: s
         return 'Morate biti ulogovani kao korisnik!'
     }
 
+    const sortedChildren = children.split(',').sort().join(',')
+
     try {
         await prisma.$executeRaw`
             INSERT INTO reservation (status,num_adults,children,user_id,tour_room_id,price,transport)
-            VALUES (${ReservationStatus.PENDING},${numAdults},${children},${userId},${tourRoomId},${price},${transport})
+            VALUES (${ReservationStatus.PENDING},${numAdults},${sortedChildren},${userId},${tourRoomId},${price},${transport})
         `
     } catch (error) {
         console.error('Greška pri rezervaciji:', error)
@@ -154,7 +156,22 @@ export async function expireReservations(): Promise<void> {
             SET status = ${ReservationStatus.EXPIRED}::Reservation_Status, updated_at = NOW()
             WHERE ${role == Role.USER ? expireUser : expireAgency}
             AND Reservation.status = ${ReservationStatus.PENDING}::Reservation_Status 
-            AND (Reservation.created_at < NOW() - INTERVAL '48 hours' 
+            AND (
+                -- Weekend reservations (Fri, Sat, Sun) expire on Tuesday
+                (EXTRACT(DOW FROM Reservation.created_at) IN (5, 6, 0) AND 
+                 Reservation.created_at < (
+                    CASE 
+                        WHEN EXTRACT(DOW FROM Reservation.created_at) = 0 THEN -- Sunday
+                            DATE_TRUNC('day', Reservation.created_at) + INTERVAL '2 days'
+                        WHEN EXTRACT(DOW FROM Reservation.created_at) = 5 THEN -- Friday
+                            DATE_TRUNC('day', Reservation.created_at) + INTERVAL '4 days'
+                        WHEN EXTRACT(DOW FROM Reservation.created_at) = 6 THEN -- Saturday
+                            DATE_TRUNC('day', Reservation.created_at) + INTERVAL '3 days'
+                    END
+                 ))
+                -- Weekday reservations (Mon-Thu) expire after 24 hours
+                OR (EXTRACT(DOW FROM Reservation.created_at) NOT IN (0, 5, 6) AND 
+                    Reservation.created_at < NOW() - INTERVAL '24 hours')
             OR EXISTS (
                 SELECT 1 
                 FROM Tour
