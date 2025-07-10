@@ -196,6 +196,7 @@ export type RoomAggregate = {
     tour_id: string
     total_price: number
     transport_type: Transport
+    num_rooms: number
 }
 
 export type ReservationAggregate = {

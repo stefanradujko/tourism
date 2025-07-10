@@ -19,6 +19,7 @@ import ZoomOutMapIcon from '@mui/icons-material/ZoomOutMap'
 import { ImageBasics } from '@/app/lib/utils'
 import { Tour } from '@prisma/client'
 import InfoRoundedIcon from '@mui/icons-material/InfoRounded'
+import PriorityHighIcon from '@mui/icons-material/PriorityHigh'
 import TravelExploreIcon from '@mui/icons-material/TravelExplore'
 import Message from '@/app/components/ui/message'
 import Button from '@/app/components/ui/button'
@@ -223,10 +224,10 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
                 <div key={currentTour.get} className='animate-slide-right border rounded p-4 space-y-4 shadow' aria-label={`Sobe i cene za turu ${tourDates(tours[currentTour.get])}`}>
                     {filteredRooms.map((room, i) => {
                         return (
-                            <div key={i} className='flex flex-col md:flex-row justify-between gap-4 border-b pb-4 last:border-b-0 last:pb-0'>
-                                <div className='space-y-1.5 flex-1'>
-                                    <span className='text-lg text-primary font-medium'> {room.name}</span>
-                                    <div className='ml-6 flex flex-wrap min-w-40 gap-3 text-sm'>
+                            <div key={i} className='flex flex-col md:flex-row justify-between gap-4 lg:gap-10 border-b pb-4 last:border-b-0 last:pb-0'>
+                                <div className='space-y-2.5 flex-1'>
+                                    <span className='text-lg text-primary font-medium leading-none'> {room.name}</span>
+                                    <div className='ml-6 flex flex-wrap min-w-40 gap-3 text-sm pt-0.5'>
                                         {room.size && <div className='flex items-center gap-1'>
                                             <ZoomOutMapIcon fontSize='small' />
                                             <div>
@@ -240,6 +241,17 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
                                             )
                                         )}
                                     </div>
+                                    {room.num_rooms < 3 && (
+                                        <div className='ml-6 flex items-end gap-1 font-medium text-red-600'>
+                                            <PriorityHighIcon fontSize='small' className='-mx-1' />
+                                            <span>
+                                                {room.num_rooms == 1
+                                                    ? 'Ostala je još 1 soba'
+                                                    : `Ostale su još ${room.num_rooms} sobe`
+                                                }
+                                            </span>
+                                        </div>
+                                    )}
                                 </div>
                                 <div className='flex flex-wrap gap-1 md:gap-4 items-center justify-center'>
                                     <div className='bg-secondary p-3 rounded flex flex-col items-center gap-0.5 shadow-sm'>
@@ -261,7 +273,7 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
                                         <span className='text-xs text-center md:text-nowrap'>Pomoćni ležaji</span>
                                     </div>
                                 </div>
-                                <div className='flex gap-4 justify-between md:min-w-[180px] lg:ml-10'>
+                                <div className='flex gap-4 justify-between md:w-[200px] items-center'>
                                     <div className='flex justify-center gap-1 font-medium text-xl items-center'>
                                         <div className='mt-1'>{Number(room.total_price)}</div>
                                         <div className='grid'>
@@ -273,7 +285,7 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
                                             <EuroIcon fontSize='small' className='text-primary' />
                                         </div>
                                     </div>
-                                    <Link href={`/pages/payment/preface?propertyId=${tours[currentTour.get].property_id}&tourId=${tours[currentTour.get].id}&roomId=${room.id}&numAdults=${numAdults}&children=${childrenArray.join(',')}`} className='flex items-center'>
+                                    <Link href={`/pages/payment/preface?propertyId=${tours[currentTour.get].property_id}&tourId=${tours[currentTour.get].id}&roomId=${room.id}&numAdults=${numAdults}&children=${childrenArray.join(',')}`}>
                                         <Button>
                                             Rezerviši
                                         </Button>

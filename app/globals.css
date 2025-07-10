@@ -3,13 +3,13 @@
 @tailwind utilities;
 
 :root {
-  --primary: rgb(174 23 77);
+  --primary: #ae174d;
   --primary-gradient: linear-gradient(to bottom, #ae174d, #be185d);
   --secondary: rgb(244 244 245);
   --background: #ffffff;
   --foreground: rgb(55 65 81);
   --border: rgb(241, 241, 247);
-  --highlight: rgb(190 24 93);
+  --highlight: #be185d;
   --highlight-gradient: linear-gradient(to bottom, #bb195c, #cf1b66);
   --strong: rgb(70 70 70);
   --faint: rgb(113 113 113);  

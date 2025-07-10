@@ -115,6 +115,7 @@ export default async function SearchResult({ params, searchParams }: { params: P
                     Room_Type.tv, 
                     Tour.id as tour_id,
                     Price.transport_type,
+                    Tour_Room.num_rooms,
                     
                     --Logic for price calculation
                     ROUND(
@@ -173,7 +174,8 @@ export default async function SearchResult({ params, searchParams }: { params: P
                     Price.sofa_adult_price,
                     Price.base_price,
                     child_prices.child_total_price,
-                    child_counts.exceeding_count
+                    child_counts.exceeding_count,
+                    Tour_Room.num_rooms
             `
         ])
 
