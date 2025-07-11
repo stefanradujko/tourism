@@ -284,7 +284,7 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
                                             <EuroIcon fontSize='small' className='text-primary' />
                                         </div>
                                     </div>
-                                    <Link href={`/pages/payment/preface?propertyId=${tours[currentTour.get].property_id}&tourId=${tours[currentTour.get].id}&roomId=${room.id}&numAdults=${numAdults}&children=${childrenArray.join(',')}`}>
+                                    <Link href={`/pages/payment/preface?propertyId=${tours[currentTour.get].property_id}&tourId=${tours[currentTour.get].id}&roomId=${room.id}&numAdults=${numAdults}&children=${childrenArray.join(',')}&totalPrice=${room.total_price}`} className='flex items-center'>
                                         <Button>
                                             Rezerviši
                                         </Button>

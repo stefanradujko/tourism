@@ -6,12 +6,12 @@ import TaskAltIcon from '@mui/icons-material/TaskAlt'
 import LoginIcon from '@mui/icons-material/Login'
 import { Divider } from '@mui/material'
 import Underline from '@/app/components/ui/underline'
-export default function Style({ numAdults, childrenArray, propertyName, tour, room }: { numAdults: number, childrenArray: number[], propertyName: string, tour: Tour, room: Room_Type }) {
+export default function Style({ numAdults, childrenArray, propertyName, tour, room, totalPrice }: { numAdults: number, childrenArray: number[], propertyName: string, tour: Tour, room: Room_Type, totalPrice: number }) {
     return (
         <div className='h-full w-full flex items-center justify-center'>
             <div className='max-w-2xl w-full bg-white rounded shadow p-8 space-y-5'>
                 <Header />
-                <Body numAdults={numAdults} childrenArray={childrenArray} propertyName={propertyName} tour={tour} room={room} />
+                <Body numAdults={numAdults} childrenArray={childrenArray} propertyName={propertyName} tour={tour} room={room} totalPrice={totalPrice} />
                 <Footer link={`/pages/payment/checkout?tourId=${tour.id}&roomId=${room.id}&numAdults=${numAdults}&children=${childrenArray}`} />
             </div>
         </div>
@@ -27,7 +27,7 @@ function Header() {
     )
 }
 
-function Body({ numAdults, childrenArray, propertyName, tour, room }: { numAdults: number, childrenArray: number[], propertyName: string, tour: Tour, room: Room_Type }) {
+function Body({ numAdults, childrenArray, propertyName, tour, room, totalPrice }: { numAdults: number, childrenArray: number[], propertyName: string, tour: Tour, room: Room_Type, totalPrice: number }) {
     return (
         <div className='space-y-6'>
             <div>
@@ -66,7 +66,7 @@ function Body({ numAdults, childrenArray, propertyName, tour, room }: { numAdult
                     </div>
                 </div>
                 <Divider />
-                <InfoItem label='Ukupna cena' value='' isHighlighted={true} />
+                <InfoItem label='Ukupna cena' value={`${totalPrice} €`} isHighlighted={true} />
             </div>
         </div>
     )
@@ -76,7 +76,7 @@ function InfoItem({ label, value, isHighlighted = false }: { label: string, valu
     return (
         <div className='flex justify-between gap-2'>
             <span className={`${isHighlighted ? 'font-semibold text-lg leading-none' : 'font-medium'}`}>{label}:</span>
-            <span className=''>{value}</span>
+            <span className={`${isHighlighted ? 'font-bold text-lg' : ''}`}>{value}</span>
         </div>
     )
 }

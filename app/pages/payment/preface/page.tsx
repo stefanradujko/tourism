@@ -7,11 +7,12 @@ import { Room_Type, Tour } from '@prisma/client'
 
 export default async function PaymentPreface({ searchParams }: { searchParams: Promise<PaymentParams> | undefined }) {
     const params = await searchParams
-    if (!params?.propertyId || !params?.tourId || !params?.roomId || !params?.numAdults) {
+    if (!params?.propertyId || !params?.tourId || !params?.roomId || !params?.numAdults || !params?.totalPrice) {
         return <></>
     }
     const numAdults: number = Number(params.numAdults)
     const children: number[] = params.children ? params.children.split(',').map(Number) : []
+    const totalPrice: number = Number(params.totalPrice)
 
     try {
         const [propertyName, tour, room] = await Promise.all([
@@ -39,6 +40,7 @@ export default async function PaymentPreface({ searchParams }: { searchParams: P
                 propertyName={propertyName[0].name}
                 tour={tour[0]}
                 room={room[0]}
+                totalPrice={totalPrice}
             />
         )
     } catch (error) {
