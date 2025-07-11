@@ -6,7 +6,7 @@ import TaskAltIcon from '@mui/icons-material/TaskAlt'
 import LoginIcon from '@mui/icons-material/Login'
 import { Divider } from '@mui/material'
 import Underline from '@/app/components/ui/underline'
-export default function Style({ numAdults, childrenArray, propertyName, tour, room, totalPrice }: { numAdults: number, childrenArray: number[], propertyName: string, tour: Tour, room: Room_Type, totalPrice?: number }) {
+export default function Style({ numAdults, childrenArray, propertyName, tour, room, totalPrice }: { numAdults: number, childrenArray: number[], propertyName: string, tour: Tour, room: Room_Type, totalPrice: number }) {
     return (
         <div className='h-full w-full flex items-center justify-center'>
             <div className='max-w-2xl w-full bg-white rounded shadow p-8 space-y-5'>
@@ -27,7 +27,7 @@ function Header() {
     )
 }
 
-function Body({ numAdults, childrenArray, propertyName, tour, room, totalPrice }: { numAdults: number, childrenArray: number[], propertyName: string, tour: Tour, room: Room_Type, totalPrice?: number }) {
+function Body({ numAdults, childrenArray, propertyName, tour, room, totalPrice }: { numAdults: number, childrenArray: number[], propertyName: string, tour: Tour, room: Room_Type, totalPrice: number }) {
     return (
         <div className='space-y-6'>
             <div>
@@ -66,7 +66,7 @@ function Body({ numAdults, childrenArray, propertyName, tour, room, totalPrice }
                     </div>
                 </div>
                 <Divider />
-                <InfoItem label='Ukupna cena' value={typeof totalPrice === 'number' ? `${totalPrice} €` : ''} isHighlighted={true} />
+                <InfoItem label='Ukupna cena' value={`${totalPrice} €`} isHighlighted={true} />
             </div>
         </div>
     )
