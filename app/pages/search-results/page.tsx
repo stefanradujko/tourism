@@ -15,6 +15,9 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
     const paramStartDate: Date = new Date(params.startDate)
     const endDate: Date = new Date(params.endDate || (new Date(paramStartDate).setDate(paramStartDate.getDate() + 60)))
 
+    const priceFrom = params.priceFrom ? parseInt(params.priceFrom) : 0;
+    const priceTo = params.priceTo ? parseInt(params.priceTo) : 20000;
+  
     const paramOffer: string = params.offer || 'STANDARD'
     const paramPropertyTypes: PropertyType[] = []
     if (!params.apartment || params.apartment == 'true') paramPropertyTypes.push(PropertyType.APARTMENT)
@@ -22,8 +25,6 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
     const paramNumDays: number | null = !params.numDays || params.numDays == 'Sve' ? null : parseInt(params.numDays)
     const paramAgency: string | null = !params.agency || params.agency == 'Sve' ? null : params.agency
     const paramStars: number = parseInt(params.stars || '1')
-    // const paramPriceFrom: number = parseInt(params.priceFrom || '10')
-    // const paramPriceTo: number = parseInt(params.priceTo || '4000')
     const paramPage: number = parseInt(params.page || '1')
     const paramSortBy: string = params.sortBy || 'date'
 
@@ -48,19 +49,55 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
     const numPeople = numAdults + numChildren
 
     try {
-        let orderBy: Prisma.Sql = Prisma.sql`ORDER BY min_start_date ASC`
-        if (paramSortBy == 'price')
-            orderBy = Prisma.sql`ORDER BY min_price ASC`
-        else if (paramSortBy == 'numStars')
+        let orderBy: Prisma.Sql = Prisma.sql`ORDER BY min_start_date ASC, min_price ASC`
+        if(paramSortBy == 'price')
+            orderBy = Prisma.sql`ORDER BY min_price ASC, min_start_date ASC`
+        if (paramSortBy == 'numStars')
             orderBy = Prisma.sql`ORDER BY stars DESC`
 
         const withClause = Prisma.sql`
-            WITH child_counts AS (
-                SELECT 
-                    Property.id,
-                    (SELECT COUNT(*) FROM unnest(${childrenAgeArray}::int[]) AS age WHERE age > Property.max_child_age) as exceeding_count
-                FROM Property
-            )`
+            WITH first_baby AS (
+                    SELECT 
+                        Tour_Room.id as tour_room_id,
+                        MIN(child_age) as first_baby_age
+                    FROM Tour_Room
+                    CROSS JOIN unnest(${childrenAgeArray}::int[]) as child_age
+                    WHERE child_age <= 2
+                    GROUP BY Tour_Room.id
+                ),
+                child_prices AS (
+                    SELECT 
+                        Tour_Room.id as tour_room_id,
+                        Child_Price.transport_type as transport,
+                        SUM(
+                            CASE 
+                                WHEN (Child_Price.age_from <= child_age AND Child_Price.age_to >= child_age)
+                                    AND (
+                                        child_age > 2 
+                                        OR NOT (${babyPresent} AND Room_Type.additional_baby)
+                                        OR NOT EXISTS (
+                                            SELECT 1 
+                                            FROM first_baby fb 
+                                            WHERE fb.tour_room_id = Tour_Room.id 
+                                            AND fb.first_baby_age = child_age
+                                        )
+                                    )
+                                THEN Child_Price.price
+                                ELSE 0
+                            END
+                        ) as child_total_price
+                    FROM Tour_Room
+                    CROSS JOIN unnest(${childrenAgeArray}::int[]) as child_age
+                    LEFT JOIN Child_Price ON Child_Price.tour_room_id = Tour_Room.id
+                    JOIN Room_Type ON Tour_Room.room_id = Room_Type.id
+                    GROUP BY Tour_Room.id, Child_Price.transport_type
+                ),
+                child_counts AS (
+                    SELECT 
+                        Property.id,
+                        (SELECT COUNT(*) FROM unnest(${childrenAgeArray}::int[]) AS age WHERE age > Property.max_child_age) as exceeding_count
+                    FROM Property
+                )`
 
         const whereClause = Prisma.sql`
             WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation}) 
@@ -97,45 +134,99 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
                 AND (${paramNumDays}::integer IS NULL OR (Tour.end_date - Tour.start_date) = ${paramNumDays}::integer) 
                 AND Property.stars>=${paramStars}`
 
+        const calculatedPriceExpr = `ROUND((
+        CASE 
+            WHEN Price.fixed_room_price IS NOT NULL THEN Price.fixed_room_price
+            WHEN Price.single_adult_price IS NOT NULL AND ((${numAdults} = 1 AND ${numChildren} = 0) OR (child_counts.exceeding_count = 1 and ${numAdults} = 0))
+                THEN Price.single_adult_price
+            ELSE
+                CASE 
+                    WHEN Price.sofa_adult_price IS NOT NULL AND ${numAdults} + child_counts.exceeding_count > 2 * Room_Type.double_beds + Room_Type.single_beds
+                        THEN Price.base_price * (Room_Type.double_beds * 2 + Room_Type.single_beds) + 
+                            Price.sofa_adult_price * (${numAdults} + child_counts.exceeding_count - Room_Type.double_beds * 2 - Room_Type.single_beds)
+                    ELSE Price.base_price * (${numAdults} + child_counts.exceeding_count)
+                END + COALESCE(child_prices.child_total_price, 0)
+        END
+    ) * (1 - COALESCE(Tour.discount, 0)))`;
+
         const [numPosts, posts] = await Promise.all([
             prisma.$queryRaw<{ count: bigint }[]>`
                 ${withClause}
-                SELECT COUNT(DISTINCT Property.id) AS count
-                FROM Property 
-                JOIN Room_Type ON Property.id = Room_Type.property_id
-                JOIN Tour ON Property.id = Tour.property_id
-                JOIN Agency ON Agency.id = Property.agency_id
-                JOIN Tour_Room ON Tour_Room.tour_id = Tour.id AND Tour_Room.room_id = Room_Type.id
-                JOIN child_counts ON child_counts.id = Property.id
-                ${whereClause}`,
+                , calculated_prices AS (
+                    SELECT 
+                        Property.id as property_id,
+                        Property.name, Property.type, Property.stars, 
+                        Property.country, Property.location, Property.restaurant, Property.bar,
+                        Property.gym, Property.parking, Property.spa, Property.pool, 
+                        Property.wifi, Property.beach, Property.ski_track, 
+                        Image.image_url,
+                        Tour.start_date, 
+                        Agency.logo_url as agency_logo_url,
+                        Agency.name as agency_name,
+                        Tour.discount,
+                        ${Prisma.raw(calculatedPriceExpr)} as calculated_price
+                    FROM Property 
+                    JOIN Agency ON Agency.id = Property.agency_id
+                    JOIN Image ON Property.id = Image.property_id
+                    JOIN Room_Type ON Property.id = Room_Type.property_id
+                    JOIN Tour_Room ON Room_Type.id = Tour_Room.room_id
+                    JOIN Tour ON Tour_Room.tour_id = Tour.id
+                    JOIN Price ON Price.tour_room_id = Tour_Room.id
+                    LEFT JOIN child_prices ON child_prices.tour_room_id = Tour_Room.id 
+                        AND child_prices.transport = Price.transport_type
+                    JOIN child_counts ON child_counts.id = Room_Type.property_id
+                    ${whereClause}
+                )
+                SELECT COUNT(DISTINCT property_id) AS count
+                FROM calculated_prices
+                WHERE calculated_price >= ${priceFrom} AND calculated_price <= ${priceTo}`,
             prisma.$queryRaw<SearchResultsPost[]>`
                 ${withClause}
+                , calculated_prices AS (
+                    SELECT 
+                        Property.id as property_id,
+                        Property.name, Property.type, Property.stars, 
+                        Property.country, Property.location, Property.restaurant, Property.bar,
+                        Property.gym, Property.parking, Property.spa, Property.pool, 
+                        Property.wifi, Property.beach, Property.ski_track, 
+                        Image.image_url,
+                        Tour.start_date, 
+                        Agency.logo_url as agency_logo_url,
+                        Agency.name as agency_name,
+                        Tour.discount,
+                        ${Prisma.raw(calculatedPriceExpr)} as calculated_price
+                    FROM Property 
+                    JOIN Agency ON Agency.id = Property.agency_id
+                    JOIN Image ON Property.id = Image.property_id
+                    JOIN Room_Type ON Property.id = Room_Type.property_id
+                    JOIN Tour_Room ON Room_Type.id = Tour_Room.room_id
+                    JOIN Tour ON Tour_Room.tour_id = Tour.id
+                    JOIN Price ON Price.tour_room_id = Tour_Room.id
+                    LEFT JOIN child_prices ON child_prices.tour_room_id = Tour_Room.id 
+                        AND child_prices.transport = Price.transport_type
+                    JOIN child_counts ON child_counts.id = Room_Type.property_id
+                    ${whereClause}
+                )
                 SELECT 
-                    Property.id, Property.name, Property.type, Property.stars, 
-                    Property.country, Property.location, Property.restaurant, Property.bar,
-                    Property.gym, Property.parking, Property.spa, Property.pool, 
-                    Property.wifi, Property.beach, Property.ski_track, 
-                    MIN(Image.image_url) as image_url,
-                    MIN(Tour.start_date) as min_start_date, 
-                    MIN(Agency.logo_url) as agency_logo_url,
-                    MIN(Agency.name) as agency_name,
-                    MAX(Tour.discount) as discount
-                FROM Property 
-                JOIN Room_Type ON Property.id = Room_Type.property_id
-                JOIN Tour ON Property.id = Tour.property_id
-                JOIN Agency ON Agency.id = Property.agency_id
-                JOIN Image ON Property.id = Image.property_id
-                JOIN Tour_Room ON Tour_Room.tour_id = Tour.id AND Tour_Room.room_id = Room_Type.id
-                JOIN child_counts ON child_counts.id = Property.id
-                ${whereClause}
-                GROUP BY Property.id, Property.name, Property.type, Property.stars, 
-                         Property.country, Property.location, Property.restaurant, Property.bar,
-                         Property.gym, Property.parking, Property.spa, Property.pool, 
-                         Property.wifi, Property.beach, Property.ski_track
+                    property_id as id,
+                    name, type, stars, 
+                    country, location, restaurant, bar,
+                    gym, parking, spa, pool, 
+                    wifi, beach, ski_track, 
+                    MIN(image_url) as image_url,
+                    MIN(start_date) as min_start_date, 
+                    MIN(agency_logo_url) as agency_logo_url,
+                    MIN(agency_name) as agency_name,
+                    MAX(discount) as discount,
+                    MIN(calculated_price) as min_price
+                FROM calculated_prices
+                WHERE calculated_price >= ${priceFrom} AND calculated_price <= ${priceTo}
+                GROUP BY property_id, name, type, stars, 
+                         country, location, restaurant, bar,
+                         gym, parking, spa, pool, 
+                         wifi, beach, ski_track
                 ${orderBy}
-                OFFSET 10*${paramPage - 1} LIMIT 10`
-        ])
-
+                OFFSET 10*${paramPage - 1} LIMIT 10`        ])
         return (
             <Style
                 posts={posts}
