@@ -17,7 +17,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
     const endDate: Date = new Date(params.endDate || (new Date(paramStartDate).setDate(paramStartDate.getDate() + 60)))
 
     const priceFrom = params.priceFrom ? parseInt(params.priceFrom) : 0;
-    const priceTo = params.priceTo ? parseInt(params.priceTo) : 4000;
+    const priceTo = params.priceTo ? parseInt(params.priceTo) : 20000;
 
     const paramPropertyTypes: PropertyType[] = []
     if (!params.apartment || params.apartment == 'true') paramPropertyTypes.push(PropertyType.APARTMENT)
@@ -49,7 +49,9 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
     const numPeople = numAdults + numChildren
 
     try {
-        let orderBy: Prisma.Sql = Prisma.sql`ORDER BY min_price ASC, min_start_date ASC`
+        let orderBy: Prisma.Sql = Prisma.sql`ORDER BY min_start_date ASC, min_price ASC`
+        if(paramSortBy == 'price')
+            orderBy = Prisma.sql`ORDER BY min_price ASC, min_start_date ASC`
         if (paramSortBy == 'numStars')
             orderBy = Prisma.sql`ORDER BY stars DESC`
 
@@ -132,6 +134,21 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
                 AND (${paramNumDays}::integer IS NULL OR (Tour.end_date - Tour.start_date) = ${paramNumDays}::integer) 
                 AND Property.stars>=${paramStars}`
 
+        const calculatedPriceExpr = `ROUND((
+        CASE 
+            WHEN Price.fixed_room_price IS NOT NULL THEN Price.fixed_room_price
+            WHEN Price.single_adult_price IS NOT NULL AND ((${numAdults} = 1 AND ${numChildren} = 0) OR (child_counts.exceeding_count = 1 and ${numAdults} = 0))
+                THEN Price.single_adult_price
+            ELSE
+                CASE 
+                    WHEN Price.sofa_adult_price IS NOT NULL AND ${numAdults} + child_counts.exceeding_count > 2 * Room_Type.double_beds + Room_Type.single_beds
+                        THEN Price.base_price * (Room_Type.double_beds * 2 + Room_Type.single_beds) + 
+                            Price.sofa_adult_price * (${numAdults} + child_counts.exceeding_count - Room_Type.double_beds * 2 - Room_Type.single_beds)
+                    ELSE Price.base_price * (${numAdults} + child_counts.exceeding_count)
+                END + COALESCE(child_prices.child_total_price, 0)
+        END
+    ) * (1 - COALESCE(Tour.discount, 0)))`;
+
         const [numPosts, posts] = await Promise.all([
             prisma.$queryRaw<{ count: bigint }[]>`
                 ${withClause}
@@ -147,22 +164,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
                         Agency.logo_url as agency_logo_url,
                         Agency.name as agency_name,
                         Tour.discount,
-                        ROUND(
-                            (
-                                CASE 
-                                    WHEN Price.fixed_room_price IS NOT NULL THEN Price.fixed_room_price
-                                    WHEN Price.single_adult_price IS NOT NULL AND ((${numAdults} = 1 AND ${numChildren} = 0) OR (child_counts.exceeding_count = 1 and ${numAdults} = 0))
-                                        THEN Price.single_adult_price
-                                    ELSE
-                                        CASE 
-                                            WHEN Price.sofa_adult_price IS NOT NULL AND ${numAdults} + child_counts.exceeding_count > 2 * Room_Type.double_beds + Room_Type.single_beds
-                                                THEN Price.base_price * (Room_Type.double_beds * 2 + Room_Type.single_beds) + 
-                                                    Price.sofa_adult_price * (${numAdults} + child_counts.exceeding_count - Room_Type.double_beds * 2 - Room_Type.single_beds)
-                                            ELSE Price.base_price * (${numAdults} + child_counts.exceeding_count)
-                                        END + COALESCE(child_prices.child_total_price, 0)
-                                END
-                            ) * (1 - COALESCE(Tour.discount, 0))
-                        ) as calculated_price
+                        ${Prisma.raw(calculatedPriceExpr)} as calculated_price
                     FROM Property 
                     JOIN Agency ON Agency.id = Property.agency_id
                     JOIN Image ON Property.id = Image.property_id
@@ -192,22 +194,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
                         Agency.logo_url as agency_logo_url,
                         Agency.name as agency_name,
                         Tour.discount,
-                        ROUND(
-                            (
-                                CASE 
-                                    WHEN Price.fixed_room_price IS NOT NULL THEN Price.fixed_room_price
-                                    WHEN Price.single_adult_price IS NOT NULL AND ((${numAdults} = 1 AND ${numChildren} = 0) OR (child_counts.exceeding_count = 1 and ${numAdults} = 0))
-                                        THEN Price.single_adult_price
-                                    ELSE
-                                        CASE 
-                                            WHEN Price.sofa_adult_price IS NOT NULL AND ${numAdults} + child_counts.exceeding_count > 2 * Room_Type.double_beds + Room_Type.single_beds
-                                                THEN Price.base_price * (Room_Type.double_beds * 2 + Room_Type.single_beds) + 
-                                                    Price.sofa_adult_price * (${numAdults} + child_counts.exceeding_count - Room_Type.double_beds * 2 - Room_Type.single_beds)
-                                            ELSE Price.base_price * (${numAdults} + child_counts.exceeding_count)
-                                        END + COALESCE(child_prices.child_total_price, 0)
-                                END
-                            ) * (1 - COALESCE(Tour.discount, 0))
-                        ) as calculated_price
+                        ${Prisma.raw(calculatedPriceExpr)} as calculated_price
                     FROM Property 
                     JOIN Agency ON Agency.id = Property.agency_id
                     JOIN Image ON Property.id = Image.property_id
