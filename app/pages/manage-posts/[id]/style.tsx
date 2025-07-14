@@ -628,8 +628,8 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
     onClose: () => void,
     property: MutableRefObject<Property>
 }) {
-    const pricesCopy = useRef<Price[]>(prices.current)
-    const childPricesCopy = useRef<Child_Price[]>(childPrices.current)
+    // Remove pricesCopy and childPricesCopy
+    // Use only prices.current and childPrices.current
     const isFixedPrice = useRef<boolean[]>(prices.current.map(price => price.fixed_room_price != null))
     const hasSofaAdultPrice = useRef<boolean[]>(prices.current.map(price => price.sofa_adult_price != null))
     const hasSingleAdultPrice = useRef<boolean[]>(prices.current.map(price => price.single_adult_price != null))
@@ -644,13 +644,13 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
     // Keep existing prices for valid tour rooms and add new ones if needed
     tourRooms.current.forEach(tourRoom => {
         availableTransport.forEach(transport => {
-            const existingPriceIndex = pricesCopy.current.findIndex(
+            const existingPriceIndex = prices.current.findIndex(
                 price => price.tour_room_id == tourRoom.id && price.transport_type == transport
             )
 
             if (existingPriceIndex != -1) {
                 // Keep existing price
-                updatedPrices.push(pricesCopy.current[existingPriceIndex])
+                updatedPrices.push(prices.current[existingPriceIndex])
                 updatedIsFixed.push(isFixedPrice.current[existingPriceIndex])
                 updatedHasSofaAdult.push(hasSofaAdultPrice.current[existingPriceIndex])
                 updatedHasSingleAdult.push(hasSingleAdultPrice.current[existingPriceIndex])
@@ -664,7 +664,7 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
             }
         })
     })
-    pricesCopy.current = updatedPrices
+    prices.current = updatedPrices
     isFixedPrice.current = updatedIsFixed
     hasSofaAdultPrice.current = updatedHasSofaAdult
     hasSingleAdultPrice.current = updatedHasSingleAdult
@@ -679,7 +679,7 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
 
     const handleSubmit = () => {
         for (const tourRoom of tourRooms.current) {
-            const childPricesForRoom = childPricesCopy.current.filter(cp => cp.tour_room_id == tourRoom.id)
+            const childPricesForRoom = childPrices.current.filter(cp => cp.tour_room_id == tourRoom.id)
             if (childPricesForRoom.length == 0) {
                 continue
             }
@@ -689,7 +689,7 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
             }
         }
 
-        pricesCopy.current.forEach((price, i) => {
+        prices.current.forEach((price, i) => {
             if (!isFixedPrice.current[i]) {
                 price.fixed_room_price = null
             }
@@ -701,8 +701,7 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
             }
         })
 
-        prices.current = pricesCopy.current
-        childPrices.current = childPricesCopy.current
+        // No need to set prices.current or childPrices.current, they are already up to date
         onClose()
     }
 
@@ -726,10 +725,10 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
                         {selectedTab == 'Cene' && (
                             <PriceTable
                                 tour={tour}
-                                prices={pricesCopy}
+                                prices={prices}
                                 rooms={rooms}
                                 tourRooms={tourRooms}
-                                childPrices={childPricesCopy}
+                                childPrices={childPrices}
                                 property={property}
                                 isFixedPrice={isFixedPrice}
                                 hasSofaAdultPrice={hasSofaAdultPrice}
@@ -846,6 +845,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
     const [rerender, setRerender] = useState<number>(0)
     const [transportFilter, setTransportFilter] = useState<string>(availableTransport[0])
 
+    // Use prices.current directly
     const filteredPrices: Price[] = prices.current.filter(price => {
         const tourRoom = tourRooms.current.find(tr => tr.id == price.tour_room_id)
         return tourRoom?.tour_id == tour.id && price.transport_type == transportFilter
@@ -855,6 +855,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
         prices.current = prices.current.map((price) =>
             price.id == id ? { ...price, [field]: value } : price
         )
+        setRerender(rerender + 1)
     }
 
     return (
@@ -1133,6 +1134,7 @@ function ChildPrices({ childPrices, tourRooms, tour, maxChildAge, tourRoomId, tr
     disabled: boolean,
 }) {
     const [rerender, setRerender] = useState<number>(0)
+    // Use childPrices.current directly
     const filteredChildPrices: Child_Price[] = childPrices.current.filter(price => {
         const tourRoom = tourRooms.find(tr => tr.id == price.tour_room_id)
         return tourRoom?.tour_id == tour.id && price.transport_type == transport
@@ -1160,7 +1162,12 @@ function ChildPrices({ childPrices, tourRooms, tour, maxChildAge, tourRoomId, tr
             if (updated[i].age_to < updated[i].age_from) updated[i].age_to = updated[i].age_from
             if (updated[i].age_to > maxChildAge) updated[i].age_to = maxChildAge
         }
-        childPrices.current = updated
+        // Merge back into allChildPrices
+        const updatedAll = childPrices.current.map(price => {
+            const idx = roomPrices.findIndex(p => p.id == price.id)
+            return idx != -1 ? updated[ idx ] : price
+        })
+        childPrices.current = updatedAll
         setRerender(rerender + 1)
         return updated
     }
@@ -1172,7 +1179,7 @@ function ChildPrices({ childPrices, tourRooms, tour, maxChildAge, tourRoomId, tr
 
         if (field == 'age_to') {
             const updatedRoomPrices = updateRanges(roomPrices, currentIndex, value)
-            // Merge back into allChildPrices.get
+            // Merge back into allChildPrices
             const updatedAll = childPrices.current.map(price => {
                 const idx = roomPrices.findIndex(p => p.id == price.id)
                 return idx != -1 ? updatedRoomPrices[idx] : price
@@ -1184,6 +1191,7 @@ function ChildPrices({ childPrices, tourRooms, tour, maxChildAge, tourRoomId, tr
                 price.id == id ? { ...price, [field]: value } : price
             )
         }
+        setRerender(rerender + 1)
     }
 
     const addChildPrice = () => {
@@ -1194,7 +1202,6 @@ function ChildPrices({ childPrices, tourRooms, tour, maxChildAge, tourRoomId, tr
             newChildPrice.age_from = fromAge
             newChildPrice.age_to = fromAge // Start as a single year, user can expand
             childPrices.current = [...childPrices.current, newChildPrice]
-
             setRerender(rerender + 1)
         }
     }
@@ -1210,11 +1217,10 @@ function ChildPrices({ childPrices, tourRooms, tour, maxChildAge, tourRoomId, tr
             else updatedRoomPrices[i].age_from = updatedRoomPrices[i - 1].age_to + 1
             if (updatedRoomPrices[i].age_to < updatedRoomPrices[i].age_from) updatedRoomPrices[i].age_to = updatedRoomPrices[i].age_from
         }
-        // Merge back into allChildPrices.get
+        // Merge back into allChildPrices
         const updatedAll = childPrices.current.filter(price => price.tour_room_id != tourRoomId)
             .concat(updatedRoomPrices)
         childPrices.current = updatedAll
-
         setRerender(rerender + 1)
     }
 
