@@ -634,6 +634,17 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
     const hasSofaAdultPrice = useRef<boolean[]>(prices.current.map(price => price.sofa_adult_price != null))
     const hasSingleAdultPrice = useRef<boolean[]>(prices.current.map(price => price.single_adult_price != null))
 
+    // Add refs to store original values for cancel
+    const originalPrices = useRef<Price[]>([])
+    const originalChildPrices = useRef<Child_Price[]>([])
+
+    // When modal opens, store deep copies of the originals
+    useEffect(() => {
+        originalPrices.current = JSON.parse(JSON.stringify(prices.current))
+        originalChildPrices.current = JSON.parse(JSON.stringify(childPrices.current))
+        // eslint-disable-next-line
+    }, [])
+
     // Initialize or update prices when tourRooms change
     const updatedPrices: Price[] = []
     const updatedIsFixed: boolean[] = []
@@ -705,6 +716,12 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
         onClose()
     }
 
+    const handleCancel = () => {
+        prices.current = JSON.parse(JSON.stringify(originalPrices.current))
+        childPrices.current = JSON.parse(JSON.stringify(originalChildPrices.current))
+        onClose()
+    }
+
     return (
         <div className='fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50'>
             <div key={selectedTab} className='relative animate-slide-right px-4'>
@@ -745,7 +762,7 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
                     </div>
 
                     <div className='flex justify-between'>
-                        <DeclineButton onClick={onClose} >
+                        <DeclineButton onClick={handleCancel} >
                             Poništi
                         </DeclineButton>
                         <ApproveButton onClick={handleSubmit} >
