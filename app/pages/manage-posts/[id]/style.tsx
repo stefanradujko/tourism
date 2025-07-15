@@ -640,8 +640,8 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
 
     // When modal opens, store deep copies of the originals
     useEffect(() => {
-        originalPrices.current = JSON.parse(JSON.stringify(prices.current))
-        originalChildPrices.current = JSON.parse(JSON.stringify(childPrices.current))
+        originalPrices.current = structuredClone(prices.current)
+        originalChildPrices.current = structuredClone(childPrices.current)
         // eslint-disable-next-line
     }, [])
 
@@ -717,8 +717,8 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
     }
 
     const handleCancel = () => {
-        prices.current = JSON.parse(JSON.stringify(originalPrices.current))
-        childPrices.current = JSON.parse(JSON.stringify(originalChildPrices.current))
+        prices.current = structuredClone(originalPrices.current)
+        childPrices.current = structuredClone(originalChildPrices.current)
         onClose()
     }
 
