@@ -7,7 +7,7 @@ export default function Summer() {
     const startDate = dayjs(new Date() > new Date('2025-06-01') ? new Date() : '2025-06-01').format('DD.MMMM.YYYY')
     const endDate = dayjs('2025-09-15').format('DD.MMMM.YYYY')
 
-    const url = '/pages/search-results?location=greece&startDate=' + startDate + '&endDate=' + endDate + '&numAdults=2&children=0'
+    const url = '/pages/search-results?startDate=' + startDate + '&endDate=' + endDate + '&numAdults=2&children=0'
 
     const countries = [
         { eng: 'greece', srb: 'Grčka' },
@@ -26,7 +26,7 @@ export default function Summer() {
     ]
 
     const images = countries.map(({ eng, srb }) =>
-        new ImageGridOption('/proprietery/' + eng + '.jpg', srb, url + '&location=' + eng)
+        new ImageGridOption('/proprietery/' + eng + '.jpg', srb, url + '&location=' + srb)
     )
 
     return (
