@@ -41,7 +41,7 @@ export default function Collapsable({
             <button
                 type='button'
                 onClick={() => setIsOpen(!isOpen)}
-                className='w-full flex items-center justify-between p-2 text-primary bg-white rounded shadow relative z-10'
+                className='w-full flex items-center justify-between py-2 px-4 text-primary bg-white rounded border hover:shadow-hover transition-all duration-300 relative z-10'
             >
                 <div className='w-[35px]' />
                 <span className='text-lg font-bold tracking-wide'>{title}</span>
@@ -52,7 +52,7 @@ export default function Collapsable({
             <div
                 ref={contentRef}
                 style={{ height: height != undefined ? `${height}px` : 'auto' }}
-                className={`bg-white w-[93%] sm:w-[97%] mx-auto overflow-hidden transition-all duration-300 ease-in-out border rounded-b shadow -mt-1`}
+                className={`bg-white w-[93%] sm:w-[97%] mx-auto overflow-hidden transition-all duration-300 ease-in-out border rounded-b -mt-1`}
             >
                 <div ref={innerContentRef}>
                     {children}

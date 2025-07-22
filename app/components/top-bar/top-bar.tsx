@@ -34,7 +34,7 @@ export default function TopBar() {
                         </Suspense>
                     </Item>
                 </ul>
-                <div className='hidden lg:block absolute left-1/2 -translate-x-1/2 top-14 z-40'>
+                <div className='hidden lg:block absolute left-1/2 -translate-x-1/2 top-14'>
                     <Suspense>
                         <SearchBar />
                     </Suspense>

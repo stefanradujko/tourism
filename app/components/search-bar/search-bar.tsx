@@ -63,25 +63,25 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
     }
 
     return (
-        <section className='relative' role='search' aria-label='Pretraga putovanja'>
-            <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }} className='sm:h-[72px] flex flex-col sm:flex-row rounded-xl sm:rounded-[20px] bg-secondary z-50 shadow p-2 sm:p-1 gap-1.5'>
+        <section className='relative z-40' role='search' aria-label='Pretraga putovanja'>
+            <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }} className='sm:h-[72px] flex flex-col sm:flex-row rounded-xl sm:rounded-[27px] bg-white backdrop-blur-md shadow p-2 sm:p-1 gap-1.5'>
                 <h2 className='sr-only'>Pretraga turističkih ponuda</h2>
                 {!propertyPage &&
-                    <fieldset className='sm:w-48 sm:rounded-l-2xl rounded hover:shadow-hover sm:p-0.5 flex items-center shadow bg-white transition-shadow duration-300'>
+                    <fieldset className='sm:w-48 sm:rounded-l-[24px] rounded hover:shadow-hover sm:pl-0.5 flex items-center bg-white transition-shadow duration-300'>
                         <Location baseParams={baseParams} />
                     </fieldset>
                 }
-                <fieldset className='sm:w-48 rounded hover:shadow-hover sm:p-1.5 sm:pr-3 flex items-center shadow bg-white transition-shadow duration-300'>
+                <fieldset className='sm:w-48 rounded hover:shadow-hover sm:p-1.5 sm:pr-3 flex items-center bg-white transition-shadow duration-300'>
                     <StartDatePicker baseParams={baseParams} />
                 </fieldset>
-                <fieldset className='sm:w-40 h-full rounded hover:shadow-hover sm:p-0.5 shadow bg-white transition-shadow duration-300'>
+                <fieldset className='sm:w-40 h-full rounded hover:shadow-hover sm:p-0.5 bg-white transition-shadow duration-300'>
                     <People baseParams={baseParams} />
                 </fieldset>
                 <div className='sm:h-full'>
                     <Button
                         type='submit'
                         ariaLabel='Pretraži putovanja'
-                        className='h-14 sm:h-full sm:rounded-r-2xl rounded px-5 hover:shadow-hover'
+                        className='h-14 sm:h-full sm:rounded-r-[24px] rounded px-5 hover:shadow-hover'
                     >
                         <SearchIcon className='mr-2 sm:mr-0' />
                         <span className='sm:hidden'>Pretraži</span>
@@ -129,21 +129,27 @@ function Location({ baseParams }: { baseParams: MutableRefObject<SearchBarParams
             label='Gde Idete?'
             ariaLabel='Izaberite lokaciju putovanja'
             icon={<LocationOnIcon className='text-primary' />}
-            className='border-none shadow-none hover:shadow-none'
-            dropdownClassName='mt-2'
+            className='border-none shadow-none hover:shadow-none h-full tracking-wide'
+            dropdownClassName='!mt-2.5'
+            paddingX='4'
+            paddingY='4'
         />
     )
 }
 
 function StartDatePicker({ baseParams }: { baseParams: MutableRefObject<SearchBarParams> }) {
+    const handleDateChange = (value: Dayjs | null): void => {
+        baseParams.current.startDate = value
+    }
+
     return (
         <div className='relative group' aria-label='Izaberite datum putovanja'>
             <DatePicker
-                date={new Variable(baseParams.current.startDate, (value: Dayjs | null) => baseParams.current.startDate = value)}
+                date={new Variable(baseParams.current.startDate, handleDateChange)}
                 label='Kada Idete?'
                 ariaLabel='Izaberite najraniji datum putovanja'
             />
-            <Tooltip ariaLabel='Informacije o datumu putovanja' className='hidden xl:block w-full mt-1'>
+            <Tooltip ariaLabel='Informacije o datumu putovanja' className='hidden xl:block w-full !mt-2.5'>
                 Prikazujemo putovanja 2 meseca unapred
             </Tooltip>
         </div>
@@ -207,45 +213,45 @@ function People({ baseParams }: { baseParams: MutableRefObject<SearchBarParams> 
                 aria-expanded={isOpen}
                 aria-controls='travelers-dropdown'
             >
-                <div className='mt-1'>{numAdults + numChildren} putnika</div>
+                <div className='mt-1 tracking-wide'>{numAdults + numChildren} putnika</div>
                 <HailIcon className='text-primary' aria-hidden='true' />
                 <div className='absolute left-4 top-1 text-xs text-strong font-semibold'>
                     Koliko Putnika?
                 </div>
             </button>
             {isOpen &&
-                <div id='travelers-dropdown' className='mt-1.5 w-fit absolute left-1/2 -translate-x-1/2 shadow z-50 rounded bg-white p-4 border space-y-2'>
-                    <div className='flex items-center gap-3'>
-                        <div className='w-16'> Odrasli:</div>
+                <div id='travelers-dropdown' className='mt-1.5 w-60 absolute left-1/2 -translate-x-1/2 shadow z-50 rounded bg-white px-5 py-4 space-y-3'>
+                    <div className='flex items-center justify-between'>
+                        <div className='w-20'> Odrasli:</div>
                         <IconButton onClick={() => changeNumAdults(numAdults - 1)} ariaLabel='Smanji broj odraslih'>
                             <RemoveIcon />
                         </IconButton>
-                        <div>{numAdults}</div>
+                        <div className='w-4 text-center'>{numAdults}</div>
                         <IconButton onClick={() => changeNumAdults(numAdults + 1)} ariaLabel='Povećaj broj odraslih'>
                             <AddIcon />
                         </IconButton>
                     </div>
-                    <div className='flex items-center gap-3'>
-                        <div className='w-16'>Deca:</div>
+                    <div className='flex items-center justify-between'>
+                        <div className='w-20'>Deca:</div>
                         <IconButton onClick={() => changeNumChildren(numChildren - 1)} ariaLabel='Smanji broj dece'>
                             <RemoveIcon />
                         </IconButton>
-                        <div>{numChildren}</div>
+                        <div className='w-4 text-center'>{numChildren}</div>
                         <IconButton onClick={() => changeNumChildren(numChildren + 1)} ariaLabel='Povećaj broj dece'>
                             <AddIcon />
                         </IconButton>
                     </div>
                     {numChildren > 0 &&
                         baseParams.current.children.map((child, index) => (
-                            <div key={index} className='flex items-center gap-3'>
-                                <div className='w-16'>Dete {index + 1}:</div>
-                                <div className='w-24'>
+                            <div key={index} className='flex items-center justify-between'>
+                                <div>Dete {index + 1}:</div>
+                                <div className='w-28'>
                                     <Select
                                         options={ages}
                                         selectedOption={new Variable(child, (value: number) => changeChildAge(value, index))}
                                         selectedIcon={<div className='ml-1'>god.</div>}
                                         paddingX='3'
-                                        paddingY='2'
+                                        paddingY='3'
                                         ariaLabel={`Izaberite starost deteta ${index + 1}`}
                                     />
                                 </div>

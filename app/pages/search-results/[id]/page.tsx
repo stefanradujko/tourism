@@ -126,6 +126,7 @@ export default async function SearchResult({ params, searchParams }: { params: P
         if (!property.length || !images.length) {
             notFound()
         }
+
         return (
             <Style
                 property={property[0]}

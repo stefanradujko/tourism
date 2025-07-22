@@ -12,8 +12,8 @@ export default function Autocomplete({
     label,
     ariaLabel,
     centered = false,
-    paddingX = '4',
-    paddingY = '4',
+    paddingX = '6',
+    paddingY = '5',
     className,
     dropdownClassName,
     icon,
@@ -85,7 +85,7 @@ export default function Autocomplete({
                 <div className='w-full relative'>
                     {label && (
                         <label
-                            className={`absolute font-semibold text-strong left-4 transition-all duration-200 pointer-events-none
+                            className={`absolute z-50 font-semibold text-strong left-4 transition-all duration-200 pointer-events-none
                                 ${(isFocused || inputValue) ? 'top-0.5 text-xs' : 'top-1/2 -translate-y-1/2'}
                                 ${centered ? 'w-full text-center left-0' : ''}
                             `}
@@ -98,17 +98,19 @@ export default function Autocomplete({
                         onChange={handleInputChange}
                         onFocus={() => setIsFocused(true)}
                         onBlur={() => setIsFocused(false)}
-                        className={`w-full px-${paddingX} py-${paddingY} mt-1 text-[17px] ${centered ? 'text-center' : ''} ${className}`}
+                        className={`w-full mt-1 ${centered ? 'text-center' : ''} ${className}`}
                         ariaLabel={ariaLabel}
+                        paddingX={paddingX}
+                        paddingY={paddingY}
                     />
                 </div>
-                <div className='ml-[-2.7rem] z-10 cursor-pointer'>
+                <div className='-ml-[2.7rem] z-10 cursor-pointer text-icon'>
                     {icon ? icon : isOpen ? <ArrowDropUpIcon /> : <ArrowDropDownIcon />}
                 </div>
             </div>
             {isOpen && (
-                <div className={`absolute z-50 w-full mt-1 bg-white border rounded shadow overflow-hidden ${dropdownClassName}`}>
-                    <ul role='listbox' className={`w-full min-h-[2.8rem] max-h-40 overflow-y-auto`}>
+                <div className={`absolute z-50 w-full mt-1 bg-white rounded shadow overflow-hidden ${dropdownClassName}`}>
+                    <ul role='listbox' className={`w-full min-h-[2.8rem] max-h-52 overflow-y-auto`}>
                         {options.length == 0 ? (
                             <li className='flex justify-center items-center h-16'>
                                 <Loading className='h-7 w-7 border-y-[3px]' />
@@ -119,12 +121,12 @@ export default function Autocomplete({
                                     key={option.value}
                                     role='option'
                                     aria-selected={inputValue == option.label}
-                                    className={`px-4 cursor-pointer text-center first:rounded-t last:rounded-b ${option.icon ? 'flex items-center justify-between py-3' : 'py-3.5'} ${i == highlightedIndex ? 'bg-pink-50' : 'hover:bg-zinc-50'}`}
+                                    className={`px-6 cursor-pointer tracking-wide text-center first:rounded-t last:rounded-b ${option.icon ? 'flex items-center justify-between py-4' : 'py-5'} ${i == highlightedIndex ? 'bg-pink-50' : 'hover:bg-zinc-50'}`}
                                     onMouseDown={() => handleSelect(option)}
                                     onMouseEnter={() => setHighlightedIndex(i)}
                                 >
                                     {option.label}
-                                    <span aria-hidden='true'>{option.icon}</span>
+                                    <span aria-hidden='true' className='text-icon'>{option.icon}</span>
                                 </li>
                             ))
                         )}

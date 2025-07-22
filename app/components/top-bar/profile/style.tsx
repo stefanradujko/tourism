@@ -6,7 +6,7 @@ import { Role } from '@prisma/client'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import Underline, { MovingUnderline } from '@/app/components/ui/underline'
+import { MovingUnderline } from '@/app/components/ui/underline'
 import DropdownMenu from '@/app/components/ui/dropdown-menu'
 import AutoStoriesIcon from '@mui/icons-material/AutoStories'
 import MeetingRoomIcon from '@mui/icons-material/MeetingRoom'
@@ -50,18 +50,18 @@ export default function Style({ role }: { role: Role }) {
                     {numReservations > 0 && <NotificationBanner numReservations={numReservations} />}
                 </span>
             </button>
-            <DropdownMenu className='right-0 text-foreground font-medium text-base sm:text-lg rounded-tr-none' isOpen={isOpen} items={[
-                <Link href='/pages/reservations' className={dropDropdownCSS}>
+            <DropdownMenu className='right-0 text-foreground font-medium text-base rounded-tr-none' isOpen={isOpen} items={[
+                <Link key='reservations' href='/pages/reservations' className={dropDropdownCSS}>
                     <ReceiptLongIcon className='text-primary' fontSize='large' />
                     <span> Rezervacije </span>
                 </Link>,
                 role == Role.VENDOR && (
-                    <Link href='/pages/manage-posts' className={dropDropdownCSS}>
+                    <Link key='manage-posts' href='/pages/manage-posts' className={dropDropdownCSS}>
                         <AutoStoriesIcon className='text-primary' fontSize='large' />
                         <span> Aranžmani </span>
                     </Link>
                 ),
-                <button onClick={signOut} className={dropDropdownCSS}>
+                <button key='sign-out' onClick={signOut} className={dropDropdownCSS}>
                     <MeetingRoomIcon className='text-primary' fontSize='large' />
                     <span> Odjavi Se </span>
                 </button>

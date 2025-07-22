@@ -1,25 +1,25 @@
 'use client'
 
-import React, { useEffect, useRef } from 'react'
-import NextImage from 'next/image'
-import { handleClickOutside } from '@/app/lib/utils'
+import ArrowRightAltIcon from '@mui/icons-material/ArrowRightAlt'
+import React, { useEffect, useState } from 'react'
 import RichTextEditor from '@/app/components/ui/rich-text-editor'
-import PhoneIcon from '@mui/icons-material/Phone'
-import MailIcon from '@mui/icons-material/Mail'
-import LanguageIcon from '@mui/icons-material/Language'
 import CloseIcon from '@mui/icons-material/Close'
+import StarIcon from '@mui/icons-material/Star'
+import BusinessIcon from '@mui/icons-material/Business'
 import { Agency } from '@prisma/client'
 import { JSONContent } from '@tiptap/react'
+import Underline from '@/app/components/ui/underline'
 
 export default function Style({ agencies }: { agencies: Agency[] }) {
-    const [expandedCard, setExpandedCard] = React.useState<number | null>(null)
-    const dropdownRef = useRef<HTMLDivElement>(null)
+    const [expandedCard, setExpandedCard] = useState<number | null>(null)
+    const [isLoaded, setIsLoaded] = useState(false)
 
     const collapseCard = (): void => {
         if (expandedCard != null) {
             setExpandedCard(null)
         }
     }
+
     const expandCard = (i: number): void => {
         if (expandedCard == null) {
             setExpandedCard(i)
@@ -27,37 +27,91 @@ export default function Style({ agencies }: { agencies: Agency[] }) {
     }
 
     useEffect(() => {
-        return handleClickOutside(dropdownRef, () => setExpandedCard(null))
+        setIsLoaded(true)
     }, [])
 
     return (
-        <main className='relative pt-3 lg:pt-12' ref={dropdownRef}>
-            <h1 className='sr-only'>Turističke agencije</h1>
-            <div onClick={collapseCard} className={`grid sm:grid-cols-2 xl:grid-cols-3 gap-4 ${expandedCard != null ? 'blur-md' : ''}`} >
-                {agencies.map((agency, i) => (
-                    <Card key={i} agency={agency} onClick={() => expandCard(i)} />
-                ))}
-            </div>
-            {expandedCard != null &&
+        <>
+            <main className='relative py-4 lg:py-14 space-y-8'>
+                <div className='text-center space-y-5'>
+                    <div className='text-4xl font-bold w-fit mx-auto'>
+                        <h1>Turističke Agencije</h1>
+                        <Underline className='mt-1' />
+                    </div>
+                    <p className='text-faint max-w-2xl text-sm mx-auto'>
+                        Otkrijte najkvalitetnije turističke agencije i započnite svoje putovanje sa poverenjem
+                    </p>
+                </div>
+
+                <div
+                    onClick={collapseCard}
+                    className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-8'
+                >
+                    {agencies.map((agency, i) => (
+                        <Card
+                            key={agency.id || i}
+                            agency={agency}
+                            index={i}
+                            isLoaded={isLoaded}
+                            onClick={() => expandCard(i)}
+                        />
+                    ))}
+                </div>
+            </main>
+            {expandedCard != null && (
                 <ExpandedCard agency={agencies[expandedCard]} onClose={collapseCard} />
-            }
-        </main>
-    );
+            )}
+        </>
+    )
 }
 
-function Card({ agency, onClick }: { agency: Agency, onClick: () => void }) {
+function Card({
+    agency,
+    index,
+    isLoaded,
+    onClick
+}: {
+    agency: Agency,
+    index: number,
+    isLoaded: boolean,
+    onClick: () => void
+}) {
     return (
         <article
             onClick={onClick}
-            className='group cursor-pointer rounded p-4 bg-white flex flex-col shadow hover:shadow-hover transition-shadow duration-200'
+            className={`group cursor-pointer rounded bg-white border hover:shadow-hover overflow-hidden transform transition-all duration-500 ease-out ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+                }`}
+            style={{ transitionDelay: isLoaded ? `${index * 100}ms` : '0ms', }}
         >
-            <Logo agency={agency} />
-            <div className='group-hover:translate-x-2 transition-transform duration-200 space-y-1 px-2'>
-                <h2 className='font-bold text-xl'>
+            <div className='relative h-48 rounded-t flex items-center justify-center overflow-hidden bg-faint-gradient'>
+                <img
+                    src={'/' + agency.logo_url}
+                    className='max-w-full max-h-full object-contain p-8 transition-transform duration-500 group-hover:scale-110'
+                    alt={`Logo agencije ${agency.name}`}
+                />
+                <div className='absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500' />
+            </div>
+            <div className='relative px-6 py-5 space-y-5'>
+                <div className='flex items-center gap-4 text-faint font-medium'>
+                    <BusinessIcon />
+                    <span> Agencija </span>
+                </div>
+
+                <h2 className='font-bold text-xl leading-none'>
                     {agency.name}
                 </h2>
-                <div className='text-faint text-sm line-clamp-2 pt-2'>
-                    <RichTextEditor content={agency.description as unknown as JSONContent} editable={false} ariaLabel={`Opis agencije ${agency.name}`} />
+
+                <div className='text-faint text-sm line-clamp-3 pt-1.5'>
+                    <RichTextEditor
+                        content={agency.description as unknown as JSONContent}
+                        editable={false}
+                        ariaLabel={`Opis agencije ${agency.name}`}
+                    />
+                </div>
+                <div className='border-t' />
+                <div className='pb-0.5 flex leading-none items-center justify-end gap-1 text-sm text-faint group-hover:text-primary transition-colors duration-300'>
+                    <span>Detaljnije</span>
+                    <ArrowRightAltIcon fontSize='small' />
                 </div>
             </div>
         </article>
@@ -66,74 +120,58 @@ function Card({ agency, onClick }: { agency: Agency, onClick: () => void }) {
 
 function ExpandedCard({ agency, onClose }: { agency: Agency, onClose: () => void }) {
     return (
-        <article className='z-50 w-full h-fit max-w-[95%] sm:max-w-xl max-h-[95%] fixed inset-3 space-y-6 rounded shadow border bg-white p-6 overflow-auto top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 animate-fadeInSlideIn'>
-            <CloseButton onClose={onClose} />
-            <Logo agency={agency} />
-            <h2 className='font-bold text-3xl leading-none'>
-                {agency.name}
-            </h2>
-            <div className='flex flex-wrap gap-6'>
-                <Phone agency={agency} />
-                <Email agency={agency} />
-                <Website agency={agency} />
+        <div
+            className='fixed inset-0 z-50 p-3 bg-black/50 backdrop-blur-sm'
+            onClick={onClose}
+        >
+            <div className='w-full max-w-2xl rounded overflow-hidden animate-fadeInSlideIn top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 relative '>
+                <article
+                    className={`p-8 flex flex-col gap-6 overflow-y-auto bg-white max-h-[95vh] sm:max-h-[80vh]`}
+                    onClick={(e) => e.stopPropagation()}
+                >
+                    <CloseButton onClose={onClose} />
+                    <div className='h-24 w-32 sm:h-32 sm:w-48 mx-auto p-5 rounded bg-white shadow'>
+                        <img
+                            src={'/' + agency.logo_url}
+                            className='h-full w-full object-contain'
+                            alt={`Logo agencije ${agency.name}`}
+                        />
+                    </div>
+                    <h2 className='text-3xl font-bold text-center'>
+                        {agency.name}
+                    </h2>
+                    <div className='flex items-center justify-between gap-5 flex-wrap'>
+                        <div className='text-lg font-semibold'>
+                            O agenciji
+                        </div>
+                        <div className='flex items-center gap-1'>
+                            <StarIcon className='text-yellow-500' />
+                            <span className='font-medium text-primary'>
+                                Verifikovana Agencija
+                            </span>
+                        </div>
+                    </div>
+                    <div className='bg-gray-50 rounded p-6 border border-borderFaint'>
+                        <RichTextEditor
+                            content={agency.description as unknown as JSONContent}
+                            editable={false}
+                            ariaLabel={`Opis agencije ${agency.name}`}
+                        />
+                    </div>
+                </article>
             </div>
-            <RichTextEditor content={agency.description as unknown as JSONContent} editable={false} ariaLabel={`Opis agencije ${agency.name}`} />
-        </article>
-    )
-}
-
-function Logo({ agency }: { agency: Agency }) {
-    return (
-        <div className='relative h-48'>
-            <NextImage
-                src={'/' + agency.logo_url}
-                className='object-contain rounded-t p-8'
-                alt={agency.name}
-                fill={true}
-                sizes="(max-width: 640px) 70vw, (max-width: 1280px) 33vw, 20vw"
-            />
         </div>
     )
 }
 
 function CloseButton({ onClose }: { onClose: () => void }) {
     return (
-        <button onClick={onClose} className="absolute top-3 right-3 p-1 rounded-full hover:bg-secondary transition-colors duration-200">
-            <CloseIcon />
+        <button
+            onClick={onClose}
+            className='absolute top-5 right-5 z-10 p-1.5 rounded-full bg-secondary shadow bg-white hover:bg-secondary transition-colors duration-200'
+            aria-label='Zatvori detalje agencije'
+        >
+            <CloseIcon fontSize='small' />
         </button>
-    )
-}
-
-function Phone({ agency }: { agency: Agency }) {
-    return (
-        <div className='flex items-center gap-1'>
-            <PhoneIcon aria-hidden='true' />
-            <span className='hidden sm:block'>{agency.phone}</span>
-            <a href={`tel:${agency.phone}`} className='sm:hidden hover:text-blue-600 hover:underline' aria-label={`Telefon ${agency.name}`}>
-                {agency.phone}
-            </a>
-        </div>
-    )
-}
-
-function Email({ agency }: { agency: Agency }) {
-    return (
-        <div className="flex items-center gap-1">
-            <MailIcon aria-hidden='true' />
-            <a href={`mailto:${agency.email}`} className='hover:text-blue-600 hover:underline' aria-label={`Email ${agency.name}`}>
-                {agency.email}
-            </a>
-        </div>
-    )
-}
-
-function Website({ agency }: { agency: Agency }) {
-    return (
-        <div className="flex items-center gap-1">
-            <LanguageIcon aria-hidden='true' />
-            <a href={agency.website} target='_blank' rel='noopener noreferrer nofollow' className='hover:text-blue-600 hover:underline' aria-label={`Sajt ${agency.name}`}>
-                {agency.website}
-            </a>
-        </div>
     )
 }

@@ -131,7 +131,6 @@ export type SearchResultsPost = {
 export type DashboardPost = {
     id: string
     name: string
-    type: string
     stars: number
     country: string
     location: string

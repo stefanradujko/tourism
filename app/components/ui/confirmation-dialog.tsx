@@ -1,11 +1,15 @@
 import ApproveButton from '@/app/components/ui/approve-button'
 import DeclineButton from '@/app/components/ui/decline-button'
+import Underline from './underline';
 
 export default function ConfirmationDialog({ onClose, onConfirm, title, message }: { onClose: () => void, onConfirm: () => void, title: string, message: string }) {
     return (
-        <div className='fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50'>
-            <div className='bg-white border shadow rounded max-w-md p-5 space-y-5'>
-                <div className='text-xl font-semibold text-center leading-none'>{title}</div>
+        <div className='fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50'>
+            <div className='bg-white border shadow rounded max-w-md p-10 space-y-9'>
+                <div className='text-2xl font-bold mx-auto w-fit -mt-1'>
+                    <span>{title}</span>
+                    <Underline />
+                </div>
                 <div>{message}</div>
                 <div className='flex justify-between gap-4'>
                     <div>

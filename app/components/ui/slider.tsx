@@ -79,30 +79,52 @@ export function MultiRangeSlider({
     }, [minValue, maxValue])
 
     useEffect(() => {
-        updateRange()
-    }, [minVal, maxVal])
-
-    const getPercent = (value: number) => Math.round(((value - min) / (max - min)) * 100)
-
-    const updateRange = () => {
+        const getPercent = (value: number) => Math.round(((value - min) / (max - min)) * 100);
         if (range.current) {
-            const minPercent = getPercent(minVal)
-            const maxPercent = getPercent(maxVal)
-            range.current.style.left = `${minPercent}%`
-            range.current.style.width = `${maxPercent - minPercent}%`
+            const minPercent = getPercent(minVal);
+            const maxPercent = getPercent(maxVal);
+            range.current.style.left = `${minPercent}%`;
+            range.current.style.width = `${maxPercent - minPercent}%`;
         }
-    }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [min, max])
 
     const handleMinChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const value = Math.min(parseInt(event.target.value), maxVal - step)
-        setMinVal(value)
-        onRangeChange(value, maxVal)
+        const value = parseInt(event.target.value)
+        let newMinVal = value
+        let newMaxVal = maxVal
+
+        // If min thumb would cross over max thumb, push max thumb forward
+        if (newMinVal >= maxVal) {
+            newMinVal = Math.min(value, max - step)
+            newMaxVal = Math.min(newMinVal + step, max)
+        } else {
+            // Normal case: just ensure min doesn't get too close to max
+            newMinVal = Math.min(value, maxVal - step)
+        }
+
+        setMinVal(newMinVal)
+        setMaxVal(newMaxVal)
+        onRangeChange(newMinVal, newMaxVal)
     }
 
     const handleMaxChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const value = Math.max(parseInt(event.target.value), minVal + step)
-        setMaxVal(value)
-        onRangeChange(minVal, value)
+        const value = parseInt(event.target.value)
+        let newMinVal = minVal
+        let newMaxVal = value
+
+        // If max thumb would cross under min thumb, push min thumb backward
+        if (newMaxVal <= minVal) {
+            newMaxVal = Math.max(value, min + step)
+            newMinVal = Math.max(newMaxVal - step, min)
+        } else {
+            // Normal case: just ensure max doesn't get too close to min
+            newMaxVal = Math.max(value, minVal + step)
+        }
+
+        setMinVal(newMinVal)
+        setMaxVal(newMaxVal)
+        onRangeChange(newMinVal, newMaxVal)
     }
 
     return (
@@ -167,9 +189,10 @@ export function MultiRangeSlider({
             />
 
             <div className='relative z-0'>
+                <div className='absolute w-full h-2 bg-white rounded-full' />
                 <div
                     ref={range}
-                    className={`absolute h-2 rounded z-10 bg-secondary`}
+                    className='absolute h-2 z-10 bg-gray-200'
                 />
             </div>
         </div>

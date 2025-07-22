@@ -93,9 +93,15 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
     }
 
     async function handleSubmit(): Promise<void> {
-        if (property.current.country == '') {
+        if (property.current.country == '' || property.current.location == '') {
             setAlert(true)
-            alertMessage.current = 'Država je obavezna!'
+            alertMessage.current = 'Država i lokacija su obavezni!'
+            return
+        }
+
+        if (images.current.length < 3 || images.current.length > 9) {
+            setAlert(true)
+            alertMessage.current = 'Broj slika mora biti između 3 i 9!'
             return
         }
 
@@ -152,8 +158,17 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
     }
 
     return (
-        <div className='pt-3 lg:p-10 lg:pt-12'>
-            <form className='space-y-5'>
+        <div className='py-4 lg:p-10 lg:py-14 flex flex-col gap-8'>
+            <div className='text-center space-y-5 max-w-2xl mx-auto'>
+                <h1 className='text-4xl font-bold w-fit mx-auto'>
+                    Upravljanje Oglasom
+                    <Underline className='mt-1' />
+                </h1>
+                <p className='text-faint text-sm max-w-2xl'>
+                    Uređujte informacije o objektu, sobe, aranžmane i cene za Vaš oglas.
+                </p>
+            </div>
+            <form className='space-y-8'>
                 <PropertySection property={property} />
                 <Images property={property} images={images} />
                 <Rooms property={property} rooms={rooms} callback={tourRoomsChangeCallback} />
@@ -191,13 +206,14 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
 
     return (
         <Collapsable title='Informacije o Objektu'>
-            <div className='grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-8 p-8 pt-6'>
-                <div className='space-y-5'>
+            <div className='grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-6 sm:gap-10 p-10 pt-8'>
+                <div className='space-y-7'>
                     <Field label='Ime Objekta'>
                         <TextField
                             value={String(property.current.name)}
                             onChange={(value: string) => handlePropertyChange('name', value)}
-                            className='py-3.5 text-center'
+                            className='text-center'
+                            paddingY='5'
                         />
                     </Field>
                     <Field label='Država'>
@@ -206,21 +222,22 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
                             value={property.current.country}
                             onChange={(value: string | null) => handlePropertyChange('country', value || '')}
                             centered={true}
-                            paddingY='3.5'
                         />
                     </Field>
                     <Field label='Lokacija'>
                         <TextField
                             value={String(property.current.location)}
                             onChange={(value: string) => handlePropertyChange('location', value)}
-                            className='py-3.5 text-center'
+                            className='text-center'
+                            paddingY='5'
                         />
                     </Field>
                     <Field label='Adresa'>
                         <TextField
                             value={String(property.current.address)}
                             onChange={(value: string) => handlePropertyChange('address', value)}
-                            className='py-3.5 text-center'
+                            className='text-center'
+                            paddingY='5'
                         />
                     </Field>
                     <Field label='Max Uzrast Dece'>
@@ -228,13 +245,15 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
                             value={property.current.max_child_age}
                             type='number'
                             onChange={(value: number) => handlePropertyChange('max_child_age', value)}
-                            className='py-3.5 text-center'
+                            className='text-center'
+                            paddingY='5'
                         />
                     </Field>
                     <Field label='Tip Objekta'>
                         <Select
                             options={propertyTypeOptions.map(option => ({ label: option.label, value: option.key }))}
                             selectedOption={new Variable(String(property.current.type), (value) => handlePropertyChange('type', value as PropertyType))}
+                            paddingY='4'
                         />
                     </Field>
                     <Field label='Broj Zvezdica'>
@@ -245,7 +264,7 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
                         />
                     </Field>
                     <Field label='Benefiti Objekta'>
-                        <div className='grid grid-cols-2 sm:grid-cols-1 gap-4'>
+                        <div className='grid grid-cols-2 sm:grid-cols-1 gap-3.5'>
                             {propertyAmenities.map((amenity) => (
                                 <AmenityButton
                                     key={amenity.key}
@@ -257,7 +276,7 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
                         </div>
                     </Field>
                 </div>
-                <div className='space-y-5 sm:col-span-2 lg:col-span-3'>
+                <div className='space-y-8 sm:col-span-2 lg:col-span-3'>
                     <Field label='Opis Objekta'>
                         <Description content={property.current.description as JSONContent} onChange={(content) => handlePropertyChange('description', content)} />
                     </Field>
@@ -270,7 +289,7 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
                                 handlePropertyChange('map_latitude', lat)
                                 handlePropertyChange('map_longitude', lng)
                             }}
-                            className='space-y-2.5'
+                            className='space-y-4'
                         />
                     </Field>
                     <Field label='Plan Putovanja'>
@@ -311,7 +330,7 @@ function Images({ property, images }: { property: MutableRefObject<Property>, im
 
     return (
         <Collapsable title='Slike'>
-            <div className='grid sm:grid-cols-3 md:grid-cols-4 gap-3.5 p-8'>
+            <div className='grid sm:grid-cols-3 xl:grid-cols-4 gap-6 p-10 pt-9'>
                 {images.current.map((image, i) => (
                     <div key={i} className='relative h-36 shadow hover:shadow-hover rounded overflow-hidden transition-shadow duration-200'>
                         <NextImage
@@ -367,7 +386,7 @@ function Rooms({ property, rooms, callback }: { property: MutableRefObject<Prope
 
     return (
         <Collapsable title='Tipovi Soba'>
-            <div className='grid grid-cols-1 lg:grid-cols-2 gap-8 p-8'>
+            <div className='grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 p-10 pt-9'>
                 {rooms.current.map((room, i) => (
                     <RoomCard
                         key={i}
@@ -401,15 +420,16 @@ function RoomCard({ room, onDelete, onRoomChange }: {
     ]
 
     return (
-        <div className='relative border rounded p-8 shadow hover:shadow-hover transition-shadow duration-200 grid gap-5'>
+        <div className='relative border rounded p-10 pt-9 gap-8 hover:shadow-hover transition-shadow duration-200 grid'>
             <SectionTitle title='Soba' />
-            <div className='grid grid-cols-1 sm:grid-cols-2 gap-8'>
-                <div className='space-y-5'>
+            <div className='grid grid-cols-1 sm:grid-cols-2 gap-10'>
+                <div className='space-y-8'>
                     <Field label='Ime Sobe'>
                         <TextField
                             value={room.name}
                             onChange={(value: string) => onRoomChange(room.id, 'name', value)}
-                            className='py-3.5 text-center'
+                            className='text-center'
+                            paddingY='5'
                         />
                     </Field>
 
@@ -419,27 +439,30 @@ function RoomCard({ room, onDelete, onRoomChange }: {
                                 type='number'
                                 value={Number(room[item.key as keyof Room_Type])}
                                 onChange={(value: number) => onRoomChange(room.id, item.key as keyof Room_Type, value)}
-                                className='py-3.5 text-center'
+                                className='text-center'
+                                paddingY='5'
                             />
                         </Field>
                     ))}
                 </div>
 
-                <div className='space-y-5'>
+                <div className='space-y-8'>
                     <Field label='Kapacitet' tooltip='Kapacitet sobe je zbir minimalnog broja odraslih osoba i maksimalnog broja dodatnih osoba koje mogu da rezervišu ovu sobu.'>
                         <div className='flex items-center gap-4'>
                             <TextField
                                 value={room.min_adults}
                                 type='number'
                                 onChange={(value: number) => onRoomChange(room.id, 'min_adults', value)}
-                                className='py-3.5 text-center'
+                                className='text-center'
+                                paddingY='5'
                             />
                             <span className='text-3xl font-medium'>+</span>
                             <TextField
                                 value={room.capacity - room.min_adults}
                                 type='number'
                                 onChange={(value: number) => onRoomChange(room.id, 'capacity', value)}
-                                className='py-3.5 text-center'
+                                className='text-center'
+                                paddingY='5'
                             />
                         </div>
                     </Field>
@@ -448,7 +471,8 @@ function RoomCard({ room, onDelete, onRoomChange }: {
                             value={room.max_adults}
                             type='number'
                             onChange={(value: number) => onRoomChange(room.id, 'max_adults', value)}
-                            className='py-3.5 text-center'
+                            className='text-center'
+                            paddingY='5'
                         />
                     </Field>
                     <Field label='Max Br. Dece'>
@@ -456,7 +480,8 @@ function RoomCard({ room, onDelete, onRoomChange }: {
                             value={room.max_children}
                             type='number'
                             onChange={(value: number) => onRoomChange(room.id, 'max_children', value)}
-                            className='py-3.5 text-center'
+                            className='text-center'
+                            paddingY='5'
                         />
                     </Field>
                     <Field label='Beba Na Bračnom Krevetu' tooltip='Jedna beba 0-2 godine se ne računa u kapacitetu sobe i kalkulaciji cene.'>
@@ -464,7 +489,7 @@ function RoomCard({ room, onDelete, onRoomChange }: {
                             id={room.id + 'additional_baby'}
                             option={new CheckboxOption(
                                 new Variable(room.additional_baby, (value) => onRoomChange(room.id, 'additional_baby', value)),
-                                'Besplatna Beba',
+                                'Gratis Beba',
                                 <ChildFriendlyIcon fontSize='small' />
                             )}
                         />
@@ -472,7 +497,7 @@ function RoomCard({ room, onDelete, onRoomChange }: {
                 </div >
             </div >
             <Field label='Benefiti Sobe'>
-                <div className='grid sm:grid-cols-2 gap-x-8 gap-y-4'>
+                <div className='grid sm:grid-cols-2 gap-x-10 gap-y-3.5'>
                     {roomAmenities.map((amenity) => (
                         <AmenityButton
                             key={amenity.key}
@@ -512,7 +537,7 @@ function Tours({ property, tours, onOpenPrice, callback }: { property: MutableRe
 
     return (
         <Collapsable title='Aranžmani'>
-            <div className='grid gap-8 p-8'>
+            <div className='grid gap-8 p-10 pt-9'>
                 {tours.current.map((tour, i) => (
                     <TourCard
                         key={i}
@@ -548,26 +573,26 @@ function TourCard({ index, tour, onDelete, onTourChange, onOpenPrice }: {
     ]
 
     return (
-        <div className='relative border rounded p-8 shadow hover:shadow-hover transition-shadow duration-200'>
+        <div className='relative border rounded p-10 pt-9 hover:shadow-hover transition-shadow duration-300 grid gap-8'>
             <SectionTitle title='Tura' />
-            <div className='grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-8 mt-5'>
-                <div className='space-y-5'>
+            <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10'>
+                <div className='space-y-8'>
                     <Field label='Datum Polaska'>
-                        <div className='rounded border shadow hover:shadow-hover hover:border-primary focus-within:border-primary transition-all duration-200'>
+                        <div className='rounded shadow hover:shadow-hover transition-all duration-300 xl:pr-3 xl:pl-10'>
                             <DatePicker
                                 date={new Variable<Dayjs | null>(dayjs(tour.start_date), (value) => onTourChange(index, 'start_date', value?.toDate() || new Date()))}
                                 centered={true}
-                                paddingY='2'
+                                paddingY='5'
                             />
                         </div>
                     </Field>
 
                     <Field label='Datum Povratka'>
-                        <div className='rounded border shadow hover:shadow-hover hover:border-primary focus-within:border-primary transition-all duration-200'>
+                        <div className='rounded shadow hover:shadow-hover transition-all duration-300 xl:pr-3 xl:pl-10'>
                             <DatePicker
                                 date={new Variable<Dayjs | null>(dayjs(tour.end_date), (value) => onTourChange(index, 'end_date', value?.toDate() || new Date()))}
                                 centered={true}
-                                paddingY='2'
+                                paddingY='5'
                             />
                         </div>
                     </Field>
@@ -602,12 +627,12 @@ function TourCard({ index, tour, onDelete, onTourChange, onOpenPrice }: {
                             />
                         ))}
                     </Field>
-                    <Button onClick={() => onOpenPrice(index)} className='space-x-1'>
+                    <Button onClick={() => onOpenPrice(index)}>
                         <span>Raspoloživost i Cene</span>
-                        <LibraryBooksIcon fontSize='small' />
+                        <LibraryBooksIcon fontSize='small' className='ml-1 pb-0.5' />
                     </Button>
                 </div>
-                <Field label='Dodatni troškovi' className='sm:col-span-2 lg:col-span-3'>
+                <Field label='Dodatni troškovi' className='lg:col-span-2'>
                     <Description
                         content={tour.additional_costs as JSONContent}
                         onChange={(content) => onTourChange(index, 'additional_costs', content)}
@@ -723,10 +748,10 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
     }
 
     return (
-        <div className='fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50'>
-            <div key={selectedTab} className='relative animate-slide-right px-4'>
-                <div className='w-fit bg-secondary overflow-none rounded-t p-2'>
-                    <div className='flex gap-2'>
+        <div className='fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50'>
+            <div className='relative px-4'>
+                <div className='w-fit bg-faint-gradient overflow-none rounded-t p-3'>
+                    <div className='flex gap-3'>
                         {tabs.map((tab, i) => (
                             <Tab
                                 key={i}
@@ -737,7 +762,7 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
                         ))}
                     </div>
                 </div>
-                <div className='bg-white shadow rounded rounded-tl-none max-w-7xl max-h-[80vh] overflow-y-auto p-5 sm:p-7 grid gap-7'>
+                <div className='bg-white shadow rounded rounded-t-none sm:rounded-tr max-w-7xl max-h-[80vh] overflow-auto p-10 grid gap-8'>
                     <div className='overflow-y-auto'>
                         {selectedTab == 'Cene' && (
                             <PriceTable
@@ -796,7 +821,7 @@ function AvailableRooms({ tour, rooms, tourRooms }: {
                         <tr>
                             {rooms.map((room, i) => {
                                 return (
-                                    <th key={i} className='py-2 sm:py-3 text-xs font-medium text-faint tracking-wide'>
+                                    <th key={i} className='py-4 text-xs font-medium text-faint tracking-wide'>
                                         {room.name.toUpperCase()}
                                     </th>
                                 )
@@ -813,7 +838,7 @@ function AvailableRooms({ tour, rooms, tourRooms }: {
                                             value={tourRooms.current[tourRoomIndex].num_rooms}
                                             type='number'
                                             onChange={(value: number) => handleTourRoomChange(tourRoomIndex, 'num_rooms', value)}
-                                            className='border-none shadow-none hover:shadow-none text-center py-4'
+                                            className='border-none shadow-none hover:shadow-none text-center py-5'
                                         />
                                     </td>
                                 )
@@ -827,8 +852,8 @@ function AvailableRooms({ tour, rooms, tourRooms }: {
                 {rooms.map((room, i) => {
                     const tourRoomIndex = tourRooms.current.findIndex(tourRoom => tourRoom.room_id == room.id && tourRoom.tour_id == tour.id)
                     return (
-                        <div key={i} className='flex flex-col items-center'>
-                            <div className='text-lg font-semibold mb-2'>{room.name.toUpperCase()}</div>
+                        <div key={i} className='flex flex-col items-center pb-1'>
+                            <div className='text-base font-semibold mb-3'>{room.name.toUpperCase()}</div>
                             <TextField
                                 value={tourRooms.current[tourRoomIndex].num_rooms}
                                 type='number'
@@ -876,8 +901,8 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
     }
 
     return (
-        <div className='space-y-7'>
-            <div className='flex flex-wrap justify-center gap-2.5 mt-1 px-1.5'>
+        <div className='space-y-8'>
+            <div className='flex flex-wrap justify-center gap-4 mt-1 px-1.5'>
                 {availableTransport.map((transport, i) => {
                     const transportOption = transportOptions.find(t => t.key == transport)
                     return (
@@ -887,6 +912,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                             icon={React.createElement(transportOption!.icon)}
                             selected={transportFilter == transport}
                             onClick={() => setTransportFilter(transport)}
+                            paddingX='5'
                         />
                     )
                 })}
@@ -896,25 +922,25 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                 <table>
                     <thead className='bg-secondary shadow rounded-t'>
                         <tr>
-                            <th className='px-2 py-2 sm:py-3 text-xs font-medium text-faint tracking-wide rounded-tl'>SOBA</th>
-                            <th className='px-2 py-2 sm:py-3 text-xs font-medium text-faint tracking-wide'>FIKSNA CENA</th>
-                            <th className='px-2 py-2 sm:py-3 text-xs font-medium text-faint tracking-wide'>VREDNOST</th>
-                            <th className='px-2 py-2 sm:py-3 text-xs font-medium text-faint tracking-wide'>CENA PO OSOBI</th>
-                            <th className='px-2 py-2 sm:py-3 text-xs font-medium text-faint tracking-wide'>
+                            <th className='px-2 py-4 text-xs font-medium text-faint tracking-wide rounded-tl'>SOBA</th>
+                            <th className='px-2 py-4 text-xs font-medium text-faint tracking-wide'>FIKSNA CENA</th>
+                            <th className='px-2 py-4 text-xs font-medium text-faint tracking-wide'>VREDNOST</th>
+                            <th className='px-2 py-4 text-xs font-medium text-faint tracking-wide min-w-24'>CENA PO OSOBI</th>
+                            <th className='px-2 py-4 text-xs font-medium text-faint tracking-wide'>
                                 CENA ZA POMOĆNI LEŽAJ
                                 <span className='relative pl-2'>
                                     <TooltipLabel label='Da li postoji posebna cena za odraslu osobu na pomoćnom ležaju.' />
                                 </span>
                             </th>
-                            <th className='px-2 py-2 sm:py-3 text-xs font-medium text-faint tracking-wide'>VREDNOST</th>
-                            <th className='px-2 py-2 sm:py-3 text-xs font-medium text-faint tracking-wide'>
+                            <th className='px-2 py-4 text-xs font-medium text-faint tracking-wide'>VREDNOST</th>
+                            <th className='px-2 py-4 text-xs font-medium text-faint tracking-wide'>
                                 CENA ZA JEDNU OSOBU
                                 <span className='relative pl-2'>
                                     <TooltipLabel label='Da li je soba dostupna jednoj osobi uz posebnu cenu.' />
                                 </span>
                             </th>
-                            <th className='px-2 py-2 sm:py-3 text-xs font-medium text-faint tracking-wide'>VREDNOST</th>
-                            <th className='px-2 py-2 sm:py-3 text-xs font-medium text-faint tracking-wide rounded-tr'>CENA ZA DECU</th>
+                            <th className='px-2 py-4 text-xs font-medium text-faint tracking-wide'>VREDNOST</th>
+                            <th className='px-2 py-4 text-xs font-medium text-faint tracking-wide rounded-tr'>CENA ZA DECU</th>
                         </tr>
                     </thead>
                     <tbody className='divide-y'>
@@ -937,7 +963,8 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                                     setRerender(rerender + 1)
                                                 })
                                             )}
-                                            className='border-none shadow-none hover:shadow-none'
+                                            className='border-none shadow-none hover:shadow-none my-0.5'
+                                            paddingY='4'
                                         />
                                     </td>
                                     <td>
@@ -970,7 +997,8 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                                 })
                                             )}
                                             disabled={isFixedPrice.current[indexOfBooleanFields]}
-                                            className='border-none shadow-none hover:shadow-none'
+                                            className='border-none shadow-none hover:shadow-none my-0.5'
+                                            paddingY='4'
                                         />
                                     </td>
                                     <td>
@@ -993,7 +1021,8 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                                 })
                                             )}
                                             disabled={isFixedPrice.current[indexOfBooleanFields]}
-                                            className='border-none shadow-none hover:shadow-none'
+                                            className='border-none shadow-none hover:shadow-none my-0.5'
+                                            paddingY='4'
                                         />
                                     </td>
                                     <td>
@@ -1006,7 +1035,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                             className='border-none shadow-none hover:shadow-none text-center py-4'
                                         />
                                     </td>
-                                    <td className='px-3 sm:px-3 py-2 sm:py-3'>
+                                    <td className='p-3'>
                                         <ChildPrices
                                             childPrices={childPrices}
                                             tourRooms={tourRooms.current}
@@ -1025,19 +1054,21 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
             </div>
 
             {/* Mobile Card View */}
-            <div key={`mobile-${transportFilter}`} className='xl:hidden space-y-4'>
+            <div key={`mobile-${transportFilter}`} className='xl:hidden space-y-8'>
                 {filteredPrices.map((price, i) => {
                     const tourRoomIndex = tourRooms.current.findIndex(tourRoom => tourRoom.id == price.tour_room_id)
                     const room = rooms.current.find(r => r.id == tourRooms.current[tourRoomIndex].room_id)
                     const indexOfBooleanFields = prices.current.findIndex(p => p.id == price.id)
 
                     return (
-                        <div key={i} className='border rounded shadow p-4 space-y-4'>
-                            <div className='text-lg font-semibold text-center'>{room?.name.toUpperCase()}</div>
-
-                            <div className='space-y-4'>
+                        <div key={i} className='border rounded shadow p-10 pt-9 space-y-8'>
+                            <div className='mx-auto w-fit'>
+                                <div className='text-lg font-semibold text-center'>{room?.name.toUpperCase()}</div>
+                                <Underline />
+                            </div>
+                            <div className='space-y-8'>
                                 <Field label='Fiksna Cena'>
-                                    <div className='grid grid-cols-2 items-center justify-center gap-4'>
+                                    <div className='grid grid-cols-2 items-center justify-center gap-8'>
                                         <Checkbox
                                             id={'fixed-price-mobile-' + i}
                                             option={new CheckboxOption(
@@ -1053,7 +1084,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                             type='number'
                                             onChange={(value: number) => handlePriceChange(price.id, 'fixed_room_price', value)}
                                             disabled={!isFixedPrice.current[indexOfBooleanFields]}
-                                            className='text-center'
+                                            className='text-center h-[61.6px]'
                                         />
                                     </div>
                                 </Field>
@@ -1065,7 +1096,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                         type='number'
                                         onChange={(value: number) => handlePriceChange(price.id, 'base_price', value)}
                                         disabled={isFixedPrice.current[indexOfBooleanFields]}
-                                        className='text-center'
+                                        className='text-center h-[61.6px]'
                                     />
                                 </Field>
 
@@ -1073,7 +1104,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                     label='Cena Za Pomoćni Ležaj'
                                     tooltip='Da li postoji posebna cena za odraslu osobu na pomoćnom ležaju.'
                                 >
-                                    <div className='grid grid-cols-2 items-center justify-center gap-4'>
+                                    <div className='grid grid-cols-2 items-center justify-center gap-8'>
                                         <Checkbox
                                             id={'sofa-adult-price-mobile-' + i}
                                             option={new CheckboxOption(
@@ -1090,7 +1121,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                             type='number'
                                             onChange={(value: number) => handlePriceChange(price.id, 'sofa_adult_price', value)}
                                             disabled={isFixedPrice.current[indexOfBooleanFields] || !hasSofaAdultPrice.current[indexOfBooleanFields]}
-                                            className='text-center'
+                                            className='text-center h-[61.6px]'
                                         />
                                     </div>
                                 </Field>
@@ -1099,7 +1130,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                     label='Cena Za Jednu Osobu'
                                     tooltip='Da li je soba dostupna jednoj osobi uz posebnu cenu.'
                                 >
-                                    <div className='grid grid-cols-2 items-center justify-center gap-4'>
+                                    <div className='grid grid-cols-2 items-center justify-center gap-8'>
                                         <Checkbox
                                             id={'single-adult-price-mobile-' + i}
                                             option={new CheckboxOption(
@@ -1116,7 +1147,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                             type='number'
                                             onChange={(value: number) => handlePriceChange(price.id, 'single_adult_price', value)}
                                             disabled={isFixedPrice.current[indexOfBooleanFields] || !hasSingleAdultPrice.current[indexOfBooleanFields]}
-                                            className='text-center'
+                                            className='text-center h-[61.6px]'
                                         />
                                     </div>
                                 </Field>
@@ -1182,7 +1213,7 @@ function ChildPrices({ childPrices, tourRooms, tour, maxChildAge, tourRoomId, tr
         // Merge back into allChildPrices
         const updatedAll = childPrices.current.map(price => {
             const idx = roomPrices.findIndex(p => p.id == price.id)
-            return idx != -1 ? updated[ idx ] : price
+            return idx != -1 ? updated[idx] : price
         })
         childPrices.current = updatedAll
         setRerender(rerender + 1)
@@ -1261,13 +1292,13 @@ function ChildPrices({ childPrices, tourRooms, tour, maxChildAge, tourRoomId, tr
                     </div>
                     <div className='w-5 text-center'>{disabled ? '-' : price.age_to}</div>
                     <div className={`${disabled ? 'text-secondary' : ''}`}>god.</div>
-                    <div className='flex-1 min-w-20'>
+                    <div className='flex-1 min-w-20 ml-1'>
                         <TextField
                             value={price.price}
                             label='€'
                             type='number'
                             onChange={(value: number) => handleChildPriceChange(price.id, 'price', value)}
-                            className='text-center'
+                            className='text-center h-14 xl:h-auto'
                             disabled={disabled}
                         />
                     </div>
@@ -1301,9 +1332,9 @@ function Footer({ isPending, handleSubmit, alert, alertMessage }: { isPending: b
         <div className='flex justify-between relative'>
             <div />
             <div>
-                <ApproveButton onClick={handleSubmit} className='flex items-center gap-1'>
+                <ApproveButton onClick={handleSubmit}>
                     {isPending ? 'Čuvanje...' : 'Sačuvaj Izmene'}
-                    <SaveAltIcon fontSize='small' />
+                    <SaveAltIcon fontSize='small' className='ml-1 pb-0.5' />
                 </ApproveButton>
             </div>
             <Alert enabled={alert.get} message={alertMessage} onClose={() => alert.set(false)} />
@@ -1313,7 +1344,7 @@ function Footer({ isPending, handleSubmit, alert, alertMessage }: { isPending: b
 
 function Label({ label }: { label: string }) {
     return (
-        <div className='font-semibold text-center leading-none'>
+        <div className='font-semibold text-base text-center leading-none'>
             {label}
         </div>
     )
@@ -1339,20 +1370,22 @@ function AmenityButton({ amenity, isActive, onClick }: { amenity: Option, isActi
     return (
         <FilterButton
             label={amenity.label}
+            icon={<amenity.icon fontSize='small' />}
             selected={localValue}
             onClick={onChange}
-            className='flex justify-center py-3 duration-100'
+            className='flex justify-center duration-100'
+            paddingY='4'
         />
     )
 }
 
 function Description({ content, onChange }: { content: JSONContent, onChange: (content: JSONContent) => void }) {
     return (
-        <div className='rounded border shadow hover:shadow-hover hover:border-primary focus-within:border-primary transition-all duration-200'>
+        <div className='rounded shadow hover:shadow-hover transition-all duration-300 pb-1'>
             <RichTextEditor
                 content={content}
                 onChange={onChange}
-                className='p-5 px-7'
+                className='p-7 px-9'
             />
         </div>
     )
@@ -1363,7 +1396,7 @@ function RemoveButton({ onClick }: { onClick: () => void }) {
         <button
             type='button'
             onClick={onClick}
-            className='absolute top-4 left-4 bg-red-600 hover:bg-red-500 text-white p-1.5 rounded-full'
+            className='absolute top-4 left-4 bg-red-600 hover:bg-red-500 text-white p-1.5 rounded-full transition-all duration-200'
         >
             <ClearIcon fontSize='small' />
         </button>
@@ -1380,7 +1413,7 @@ function AddButton({ onClick, className }: { onClick: () => void, className?: st
 
 function Field({ label, tooltip, children, className }: { label: string, tooltip?: string, children: React.ReactNode, className?: string }) {
     return (
-        <div className={`space-y-2.5 ${className}`}>
+        <div className={`space-y-3.5 ${className}`}>
             <div className='relative justify-self-center px-2.5'>
                 <Label label={label} />
                 {tooltip && <TooltipLabel label={tooltip} />}
@@ -1392,8 +1425,8 @@ function Field({ label, tooltip, children, className }: { label: string, tooltip
 
 function TooltipLabel({ label }: { label: string }) {
     return (
-        <div className='absolute -top-1 right-0 cursor-pointer group'>
-            <span className='text-primary sm:text-xs font-medium'>?</span>
+        <div className='absolute -top-1 -right-0.5 cursor-pointer group'>
+            <span className='text-primary sm:text-sm font-semibold'>?</span>
             <Tooltip position='left' className='w-44'>
                 {label}
             </Tooltip>

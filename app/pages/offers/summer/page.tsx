@@ -30,10 +30,17 @@ export default function Summer() {
     )
 
     return (
-        <div className='py-3 lg:py-12'>
-            <div className='w-fit mx-auto text-center mb-5'>
-                <h1 className='text-3xl sm:text-4xl font-extrabold tracking-wide'>Letovanje 2025.</h1>
-                <Underline />
+        <div className='py-4 lg:py-14 space-y-8'>
+            <div className='w-fit mx-auto text-center'>
+                <div className='text-center space-y-5'>
+                    <div className='text-4xl font-bold w-fit mx-auto'>
+                        <h1>Letovanje 2025.</h1>
+                        <Underline className='mt-1' />
+                    </div>
+                    <p className='text-faint text-sm max-w-2xl'>
+                        Otkrijte najlepše destinacije za nezaboravno letovanje. Izdvojili smo najatraktivnije ponude za 2025. godinu.
+                    </p>
+                </div>
             </div>
             <ImageGrid images={images} />
         </div>

@@ -6,12 +6,16 @@ export default function Checkbox({
     id,
     option,
     disabled = false,
-    className
+    className,
+    paddingX = '6',
+    paddingY = '5'
 }: {
     id?: string,
     option: CheckboxOption,
     disabled?: boolean,
-    className?: string
+    className?: string,
+    paddingX?: string,
+    paddingY?: string
 }) {
     const [checked, setChecked] = useState(option.value.get)
 
@@ -21,7 +25,7 @@ export default function Checkbox({
     }
 
     return (
-        <label htmlFor={id || option.label} className={`w-full p-3 px-4 border rounded ${disabled ? '' : 'cursor-pointer shadow hover:shadow-hover hover:border-primary hover:text-primary transition-all duration-200'} flex items-center ${option.label && option.icon ? 'justify-between' : 'justify-center'} ${className}`}>
+        <label htmlFor={id || option.label} className={`bg-white w-full py-${paddingY} px-${paddingX} rounded ${disabled ? '' : 'cursor-pointer shadow hover:shadow-hover transition-all duration-200'} flex items-center gap-2 ${option.label && option.icon ? 'justify-between' : 'justify-center'} ${className}`}>
             <div>
                 <input
                     id={id || option.label}
@@ -32,12 +36,12 @@ export default function Checkbox({
                     aria-checked={checked}
                     disabled={disabled}
                 />
-                <div className={`w-5 h-5 border rounded-sm ${disabled ? '' : 'peer-checked:border-primary peer-checked:bg-primary-gradient peer-hover:border-primary transition-colors'} text-white flex items-center justify-center`}>
+                <div className={`border rounded-md ${disabled ? 'border-borderFaint' : 'peer-checked:border-primary peer-checked:bg-primary-gradient hover:border-primary transition-colors'} text-white flex items-center justify-center overflow-hidden`}>
                     <CheckIcon fontSize='small' className={`${disabled ? option.value.get ? 'bg-secondary' : 'bg-secondary text-secondary' : ''}`} />
                 </div>
             </div>
-            <span className='flex-1 flex flex-col items-center text-center min-w-0'>{option.label}</span>
-            <span aria-hidden='true'>{option.icon}</span>
+            {option.label && <span className='flex-1 flex flex-col items-center text-center min-w-0'>{option.label}</span>}
+            {option.icon && <span aria-hidden='true' className='text-icon'>{option.icon}</span>}
         </label>
     )
 }

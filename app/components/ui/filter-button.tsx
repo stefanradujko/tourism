@@ -1,5 +1,4 @@
 export default function FilterButton({
-    horizontal = true,
     label,
     icon,
     selected,
@@ -7,10 +6,9 @@ export default function FilterButton({
     className,
     ariaLabel,
     ariaPressed,
-    paddingX = '3',
-    paddingY = '2.5'
+    paddingX = '4',
+    paddingY = '3'
 }: {
-    horizontal?: boolean,
     label: string,
     icon?: React.ReactNode,
     selected: boolean,
@@ -24,14 +22,47 @@ export default function FilterButton({
     return (
         <button
             type='button'
-            className={`flex ${horizontal ? 'flex-row rounded-full' : 'flex-col rounded'} justify-center items-center gap-2 font-medium py-${paddingY} px-${paddingX} shadow transition-all duration-200 ease-linear ${selected ? 'text-white bg-primary scale-105' : 'bg-white hover:bg-secondary'} ${className}`}
+            className={`flex rounded-full hover:shadow-hover justify-center items-center gap-2 font-medium py-${paddingY} px-${paddingX} shadow transition-all duration-200 ease-linear ${selected ? 'text-white bg-primary scale-105' : 'bg-white'} ${className}`}
             onClick={onClick}
             aria-label={ariaLabel}
             aria-pressed={ariaPressed}
         >
-            {horizontal && <div>{label}</div>}
-            {icon && <span className={`${selected ? 'text-white' : 'text-primary'} transition-colors duration-200 ease-linear`}>{icon}</span>}
-            {!horizontal && <div>{label}</div>}
+            <span>{label}</span>
+            {icon && <span className={`${selected ? 'text-white' : 'text-primary'} transition-colors duration-200 ease-linear`}>
+                {icon}
+            </span>}
+        </button>
+    )
+}
+
+export function InstantFilterButton({
+    selected,
+    onClick,
+    children,
+    className,
+    paddingX = '6',
+    paddingY = '5',
+    ariaLabel,
+    ariaPressed
+}: {
+    selected: boolean,
+    onClick: () => void,
+    children: React.ReactNode,
+    className?: string,
+    paddingX?: string,
+    paddingY?: string,
+    ariaLabel?: string,
+    ariaPressed?: boolean
+}) {
+    return (
+        <button
+            type='button'
+            className={`flex rounded justify-between items-center gap-3 py-${paddingY} px-${paddingX} shadow hover:shadow-hover transition-all duration-150 ${selected ? 'text-white bg-primary-gradient' : 'bg-white'} ${className}`}
+            onClick={onClick}
+            aria-label={ariaLabel}
+            aria-pressed={ariaPressed}
+        >
+            {children}
         </button>
     )
 }

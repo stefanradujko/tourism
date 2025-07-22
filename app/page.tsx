@@ -33,7 +33,7 @@ function BackgroundVideo() {
         playsInline
         aria-hidden='true'
       />
-      <div className='absolute inset-0 bg-gradient-to-br from-black/20 to-black/30' />
+      <div className='absolute inset-0 bg-faint-gradientblack/20 to-black/30' />
     </div>
   )
 }
@@ -58,9 +58,11 @@ function Midsection() {
         <Title />
         <Subtitle />
       </div>
-      <Suspense>
-        <SearchBar />
-      </Suspense>
+      <div className='z-50'>
+        <Suspense>
+          <SearchBar />
+        </Suspense>
+      </div>
       <Features />
     </div>
   )
@@ -121,10 +123,12 @@ function LoginButton() {
       className='group relative'
       aria-label='Login to your account'
     >
-      <button className='p-3 sm:p-4 rounded-full bg-white/15 backdrop-blur-md text-white shadow border border-white/25 group-hover:bg-white/25 group-hover:scale-105 active:group-hover:scale-100 transition-all duration-100 ease-linear'>
-        <PersonIcon />
+      <button className='p-3 sm:p-4 rounded-full bg-white/15 backdrop-blur-md text-white shadow border border-white/25 group-hover:bg-white/25 transition-all duration-100 ease-linear'>
+        <div className='sm:group-hover:scale-105 sm:group-active:scale-95 transition-all duration-100 ease-linear'>
+          <PersonIcon />
+        </div>
       </button>
-      <Tooltip position='center' offset={2} ariaLabel='Login to your account' >
+      <Tooltip position='center' ariaLabel='Login to your account' >
         Login
       </Tooltip>
     </Link>

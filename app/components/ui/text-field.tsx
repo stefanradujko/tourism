@@ -14,6 +14,8 @@ export default function TextField<T extends string | number>({
     disabled = false,
     className,
     ariaLabel,
+    paddingX = '5',
+    paddingY = '4',
 }: {
     type?: 'text' | 'number',
     onChange: (value: T) => void,
@@ -26,6 +28,8 @@ export default function TextField<T extends string | number>({
     disabled?: boolean,
     className?: string,
     ariaLabel?: string,
+    paddingX?: string,
+    paddingY?: string,
 }) {
     const isValidNumber = (str: string) => /^\d+$/.test(str)
 
@@ -53,10 +57,10 @@ export default function TextField<T extends string | number>({
 
     return (
         <div className='relative'>
-            {label && !disabled && <span className='absolute right-4 top-1/2 -translate-y-1/2 text-faint'>{label}</span>}
+            {label && !disabled && <span className='absolute right-5 top-1/2 -translate-y-1/2 text-icon'>{label}</span>}
             <input
                 value={disabled ? '-' : localValue}
-                className={`w-full bg-transparent shadow border rounded px-4 py-3 ${disabled ? 'bg-secondary' : 'hover:shadow-hover hover:border-primary transition-all duration-200 focus:border-primary'} ${isError ? 'border-red-500 hover:border-red-500 focus:border-red-500' : ''} ${className}`}
+                className={`w-full bg-white shadow rounded px-${paddingX} py-${paddingY} ${disabled ? 'bg-secondary' : 'hover:shadow-hover transition-all duration-200'} ${isError ? 'border-red-500 hover:border-red-500 focus:border-red-500' : ''} ${className}`}
                 placeholder={placeholder}
                 onChange={handleChange}
                 disabled={disabled}

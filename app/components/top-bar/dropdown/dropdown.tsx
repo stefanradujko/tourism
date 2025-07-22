@@ -1,6 +1,6 @@
 'use client'
 
-import WorkIcon from '@mui/icons-material/Work'
+import BusinessIcon from '@mui/icons-material/Business'
 import { handleClickOutside } from '@/app/lib/utils'
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
@@ -43,15 +43,15 @@ export default function Dropdown() {
                     <MovingUnderline />
                 </span>
             </button>
-            <DropdownMenu isOpen={isOpen} className='left-0 text-foreground font-medium text-base sm:text-lg rounded-t-none sm:rounded-tr' items={[
-                <Item href='/pages/offers/summer' icon={BeachAccessIcon} text='Letovanje 2025.' />,
-                showAgencies && <Item href='/pages/agencies' icon={WorkIcon} text='Agencije' />,
+            <DropdownMenu isOpen={isOpen} className='left-0 text-foreground font-medium text-base rounded-t-none sm:rounded-tr' items={[
+                <Item key='summer' href='/pages/offers/summer' icon={BeachAccessIcon} text='Letovanje 2025.' />,
+                showAgencies && <Item key='agencies' href='/pages/agencies' icon={BusinessIcon} text='Agencije' />,
             ]} />
         </div >
     )
 }
 
-function Item({ href, icon, text, className }: { href: string, icon: OverridableComponent<SvgIconTypeMap<{}, "svg">>, text: string, className?: string }) {
+function Item({ href, icon, text, className }: { href: string, icon: OverridableComponent<SvgIconTypeMap<unknown, 'svg'>>, text: string, className?: string }) {
     return (
         <Link href={href} className={`h-full w-full px-6 flex flex-col text-center items-center justify-center gap-3 ${className}`}>
             {React.createElement(icon, { className: 'text-primary', fontSize: 'large' })}

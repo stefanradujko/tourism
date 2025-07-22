@@ -32,7 +32,7 @@ export default function Style() {
     }
 
     return (
-        <main className='w-full h-full flex justify-center items-center'>
+        <main className='h-full flex justify-center items-center'>
             {success ?
                 <Message
                     title='Email poslat'
@@ -40,17 +40,27 @@ export default function Style() {
                     type='success'
                 />
                 :
-                <div className='relative w-full max-w-md p-8 bg-white rounded shadow' aria-label='Forma za prijavu'>
-                    <form onSubmit={(e) => handleSubmit(e)} className='space-y-5'>
-                        <div className='text-3xl font-bold leading-none space-y-1.5 w-fit mx-auto'>
-                            <h1>Zaboravljena Šifra</h1>
-                            <Underline />
+                <div className='w-full max-w-md rounded bg-white shadow-hover p-8 md:px-10 py-9 transition-all duration-200' aria-label='Forma za resetovanje šifre'>
+                    <form onSubmit={(e) => handleSubmit(e)} className='space-y-7'>
+                        <div className='text-center space-y-4'>
+                            <h1 className='text-4xl font-bold w-fit mx-auto'>
+                                Zaboravljena Šifra
+                                <Underline className='mt-1' />
+                            </h1>
+                            <p className='text-faint text-sm max-w-2xl'>Unesite vašu email adresu da biste resetovali šifru.</p>
                         </div>
+
                         <Email />
-                        <Button type='submit' disabled={pending} className='flex items-center justify-center gap-2'>
-                            <span>Pošalji</span>
-                            <LoginIcon aria-hidden='true' />
+
+                        <Button
+                            type='submit'
+                            disabled={pending}
+                            className='disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none'
+                        >
+                            <span className='font-semibold'>{pending ? 'Šalje se...' : 'Pošalji'}</span>
+                            <LoginIcon aria-hidden='true' className='pb-0.5 ml-1' />
                         </Button>
+
                         <Alert enabled={alert} message={alertMessage} onClose={() => setAlert(false)} />
                     </form>
                 </div>
@@ -61,17 +71,22 @@ export default function Style() {
 
 function Email() {
     return (
-        <div>
-            <label htmlFor='email' className='font-medium'> Email </label>
-            <input
-                id='email'
-                name='email'
-                type='text'
-                className='w-full px-4 py-3 border rounded hover:border-primary focus:outline-none focus:border-primary mt-2'
-                required
-                aria-required='true'
-                autoComplete='email'
-            />
+        <div className='space-y-2.5'>
+            <label htmlFor='email' className='font-semibold'>
+                Email adresa
+            </label>
+            <div className='relative'>
+                <input
+                    id='email'
+                    name='email'
+                    type='text'
+                    className='w-full px-5 py-4 bg-gray-50/50 border hover:shadow-hover rounded transition-all duration-200 focus:bg-white'
+                    placeholder='primer@email.com'
+                    required
+                    aria-required='true'
+                    autoComplete='email'
+                />
+            </div>
         </div>
     )
 }

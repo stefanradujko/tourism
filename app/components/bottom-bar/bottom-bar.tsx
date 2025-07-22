@@ -9,14 +9,14 @@ export default function BottomBar() {
     return (
         <footer className='w-full h-full bg-gradient-to-t from-[#1a1a22] via-[#272730] to-[#373746] p-12 grid items-center justify-items-center gap-10 text-center sm:text-left text-white'>
             <nav className='grid sm:grid-cols-3 gap-8 md:gap-20 sm:gap-32 font-medium tracking-[0.015em]' aria-label='Navigacija u podnožju sajta'>
-                <section className='space-y-3'>
+                <section className='flex flex-col gap-4 items-center sm:items-start'>
                     <Title>O NAMA</Title>
                     <div className='flex items-center gap-1.5'>
                         <img src='/proprietery/company_logo.png' alt='Runo Technologies logo' className='h-10 -mb-1' />
                         <span>Runo Technologies</span>
                     </div>
                     <div className='flex items-center gap-1.5'>
-                        <MailIcon />
+                        <MailIcon className='bg-primary rounded-full p-1' />
                         :
                         <BottomBarLink href='mailto:info@runotech.com' className=' text-blue-600 inline'>info@runotech.com</BottomBarLink>
                     </div>
@@ -32,13 +32,13 @@ export default function BottomBar() {
                         </BottomBarLink>
                     </div>
                 </section>
-                <section className='space-y-3'>
+                <section className='flex flex-col gap-4 items-center sm:items-start'>
                     <Title>PONUDE</Title>
                     <BottomBarLink href='/pages/offers/summer' icon={<Icon />}>Leto 2025.</BottomBarLink>
                     <BottomBarLink href='/pages/offers/winter' icon={<Icon />}>Zima 2025.</BottomBarLink>
                     <BottomBarLink href='/pages/offers/cruises' icon={<Icon />}>Krstarenja 2025.</BottomBarLink>
                 </section>
-                <section className='space-y-3'>
+                <section className='flex flex-col gap-4 items-center sm:items-start'>
                     <Title>INFORMACIJE</Title>
                     <BottomBarLink href='/pages/terms-of-payment' icon={<Icon />}>Uslovi plaćanja</BottomBarLink>
                     <BottomBarLink href='/pages/terms-of-use' icon={<Icon />}>Uslovi korišćenja</BottomBarLink>
@@ -55,7 +55,7 @@ export default function BottomBar() {
 
 function Title({ children }: { children: React.ReactNode }) {
     return (
-        <div className='font-bold text-white drop-shadow mb-4 w-fit mx-auto sm:mx-0'>
+        <div className='font-bold text-white text-base drop-shadow w-fit mx-auto sm:mx-0'>
             <h2>{children}</h2>
             <Underline />
         </div>

@@ -30,9 +30,6 @@ export default function DatePicker({
             },
         },
         typography: {
-            caption: {
-                fontSize: 17,
-            },
             fontFamily: [
             ].join(','),
         },
@@ -45,7 +42,7 @@ export default function DatePicker({
                     <GlobalStyles styles={{
                         '.MuiPickersPopper-root': {
                             '& .MuiPaper-root': {
-                                borderRadius: '0.5rem'
+                                borderRadius: '0.75rem'
                             },
                             '& .MuiPickersPopper-paper': {
                                 transform: 'translateY(0.5rem) !important'
@@ -53,7 +50,7 @@ export default function DatePicker({
                         },
                     }} />
                     <MuiDatePicker
-                        className={`w-full h-full [&_.MuiInputAdornment-root_.MuiSvgIcon-root]:text-primary [&_.MuiOutlinedInput-root_fieldset]:border-none max-xl:[&_.MuiInputAdornment-root]:hidden ${centered ? '[&_.MuiInputBase-input]:text-center' : ''} ${label ? '[&_.MuiInputBase-input]:translate-y-[2px] [&_.MuiInputLabel-root]:font-semibold [&_.MuiInputLabel-root]:text-strong [&_.MuiInputLabel-root.MuiInputLabel-shrink]:mt-[10px]' : ''} ${paddingY ? '[&_.MuiInputBase-input]:py-3' : ''}`}
+                        className={`w-full h-full [&_.MuiInputBase-root]:text-[0.9rem] [&_.MuiInputBase-root]:tracking-wide [&_.MuiInputAdornment-root_.MuiSvgIcon-root]:text-primary [&_.MuiOutlinedInput-root_fieldset]:border-none max-xl:[&_.MuiInputAdornment-root]:hidden ${centered ? '[&_.MuiInputBase-input]:text-center' : ''} ${label ? '[&_.MuiInputBase-input]:translate-y-[2px] [&_.MuiInputLabel-root]:font-semibold [&_.MuiInputLabel-root]:text-foreground [&_.MuiInputLabel-root]:text-[0.9rem] [&_.MuiInputLabel-root.MuiInputLabel-shrink]:mt-[8px] [&_.MuiInputLabel-root.MuiInputLabel-shrink]:text-base' : ''} ${paddingY ? '[&_.MuiInputBase-input]:py-5' : ''}`}
                         value={date.get}
                         onChange={(newDate) => date.set(newDate)}
                         label={label}
