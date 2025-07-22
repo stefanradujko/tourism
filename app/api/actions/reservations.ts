@@ -3,14 +3,13 @@
 import { getUserId, validateUser } from '@/app/api/actions/auth'
 import prisma from '@/app/lib/db'
 import { Prisma, ReservationStatus, Role } from '@prisma/client'
+import { getChildPriceCalculationsSQL, getTotalPriceSQL } from '@/app/lib/price'
 
 export async function reserve(tourRoomId: string, numAdults: number, children: string, transport: string): Promise<string | undefined> {
     const [role, userId] = await Promise.all([
         validateUser(),
         getUserId()
     ])
-    //calc price from db
-    const price = 0
 
     if (!userId) {
         return 'Morate biti ulogovani!'
@@ -20,6 +19,38 @@ export async function reserve(tourRoomId: string, numAdults: number, children: s
     }
 
     const sortedChildren = children.split(',').sort().join(',')
+    const childrenAgeArray = sortedChildren ? sortedChildren.split(',').map(Number) : []
+    let babyPresent = false
+    for (const child of childrenAgeArray) {
+        if (child <= 2) {
+            babyPresent = true
+            break
+        }
+    }
+    const numChildren = childrenAgeArray.length
+
+    // Calculate price using shared SQL logic
+    const priceCTEs = getChildPriceCalculationsSQL({ childrenAgeArray, babyPresent })
+    const totalPriceExpr = getTotalPriceSQL({ numAdults, numChildren })
+
+    // Query the price for the given tourRoomId and transport
+    const priceResult = await prisma.$queryRawUnsafe(
+        `
+        ${priceCTEs.toString()}
+        SELECT ${totalPriceExpr} as total_price
+        FROM Room_Type
+        JOIN Tour_Room ON Room_Type.id = Tour_Room.room_id
+        JOIN Tour ON Tour_Room.tour_id = Tour.id
+        JOIN Price ON Price.tour_room_id = Tour_Room.id
+        LEFT JOIN child_prices ON child_prices.tour_room_id = Tour_Room.id AND child_prices.transport = Price.transport_type
+        JOIN child_counts ON child_counts.id = Room_Type.property_id
+        WHERE Tour_Room.id = $1 AND Price.transport_type = $2
+        LIMIT 1
+        `,
+        tourRoomId,
+        transport
+    ) as Array<{ total_price: number }>
+    const price = priceResult && priceResult[0]?.total_price ? priceResult[0].total_price : 0
 
     try {
         await prisma.$executeRaw`
