@@ -3,7 +3,7 @@
 import { getUserId, validateUser } from '@/app/api/actions/auth'
 import prisma from '@/app/lib/db'
 import { Prisma, ReservationStatus, Role } from '@prisma/client'
-import { getChildPriceCalculationsSQL, getTotalPriceSQL } from '@/app/api/actions/price'
+import { getChildPriceCalculationsSQL, getTotalPriceSQL } from '@/app/lib/price'
 
 export async function reserve(tourRoomId: string, numAdults: number, children: string, transport: string): Promise<string | undefined> {
     const [role, userId] = await Promise.all([

@@ -4,7 +4,7 @@ import prisma from '@/app/lib/db'
 import { Prisma, PropertyType } from '@prisma/client'
 import { SearchResultsPost, SearchResultsParams } from '@/app/lib/utils'
 import Style from './style'
-import { getChildPriceCalculationsSQL, getTotalPriceSQL } from '@/app/api/actions/price'
+import { getChildPriceCalculationsSQL, getTotalPriceSQL } from '@/app/lib/price'
 
 export default async function SearchResults({ searchParams }: { searchParams: Promise<SearchResultsParams> | undefined }) {
     const params: SearchResultsParams | undefined = await searchParams

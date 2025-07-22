@@ -5,7 +5,7 @@ import { PropertyAggregate, RoomAggregate, PropertyParams, ImageBasics } from '@
 import Style from './style'
 import { notFound } from 'next/navigation'
 import { Tour, Prisma } from '@prisma/client'
-import { getChildPriceCalculationsSQL, getTotalPriceSQL } from '@/app/api/actions/price'
+import { getChildPriceCalculationsSQL, getTotalPriceSQL } from '@/app/lib/price'
 
 export default async function SearchResult({ params, searchParams }: { params: Promise<{ id: string }>, searchParams: Promise<PropertyParams> | undefined }) {
     const id: string = (await params).id
