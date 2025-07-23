@@ -35,18 +35,22 @@ function Body({ numAdults, childrenArray, propertyName, tour, room, totalPrice }
         <div className='space-y-7'>
             <div className='space-y-6'>
                 <h2 className='text-xl font-semibold'>Kako funkcioniše proces rezervisanja:</h2>
-                <ul className='space-y-4'>
+                <ul className='space-y-3'>
                     {[
-                        'Na sledećem koraku bićete zatraženi da unesete podatke za plaćanje',
-                        'Nakon što unesete podatke, zahtev za odobrenje će biti poslat agenciji',
-                        'Status rezervacije možete videti na vašem profilu u sekciji Rezervacije',
-                        'Tek nakon što rezervacija bude odobrena, novac će biti skinut sa Vašeg računa',
-                        'Dobićete email sa potvrdom rezervacije',
-                        'Naša politika otkazivanja omogućava otkazivanje do 48 sati pre početka putovanja'
+                        // 'Na sledećem koraku bićete zatraženi da unesete podatke za plaćanje',
+                        // 'Nakon što unesete podatke, zahtev za odobrenje će biti poslat agenciji',
+                        // 'Status rezervacije možete videti na vašem profilu u sekciji Rezervacije',
+                        // 'Tek nakon što rezervacija bude odobrena, novac će biti skinut sa Vašeg računa',
+                        // 'Dobićete email sa potvrdom rezervacije',
+                        // 'Naša politika otkazivanja omogućava otkazivanje do 48 sati pre početka putovanja'
+                        'Klikom na dugme "Nastavite Plaćanje" rezervišete smeštaj.',
+                        'Imate 24h da uplatite avans na bilo koji od ponuđenih načina, u suprotnom rezervacija će biti otkazana.',
+                        'Nakon uplate avansa, agencija će Vas kontaktirati o detaljima putovanja.',
+                        'Ukoliko želite da otkažete rezervaciju, možete to učiniti klikom na dugme "Otkaži" u sekciji "Rezervacije", pri čemu podležete uslovima otkazivanja agencije.',
                     ].map((item, i) => (
                         <li key={i} className='flex items-start gap-3'>
                             <TaskAltIcon className='text-primary mt-0.5 flex-shrink-0' fontSize='small' />
-                            <span className={`${i == 3 ? 'font-semibold' : ''} leading-relaxed`}>{item}</span>
+                            <span className={`${i == 1 ? 'font-semibold' : ''} leading-relaxed`}>{item}</span>
                         </li>
                     ))}
                 </ul>
