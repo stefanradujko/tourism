@@ -97,7 +97,7 @@ function CardMidsection({ post }: { post: SearchResultsPost }) {
             <div className='flex flex-wrap items-center gap-4'>
                 <div className='flex items-center gap-1.5' itemProp='address'>
                     <LocationOnIcon fontSize='small' className='text-primary' aria-hidden='true' />
-                    <span className='font-medium tracking-wide'>
+                    <span className='font-medium'>
                         <span itemProp='addressLocality'>{post.location}</span>
                         <span className='mx-1'>•</span>
                         <span itemProp='addressCountry'>{post.country}</span>

@@ -77,7 +77,7 @@ function Email() {
                     name='email'
                     type='text'
                     className='w-full px-5 py-4 bg-gray-50/50 border hover:shadow-hover rounded transition-all duration-200 focus:bg-white'
-                    placeholder='primer@email.com'
+                    placeholder='Unesite Vašu email adresu'
                     required
                     aria-required='true'
                     autoComplete='email'
