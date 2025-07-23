@@ -818,6 +818,15 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
                                 tourRooms={tourRooms}
                             />
                         )}
+                        {selectedTab == 'Testiranje' && (
+                            <PriceTest
+                                rooms={rooms.current}
+                                prices={prices.current}
+                                childPrices={childPrices.current}
+                                tour={tour}
+                                tourRooms={tourRooms.current}
+                            />
+                        )}
                     </div>
 
                     <div className='flex justify-between'>
@@ -904,6 +913,152 @@ function AvailableRooms({ tour, rooms, tourRooms }: {
                 })}
             </div>
         </>
+    )
+}
+
+function calculateRoomPrice({
+    room,
+    price,
+    childPrices,
+    numAdults,
+    childrenAges
+}: {
+    room: Room_Type,
+    price: Price,
+    childPrices: Child_Price[],
+    numAdults: number,
+    childrenAges: number[]
+}): number {
+    // 1. Fixed price
+    if (price.fixed_room_price != null && price.fixed_room_price > 0) {
+        return price.fixed_room_price;
+    }
+    // 2. Single adult price
+    if (
+        price.single_adult_price != null && price.single_adult_price > 0 &&
+        numAdults === 1 && childrenAges.length === 0
+    ) {
+        return price.single_adult_price;
+    }
+    // 3. Calculate regular beds (double beds * 2 + single beds)
+    const regularBeds = (room.double_beds || 0) * 2 + (room.single_beds || 0);
+    let adultPrice = 0;
+    if (
+        price.sofa_adult_price != null && price.sofa_adult_price > 0 &&
+        numAdults > regularBeds
+    ) {
+        // Some adults on sofa beds
+        const sofaAdults = numAdults - regularBeds;
+        adultPrice =
+            (price.base_price || 0) * regularBeds +
+            price.sofa_adult_price * sofaAdults;
+    } else {
+        adultPrice = (price.base_price || 0) * numAdults;
+    }
+    // 4. Child price sum
+    let childPrice = 0;
+    for (const age of childrenAges) {
+        // Find the matching child price range
+        const match = childPrices.find(
+            (cp) =>
+                cp.age_from <= age &&
+                cp.age_to >= age &&
+                cp.tour_room_id === price.tour_room_id &&
+                cp.transport_type === price.transport_type
+        );
+        if (match) {
+            childPrice += match.price;
+        }
+    }
+    return adultPrice + childPrice;
+}
+
+function PriceTest({ rooms, prices, childPrices, tour, tourRooms }: {
+    rooms: Room_Type[],
+    prices: Price[],
+    childPrices: Child_Price[],
+    tour: Tour,
+    tourRooms: Tour_Room[]
+}) {
+    const [selectedRoomId, setSelectedRoomId] = useState<string>(rooms[0]?.id || '')
+    const [numAdults, setNumAdults] = useState<number>(1)
+    const [numChildren, setNumChildren] = useState<number>(0)
+    const [childrenAges, setChildrenAges] = useState<string>('')
+    const [price, setPrice] = useState<number | null>(null)
+
+    const handleTestPrice = () => {
+        const agesArray = childrenAges
+            .split(',')
+            .map(a => a.trim())
+            .filter(a => a !== '')
+            .map(Number)
+            .slice(0, numChildren); // Only as many ages as numChildren
+        const room = rooms.find(r => r.id === selectedRoomId)
+        if (!room) {
+            console.log('No room found for selectedRoomId');
+            return setPrice(null)
+        }
+        // Find the tour_room for this tour and room
+        const tourRoom = tourRooms.find(tr => tr.room_id === selectedRoomId && tr.tour_id === tour.id)
+        if (!tourRoom) {
+            console.log('No tourRoom found for selectedRoomId and current tour');
+            return setPrice(null)
+        }
+        // Find the price for this tour_room
+        const priceObj = prices.find(p => p.tour_room_id === tourRoom.id)
+        if (!priceObj) {
+            console.log('No price found for tourRoom');
+            return setPrice(null)
+        }
+        // Get all child prices for this tour_room
+        const childPricesForRoom = childPrices.filter(cp => cp.tour_room_id === tourRoom.id)
+        const calculated = calculateRoomPrice({
+            room,
+            price: priceObj,
+            childPrices: childPricesForRoom,
+            numAdults,
+            childrenAges: agesArray
+        });
+        setPrice(calculated)
+    }
+
+    return (
+        <div className='flex flex-col gap-4 max-w-md mx-auto p-4 border rounded shadow'>
+            <label className='font-semibold'>Izaberite sobu:</label>
+            <select
+                className='border rounded px-3 py-2'
+                value={selectedRoomId}
+                onChange={e => setSelectedRoomId(e.target.value)}
+            >
+                {rooms.map(room => (
+                    <option key={room.id} value={room.id}>{room.name}</option>
+                ))}
+            </select>
+            <TextField
+                type='number'
+                value={numAdults}
+                onChange={setNumAdults}
+                label='Broj odraslih'
+                placeholder='Broj odraslih'
+            />
+            <TextField
+                type='number'
+                value={numChildren}
+                onChange={setNumChildren}
+                label='Broj dece'
+                placeholder='Broj dece'
+            />
+            <TextField
+                type='text'
+                value={childrenAges}
+                onChange={setChildrenAges}
+                label='Uzrasti dece (npr. 3,5,7)'
+            />
+            <Button onClick={handleTestPrice}>Testiraj cenu</Button>
+            <div className='text-center text-lg font-semibold'>
+                Cena: {price} €
+            </div>
+        </div>
     )
 }
 
