@@ -40,7 +40,7 @@ export default function Style() {
                     type='success'
                 />
                 :
-                <div className='w-full max-w-md rounded bg-white shadow-hover p-8 md:px-10 py-9 transition-all duration-200' aria-label='Forma za resetovanje šifre'>
+                <div className='w-full max-w-md rounded bg-white shadow-hover p-8 md:px-10 py-9 transition-all duration-200' aria-label='Forma za promenu šifre'>
                     <form onSubmit={(e) => handleSubmit(e)} className='space-y-7'>
                         <div className='text-center space-y-4'>
                             <h1 className='text-4xl font-bold w-fit mx-auto'>
@@ -81,7 +81,7 @@ function Email() {
                     name='email'
                     type='text'
                     className='w-full px-5 py-4 bg-gray-50/50 border hover:shadow-hover rounded transition-all duration-200 focus:bg-white'
-                    placeholder='primer@email.com'
+                    placeholder='Unesite Vašu email adresu'
                     required
                     aria-required='true'
                     autoComplete='email'
