@@ -50,7 +50,7 @@ export default function Style({ role }: { role: Role }) {
                     {numReservations > 0 && <NotificationBanner numReservations={numReservations} />}
                 </span>
             </button>
-            <DropdownMenu className='right-0 text-foreground font-medium text-base rounded-tr-none' isOpen={isOpen} items={[
+            <DropdownMenu className='right-0 text-foreground' isOpen={isOpen} items={[
                 <Link key='reservations' href='/pages/reservations' className={dropDropdownCSS}>
                     <ReceiptLongIcon className='text-primary' fontSize='large' />
                     <span> Rezervacije </span>

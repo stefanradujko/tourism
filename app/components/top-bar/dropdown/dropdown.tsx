@@ -32,7 +32,7 @@ export default function Dropdown() {
     }, [])
 
     return (
-        <div className='group h-full' ref={dropdownRef}>
+        <div className='group h-full relative' ref={dropdownRef}>
             <button
                 className='h-full w-full flex items-center justify-center drop-shadow cursor-pointer'
                 onClick={() => setIsOpen(!isOpen)}
@@ -43,7 +43,7 @@ export default function Dropdown() {
                     <MovingUnderline />
                 </span>
             </button>
-            <DropdownMenu isOpen={isOpen} className='left-0 text-foreground font-medium text-base rounded-t-none sm:rounded-tr' items={[
+            <DropdownMenu isOpen={isOpen} className='left-1/2 -translate-x-1/2 text-foreground' items={[
                 <Item key='summer' href='/pages/offers/summer' icon={BeachAccessIcon} text='Letovanje 2025.' />,
                 showAgencies && <Item key='agencies' href='/pages/agencies' icon={BusinessIcon} text='Agencije' />,
             ]} />
