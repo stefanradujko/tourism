@@ -95,11 +95,17 @@ export default function Style({ reservations, role, numPages }: { reservations: 
     }
 
     return (
-        <main className='min-h-screen max-w-4xl mx-auto pt-3 lg:pt-12 space-y-4'>
-            <div className='relative flex flex-col sm:flex-row items-center justify-between gap-4'>
-                <h1 className='text-3xl font-bold'>
-                    Rezervacije
-                </h1>
+        <main className='min-h-screen max-w-4xl mx-auto py-4 lg:py-14 space-y-8'>
+            <div className='relative flex flex-col items-center justify-center gap-8'>
+                <div className='text-center space-y-5'>
+                    <h1 className='text-4xl font-bold w-fit mx-auto'>
+                        Rezervacije
+                        <Underline className='mt-1' />
+                    </h1>
+                    <p className='text-faint text-sm max-w-2xl'>
+                        {`Pregledajte i upravljajte ${role == Role.VENDOR ? 'rezervacijama svojih objekata.' : 'svojim rezervacijama.'}`}
+                    </p>
+                </div>
                 <Filters currentFilter={new Variable(currentFilter, setCurrentFilter)} />
                 <Alert enabled={alert} message={alertMessage.current} onClose={() => setAlert(false)} />
                 {cancelReservationId &&
@@ -117,7 +123,7 @@ export default function Style({ reservations, role, numPages }: { reservations: 
                     <span className='text-xl font-medium'>Nema rezervacija</span>
                 </div>
             ) : (
-                <div className='space-y-4'>
+                <div className='space-y-8'>
                     {filteredReservations.map((reservation, i) => (
                         <Card key={i} reservation={reservation} role={role} handleReservation={handleReservation} handleCancellation={() => setCancelReservationId(reservation.id)} pending={pending} />
                     ))}
@@ -134,9 +140,9 @@ export default function Style({ reservations, role, numPages }: { reservations: 
 
 function Card({ reservation, role, handleReservation, handleCancellation, pending }: { reservation: ReservationAggregate, role: Role, handleReservation: (reservationId: string, newStatus: ReservationStatus) => Promise<void>, handleCancellation: (reservationId: string) => void, pending: boolean }) {
     return (
-        <div className='bg-white rounded shadow hover:shadow-hover transition-shadow duration-200 flex flex-col px-7 py-5 gap-3.5'>
+        <div className='bg-white rounded shadow hover:shadow-hover transition-shadow duration-200 flex flex-col px-10 py-7 gap-5'>
             <CardHeader reservation={reservation} />
-            <div className='flex flex-col sm:flex-row justify-between gap-3.5'>
+            <div className='flex flex-col sm:flex-row justify-between gap-5'>
                 <CardLeftColumn reservation={reservation} />
                 <CardMiddleColumn reservation={reservation} role={role} />
                 <CardRightColumn reservation={reservation} role={role} handleReservation={handleReservation} handleCancellation={handleCancellation} pending={pending} />
@@ -147,25 +153,25 @@ function Card({ reservation, role, handleReservation, handleCancellation, pendin
 
 function CardHeader({ reservation }: { reservation: ReservationAggregate }) {
     const statusBubble: { [key: string]: string } = {
-        [ReservationStatus.PENDING]: 'bg-yellow-100 text-yellow-600',
-        [ReservationStatus.APPROVED]: 'bg-green-100 text-green-600',
-        [ReservationStatus.REJECTED]: 'bg-red-100 text-red-600',
-        [ReservationStatus.EXPIRED]: 'bg-gray-100 text-gray-600',
-        [ReservationStatus.CANCELLED]: 'bg-orange-100 text-orange-600'
+        [ReservationStatus.PENDING]: 'bg-yellow-100 text-yellow-600 border-yellow-100',
+        [ReservationStatus.APPROVED]: 'bg-green-100 text-green-600 border-green-100',
+        [ReservationStatus.REJECTED]: 'bg-red-100 text-red-600 border-red-100',
+        [ReservationStatus.EXPIRED]: 'bg-gray-100 text-gray-600 border-borderFaint',
+        [ReservationStatus.CANCELLED]: 'bg-orange-100 text-orange-600 border-orange-100'
     }
 
     return (
-        <div className='flex flex-col sm:flex-row justify-between items-center gap-1.5'>
+        <div className='flex flex-col sm:flex-row justify-between items-center gap-5'>
             <Link
                 href={`/pages/search-results/${reservation.property_id}?offer=${reservation.offer}&startDate=${dayjs(reservation.start_date).format('DD.MM.YYYY')}&numAdults=${reservation.num_adults}&children=${reservation.children}`}
                 className='group'
             >
-                <h2 className='text-2xl font-semibold leading-none group-hover:text-blue-600'>
+                <h2 className='text-2xl font-bold leading-none group-hover:text-blue-600'>
                     {reservation.property_name}
-                    <Underline className='group-hover:bg-none group-hover:bg-blue-600' />
+                    <Underline className='group-hover:bg-none group-hover:bg-blue-600 mt-0.5' />
                 </h2>
             </Link>
-            <span className={`px-3 py-1.5 rounded-full font-semibold text-sm ${statusBubble[reservation.status]}`}>
+            <span className={`px-3.5 py-2 border rounded-full font-semibold text-sm ${statusBubble[reservation.status]}`}>
                 {reservationStatusOptions.find(s => s.key == reservation.status)!.label.toUpperCase()}
             </span>
         </div>
@@ -176,7 +182,7 @@ function CardLeftColumn({ reservation }: { reservation: ReservationAggregate }) 
     const children = reservation.children == '' ? [] : reservation.children.split(',')
 
     return (
-        <div className='space-y-3.5'>
+        <div className='space-y-5'>
             <div className='flex items-center gap-2'>
                 <KingBedIcon className='text-primary' />
                 <span>{reservation.room_name}</span>
@@ -203,7 +209,7 @@ function CardMiddleColumn({ reservation, role }: { reservation: ReservationAggre
     const offerOption: Option = offerOptions.find(o => o.key == reservation.offer)!
 
     return (
-        <div className='space-y-3.5'>
+        <div className='space-y-5'>
             <div className='flex items-center gap-2'>
                 <transportOption.icon className='text-primary' />
                 <span>{transportOption.label}</span>
@@ -235,7 +241,7 @@ function CardMiddleColumn({ reservation, role }: { reservation: ReservationAggre
 
 function CardRightColumn({ reservation, role, handleReservation, handleCancellation, pending }: { reservation: ReservationAggregate, role: Role, handleReservation: (reservationId: string, newStatus: ReservationStatus) => Promise<void>, handleCancellation: (reservationId: string) => void, pending: boolean }) {
     return (
-        <div className='space-y-3.5'>
+        <div className='space-y-5'>
             <div className='flex items-center gap-2'>
                 <ScheduleSendRoundedIcon className='text-primary' />
                 <span> Poslato: {format(new Date(reservation.created_at), 'dd.MM.yyyy')} </span>
@@ -285,14 +291,15 @@ function Filters({ currentFilter }: { currentFilter: Variable<string> }) {
     const filters = [{ key: 'ALL', label: 'Sve' }, ...reservationStatusOptions]
 
     return (
-        <div className='flex flex-wrap justify-center gap-2'>
+        <div className='flex flex-wrap justify-center gap-2.5'>
             {filters.map(filter => (
                 <FilterButton
                     key={filter.key}
                     label={filter.label}
                     selected={currentFilter.get == filter.key}
                     onClick={() => currentFilter.set(filter.key)}
-                    className='text-lg px-4 py-1.5'
+                    className='text-base'
+                    paddingY='2.5'
                 />
             ))}
         </div>

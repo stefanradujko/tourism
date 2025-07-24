@@ -67,14 +67,14 @@ export default function ImageSlider({
     }
 
     return (
-        <div className='space-y-3' role='region' aria-label='Galerija slika objekta'>
+        <div className='space-y-4' role='region' aria-label='Galerija slika objekta'>
             <div className='relative rounded sm:bg-secondary overflow-hidden'>
                 <CurrentImage currentIndex={currentIndex} images={images} slideDirection={slideDirectionRef.current} />
                 <ArrowButton direction='left' onClick={handlePrev} />
                 <ArrowButton direction='right' onClick={handleNext} />
             </div>
             <div
-                className='relative rounded overflow-hidden grid gap-1'
+                className='relative rounded overflow-hidden grid gap-2'
                 style={{ gridTemplateColumns: `repeat(${visibleThumbnails}, minmax(0, 1fr))` }}
             >
                 {images.slice(thumbnailStartIndex, thumbnailStartIndex + visibleThumbnails).map((image, index) => (

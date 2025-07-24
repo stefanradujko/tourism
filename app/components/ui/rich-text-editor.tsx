@@ -43,7 +43,7 @@ export default function RichTextEditor({
     })
 
     return (
-        <div className="w-full h-full">
+        <div className='w-full h-full'>
             {editable && (
                 <div
                     className='w-full grid grid-cols-4 md:grid-cols-7 rounded-t border-b border-gray-200 overflow-hidden'
@@ -114,7 +114,7 @@ export default function RichTextEditor({
             >
                 <EditorContent
                     editor={editor}
-                    className={`-my-2 leading-relaxed prose w-full [&_.ProseMirror]:outline-none [&_ul]:list-disc [&_ul]:ml-4 [&_ol]:list-decimal [&_ol]:ml-4 [&_h3]:text-lg [&_h3]:font-bold ${className}`}
+                    className={`-my-2 tracking-wide leading-6 prose w-full [&_.ProseMirror]:outline-none [&_ul]:list-disc [&_ul]:ml-4 [&_ol]:list-decimal [&_ol]:ml-4 [&_h3]:text-lg [&_h3]:font-bold ${className}`}
                 />
             </div>
         </div>
@@ -145,9 +145,9 @@ const TabExtension = Extension.create({
 function Button({ onClick, isActive, children }: { onClick: () => void, isActive: boolean | undefined, children: React.ReactNode }) {
     return (
         <button
-            type="button"
+            type='button'
             onClick={onClick}
-            className={`p-3 ${isActive ? 'bg-pink-100 text-primary' : 'hover:bg-secondary'}`}
+            className={`p-3.5 ${isActive ? 'text-primary bg-secondary' : 'hover:bg-secondary'}`}
         >
             {children}
         </button>

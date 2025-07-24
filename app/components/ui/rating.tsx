@@ -38,7 +38,7 @@ export default function Rating({
         5: '5',
     }
     return (
-        <div className={`flex items-center gap-3 font-semibold text-lg ${className}`}>
+        <div className={`flex items-center gap-3 ${className}`}>
             <MuiRating
                 value={localValue}
                 onChange={(event, value) => handleChange(value)}
@@ -47,7 +47,9 @@ export default function Rating({
                 readOnly={readOnly}
                 itemProp={itemProp}
             />
-            {label && <span className='pt-1'>{starLabels[localValue]}</span>}
+            {label && <span className='w-9 h-9 bg-secondary border border-zinc-100 shadow-sm rounded-full flex items-center justify-center font-semibold text-base'>
+                {starLabels[localValue]}
+            </span>}
         </div>
     )
 }

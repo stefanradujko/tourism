@@ -26,13 +26,13 @@ export default async function ManagePosts({ searchParams }: { searchParams: Prom
                 WHERE Agency.user_id = ${userId}::uuid
             `,
             prisma.$queryRaw<DashboardPost[]>`
-                SELECT Property.id, Property.name, Property.type, Property.stars,
+                SELECT Property.id, Property.name, Property.stars,
                 Property.country, Property.location, MIN(Image.image_url) as image_url
                 FROM Property
                 INNER JOIN Agency ON Property.agency_id = Agency.id
                 INNER JOIN Image ON Property.id = Image.property_id
                 WHERE Agency.user_id = ${userId}::uuid
-                GROUP BY Property.id, Property.name, Property.type, Property.stars,
+                GROUP BY Property.id, Property.name, Property.stars,
                 Property.country, Property.location
                 OFFSET 15 * ${page - 1} LIMIT 15
             `,
@@ -56,7 +56,7 @@ export default async function ManagePosts({ searchParams }: { searchParams: Prom
         ])
 
         return (
-            <Style numPages={Number(numPosts[0].count) / 15} posts={posts} numRoomsPerTour={numRoomsPerTour} />
+            <Style numPages={Math.ceil(Number(numPosts[0].count) / 15)} posts={posts} numRoomsPerTour={numRoomsPerTour} />
         )
     } catch (error) {
         console.error('Error in ManagePosts: ', error instanceof Error ? error.message : 'Unknown error')

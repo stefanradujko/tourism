@@ -17,7 +17,8 @@ import Button from '@/app/components/ui/button'
 import Checkbox from '@/app/components/ui/checkbox'
 import { transportOptions, propertyTypeOptions, offerFilterOptions } from '@/app/lib/options'
 import Autocomplete from '@/app/components/ui/autocomplete'
-import FilterButton from '@/app/components/ui/filter-button'
+import Underline from '@/app/components/ui/underline'
+import { InstantFilterButton } from '../ui/filter-button'
 
 export default function Filters() {
     const [showFilter, setShowFilter] = React.useState<boolean>(false)
@@ -29,7 +30,7 @@ export default function Filters() {
     const filters = useRef<SearchFilters>({
         stars: params.get('stars') || '1',
         priceFrom: params.get('priceFrom') || '0',
-        priceTo: params.get('priceTo') || '4000',
+        priceTo: params.get('priceTo') || '15000',
         numDays: params.get('numDays') || '',
         agency: params.get('agency') || '',
         apartment: params.get('apartment') || 'true',
@@ -76,48 +77,56 @@ export default function Filters() {
 
 function FiltersCard({ filters, handleSubmit, className }: { filters: MutableRefObject<SearchFilters>, handleSubmit: () => void, className?: string }) {
     return (
-        <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }} className={`max-w-[95%] sm:max-w-md fixed sm:static inset-3 bottom-20 bg-white rounded shadow overflow-auto space-y-4 py-4 px-10 sm:px-6 ${className}`}>
-            <h2 className='text-center font-bold text-xl border-b border-primary pb-3'>
-                <FilterListIcon className='text-primary mb-1 mr-1' aria-hidden='true' />
+        <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }} className={`max-w-[95%] sm:max-w-md fixed sm:static inset-3 bottom-[92px] bg-white rounded border overflow-auto space-y-5 py-5 px-7 sm:px-6 ${className}`}>
+            <h2 className='font-bold tracking-wide text-xl w-fit mx-auto'>
                 Filteri
+                <Underline />
             </h2>
-            <fieldset className='space-y-4'>
-                <Legend>Poređaj po</Legend>
+            <Section>
+                <SectionTitle>Poređaj po</SectionTitle>
                 <SortingFilter filters={filters} />
-            </fieldset>
-            <fieldset className='space-y-4'>
-                <Legend>Tip Ponude</Legend>
+            </Section>
+            <Section>
+                <SectionTitle>Tip Ponude</SectionTitle>
                 <OfferTypeFilter filters={filters} />
-            </fieldset>
-            <fieldset className='space-y-4'>
-                <Legend>Cena po Osobi</Legend>
+            </Section>
+            <Section>
+                <SectionTitle>Ukupna Cena</SectionTitle>
                 <PriceFilter filters={filters} />
-            </fieldset>
-            <fieldset className='space-y-4'>
-                <Legend>Dužina Putovanja</Legend>
+            </Section>
+            <Section>
+                <SectionTitle>Dužina Putovanja</SectionTitle>
                 <NumDaysFilter filters={filters} />
-            </fieldset>
-            <fieldset className='space-y-4'>
-                <Legend>Agencija</Legend>
+            </Section>
+            <Section>
+                <SectionTitle>Agencija</SectionTitle>
                 <AgencyFilter filters={filters} />
-            </fieldset>
-            <fieldset className='space-y-4'>
-                <Legend>Prevoz</Legend>
+            </Section>
+            <Section>
+                <SectionTitle>Prevoz</SectionTitle>
                 <TransportFilter filters={filters} />
-            </fieldset>
-            <fieldset className='space-y-4'>
-                <Legend>Smeštaj</Legend>
+            </Section>
+            <Section>
+                <SectionTitle>Smeštaj</SectionTitle>
                 <PropertyTypeFilter filters={filters} />
-            </fieldset>
-            <fieldset className='space-y-4'>
-                <Legend>Zvezdice Smeštaja</Legend>
+            </Section>
+            <Section>
+                <SectionTitle>Zvezdice Smeštaja</SectionTitle>
                 <StarsFilter filters={filters} />
-            </fieldset>
+            </Section>
             <Button type='submit' ariaLabel='Primeni filtere za pretragu'>
                 <FilterListIcon fontSize='small' className='mb-1 mr-1' aria-hidden='true' />
                 Primeni Filtere
             </Button>
         </form>
+    )
+}
+
+function Section({ children }: { children: React.ReactNode }) {
+    return (
+        <fieldset className='space-y-4 p-3.5 bg-secondary rounded border border-borderFaint'>
+            {children}
+        </fieldset>
     )
 }
 
@@ -130,25 +139,22 @@ function OfferTypeFilter({ filters }: { filters: MutableRefObject<SearchFilters>
     }
 
     return (
-        <div className='flex justify-center gap-2'>
+        <div className='flex flex-col justify-center gap-3.5'>
             {offerFilterOptions.map((offer) => (
-                <FilterButton
+                <OfferButton
                     key={offer.key}
                     label={offer.label}
                     icon={<offer.icon fontSize='small' />}
                     selected={activeButton == offer.key}
                     onClick={() => handleClick(offer.key)}
-                    horizontal={false}
-                    paddingX='2.5'
-                    className='border font-normal'
                 />
             ))}
         </div>
     )
 }
 
-function Legend({ children }: { children: React.ReactNode }) {
-    return <legend className='font-semibold text-center w-full'>{children}</legend>
+function SectionTitle({ children }: { children: React.ReactNode }) {
+    return <div className='font-semibold text-base tracking-wide text-center w-full'>{children}</div>
 }
 
 function NumDaysFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) {
@@ -242,7 +248,7 @@ function TransportFilter({ filters }: { filters: MutableRefObject<SearchFilters>
     }))
 
     return (
-        <div className='w-full space-y-3' role='group' aria-label='Opcije prevoza'>
+        <div className='w-full space-y-3.5' role='group' aria-label='Opcije prevoza'>
             {transportationOptions.map((option, index) => (
                 <Checkbox key={index} option={option} />
             ))}
@@ -261,7 +267,7 @@ function PropertyTypeFilter({ filters }: { filters: MutableRefObject<SearchFilte
     }))
 
     return (
-        <div className='w-full space-y-3' role='group' aria-label='Tipovi smeštaja'>
+        <div className='w-full space-y-3.5' role='group' aria-label='Tipovi smeštaja'>
             {propertyTypeCheckboxOptions.map((option, index) => (
                 <Checkbox key={index} option={option} />
             ))}
@@ -275,7 +281,7 @@ function StarsFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) 
     }
 
     return (
-        <div className='flex justify-center' aria-label='Mišelinove zvezde smeštaja'>
+        <div className='p-4 bg-white shadow rounded flex justify-center' aria-label='Mišelinove zvezde smeštaja'>
             <Rating
                 value={parseInt(filters.current.stars)}
                 onChange={(value) => handleSubmit(value)}
@@ -292,7 +298,7 @@ function PriceFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) 
     const [textField, setTextField] = React.useState<number[]>([parseInt(filters.current.priceFrom), parseInt(filters.current.priceTo)])
 
     const minPrice: number = 0
-    const maxPrice: number = 4000
+    const maxPrice: number = 15000
 
     const setPriceText = (from: number, to: number): void => {
         setTextField([from, to])
@@ -314,7 +320,7 @@ function PriceFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) 
     }
 
     return (
-        <div className='space-y-2.5 pb-2.5' role='group' aria-label='Raspon cena'>
+        <div className='space-y-3.5 pb-3.5' role='group' aria-label='Raspon cena'>
             <div className='flex justify-center items-center gap-2'>
                 <TextField
                     type='number'
@@ -338,10 +344,10 @@ function PriceFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) 
             </div>
             <div className='flex justify-between text-sm'>
                 <div>
-                    od <span className='font-medium'>{filters.current.priceFrom}</span> €
+                    od <span className='font-semibold text-primary'>{filters.current.priceFrom}</span> €
                 </div>
                 <div>
-                    do <span className='font-medium'>{filters.current.priceTo}</span> €
+                    do <span className='font-semibold text-primary'>{filters.current.priceTo}</span> €
                 </div>
             </div>
             <MultiRangeSlider
@@ -354,5 +360,17 @@ function PriceFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) 
                 ariaLabel='Raspon cena'
             />
         </div>
+    )
+}
+
+function OfferButton({ label, icon, selected, onClick }: { label: string, icon: React.ReactNode, selected: boolean, onClick: () => void }) {
+    return (
+        <InstantFilterButton selected={selected} onClick={onClick}>
+            <div className={`w-2 h-2 rounded-full transition-colors duration-150 ease-linear ${selected ? 'bg-white' : 'bg-icon'}`} />
+            <span>{label}</span>
+            {icon && <span className={`${selected ? 'text-white' : 'text-icon'} transition-colors duration-150 ease-linear`}>
+                {icon}
+            </span>}
+        </InstantFilterButton>
     )
 }

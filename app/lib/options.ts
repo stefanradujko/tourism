@@ -46,9 +46,9 @@ export const reservationStatusOptions: Option[] = [
 ]
 
 export const transportOptions: Option[] = [
-    { key: 'OWN', label: 'Sopstveni Prevoz', icon: DirectionsCarRoundedIcon },
-    { key: 'BUS', label: 'Autobuski Prevoz', icon: DirectionsBusRoundedIcon },
-    { key: 'PLANE', label: 'Avio Prevoz', icon: LocalAirportIcon },
+    { key: 'OWN', label: 'Sopstveni', icon: DirectionsCarRoundedIcon },
+    { key: 'BUS', label: 'Autobus', icon: DirectionsBusRoundedIcon },
+    { key: 'PLANE', label: 'Avion', icon: LocalAirportIcon },
 ]
 
 export const tourTransportOptions: Option[] = [
@@ -88,7 +88,7 @@ export const roomAmenities: Option[] = [
     { key: 'air_condition', label: 'Klima', icon: HeatPumpOutlinedIcon },
     { key: 'fridge', label: 'Frižider', icon: KitchenOutlinedIcon },
     { key: 'kitchen', label: 'Kuhinja', icon: CountertopsOutlinedIcon },
-    { key: 'private_bathroom', label: 'Privatno kupatilo', icon: BathtubOutlinedIcon },
+    { key: 'private_bathroom', label: 'Privatno Kupatilo', icon: BathtubOutlinedIcon },
 ]
 
 export const propertyAmenities: Option[] = [

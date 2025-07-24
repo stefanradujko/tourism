@@ -15,7 +15,7 @@ export default function Alert({
     return (
         enabled && (
             <aside
-                className={`absolute mt-0.5 left-1/2 -translate-x-1/2 flex items-center gap-2 text-red-600 bg-red-300 py-2 px-3 rounded z-40 text-nowrap font-semibold ${className}`}
+                className={`absolute mt-0.5 left-1/2 -translate-x-1/2 flex items-center gap-2 text-red-500 bg-red-100 py-2.5 px-3 rounded z-40 text-nowrap font-semibold ${className}`}
                 role='alert'
                 aria-live='assertive'
             >

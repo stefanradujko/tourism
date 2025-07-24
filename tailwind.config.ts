@@ -17,6 +17,8 @@ export default {
 				highlight: 'var(--highlight)',
 				strong: 'var(--strong)',
 				faint: 'var(--faint)',
+				icon: 'var(--icon)',
+				borderFaint: 'var(--border-faint)',
 			},
 			borderRadius: {
 				DEFAULT: 'var(--border-radius)',
@@ -35,6 +37,7 @@ export default {
 			backgroundImage: {
 				'primary-gradient': 'var(--primary-gradient)',
 				'highlight-gradient': 'var(--highlight-gradient)',
+				'faint-gradient': 'var(--faint-gradient)',
 			},
 			keyframes: {
 				fadeIn: {
@@ -55,7 +58,8 @@ export default {
 				},
 			},
 			animation: {
-				fadeIn: 'fadeIn 0.5s ease-in',
+				fadeIn: 'fadeIn 0.2s ease-in',
+				fadeInSlow: 'fadeIn 0.5s ease-in',
 				fadeInSlideIn: 'fadeInSlideIn 0.5s ease-out',
 				'slide-left': 'slide-left 0.5s ease-out',
 				'slide-right': 'slide-right 0.5s ease-out',

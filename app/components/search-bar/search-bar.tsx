@@ -15,6 +15,7 @@ import Select from '@/app/components/ui/select'
 import Button from '@/app/components/ui/button'
 import Alert from '@/app/components/ui/alert'
 import Tooltip from '@/app/components/ui/tooltip'
+import LocationOnIcon from '@mui/icons-material/LocationOn'
 
 export default function SearchBar({ propertyPage = false }: { propertyPage?: boolean }) {
     const router = useRouter()
@@ -62,25 +63,25 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
     }
 
     return (
-        <section className='relative' role='search' aria-label='Pretraga putovanja'>
-            <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }} className='flex flex-col sm:flex-row sm:h-16 rounded-2xl sm:rounded-3xl bg-white z-50 shadow p-2 sm:p-0 gap-2 sm:gap-0'>
+        <section className='relative z-40' role='search' aria-label='Pretraga putovanja'>
+            <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }} className='sm:h-[72px] flex flex-col sm:flex-row rounded-xl sm:rounded-[27px] bg-white backdrop-blur-md shadow p-2 sm:p-1 gap-1.5'>
                 <h2 className='sr-only'>Pretraga turističkih ponuda</h2>
                 {!propertyPage &&
-                    <fieldset className='sm:w-48 rounded-xl sm:rounded-3xl hover:bg-secondary sm:p-1 flex items-center border sm:border-0 transition-shadow duration-200'>
+                    <fieldset className='sm:w-48 sm:rounded-l-[24px] rounded hover:shadow sm:pl-0.5 flex items-center bg-white transition-shadow duration-300'>
                         <Location baseParams={baseParams} />
                     </fieldset>
                 }
-                <fieldset className='sm:w-48 rounded-xl sm:rounded-3xl hover:bg-secondary sm:p-1 flex items-center border sm:border-0 transition-shadow duration-200'>
+                <fieldset className='sm:w-48 rounded hover:shadow sm:p-1.5 sm:pr-3 flex items-center bg-white transition-shadow duration-300'>
                     <StartDatePicker baseParams={baseParams} />
                 </fieldset>
-                <fieldset className='h-full rounded-xl sm:rounded-3xl hover:bg-secondary border sm:border-0 transition-shadow duration-200'>
+                <fieldset className='sm:w-40 h-full rounded hover:shadow sm:p-0.5 bg-white transition-shadow duration-300'>
                     <People baseParams={baseParams} />
                 </fieldset>
-                <div className='sm:h-full sm:p-[2.5px]'>
+                <div className='sm:h-full'>
                     <Button
                         type='submit'
                         ariaLabel='Pretraži putovanja'
-                        className='rounded-xl sm:rounded-3xl px-5 h-full'
+                        className='h-14 sm:h-full sm:rounded-r-[24px] rounded px-5 hover:shadow'
                     >
                         <SearchIcon className='mr-2 sm:mr-0' />
                         <span className='sm:hidden'>Pretraži</span>
@@ -125,33 +126,32 @@ function Location({ baseParams }: { baseParams: MutableRefObject<SearchBarParams
             options={options.map(option => ({ label: option, value: option }))}
             value={baseParams.current.location}
             onChange={(value: string | null) => baseParams.current.location = value}
-            label='Lokacija'
+            label='Gde Idete?'
             ariaLabel='Izaberite lokaciju putovanja'
-            className='border-none shadow-none hover:shadow-none'
+            icon={<LocationOnIcon className='text-primary' />}
+            className='border-none shadow-none hover:shadow-none h-full tracking-wide'
+            dropdownClassName='!mt-2.5'
+            paddingX='4'
+            paddingY='4'
         />
     )
 }
 
 function StartDatePicker({ baseParams }: { baseParams: MutableRefObject<SearchBarParams> }) {
-    const [showTooltip, setShowTooltip] = React.useState<boolean>(false)
-
     const handleDateChange = (value: Dayjs | null): void => {
         baseParams.current.startDate = value
-        setShowTooltip(false)
     }
 
     return (
-        <div className='relative'
-            onMouseEnter={() => { if (window.innerWidth > 640) setShowTooltip(true) }}
-            onMouseLeave={() => setShowTooltip(false)}
-            aria-label='Izaberite datum putovanja'
-        >
+        <div className='relative group' aria-label='Izaberite datum putovanja'>
             <DatePicker
                 date={new Variable(baseParams.current.startDate, handleDateChange)}
-                label='Najraniji datum'
+                label='Kada Idete?'
                 ariaLabel='Izaberite najraniji datum putovanja'
             />
-            {showTooltip && <Tooltip ariaLabel='Informacije o datumu putovanja' className='w-full' offset={1}> Prikazujemo putovanja 2 meseca unapred </Tooltip>}
+            <Tooltip ariaLabel='Informacije o datumu putovanja' className='hidden xl:block w-full !mt-2.5'>
+                Prikazujemo putovanja 2 meseca unapred
+            </Tooltip>
         </div>
     )
 }
@@ -205,50 +205,53 @@ function People({ baseParams }: { baseParams: MutableRefObject<SearchBarParams> 
     }
 
     return (
-        <div className='relative h-full w-full' ref={dropdownRef} aria-label='Izaberite broj putnika'>
+        <div className='relative h-14 sm:h-full w-full' ref={dropdownRef} aria-label='Izaberite broj putnika'>
             <button
                 type='button'
                 onClick={() => setIsOpen(!isOpen)}
-                className='h-full w-full flex items-center justify-center gap-1 px-4 py-2.5'
+                className='relative h-full w-full flex items-center justify-between px-4 py-2.5'
                 aria-expanded={isOpen}
                 aria-controls='travelers-dropdown'
             >
-                <div className='mt-1 text-lg'>{numAdults + numChildren}</div>
+                <div className='mt-1 tracking-wide'>{numAdults + numChildren} putnika</div>
                 <HailIcon className='text-primary' aria-hidden='true' />
+                <div className='absolute left-4 top-1 text-xs text-strong font-semibold'>
+                    Koliko Putnika?
+                </div>
             </button>
             {isOpen &&
-                <div id='travelers-dropdown' className='w-fit absolute left-1/2 -translate-x-1/2 shadow z-50 rounded bg-white p-4 border space-y-2'>
-                    <div className='flex items-center gap-3'>
-                        <div className='w-16'> Odrasli:</div>
+                <div id='travelers-dropdown' className='mt-1.5 w-60 absolute left-1/2 -translate-x-1/2 shadow z-50 rounded bg-white px-5 py-4 space-y-3'>
+                    <div className='flex items-center justify-between'>
+                        <div className='w-20'> Odrasli:</div>
                         <IconButton onClick={() => changeNumAdults(numAdults - 1)} ariaLabel='Smanji broj odraslih'>
                             <RemoveIcon />
                         </IconButton>
-                        <div>{numAdults}</div>
+                        <div className='w-4 text-center'>{numAdults}</div>
                         <IconButton onClick={() => changeNumAdults(numAdults + 1)} ariaLabel='Povećaj broj odraslih'>
                             <AddIcon />
                         </IconButton>
                     </div>
-                    <div className='flex items-center gap-3'>
-                        <div className='w-16'>Deca:</div>
+                    <div className='flex items-center justify-between'>
+                        <div className='w-20'>Deca:</div>
                         <IconButton onClick={() => changeNumChildren(numChildren - 1)} ariaLabel='Smanji broj dece'>
                             <RemoveIcon />
                         </IconButton>
-                        <div>{numChildren}</div>
+                        <div className='w-4 text-center'>{numChildren}</div>
                         <IconButton onClick={() => changeNumChildren(numChildren + 1)} ariaLabel='Povećaj broj dece'>
                             <AddIcon />
                         </IconButton>
                     </div>
                     {numChildren > 0 &&
                         baseParams.current.children.map((child, index) => (
-                            <div key={index} className='flex items-center gap-3'>
-                                <div className='w-16'>Dete {index + 1}:</div>
-                                <div className='w-24'>
+                            <div key={index} className='flex items-center justify-between'>
+                                <div>Dete {index + 1}:</div>
+                                <div className='w-28'>
                                     <Select
                                         options={ages}
                                         selectedOption={new Variable(child, (value: number) => changeChildAge(value, index))}
                                         selectedIcon={<div className='ml-1'>god.</div>}
                                         paddingX='3'
-                                        paddingY='2'
+                                        paddingY='3'
                                         ariaLabel={`Izaberite starost deteta ${index + 1}`}
                                     />
                                 </div>

@@ -85,7 +85,7 @@ export default async function Reservations({ searchParams }: { searchParams: Pro
         }
 
         return (
-            <Style reservations={reservations} role={userRole} numPages={Number(numReservations[0].count) / 15} />
+            <Style reservations={reservations} role={userRole} numPages={Math.ceil(Number(numReservations[0].count) / 15)} />
         )
     } catch (error) {
         console.error('Error in Reservations: ', error instanceof Error ? error.message : 'Unknown error')

@@ -18,7 +18,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
 
     const priceFrom = params.priceFrom ? parseInt(params.priceFrom) : 0;
     const priceTo = params.priceTo ? parseInt(params.priceTo) : 20000;
-  
+
     const paramOffer: string = params.offer || 'STANDARD'
     const paramPropertyTypes: PropertyType[] = []
     if (!params.apartment || params.apartment == 'true') paramPropertyTypes.push(PropertyType.APARTMENT)
@@ -51,7 +51,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
 
     try {
         let orderBy: Prisma.Sql = Prisma.sql`ORDER BY min_start_date ASC, min_price ASC`
-        if(paramSortBy == 'price')
+        if (paramSortBy == 'price')
             orderBy = Prisma.sql`ORDER BY min_price ASC, min_start_date ASC`
         if (paramSortBy == 'numStars')
             orderBy = Prisma.sql`ORDER BY stars DESC`
@@ -180,12 +180,11 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
         return (
             <Style
                 posts={posts}
-                offer={params.offer || ''}
                 location={params.location}
                 numAdults={params.numAdults}
                 childrenArray={params.children || ''}
                 startDate={params.startDate}
-                numPages={Number(numPosts[0].count) / 10}
+                numResults={Number(numPosts[0].count)}
             />
         )
     } catch (error) {

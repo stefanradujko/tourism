@@ -18,7 +18,7 @@ export default function TopBar() {
                     <Item>
                         <Dropdown />
                     </Item>
-                    <Item className='hidden md:block'>
+                    <Item className='hidden xl:block'>
                         <Link href='/pages/agencies' className='h-full flex items-center justify-center drop-shadow'>
                             <div className='relative'>
                                 Agencije
@@ -34,7 +34,7 @@ export default function TopBar() {
                         </Suspense>
                     </Item>
                 </ul>
-                <div className='hidden lg:block absolute left-1/2 -translate-x-1/2 -translate-y-1/2 z-50'>
+                <div className='hidden lg:block absolute left-1/2 -translate-x-1/2 top-14'>
                     <Suspense>
                         <SearchBar />
                     </Suspense>
@@ -46,7 +46,7 @@ export default function TopBar() {
 
 function Item({ children, className }: { children: React.ReactNode, className?: string }) {
     return (
-        <li className={`relative h-full group/button font-extrabold text-xl tracking-wide text-white flex-none w-1/3 md:w-[15%] lg:w-[10%] 2xl:w-1/12 ${className}`}>
+        <li className={`h-full group/button font-extrabold text-xl text-white flex-none w-1/3 md:w-[15%] lg:w-[10%] 2xl:w-1/12 ${className}`}>
             {children}
         </li>
     )

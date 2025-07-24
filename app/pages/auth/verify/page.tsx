@@ -39,7 +39,7 @@ export default function Verify() {
 
     return (
         <main className='w-full h-full flex justify-center items-center'>
-            <div className='flex flex-col gap-5'>
+            <div className='flex flex-col gap-7'>
                 <Message
                     title={status}
                     message={message}

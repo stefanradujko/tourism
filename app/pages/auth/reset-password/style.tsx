@@ -50,7 +50,7 @@ export default function Style() {
     }
 
     return (
-        <main className='w-full h-full flex justify-center items-center'>
+        <main className='h-full flex justify-center items-center'>
             {success ?
                 <div className='flex flex-col gap-5'>
                     <Message title='Uspeh!' message='Vaša šifra je uspešno promenjena!' type='success' />
@@ -62,20 +62,32 @@ export default function Style() {
                     </Link>
                 </div>
                 :
-                <div className='relative w-full max-w-md p-8 bg-white rounded shadow' aria-label='Forma za prijavu'>
-                    <form onSubmit={(e) => handleSubmit(e)} className='space-y-5'>
-                        <div className='text-3xl font-bold leading-none space-y-1.5 w-fit mx-auto'>
-                            <h1>Promena Šifre</h1>
-                            <Underline />
+                <div className='w-full max-w-md rounded bg-white shadow-hover p-8 md:px-10 py-9 transition-all duration-200' aria-label='Forma za promenu šifre'>
+                    <form onSubmit={(e) => handleSubmit(e)} className='space-y-7'>
+                        <div className='text-center space-y-4'>
+                            <h1 className='text-4xl font-bold w-fit mx-auto'>
+                                Promena Šifre
+                                <Underline className='mt-1' />
+                            </h1>
+                            <p className='text-faint text-sm max-w-2xl'>Unesite vašu novu šifru da biste pristupili nalogu.</p>
                         </div>
-                        <Password />
-                        <RepeatedPassword />
-                        <Button type='submit' disabled={pending} className='flex items-center justify-center gap-2'>
-                            <span>Promeni Šifru</span>
-                            <LoginIcon aria-hidden='true' />
+
+                        <div className='space-y-6'>
+                            <Password />
+                            <RepeatedPassword />
+                        </div>
+
+                        <Button
+                            type='submit'
+                            disabled={pending}
+                            className='disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none'
+                        >
+                            <span className='font-semibold'>{pending ? 'Menjanje...' : 'Promeni Šifru'}</span>
+                            <LoginIcon aria-hidden='true' className='pb-0.5 ml-1' />
                         </Button>
+
                         <Alert enabled={alert} message={alertMessage} onClose={() => setAlert(false)} />
-                    </form >
+                    </form>
                 </div>
             }
         </main>
@@ -86,25 +98,28 @@ function Password() {
     const [showPassword, setShowPassword] = React.useState<boolean>(false)
 
     return (
-        <div>
-            <label htmlFor='password' className='font-medium'> Šifra </label>
-            <div className='relative mt-2'>
+        <div className='space-y-2.5'>
+            <label htmlFor='password' className='font-semibold'>
+                Nova Šifra
+            </label>
+            <div className='relative'>
                 <input
                     id='password'
                     name='password'
                     type={showPassword ? 'text' : 'password'}
-                    className='w-full px-4 py-3 border rounded hover:border-primary focus:outline-none focus:border-primary'
+                    className='w-full px-5 py-4 pr-14 bg-gray-50/50 border hover:shadow-hover rounded transition-all duration-200 focus:bg-white'
+                    placeholder='Unesite novu šifru'
                     required
                     aria-required='true'
-                    autoComplete='current-password'
+                    autoComplete='new-password'
                 />
                 <button
                     type='button'
-                    className='absolute top-1/2 -translate-y-1/2 right-4 text-faint'
+                    className='absolute top-1/2 -translate-y-1/2 right-5 text-icon hover:text-primary transition-colors duration-200'
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? 'Sakrij šifru' : 'Prikaži šifru'}
                 >
-                    {showPassword ? <VisibilityIcon /> : <VisibilityOffIcon />}
+                    {showPassword ? <VisibilityIcon fontSize='small' /> : <VisibilityOffIcon fontSize='small' />}
                 </button>
             </div>
         </div>
@@ -115,24 +130,28 @@ function RepeatedPassword() {
     const [showPassword, setShowPassword] = React.useState<boolean>(false)
 
     return (
-        <div>
-            <label htmlFor='repeatedPassword' className='font-medium'> Ponovite Šifru </label>
-            <div className='relative mt-2'>
+        <div className='space-y-2.5'>
+            <label htmlFor='repeatedPassword' className='font-semibold'>
+                Ponovite Novu Šifru
+            </label>
+            <div className='relative'>
                 <input
                     id='repeatedPassword'
                     name='repeatedPassword'
                     type={showPassword ? 'text' : 'password'}
-                    className='w-full px-4 py-3 border rounded hover:border-primary focus:outline-none focus:border-primary'
+                    className='w-full px-5 py-4 pr-14 bg-gray-50/50 border hover:shadow-hover rounded transition-all duration-200 focus:bg-white'
+                    placeholder='Ponovite novu šifru'
                     required
                     aria-required='true'
+                    autoComplete='new-password'
                 />
                 <button
                     type='button'
-                    className='absolute top-1/2 -translate-y-1/2 right-4 text-faint'
+                    className='absolute top-1/2 -translate-y-1/2 right-5 text-icon hover:text-primary transition-colors duration-200'
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? 'Sakrij šifru' : 'Prikaži šifru'}
                 >
-                    {showPassword ? <VisibilityIcon /> : <VisibilityOffIcon />}
+                    {showPassword ? <VisibilityIcon fontSize='small' /> : <VisibilityOffIcon fontSize='small' />}
                 </button>
             </div>
         </div>

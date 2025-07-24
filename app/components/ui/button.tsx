@@ -6,7 +6,7 @@ export default function Button({
     ariaLabel,
     className,
     paddingX = '4',
-    paddingY = '3',
+    paddingY = '4',
 }: {
     children: React.ReactNode,
     type?: 'button' | 'submit',
@@ -21,11 +21,14 @@ export default function Button({
         <button
             type={type}
             disabled={disabled}
-            className={`w-full px-${paddingX} py-${paddingY} transition-all duration-100 ease-linear text-white bg-primary-gradient hover:bg-highlight-gradient rounded font-semibold tracking-wide ${className} ${disabled ? 'opacity-50 cursor-not-allowed' : 'sm:hover:scale-105 sm:active:scale-100'}`}
+            className={`relative group w-full px-${paddingX} py-${paddingY} text-white bg-primary-gradient rounded font-semibold tracking-wide ${className} ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
             onClick={onClick}
             aria-label={ariaLabel}
         >
-            {children}
+            <div className='absolute inset-0 bg-white/10 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-150 ease-linear' />
+            <div className='sm:group-hover:scale-105 sm:group-active:scale-95 transition-all duration-150 ease-linear'>
+                {children}
+            </div>
         </button>
     )
 }
