@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useRef, useState } from 'react'
+import NextImage from 'next/image'
 import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft'
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight'
 import { ImageBasics } from '@/app/lib/utils'
@@ -15,6 +16,7 @@ export default function ImageSlider({
     const [currentIndex, setCurrentIndex] = useState<number>(0)
     const [thumbnailStartIndex, setThumbnailStartIndex] = useState<number>(0)
     const slideDirectionRef = useRef<'left' | 'right' | undefined>(undefined)
+    const visibleThumbnails = images.length > maxThumbnails ? maxThumbnails : images.length
     const visibleThumbnails = images.length > maxThumbnails ? maxThumbnails : images.length
 
     const handlePrev = () => {
@@ -54,12 +56,14 @@ export default function ImageSlider({
                 <ArrowButton direction='right' onClick={handleNext} />
             </div>
             <div className='relative rounded overflow-hidden flex gap-2 justify-center'>
+            <div className='relative rounded overflow-hidden flex gap-2 justify-center'>
                 {images.slice(thumbnailStartIndex, thumbnailStartIndex + visibleThumbnails).map((image, index) => (
                     <Thumbnail
                         key={thumbnailStartIndex + index}
                         image={image}
                         onClick={() => handleThumbnailClick(thumbnailStartIndex + index)}
                         selected={currentIndex == thumbnailStartIndex + index}
+                        index={index}
                         index={index}
                     />
                 ))}
@@ -70,6 +74,7 @@ export default function ImageSlider({
 
 function CurrentImage({ currentIndex, images, slideDirection }: { currentIndex: number, images: ImageBasics[], slideDirection: 'left' | 'right' | undefined }) {
     return (
+        <div className='relative w-full h-64 md:h-96 rounded sm:rounded-none'>
         <div className='relative w-full h-64 md:h-96 rounded sm:rounded-none'>
             <img
                 key={currentIndex}
@@ -90,9 +95,11 @@ function ArrowButton({ direction, onClick }: { direction: 'left' | 'right', onCl
 }
 
 function Thumbnail({ image, onClick, selected, index }: { image: ImageBasics, onClick: () => void, selected: boolean, index: number }) {
+function Thumbnail({ image, onClick, selected, index }: { image: ImageBasics, onClick: () => void, selected: boolean, index: number }) {
     return (
         <button
             onClick={onClick}
+            className={`h-16 sm:h-20 xl:h-24 max-w-52 overflow-hidden w-full rounded hover:opacity-85 transition-all duration-150 ease-linear ${selected ? 'border-4 border-transparent' : ''} ${index >= 3 ? 'hidden sm:block' : ''}`}
             className={`h-16 sm:h-20 xl:h-24 max-w-52 overflow-hidden w-full rounded hover:opacity-85 transition-all duration-150 ease-linear ${selected ? 'border-4 border-transparent' : ''} ${index >= 3 ? 'hidden sm:block' : ''}`}
         >
             <img
