@@ -931,32 +931,32 @@ function calculateRoomPrice({
 }): number {
     // 1. Fixed price
     if (price.fixed_room_price != null && price.fixed_room_price > 0) {
-        return price.fixed_room_price;
+        return price.fixed_room_price
     }
     // 2. Single adult price
     if (
         price.single_adult_price != null && price.single_adult_price > 0 &&
         numAdults === 1 && childrenAges.length === 0
     ) {
-        return price.single_adult_price;
+        return price.single_adult_price
     }
     // 3. Calculate regular beds (double beds * 2 + single beds)
-    const regularBeds = (room.double_beds || 0) * 2 + (room.single_beds || 0);
-    let adultPrice = 0;
+    const regularBeds = (room.double_beds || 0) * 2 + (room.single_beds || 0)
+    let adultPrice = 0
     if (
         price.sofa_adult_price != null && price.sofa_adult_price > 0 &&
         numAdults > regularBeds
     ) {
         // Some adults on sofa beds
-        const sofaAdults = numAdults - regularBeds;
+        const sofaAdults = numAdults - regularBeds
         adultPrice =
             (price.base_price || 0) * regularBeds +
-            price.sofa_adult_price * sofaAdults;
+            price.sofa_adult_price * sofaAdults
     } else {
-        adultPrice = (price.base_price || 0) * numAdults;
+        adultPrice = (price.base_price || 0) * numAdults
     }
     // 4. Child price sum
-    let childPrice = 0;
+    let childPrice = 0
     for (const age of childrenAges) {
         // Find the matching child price range
         const match = childPrices.find(
@@ -965,12 +965,12 @@ function calculateRoomPrice({
                 cp.age_to >= age &&
                 cp.tour_room_id === price.tour_room_id &&
                 cp.transport_type === price.transport_type
-        );
+        )
         if (match) {
-            childPrice += match.price;
+            childPrice += match.price
         }
     }
-    return adultPrice + childPrice;
+    return adultPrice + childPrice
 }
 
 function PriceTest({ rooms, prices, childPrices, tour, tourRooms }: {
@@ -980,81 +980,157 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms }: {
     tour: Tour,
     tourRooms: Tour_Room[]
 }) {
+    if (!rooms || rooms.length === 0) return <div className='text-center text-faint'>Nema soba za testiranje.</div>
     const [selectedRoomId, setSelectedRoomId] = useState<string>(rooms[0]?.id || '')
-    const [numAdults, setNumAdults] = useState<number>(1)
+    useEffect(() => {
+        const initialRoom = rooms.find(r => r.id === selectedRoomId) || rooms[0]
+        if (!rooms.find(r => r.id === selectedRoomId)) {
+            setSelectedRoomId(rooms[0]?.id || '')
+            setNumAdults(rooms[0]?.min_adults ?? 1)
+        } else if (initialRoom) {
+            setNumAdults(initialRoom.min_adults ?? 1)
+        }
+    }, [rooms, selectedRoomId])
+    const [numAdults, setNumAdults] = useState<number>(rooms[0]?.min_adults ?? 1)
     const [numChildren, setNumChildren] = useState<number>(0)
-    const [childrenAges, setChildrenAges] = useState<string>('')
-    const [price, setPrice] = useState<number | null>(null)
+    const [childrenAges, setChildrenAges] = useState<number[]>([])
+    const [price, setPrice] = useState<number>(0)
+
+    // Transport dropdown logic
+    const availableTransport = transportOptions.filter(opt => {
+        if (opt.key === 'OWN') return tour.transport_own
+        if (opt.key === 'BUS') return tour.transport_bus
+        if (opt.key === 'PLANE') return tour.transport_plane
+        return false
+    })
+    const [selectedTransport, setSelectedTransport] = useState<string>(availableTransport[0]?.key || 'OWN')
+    useEffect(() => {
+        setSelectedTransport(availableTransport[0]?.key || 'OWN')
+    }, [tour])
+
+    // Ages options for children
+    const ages = Array.from({ length: 15 }, (_, index) => ({ label: index.toString(), value: index }))
+
+    const changeNumAdults = (value: number): void => {
+        const room = rooms.find(r => r.id === selectedRoomId)
+        if (!room) return
+        const min = room.min_adults ?? 1
+        const max = room.max_adults ?? 5
+        if (value >= min && value <= max) {
+            setNumAdults(value)
+        }
+    }
+
+    const changeNumChildren = (value: number): void => {
+        const room = rooms.find(r => r.id === selectedRoomId)
+        if (!room) return
+        const max = room.max_children ?? 4
+        if (value >= 0 && value <= max) {
+            setNumChildren(value)
+            if (value > childrenAges.length) {
+                setChildrenAges([...childrenAges, ...Array(value - childrenAges.length).fill(0)])
+            } else if (value < childrenAges.length) {
+                setChildrenAges(childrenAges.slice(0, value))
+            }
+        }
+    }
+
+    const changeChildAge = (age: number, index: number): void => {
+        const newAges = [...childrenAges]
+        newAges[index] = age
+        setChildrenAges(newAges)
+    }
 
     const handleTestPrice = () => {
-        const agesArray = childrenAges
-            .split(',')
-            .map(a => a.trim())
-            .filter(a => a !== '')
-            .map(Number)
-            .slice(0, numChildren); // Only as many ages as numChildren
         const room = rooms.find(r => r.id === selectedRoomId)
         if (!room) {
-            console.log('No room found for selectedRoomId');
-            return setPrice(null)
+            console.log('No room found for selectedRoomId')
+            return setPrice(0)
         }
         // Find the tour_room for this tour and room
         const tourRoom = tourRooms.find(tr => tr.room_id === selectedRoomId && tr.tour_id === tour.id)
         if (!tourRoom) {
-            console.log('No tourRoom found for selectedRoomId and current tour');
-            return setPrice(null)
+            console.log('No tourRoom found for selectedRoomId and current tour')
+            return setPrice(0)
         }
-        // Find the price for this tour_room
-        const priceObj = prices.find(p => p.tour_room_id === tourRoom.id)
+        // Find the price for this tour_room and selected transport
+        const priceObj = prices.find(p => p.tour_room_id === tourRoom.id && p.transport_type === selectedTransport)
         if (!priceObj) {
-            console.log('No price found for tourRoom');
-            return setPrice(null)
+            console.log('No price found for tourRoom and selected transport')
+            return setPrice(0)
         }
-        // Get all child prices for this tour_room
-        const childPricesForRoom = childPrices.filter(cp => cp.tour_room_id === tourRoom.id)
+        // Get all child prices for this tour_room and transport
+        const childPricesForRoom = childPrices.filter(cp => cp.tour_room_id === tourRoom.id && cp.transport_type === selectedTransport)
         const calculated = calculateRoomPrice({
             room,
             price: priceObj,
             childPrices: childPricesForRoom,
             numAdults,
-            childrenAges: agesArray
-        });
+            childrenAges
+        })
         setPrice(calculated)
     }
 
+    // Make 'room' available for JSX
+    const room = rooms.find(r => r.id === selectedRoomId)
+
     return (
-        <div className='flex flex-col gap-4 max-w-md mx-auto p-4 border rounded shadow'>
+        <div className='flex flex-col gap-4 max-w-md min-w-[350px] md:min-w-[400px] mx-auto p-4 border rounded shadow'>
             <label className='font-semibold'>Izaberite sobu:</label>
-            <select
-                className='border rounded px-3 py-2'
-                value={selectedRoomId}
-                onChange={e => setSelectedRoomId(e.target.value)}
-            >
-                {rooms.map(room => (
-                    <option key={room.id} value={room.id}>{room.name}</option>
-                ))}
-            </select>
-            <TextField
-                type='number'
-                value={numAdults}
-                onChange={setNumAdults}
-                label='Broj odraslih'
-                placeholder='Broj odraslih'
-            />
-            <TextField
-                type='number'
-                value={numChildren}
-                onChange={setNumChildren}
-                label='Broj dece'
-                placeholder='Broj dece'
-            />
-            <TextField
-                type='text'
-                value={childrenAges}
-                onChange={setChildrenAges}
-                label='Uzrasti dece (npr. 3,5,7)'
-            />
-            <Button onClick={handleTestPrice}>Testiraj cenu</Button>
+            {rooms.length > 0 && (
+                <Select
+                    options={rooms.map(room => ({ label: room.name, value: room.id }))}
+                    selectedOption={new Variable(selectedRoomId, setSelectedRoomId)}
+                    ariaLabel='Izaberite sobu'
+                    paddingY='4'
+                />
+            )}
+            {availableTransport.length > 0 && (
+                <div>
+                    <label className='font-semibold'>Izaberite prevoz:</label>
+                    <Select
+                        options={availableTransport.map(opt => ({ label: opt.label, value: opt.key }))}
+                        selectedOption={new Variable(selectedTransport, setSelectedTransport)}
+                        ariaLabel='Izaberite prevoz'
+                        paddingY='4'
+                    />
+                </div>
+            )}
+            <div className='flex items-center justify-between'>
+                <div className='w-20'>Odrasli:</div>
+                <button type='button' className='text-primary rounded-full hover:bg-secondary p-2 text-xl' onClick={() => changeNumAdults(numAdults - 1)} aria-label='Smanji broj odraslih'>-</button>
+                <div className='w-4 text-center text-lg'>{numAdults}</div>
+                <button type='button' className='text-primary rounded-full hover:bg-secondary p-2 text-xl' onClick={() => changeNumAdults(numAdults + 1)} aria-label='Povećaj broj odraslih'>+</button>
+            </div>
+            {/* Only show children controls if max_children > 0 for the selected room */}
+            {room && room.max_children > 0 && (
+                <>
+                    <div className='flex items-center justify-between'>
+                        <div className='w-20'>Deca:</div>
+                        <button type='button' className='text-primary rounded-full hover:bg-secondary p-2 text-xl' onClick={() => changeNumChildren(numChildren - 1)} aria-label='Smanji broj dece'>-</button>
+                        <div className='w-4 text-center text-lg'>{numChildren}</div>
+                        <button type='button' className='text-primary rounded-full hover:bg-secondary p-2 text-xl' onClick={() => changeNumChildren(numChildren + 1)} aria-label='Povećaj broj dece'>+</button>
+                    </div>
+                    {numChildren > 0 && childrenAges.map((child, index) => (
+                        <div key={index} className='flex items-center justify-between'>
+                            <div>Dete {index + 1}:</div>
+                            <div className='w-28'>
+                                <Select
+                                    options={ages}
+                                    selectedOption={new Variable(child, (value: number) => changeChildAge(value, index))}
+                                    selectedIcon={<div className='ml-1'>god.</div>}
+                                    paddingX='3'
+                                    paddingY='3'
+                                    ariaLabel={`Izaberite starost deteta ${index + 1}`}
+                                />
+                            </div>
+                        </div>
+                    ))}
+                </>
+            )}
+            <div className='w-fit mx-auto'>
+                <Button onClick={handleTestPrice} paddingX='5' paddingY='4'>Testiraj cenu</Button>
+            </div>
             <div className='text-center text-lg font-semibold'>
                 Cena: {price} €
             </div>
