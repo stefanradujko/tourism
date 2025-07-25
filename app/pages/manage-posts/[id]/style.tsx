@@ -980,7 +980,6 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms }: {
     tour: Tour,
     tourRooms: Tour_Room[]
 }) {
-    if (!rooms || rooms.length === 0) return <div className='text-center text-faint'>Nema soba za testiranje.</div>
     const [selectedRoomId, setSelectedRoomId] = useState<string>(rooms[0]?.id || '')
     useEffect(() => {
         const initialRoom = rooms.find(r => r.id === selectedRoomId) || rooms[0]
