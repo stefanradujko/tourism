@@ -32,14 +32,11 @@ export default function Style({ property, images, tours, rooms, numAdults, child
 
     return (
         <main className='space-y-10 pb-20'>
-            <div className='bg-white rounded-b border border-t-0 py-4 lg:pt-14 lg:pb-9 p-6 sm:px-10 space-y-14'>
+            <div className='bg-white rounded-b border border-t-0 py-4 lg:py-14 p-6 sm:px-10 space-y-14'>
                 <PropertyHeader property={property} />
-                <Images images={images} />
+                <PropertyInfo property={property} images={images} />
             </div>
-            <div className='grid lg:grid-cols-2 gap-10'>
-                <PropertyInfo property={property} />
-                <PropertyAmenities property={property} />
-            </div>
+            <PropertyAmenities property={property} />
             <Description title='Opis objekta' content={property.description} />
             <div className='flex justify-center'>
                 <SearchBar propertyPage={true} />
@@ -49,8 +46,8 @@ export default function Style({ property, images, tours, rooms, numAdults, child
                     <div className='space-y-10'>
                         <TourTable tours={tours} rooms={rooms} currentTour={new Variable<number>(currentTour, setCurrentTour)} numAdults={numAdults} childrenArray={childrenArray} />
                         <div className='grid lg:grid-cols-2 gap-10'>
-                            <Description title='Plan putovanja' content={property.additional_info} />
                             <TourAmenities tour={tours[currentTour]} />
+                            <Description title='Plan putovanja' content={property.additional_info} />
                         </div>
                         <AdditonalCosts tour={tours[currentTour]} />
                     </div>
@@ -98,20 +95,11 @@ function Description({ title, content, className }: { title: string, content: JS
     )
 }
 
-function Images({ images }: { images: ImageBasics[] }) {
-    return (
-        <section aria-label='Slike objekta'>
-            <ImageSlider images={images} />
-        </section>
-    )
-}
-
-function PropertyInfo({ property }: { property: PropertyAggregate }) {
+function PropertyInfo({ property, images }: { property: PropertyAggregate, images: ImageBasics[] }) {
     const propertyType = propertyTypeOptions.find(option => option.key == property.type)!
 
     return (
-        <div className='space-y-10 bg-white border rounded sm:px-10 sm:py-9 p-6 h-fit'>
-            <SectionTitle title='Informacije o objektu' />
+        <div className='grid md:grid-cols-3 gap-8'>
             <div className='flex flex-col h-full gap-4'>
                 <div className='flex gap-4'>
                     <InfoCard
@@ -129,11 +117,20 @@ function PropertyInfo({ property }: { property: PropertyAggregate }) {
                     icon={<LocationOnIcon fontSize='small' />}
                 />
 
-                <section aria-label='Mapa objekta' className='h-64 lg:h-72 w-full rounded overflow-hidden'>
-                    <GoogleMap latitude={property.map_latitude} longitude={property.map_longitude} />
-                </section>
+                <Map property={property} />
             </div>
+            <section className='md:col-span-2' aria-label='Slike objekta'>
+                <ImageSlider images={images} />
+            </section>
         </div>
+    )
+}
+
+function Map({ property }: { property: PropertyAggregate }) {
+    return (
+        <section aria-label='Mapa objekta' className='h-64 lg:h-full w-full rounded overflow-hidden'>
+            <GoogleMap latitude={property.map_latitude} longitude={property.map_longitude} />
+        </section>
     )
 }
 
@@ -143,9 +140,9 @@ function PropertyAmenities({ property }: { property: PropertyAggregate }) {
     )
 
     return (
-        <div className='space-y-10 bg-white border rounded sm:px-10 sm:py-9 p-6 h-fit'>
+        <div className='space-y-10 bg-white border rounded sm:px-10 sm:py-9 p-6'>
             <SectionTitle title='Pogodnosti objekta' />
-            <div className='grid grid-cols-3 gap-4 sm:gap-6'>
+            <div className='grid grid-cols-3 md:grid-cols-5 lg:grid-cols-7 gap-4 sm:gap-6'>
                 {availableAmenities.map(({ key, label, icon: Icon }) => (
                     <AmenityCard key={key} label={label} icon={<Icon />} />
                 ))}
@@ -233,7 +230,7 @@ function TourFilters({ transportFilter, availableTransport }: { transportFilter:
     return (
         <div className='flex justify-center'>
             <div className='bg-faint-gradient rounded p-3 shadow'>
-                <div className='flex flex-col sm:flex-row gap-4'>
+                <div className='flex gap-4'>
                     {transportOptions.map((option, i) => {
                         if (!availableTransport.includes(option.key)) {
                             return null
