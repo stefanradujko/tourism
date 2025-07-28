@@ -85,7 +85,7 @@ function Card({
         >
             <div className='relative h-48 rounded-t flex items-center justify-center overflow-hidden bg-faint-gradient'>
                 <img
-                    src={'/' + agency.logo_url}
+                    src={agency.logo_url}
                     className='max-w-full max-h-full object-contain p-8 transition-transform duration-500 group-hover:scale-110'
                     alt={`Logo agencije ${agency.name}`}
                 />
@@ -130,9 +130,9 @@ function ExpandedCard({ agency, onClose }: { agency: Agency, onClose: () => void
                     onClick={(e) => e.stopPropagation()}
                 >
                     <CloseButton onClose={onClose} />
-                    <div className='h-24 w-32 sm:h-32 sm:w-48 mx-auto p-5 rounded bg-white shadow'>
+                    <div className='h-24 w-32 sm:h-32 sm:w-48 mx-auto p-5 mb-2 rounded bg-white shadow'>
                         <img
-                            src={'/' + agency.logo_url}
+                            src={agency.logo_url}
                             className='h-full w-full object-contain'
                             alt={`Logo agencije ${agency.name}`}
                         />

@@ -69,7 +69,7 @@ function PropertyHeader({ property }: { property: PropertyAggregate }) {
             <div className='mx-auto lg:mx-0 bg-white rounded p-4 shadow'>
                 <img
                     className='h-12 w-auto'
-                    src={'/' + property.agency_logo_url}
+                    src={property.agency_logo_url}
                     alt={`${property.name} logo`}
                 />
             </div>

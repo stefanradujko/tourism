@@ -3,7 +3,7 @@
 import Select from '@/app/components/ui/select'
 import { CheckboxOption, Variable, createEmptyChildPrice, createEmptyImage, createEmptyPrice, createEmptyRoomType, createEmptyTour, createEmptyTourRoom } from '@/app/lib/utils'
 import { useState, useRef, MutableRefObject, useEffect } from 'react'
-import { upsert } from '@/app/api/actions/upsert'
+import { upsert, upsertImages } from '@/app/api/actions/upsert'
 import ClearIcon from '@mui/icons-material/Clear'
 import { useRouter } from 'next/navigation'
 import RichTextEditor from '@/app/components/ui/rich-text-editor'
@@ -12,7 +12,6 @@ import TextField from '@/app/components/ui/text-field'
 import Rating from '@/app/components/ui/rating'
 import { mealOptions, offerOptions, propertyAmenities, propertyTypeOptions, roomAmenities, transportOptions, Option, tourTransportOptions } from '@/app/lib/options'
 import { JSONContent } from '@tiptap/react'
-import NextImage from 'next/image'
 import dayjs, { Dayjs } from 'dayjs'
 import { Property, Room_Type, Tour, Image, PropertyType, Tour_Room, Price, Child_Price, Transport } from '@prisma/client'
 import Collapsable from '@/app/components/ui/collapsable'
@@ -121,7 +120,7 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
                 alertMessage.current = 'Datum povratka je pre datuma polaska!'
                 return
             }
-            if (tour.start_date < new Date()) {
+            if (!paramTours.some(t => t.id == tour.id) && tour.start_date < new Date()) {
                 setAlert(true)
                 alertMessage.current = 'Datum polaska je u prošlosti!'
                 return
@@ -147,14 +146,34 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
         }
 
         setPending(true)
-        const result = await upsert({ property: property.current, rooms: rooms.current, tours: tours.current, images: images.current, tourRooms: tourRooms.current, prices: prices.current, childPrices: childPrices.current })
-        setPending(false)
-        if (result.success) {
-            router.push('/pages/manage-posts')
-        } else {
+
+        const result = await upsert({
+            property: property.current,
+            rooms: rooms.current,
+            tours: tours.current,
+            tourRooms: tourRooms.current,
+            prices: prices.current,
+            childPrices: childPrices.current
+        })
+
+        if (!result.success) {
             setAlert(true)
             alertMessage.current = result.error || 'Unknown error'
+            return
         }
+
+        const imageResult = await upsertImages({
+            images: images.current,
+            property: property.current
+        })
+
+        if (!imageResult.success) {
+            setAlert(true)
+            alertMessage.current = imageResult.error || 'Unknown error'
+            return
+        }
+
+        router.push('/pages/manage-posts')
     }
 
     return (
@@ -304,19 +323,34 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
 function Images({ property, images }: { property: MutableRefObject<Property>, images: MutableRefObject<Image[]> }) {
     const [imageToDelete, setImageToDelete] = useState<string | undefined>(undefined)
     const [rerender, setRerender] = useState<number>(0)
+    const [uploading, setUploading] = useState<boolean>(false)
+    const [alert, setAlert] = useState<boolean>(false)
+    const alertMessage = useRef<string>('')
 
     const handleAddImage = () => {
         const input = document.createElement('input')
         input.type = 'file'
         input.accept = 'image/*'
-        input.onchange = (e) => {
+        input.onchange = async (e) => {
             const file = (e.target as HTMLInputElement).files?.[0]
             if (file) {
+                if (file.size > 2 * 1024 * 1024) {
+                    setAlert(true)
+                    alertMessage.current = 'Slika je prevelika. Molimo da odaberete sliku manju od 2MB.'
+                    return
+                }
+
+                setUploading(true)
+
                 const reader = new FileReader()
                 reader.onload = (e) => {
-                    const newImage: Image = createEmptyImage(property.current.id, e.target?.result as string)
+                    const base64Data = e.target?.result as string
+
+                    const newImage: Image = createEmptyImage(property.current.id, base64Data)
+
                     images.current.push(newImage)
                     setRerender(rerender + 1)
+                    setUploading(false)
                 }
                 reader.readAsDataURL(file)
             }
@@ -330,25 +364,25 @@ function Images({ property, images }: { property: MutableRefObject<Property>, im
 
     return (
         <Collapsable title='Slike'>
-            <div className='grid sm:grid-cols-3 xl:grid-cols-4 gap-6 p-10 pt-9'>
+            <div className='relative grid sm:grid-cols-3 xl:grid-cols-4 gap-6 p-10 pt-9'>
                 {images.current.map((image, i) => (
                     <div key={i} className='relative h-36 shadow hover:shadow-hover rounded overflow-hidden transition-shadow duration-200'>
-                        <NextImage
-                            src={image.image_url}
-                            alt='Slika objekta'
-                            className='object-cover'
-                            fill={true}
-                            sizes='(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw'
-                        />
+                        <img src={image.image_url} className='object-cover' />
                         <RemoveButton onClick={() => setImageToDelete(image.id)} />
                     </div>
                 ))}
-                <AddButton onClick={handleAddImage} className='h-36' />
+                <AddButton onClick={handleAddImage} className='h-36' disabled={uploading} />
                 {imageToDelete && <ConfirmationDialog
                     onClose={() => setImageToDelete(undefined)}
                     onConfirm={() => handleDeleteImage(imageToDelete)}
                     title='Brisanje Slike'
                     message='Da li ste sigurni da želite da obrišete ovu sliku?'
+                />}
+                {alert && <Alert
+                    enabled={alert}
+                    message={alertMessage.current}
+                    onClose={() => setAlert(false)}
+                    className='bottom-5'
                 />}
             </div>
         </Collapsable>
@@ -794,7 +828,12 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
                             Potvrdi
                         </ApproveButton>
                     </div>
-                    <Alert enabled={alert} message={'Ukoliko postoje cene za decu, moraju pokriti ceo uzrast od 0 do ' + property.current.max_child_age + '!'} onClose={() => setAlert(false)} className='bottom-5' />
+                    <Alert
+                        enabled={alert}
+                        message={'Ukoliko postoje cene za decu, moraju pokriti ceo uzrast od 0 do ' + property.current.max_child_age + '!'}
+                        onClose={() => setAlert(false)}
+                        className='bottom-5'
+                    />
                 </div>
             </div>
         </div>
@@ -1337,7 +1376,11 @@ function Footer({ isPending, handleSubmit, alert, alertMessage }: { isPending: b
                     <SaveAltIcon fontSize='small' className='ml-1 pb-0.5' />
                 </ApproveButton>
             </div>
-            <Alert enabled={alert.get} message={alertMessage} onClose={() => alert.set(false)} />
+            <Alert
+                enabled={alert.get}
+                message={alertMessage}
+                onClose={() => alert.set(false)}
+            />
         </div>
     )
 }
@@ -1403,9 +1446,9 @@ function RemoveButton({ onClick }: { onClick: () => void }) {
     )
 }
 
-function AddButton({ onClick, className }: { onClick: () => void, className?: string }) {
+function AddButton({ onClick, className, disabled }: { onClick: () => void, className?: string, disabled?: boolean }) {
     return (
-        <button type='button' onClick={onClick} className={`rounded bg-secondary shadow hover:shadow-hover transition-shadow duration-200 ${className}`}>
+        <button type='button' onClick={disabled ? undefined : onClick} className={`rounded bg-secondary shadow hover:shadow-hover transition-shadow duration-200 ${className} ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}>
             <AddIcon fontSize='large' />
         </button>
     )

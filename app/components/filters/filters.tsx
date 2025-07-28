@@ -2,7 +2,6 @@
 
 import React, { MutableRefObject, useEffect, useRef } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import NextImage from 'next/image'
 import { AgencyBasics, CheckboxOption, Filters as SearchFilters, SelectOption, Variable } from '@/app/lib/utils'
 import FilterListIcon from '@mui/icons-material/FilterList'
 import EventAvailableIcon from '@mui/icons-material/EventAvailable'
@@ -194,7 +193,11 @@ function AgencyFilter({ filters }: { filters: MutableRefObject<SearchFilters> })
             }
             const agencies: AgencyBasics[] = await response.json()
             setOptions([new SelectOption('Sve', 'Sve'), ...agencies.map((agency) => new SelectOption(agency.name, agency.name,
-                <NextImage src={'/' + agency.logo_url} alt={agency.name} className='h-6 w-auto' width={40} height={25} />))])
+                <img
+                    src={agency.logo_url}
+                    alt={agency.name}
+                    className='h-6 w-auto'
+                />))])
         }
         fetchAgencyLogos()
     }, [])

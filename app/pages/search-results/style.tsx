@@ -1,7 +1,6 @@
 import { SearchResultsPost } from '../../lib/utils'
 import dayjs from 'dayjs'
 import LocationOnIcon from '@mui/icons-material/LocationOn'
-import NextImage from 'next/image'
 import Filters from '@/app/components/filters/filters'
 import Rating from '@/app/components/ui/rating'
 import Paging from '@/app/components/ui/paging'
@@ -59,7 +58,7 @@ function Card({ post, href }: { post: SearchResultsPost, href: string }) {
                 <div className='flex flex-col lg:flex-row'>
                     <div className='relative lg:w-2/5 aspect-[4/3] h-44 lg:h-auto overflow-hidden'>
                         <img
-                            src={'/' + post.image_url}
+                            src={post.image_url}
                             alt={`${post.name}`}
                             className='object-cover w-full h-full'
                             itemProp='image'
@@ -107,12 +106,10 @@ function CardMidsection({ post }: { post: SearchResultsPost }) {
                     {propertyTypeOptions.find(option => option.key == post.type)?.label}
                 </span>
             </div>
-            <NextImage
-                className='h-8 w-auto flex items-center justify-center'
-                src={'/' + post.agency_logo_url}
+            <img
+                className='h-8 w-auto'
+                src={post.agency_logo_url}
                 alt={`Logo agencije - ${post.agency_name}`}
-                width={40}
-                height={25}
                 itemProp='logo'
             />
         </div>

@@ -56,7 +56,7 @@ function Card({ post, numRoomsPerTour }: { post: DashboardPost, numRoomsPerTour:
         <div className='group/card bg-white rounded border hover:shadow-hover transition-shadow duration-200 flex flex-col' >
             <div className='relative h-40 w-full overflow-hidden'>
                 <img
-                    src={'/' + post.image_url}
+                    src={post.image_url}
                     alt={post.name}
                     className='w-full h-full object-cover'
                 />

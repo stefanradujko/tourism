@@ -50,6 +50,7 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
                 SELECT * 
                 FROM Tour
                 WHERE property_id=${id}::uuid
+                ORDER BY start_date ASC
             `,
             prisma.$queryRaw<Room_Type[]>`
                 SELECT *
@@ -77,9 +78,7 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
                 WHERE Tour.property_id = ${id}::uuid
             `
         ])
-        for (const image of images) {
-            image.image_url = '/' + image.image_url
-        }
+
         if (property.length == 0) {
             notFound()
         }

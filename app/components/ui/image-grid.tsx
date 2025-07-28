@@ -26,7 +26,7 @@ export default function ImageGrid({
                                 {image.title}
                             </h2>
 
-                            <div className='w-0 rounded-full group-hover:w-full h-0.5 bg-white/95 mt-2 transition-all duration-500' />
+                            <div className='w-0 rounded-full group-hover:w-full h-0.5 scale-[1.01] bg-white/95 mt-2 transition-all duration-500' />
 
                             <p className='text-white font-semibold drop-shadow mt-2.5 opacity-0 group-hover:opacity-100 transition-opacity duration-500'>
                                 Istraži ponude

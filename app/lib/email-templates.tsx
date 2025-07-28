@@ -1,6 +1,6 @@
 import { Html, Body, Container, Text, Link, Preview, Img, Section, Hr } from '@react-email/components'
 
-const logoUrl = 'http://pickandtravel.com/proprietery/logo.png'
+const logoUrl = 'https://pickandtravel.com/proprietery/logo.png'
 
 export function VerificationEmail({ link }: { link: string }) {
     return (
