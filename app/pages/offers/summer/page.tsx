@@ -10,19 +10,19 @@ export default function Summer() {
     const url = '/pages/search-results?startDate=' + startDate + '&endDate=' + endDate + '&numAdults=2&children=0'
 
     const countries = [
-        { eng: 'greece', srb: 'Grčka' },
-        { eng: 'montenegro', srb: 'Crna Gora' },
-        { eng: 'italy', srb: 'Italija' },
-        { eng: 'turkey', srb: 'Turska' },
-        { eng: 'spain', srb: 'Španija' },
-        { eng: 'egypt', srb: 'Egipat' },
-        { eng: 'tunisia', srb: 'Tunis' },
-        { eng: 'cyprus', srb: 'Kipar' },
-        { eng: 'malta', srb: 'Malta' },
-        { eng: 'bulgaria', srb: 'Bugarska' },
-        { eng: 'slovenia', srb: 'Slovenija' },
-        { eng: 'croatia', srb: 'Hrvatska' },
-        { eng: 'albania', srb: 'Albanija' },
+        { eng: 'greece_summer', srb: 'Grčka' },
+        { eng: 'montenegro_summer', srb: 'Crna Gora' },
+        { eng: 'italy_summer', srb: 'Italija' },
+        { eng: 'turkey_summer', srb: 'Turska' },
+        { eng: 'spain_summer', srb: 'Španija' },
+        { eng: 'egypt_summer', srb: 'Egipat' },
+        { eng: 'tunisia_summer', srb: 'Tunis' },
+        { eng: 'cyprus_summer', srb: 'Kipar' },
+        { eng: 'malta_summer', srb: 'Malta' },
+        { eng: 'bulgaria_summer', srb: 'Bugarska' },
+        { eng: 'slovenia_summer', srb: 'Slovenija' },
+        { eng: 'croatia_summer', srb: 'Hrvatska' },
+        { eng: 'albania_summer', srb: 'Albanija' },
     ]
 
     const images = countries.map(({ eng, srb }) =>
@@ -38,7 +38,7 @@ export default function Summer() {
                         <Underline className='mt-1' />
                     </div>
                     <p className='text-faint text-sm max-w-2xl'>
-                        Otkrijte najlepše destinacije za nezaboravno letovanje. Izdvojili smo najatraktivnije ponude za 2025. godinu.
+                        Otkrijte najlepše destinacije za nezaboravno letovanje. Izdvojili smo najatraktivnije ponude za leto 2025. godine.
                     </p>
                 </div>
             </div>

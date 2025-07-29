@@ -1,5 +1,6 @@
 'use client'
 
+import DownhillSkiingIcon from '@mui/icons-material/DownhillSkiing'
 import BusinessIcon from '@mui/icons-material/Business'
 import { handleClickOutside } from '@/app/lib/utils'
 import { useState, useRef, useEffect } from 'react'
@@ -45,6 +46,9 @@ export default function Dropdown() {
             </button>
             <DropdownMenu isOpen={isOpen} className='left-1/2 -translate-x-1/2 text-foreground' items={[
                 <Item key='summer' href='/pages/offers/summer' icon={BeachAccessIcon} text='Letovanje 2025.' />,
+                <Item key='winter' href='/pages/offers/winter' icon={DownhillSkiingIcon} text='Zimovanje 2025/2026.' />,
+                <Item key='europe' href='/pages/offers/europe' icon={BusinessIcon} text='Evropa 2025.' />,
+                <Item key='cruise' href='/pages/offers/cruise' icon={BusinessIcon} text='Krstarenje 2025.' />,
                 showAgencies && <Item key='agencies' href='/pages/agencies' icon={BusinessIcon} text='Agencije' />,
             ]} />
         </div >
