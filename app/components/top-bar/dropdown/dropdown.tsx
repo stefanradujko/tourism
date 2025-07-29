@@ -1,7 +1,10 @@
 'use client'
 
+import PublicIcon from '@mui/icons-material/Public'
+import SailingIcon from '@mui/icons-material/Sailing'
 import DownhillSkiingIcon from '@mui/icons-material/DownhillSkiing'
 import BusinessIcon from '@mui/icons-material/Business'
+import AccountBalanceIcon from '@mui/icons-material/AccountBalance'
 import { handleClickOutside } from '@/app/lib/utils'
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
@@ -45,10 +48,11 @@ export default function Dropdown() {
                 </span>
             </button>
             <DropdownMenu isOpen={isOpen} className='left-1/2 -translate-x-1/2 text-foreground' items={[
-                <Item key='summer' href='/pages/offers/summer' icon={BeachAccessIcon} text='Letovanje 2025.' />,
-                <Item key='winter' href='/pages/offers/winter' icon={DownhillSkiingIcon} text='Zimovanje 2025/2026.' />,
-                <Item key='europe' href='/pages/offers/europe' icon={BusinessIcon} text='Evropa 2025.' />,
-                <Item key='cruise' href='/pages/offers/cruise' icon={BusinessIcon} text='Krstarenje 2025.' />,
+                <Item key='summer' href='/pages/offers/summer' icon={BeachAccessIcon} text='Letovanje' />,
+                <Item key='winter' href='/pages/offers/winter' icon={DownhillSkiingIcon} text='Zimovanje' />,
+                <Item key='europe' href='/pages/offers/europe' icon={AccountBalanceIcon} text='Evropa' />,
+                <Item key='world-wide' href='/pages/offers/world-wide' icon={PublicIcon} text='Daleka Putovanja' />,
+                <Item key='cruise' href='/pages/offers/cruise' icon={SailingIcon} text='Krstarenje' />,
                 showAgencies && <Item key='agencies' href='/pages/agencies' icon={BusinessIcon} text='Agencije' />,
             ]} />
         </div >

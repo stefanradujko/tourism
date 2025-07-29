@@ -11,13 +11,13 @@ export default function Europe() {
     const countries = [
         { eng: 'italy', srb: 'Italija' },
         { eng: 'spain', srb: 'Španija' },
-        { eng: 'malta', srb: 'Malta' },
-        { eng: 'iceland', srb: 'Island' },
         { eng: 'france', srb: 'Francuska' },
-        { eng: 'portugal', srb: 'Portugal' },
         { eng: 'hungary', srb: 'Mađarska' },
         { eng: 'czech', srb: 'Češka' },
         { eng: 'turkey', srb: 'Turska' },
+        { eng: 'malta', srb: 'Malta' },
+        { eng: 'portugal', srb: 'Portugal' },
+        { eng: 'iceland', srb: 'Island' },
     ]
 
     const images = countries.map(({ eng, srb }) =>

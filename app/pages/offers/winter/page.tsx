@@ -13,7 +13,7 @@ export default function Winter() {
         { eng: 'italy_winter', srb: 'Italija' },
         { eng: 'france_winter', srb: 'Francuska' },
         { eng: 'austria_winter', srb: 'Austrija' },
-        { eng: 'switzerland_winter', srb: 'Švajcarska' },
+        { eng: 'swiss_winter', srb: 'Švajcarska' },
         { eng: 'serbia_winter', srb: 'Srbija' },
         { eng: 'bulgaria_winter', srb: 'Bugarska' },
         { eng: 'slovenia_winter', srb: 'Slovenija' },
