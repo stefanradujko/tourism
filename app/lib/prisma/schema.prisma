@@ -221,3 +221,17 @@ model Password_Reset {
 
   @@map("password_reset")
 }
+
+model Country {
+  id uuid @id
+  name String
+
+  @@map("country")
+}
+
+model Location {
+  id uuid @id
+  name String
+
+  @@map("location")
+}

@@ -60,7 +60,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
         const totalPriceExpr = getTotalPriceSQL({ numAdults, numChildren })
 
         const whereClause = Prisma.sql`
-            WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation}) 
+            WHERE (Country.name=${paramLocation} OR Location.name=${paramLocation} OR Property.name=${paramLocation}) 
                 AND Tour.start_date>${paramStartDate} 
                 AND Tour.start_date<${endDate}
                 AND (${paramOffer}::text IS NULL OR ${paramOffer} = 'STANDARD' OR Tour.offer=${paramOffer}::Offer)
@@ -113,6 +113,8 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
                             ${Prisma.raw(totalPriceExpr)} as calculated_price
                         FROM Property 
                         JOIN Agency ON Agency.id = Property.agency_id
+                        JOIN Country ON Country.id = Property.country
+                        JOIN Location ON Location.id = Property.location
                         JOIN Image ON Property.id = Image.property_id
                         JOIN Room_Type ON Property.id = Room_Type.property_id
                         JOIN Tour_Room ON Room_Type.id = Tour_Room.room_id
@@ -145,6 +147,8 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
                             ${Prisma.raw(totalPriceExpr)} as calculated_price
                         FROM Property 
                         JOIN Agency ON Agency.id = Property.agency_id
+                        JOIN Country ON Country.id = Property.country
+                        JOIN Location ON Location.id = Property.location
                         JOIN Image ON Property.id = Image.property_id
                         JOIN Room_Type ON Property.id = Room_Type.property_id
                         JOIN Tour_Room ON Room_Type.id = Tour_Room.room_id
