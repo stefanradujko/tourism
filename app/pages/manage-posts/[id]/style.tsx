@@ -994,6 +994,8 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms }: {
     const [numChildren, setNumChildren] = useState<number>(0)
     const [childrenAges, setChildrenAges] = useState<number[]>([])
     const [price, setPrice] = useState<number>(0)
+    const [alert, setAlert] = useState<boolean>(false)
+    const [alertMessage, setAlertMessage] = useState<string>('')
 
     // Transport dropdown logic
     const availableTransport = transportOptions.filter(opt => {
@@ -1043,19 +1045,22 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms }: {
     const handleTestPrice = () => {
         const room = rooms.find(r => r.id === selectedRoomId)
         if (!room) {
-            console.log('No room found for selectedRoomId')
+            setAlertMessage('Nije pronađena soba za izabrani ID!')
+            setAlert(true)
             return setPrice(0)
         }
         // Find the tour_room for this tour and room
         const tourRoom = tourRooms.find(tr => tr.room_id === selectedRoomId && tr.tour_id === tour.id)
         if (!tourRoom) {
-            console.log('No tourRoom found for selectedRoomId and current tour')
+            setAlertMessage('Nije pronađena tura za izabranu sobu!')
+            setAlert(true)
             return setPrice(0)
         }
         // Find the price for this tour_room and selected transport
         const priceObj = prices.find(p => p.tour_room_id === tourRoom.id && p.transport_type === selectedTransport)
         if (!priceObj) {
-            console.log('No price found for tourRoom and selected transport')
+            setAlertMessage('Nije pronađena cena za izabranu sobu i prevoz!')
+            setAlert(true)
             return setPrice(0)
         }
         // Get all child prices for this tour_room and transport
@@ -1074,68 +1079,92 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms }: {
     const room = rooms.find(r => r.id === selectedRoomId)
 
     return (
-        <div className='flex flex-col gap-4 max-w-md min-w-[350px] md:min-w-[400px] mx-auto p-4 border rounded shadow'>
-            <label className='font-semibold'>Izaberite sobu:</label>
-            {rooms.length > 0 && (
-                <Select
-                    options={rooms.map(room => ({ label: room.name, value: room.id }))}
-                    selectedOption={new Variable(selectedRoomId, setSelectedRoomId)}
-                    ariaLabel='Izaberite sobu'
-                    paddingY='4'
-                />
-            )}
-            {availableTransport.length > 0 && (
-                <div>
-                    <label className='font-semibold'>Izaberite prevoz:</label>
-                    <Select
-                        options={availableTransport.map(opt => ({ label: opt.label, value: opt.key }))}
-                        selectedOption={new Variable(selectedTransport, setSelectedTransport)}
-                        ariaLabel='Izaberite prevoz'
-                        paddingY='4'
-                    />
-                </div>
-            )}
-            <div className='flex items-center justify-between'>
-                <div className='w-20'>Odrasli:</div>
-                <button type='button' className='text-primary rounded-full hover:bg-secondary p-2 text-xl' onClick={() => changeNumAdults(numAdults - 1)} aria-label='Smanji broj odraslih'>-</button>
-                <div className='w-4 text-center text-lg'>{numAdults}</div>
-                <button type='button' className='text-primary rounded-full hover:bg-secondary p-2 text-xl' onClick={() => changeNumAdults(numAdults + 1)} aria-label='Povećaj broj odraslih'>+</button>
-            </div>
-            {/* Only show children controls if max_children > 0 for the selected room */}
-            {room && room.max_children > 0 && (
-                <>
-                    <div className='flex items-center justify-between'>
-                        <div className='w-20'>Deca:</div>
-                        <button type='button' className='text-primary rounded-full hover:bg-secondary p-2 text-xl' onClick={() => changeNumChildren(numChildren - 1)} aria-label='Smanji broj dece'>-</button>
-                        <div className='w-4 text-center text-lg'>{numChildren}</div>
-                        <button type='button' className='text-primary rounded-full hover:bg-secondary p-2 text-xl' onClick={() => changeNumChildren(numChildren + 1)} aria-label='Povećaj broj dece'>+</button>
+        <div className='flex flex-col gap-4 max-w-md min-w-[350px] md:min-w-[400px] mx-auto p-10 pt-9 border rounded shadow animate-fadeIn'>
+            <div className='space-y-8'>
+                <div className='space-y-3.5'>
+                    <div className='relative justify-self-center px-2.5'>
+                        <Label label='Izaberite sobu:' />
                     </div>
-                    {numChildren > 0 && childrenAges.map((child, index) => (
-                        <div key={index} className='flex items-center justify-between'>
-                            <div>Dete {index + 1}:</div>
-                            <div className='w-28'>
-                                <Select
-                                    options={ages}
-                                    selectedOption={new Variable(child, (value: number) => changeChildAge(value, index))}
-                                    selectedIcon={<div className='ml-1'>god.</div>}
-                                    paddingX='3'
-                                    paddingY='3'
-                                    ariaLabel={`Izaberite starost deteta ${index + 1}`}
-                                />
+                    {rooms.length > 0 && (
+                        <div className='w-full max-w-[300px] mx-auto'>
+                            <Select
+                                options={rooms.map(room => ({ label: room.name, value: room.id }))}
+                                selectedOption={new Variable(selectedRoomId, setSelectedRoomId)}
+                                ariaLabel='Izaberite sobu'
+                                paddingY='4'
+                            />
+                        </div>
+                    )}
+                </div>
+                {availableTransport.length > 0 && (
+                    <div className='space-y-3.5'>
+                        <div className='relative justify-self-center px-2.5'>
+                            <Label label='Izaberite prevoz:' />
+                        </div>
+                        <div className='w-full max-w-[300px] mx-auto'>
+                            <Select
+                                options={availableTransport.map(opt => ({ label: opt.label, value: opt.key }))}
+                                selectedOption={new Variable(selectedTransport, setSelectedTransport)}
+                                ariaLabel='Izaberite prevoz'
+                                paddingY='4'
+                            />
+                        </div>
+                    </div>
+                )}
+                <div className='space-y-3.5'>
+                    <div className='relative justify-self-center px-2.5'>
+                        <Label label='Odrasli:' />
+                    </div>
+                    <div className='flex items-center justify-center gap-4'>
+                        <button type='button' className='text-primary rounded-full hover:bg-secondary p-3 text-2xl' onClick={() => changeNumAdults(numAdults - 1)} aria-label='Smanji broj odraslih'>-</button>
+                        <div className='w-8 text-center text-lg'>{numAdults}</div>
+                        <button type='button' className='text-primary rounded-full hover:bg-secondary p-3 text-2xl' onClick={() => changeNumAdults(numAdults + 1)} aria-label='Povećaj broj odraslih'>+</button>
+                    </div>
+                </div>
+                {/* Only show children controls if max_children > 0 for the selected room */}
+                {room && room.max_children > 0 && (
+                    <>
+                        <div className='space-y-3.5'>
+                            <div className='relative justify-self-center px-2.5'>
+                                <Label label='Deca:' />
+                            </div>
+                            <div className='flex items-center justify-center gap-4'>
+                                <button type='button' className='text-primary rounded-full hover:bg-secondary p-3 text-2xl' onClick={() => changeNumChildren(numChildren - 1)} aria-label='Smanji broj dece'>-</button>
+                                <div className='w-8 text-center text-lg'>{numChildren}</div>
+                                <button type='button' className='text-primary rounded-full hover:bg-secondary p-3 text-2xl' onClick={() => changeNumChildren(numChildren + 1)} aria-label='Povećaj broj dece'>+</button>
                             </div>
                         </div>
-                    ))}
-                </>
-            )}
+                        {numChildren > 0 && childrenAges.map((child, index) => (
+                            <div key={index} className='space-y-3.5'>
+                                <div className='relative justify-self-center px-2.5'>
+                                    <Label label={`Dete ${index + 1}:`} />
+                                </div>
+                                <div className='w-fit mx-auto'>
+                                    <Select
+                                        options={ages}
+                                        selectedOption={new Variable(child, (value: number) => changeChildAge(value, index))}
+                                        selectedIcon={<div className='ml-1'>god.</div>}
+                                        paddingX='3'
+                                        paddingY='3'
+                                        ariaLabel={`Izaberite starost deteta ${index + 1}`}
+                                    />
+                                </div>
+                            </div>
+                        ))}
+                    </>
+                )}
+            </div>
             <div className='w-fit mx-auto'>
                 <Button onClick={handleTestPrice} paddingX='5' paddingY='4'>Testiraj cenu</Button>
             </div>
             <div className='text-center text-lg font-semibold'>
                 Cena: {price} €
             </div>
+            <Alert enabled={alert} message={alertMessage} onClose={() => setAlert(false)} />
         </div>
     )
 }
+
 
 function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isFixedPrice, hasSofaAdultPrice, hasSingleAdultPrice }: {
     tour: Tour,
