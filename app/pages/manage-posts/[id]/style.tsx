@@ -955,9 +955,25 @@ function calculateRoomPrice({
     } else {
         adultPrice = (price.base_price || 0) * numAdults
     }
-    // 4. Child price sum
+    // 4. Child price sum with free baby logic
     let childPrice = 0
-    for (const age of childrenAges) {
+    let freeBabyUsed = false
+    
+    // Sort children ages to process youngest first (for free baby logic)
+    const sortedChildrenAges = [...childrenAges].sort((a, b) => a - b)
+    
+    for (const age of sortedChildrenAges) {
+        // Check if this child should be free (first child 0-2 years when first_child_free is true)
+        const shouldBeFree = room.additional_baby === true && 
+                           age <= 2 && 
+                           age >= 0 && 
+                           !freeBabyUsed
+        
+        if (shouldBeFree) {
+            freeBabyUsed = true
+            continue // Skip this child for price calculation
+        }
+        
         // Find the matching child price range
         const match = childPrices.find(
             (cp) =>
@@ -1017,7 +1033,9 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms }: {
         if (!room) return
         const min = room.min_adults ?? 1
         const max = room.max_adults ?? 5
-        if (value >= min && value <= max) {
+        // Check if the new value would exceed room capacity when combined with current children
+        const totalPeople = value + numChildren
+        if (value >= min && value <= max && totalPeople <= room.capacity) {
             setNumAdults(value)
         }
     }
@@ -1026,7 +1044,9 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms }: {
         const room = rooms.find(r => r.id === selectedRoomId)
         if (!room) return
         const max = room.max_children ?? 4
-        if (value >= 0 && value <= max) {
+        // Check if the new value would exceed room capacity when combined with current adults
+        const totalPeople = numAdults + value
+        if (value >= 0 && value <= max && totalPeople <= room.capacity) {
             setNumChildren(value)
             if (value > childrenAges.length) {
                 setChildrenAges([...childrenAges, ...Array(value - childrenAges.length).fill(0)])
@@ -1116,9 +1136,25 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms }: {
                         <Label label='Odrasli:' />
                     </div>
                     <div className='flex items-center justify-center gap-4'>
-                        <button type='button' className='text-primary rounded-full hover:bg-secondary p-3 text-2xl' onClick={() => changeNumAdults(numAdults - 1)} aria-label='Smanji broj odraslih'>-</button>
+                                        <button
+                    type='button'
+                    className={`rounded-full p-3 text-2xl ${numAdults > (room?.min_adults ?? 1) ? 'text-primary hover:bg-secondary' : 'text-gray-400'}`}
+                    onClick={() => changeNumAdults(numAdults - 1)}
+                    disabled={numAdults <= (room?.min_adults ?? 1)}
+                    aria-label='Smanji broj odraslih'
+                >
+                    -
+                </button>
                         <div className='w-8 text-center text-lg'>{numAdults}</div>
-                        <button type='button' className='text-primary rounded-full hover:bg-secondary p-3 text-2xl' onClick={() => changeNumAdults(numAdults + 1)} aria-label='Povećaj broj odraslih'>+</button>
+                                        <button
+                    type='button'
+                    className={`rounded-full p-3 text-2xl ${(numAdults + numChildren) < (room?.capacity ?? 5) ? 'text-primary hover:bg-secondary' : 'text-gray-400'}`}
+                    onClick={() => changeNumAdults(numAdults + 1)}
+                    disabled={(numAdults + numChildren) >= (room?.capacity ?? 5)}
+                    aria-label='Povećaj broj odraslih'
+                >
+                    +
+                </button>
                     </div>
                 </div>
                 {/* Only show children controls if max_children > 0 for the selected room */}
@@ -1129,9 +1165,25 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms }: {
                                 <Label label='Deca:' />
                             </div>
                             <div className='flex items-center justify-center gap-4'>
-                                <button type='button' className='text-primary rounded-full hover:bg-secondary p-3 text-2xl' onClick={() => changeNumChildren(numChildren - 1)} aria-label='Smanji broj dece'>-</button>
+                                                        <button
+                            type='button'
+                            className={`rounded-full p-3 text-2xl ${numChildren > 0 ? 'text-primary hover:bg-secondary' : 'text-gray-400'}`}
+                            onClick={() => changeNumChildren(numChildren - 1)}
+                            disabled={numChildren <= 0}
+                            aria-label='Smanji broj dece'
+                        >
+                            -
+                        </button>
                                 <div className='w-8 text-center text-lg'>{numChildren}</div>
-                                <button type='button' className='text-primary rounded-full hover:bg-secondary p-3 text-2xl' onClick={() => changeNumChildren(numChildren + 1)} aria-label='Povećaj broj dece'>+</button>
+                                                        <button
+                            type='button'
+                            className={`rounded-full p-3 text-2xl ${(numAdults + numChildren) < (room?.capacity ?? 5) ? 'text-primary hover:bg-secondary' : 'text-gray-400'}`}
+                            onClick={() => changeNumChildren(numChildren + 1)}
+                            disabled={(numAdults + numChildren) >= (room?.capacity ?? 5)}
+                            aria-label='Povećaj broj dece'
+                        >
+                            +
+                        </button>
                             </div>
                         </div>
                         {numChildren > 0 && childrenAges.map((child, index) => (
