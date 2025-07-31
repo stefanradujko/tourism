@@ -47,10 +47,18 @@ export default function DatePicker({
                             '& .MuiPickersPopper-paper': {
                                 transform: 'translateY(0.5rem) !important'
                             },
+                            '& .MuiDayCalendar-root': {
+                                '& .MuiPickersDay-root': {
+                                    fontSize: '0.9rem !important',
+                                },
+                                '& .MuiDayCalendar-weekDayLabel': {
+                                    fontSize: '0.9rem !important',
+                                }
+                            },
                         },
                     }} />
                     <MuiDatePicker
-                        className={`w-full h-full [&_.MuiInputBase-root]:text-[0.9rem] [&_.MuiInputBase-root]:tracking-wide [&_.MuiInputAdornment-root_.MuiSvgIcon-root]:text-primary [&_.MuiOutlinedInput-root_fieldset]:border-none max-xl:[&_.MuiInputAdornment-root]:hidden ${centered ? '[&_.MuiInputBase-input]:text-center' : ''} ${label ? '[&_.MuiInputBase-input]:translate-y-[2px] [&_.MuiInputLabel-root]:font-semibold [&_.MuiInputLabel-root]:text-foreground [&_.MuiInputLabel-root]:text-[0.9rem] [&_.MuiInputLabel-root.MuiInputLabel-shrink]:mt-[8px] [&_.MuiInputLabel-root.MuiInputLabel-shrink]:text-base' : ''} ${paddingY ? '[&_.MuiInputBase-input]:py-5' : ''}`}
+                        className={`w-full h-full [&_.MuiInputBase-root]:text-[0.9rem] [&_.MuiInputBase-root]:tracking-wide [&_.MuiInputAdornment-root_.MuiSvgIcon-root]:text-primary [&_.MuiOutlinedInput-root_fieldset]:border-none max-xl:[&_.MuiInputAdornment-root]:hidden ${centered ? '[&_.MuiInputBase-input]:text-center' : ''} ${label ? '[&_.MuiInputBase-input]:translate-y-[1px] [&_.MuiInputLabel-root]:font-semibold [&_.MuiInputLabel-root]:text-foreground [&_.MuiInputLabel-root]:text-[0.9rem] [&_.MuiInputLabel-root.MuiInputLabel-shrink]:mt-[7px] [&_.MuiInputLabel-root.MuiInputLabel-shrink]:text-base' : ''} ${paddingY ? '[&_.MuiInputBase-input]:py-5' : ''}`}
                         value={date.get}
                         onChange={(newDate) => date.set(newDate)}
                         label={label}

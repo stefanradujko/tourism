@@ -69,7 +69,7 @@ function PropertyHeader({ property }: { property: PropertyAggregate }) {
                 <h1 className='text-4xl font-bold'> {property.name} </h1>
                 <Rating value={property.stars} readOnly={true} size='large' />
             </div>
-            <div className='mx-auto lg:mx-0 bg-white rounded p-4 shadow'>
+            <div className='mx-auto lg:mx-0 bg-white rounded p-4 border border-border-faint bg-faint-gradient shadow-sm'>
                 <img
                     className='h-12 w-auto'
                     src={property.agency_logo_url}
@@ -262,14 +262,14 @@ function RoomDetails({ room }: { room: RoomAggregate }) {
 
             <div className='flex flex-wrap gap-3 text-sm'>
                 {room.size && (
-                    <div className='border border-borderFaint bg-faint-gradient rounded px-3 py-2 flex items-center gap-2'>
+                    <div className='border border-border-faint bg-faint-gradient rounded px-3 py-2 flex items-center gap-2'>
                         <ZoomOutMapIcon fontSize='small' className='text-primary' />
                         <span className='font-medium'>{room.size} m<sup>2</sup>` </span>
                     </div>
                 )}
                 {roomAmenities.map(({ key, label, icon: Icon }) =>
                     room[key as keyof RoomAggregate] && (
-                        <div key={key} className='border border-borderFaint bg-faint-gradient rounded px-3 py-2 flex items-center gap-2'>
+                        <div key={key} className='border border-border-faint bg-faint-gradient rounded px-3 py-2 flex items-center gap-2'>
                             <Icon fontSize='small' className='text-icon' />
                             <span className='font-medium'>{label}</span>
                         </div>
@@ -304,7 +304,7 @@ function BedCards({ room }: { room: RoomAggregate }) {
         <div className='lg:col-span-4 grid grid-cols-1 sm:grid-cols-3 gap-3'>
             {bedTypes.map(({ key, label, icon: Icon }) => {
                 return (
-                    <div key={key} className='group p-3.5 flex flex-col items-center border border-borderFaint bg-faint-gradient rounded text-center'>
+                    <div key={key} className='group p-3.5 flex flex-col items-center border border-border-faint bg-faint-gradient rounded text-center'>
                         <div className='flex items-center justify-center gap-1 w-12 h-12 bg-primary-gradient rounded-full mb-3 text-white font-medium'>
                             <div className='font-semibold text-[1.05rem]'>
                                 {room[key as keyof RoomAggregate]}
@@ -387,7 +387,7 @@ function AdditonalCosts({ tour }: { tour: Tour }) {
 
 function InfoCard({ label, icon }: { label: string, icon: React.ReactNode }) {
     return (
-        <div className='group bg-faint-gradient rounded border border-borderFaint px-5 py-2.5 flex gap-3 items-center cursor-default'>
+        <div className='group bg-faint-gradient rounded border border-border-faint px-5 py-2.5 flex gap-3 items-center cursor-default'>
             <div className='relative w-8 h-8 rounded-full bg-primary-gradient flex items-center justify-center text-white'>
                 <div className='absolute inset-0 bg-white/10 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300' />
                 <div className='z-10'>
@@ -406,7 +406,7 @@ function InfoCard({ label, icon }: { label: string, icon: React.ReactNode }) {
 
 function AmenityCard({ label, icon }: { label: string, icon: React.ReactNode }) {
     return (
-        <div className='group bg-faint-gradient rounded border border-borderFaint p-5 flex flex-col items-center transition-all duration-500 hover:shadow-hover cursor-default scale-[1.02] hover:-translate-y-2'>
+        <div className='group bg-faint-gradient rounded border border-border-faint p-5 flex flex-col items-center transition-all duration-500 hover:shadow-hover cursor-default will-change-transform hover:-translate-y-2'>
             <div className='relative w-14 h-14 rounded bg-primary-gradient flex items-center justify-center group-hover:scale-110 transition-all duration-500 text-white mb-4'>
                 <div className='absolute inset-0 bg-white/10 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300' />
                 <div className='z-10 scale-90 group-hover:scale-100 transition-transform duration-300'>
@@ -414,7 +414,7 @@ function AmenityCard({ label, icon }: { label: string, icon: React.ReactNode }) 
                 </div>
             </div>
 
-            <div className='w-8 h-0.5 bg-primary-gradient rounded-full mb-2.5 opacity-50 group-hover:opacity-100 group-hover:w-12 transition-all duration-500' />
+            <div className='w-8 h-0.5 bg-primary-gradient rounded-full mb-2.5 opacity-60 group-hover:opacity-100 group-hover:w-12 transition-all duration-500' />
 
             <div className='flex-1 flex items-center w-full'>
                 <span className='text-center font-medium group-hover:text-primary transition-colors duration-300 text-sm leading-relaxed w-full'>

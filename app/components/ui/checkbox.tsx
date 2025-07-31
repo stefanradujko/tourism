@@ -36,7 +36,7 @@ export default function Checkbox({
                     aria-checked={checked}
                     disabled={disabled}
                 />
-                <div className={`border rounded-md ${disabled ? 'border-borderFaint' : 'peer-checked:border-primary peer-checked:bg-primary-gradient hover:border-primary transition-colors'} text-white flex items-center justify-center overflow-hidden`}>
+                <div className={`border rounded-md ${disabled ? 'border-border-faint' : 'peer-checked:border-primary peer-checked:bg-primary-gradient hover:border-primary transition-colors'} text-white flex items-center justify-center overflow-hidden`}>
                     <CheckIcon fontSize='small' className={`${disabled ? option.value.get ? 'bg-secondary' : 'bg-secondary text-secondary' : ''}`} />
                 </div>
             </div>

@@ -151,7 +151,7 @@ function ExpandedCard({ agency, onClose }: { agency: Agency, onClose: () => void
                             </span>
                         </div>
                     </div>
-                    <div className='bg-gray-50 rounded p-6 border border-borderFaint'>
+                    <div className='bg-gray-50 rounded p-6 border border-border-faint'>
                         <RichTextEditor
                             content={agency.description as unknown as JSONContent}
                             editable={false}

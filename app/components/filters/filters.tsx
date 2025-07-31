@@ -123,7 +123,7 @@ function FiltersCard({ filters, handleSubmit, className }: { filters: MutableRef
 
 function Section({ children }: { children: React.ReactNode }) {
     return (
-        <fieldset className='space-y-4 p-3.5 bg-secondary rounded border border-borderFaint'>
+        <fieldset className='space-y-4 p-3.5 bg-secondary rounded border border-border-faint'>
             {children}
         </fieldset>
     )

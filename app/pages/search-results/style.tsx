@@ -102,7 +102,7 @@ function CardMidsection({ post }: { post: SearchResultsPost }) {
                         <span itemProp='addressCountry'>{post.country}</span>
                     </span>
                 </div>
-                <span className='flex items-center px-3 py-2 bg-faint-gradient font-medium text-[0.85rem] rounded-full border border-borderFaint' aria-label='Tip smeštaja'>
+                <span className='flex items-center px-3 py-2 bg-faint-gradient font-medium text-[0.85rem] rounded-full border border-border-faint' aria-label='Tip smeštaja'>
                     {propertyTypeOptions.find(option => option.key == post.type)?.label}
                 </span>
             </div>
@@ -135,7 +135,7 @@ function Amenities({ post }: { post: SearchResultsPost }) {
                 </span>
             ))}
             {propertyAmenities.filter(amenity => post[amenity.key as keyof SearchResultsPost] == true).length > 4 && (
-                <span className='flex items-center px-3 py-1.5 text-sm bg-faint-gradient rounded-full border border-borderFaint'>
+                <span className='flex items-center px-3 py-1.5 text-sm bg-faint-gradient rounded-full border border-border-faint'>
                     +{propertyAmenities.filter(amenity => post[amenity.key as keyof SearchResultsPost] == true).length - 4} više
                 </span>
             )}

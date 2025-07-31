@@ -64,17 +64,17 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
 
     return (
         <section className='relative z-40' role='search' aria-label='Pretraga putovanja'>
-            <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }} className='sm:h-[72px] flex flex-col sm:flex-row rounded-xl sm:rounded-[27px] bg-white backdrop-blur-md shadow p-2 sm:p-1 gap-1.5'>
+            <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }} className='sm:h-[74px] flex flex-col sm:flex-row rounded-xl sm:rounded-[27px] bg-white backdrop-blur-md shadow p-2 sm:p-1 gap-1.5'>
                 <h2 className='sr-only'>Pretraga turističkih ponuda</h2>
                 {!propertyPage &&
-                    <fieldset className='sm:w-48 sm:rounded-l-[24px] rounded hover:shadow sm:pl-0.5 flex items-center bg-white transition-shadow duration-300'>
+                    <fieldset className='sm:w-48 sm:rounded-l-[24px] rounded hover:shadow-hover sm:pl-0.5 flex items-center bg-white transition-all duration-300'>
                         <Location baseParams={baseParams} />
                     </fieldset>
                 }
-                <fieldset className='sm:w-48 rounded hover:shadow sm:p-1.5 sm:pr-3 flex items-center bg-white transition-shadow duration-300'>
+                <fieldset className='sm:w-48 rounded hover:shadow-hover sm:p-1.5 sm:pr-3 flex items-center bg-white transition-all duration-300'>
                     <StartDatePicker baseParams={baseParams} />
                 </fieldset>
-                <fieldset className='sm:w-40 h-full rounded hover:shadow sm:p-0.5 bg-white transition-shadow duration-300'>
+                <fieldset className='sm:w-40 h-full rounded hover:shadow-hover sm:pl-1 bg-white transition-all duration-300'>
                     <People baseParams={baseParams} />
                 </fieldset>
                 <div className='sm:h-full'>
@@ -130,7 +130,7 @@ function Location({ baseParams }: { baseParams: MutableRefObject<SearchBarParams
             ariaLabel='Izaberite lokaciju putovanja'
             icon={<LocationOnIcon className='text-primary' />}
             className='border-none shadow-none hover:shadow-none h-full tracking-wide'
-            dropdownClassName='!mt-2.5'
+            dropdownClassName='!mt-3'
             paddingX='4'
             paddingY='4'
         />
@@ -149,7 +149,7 @@ function StartDatePicker({ baseParams }: { baseParams: MutableRefObject<SearchBa
                 label='Kada Idete?'
                 ariaLabel='Izaberite najraniji datum putovanja'
             />
-            <Tooltip ariaLabel='Informacije o datumu putovanja' className='hidden xl:block w-full !mt-2.5'>
+            <Tooltip ariaLabel='Informacije o datumu putovanja' className='hidden xl:block w-full !mt-3'>
                 Prikazujemo putovanja 2 meseca unapred
             </Tooltip>
         </div>
@@ -213,9 +213,9 @@ function People({ baseParams }: { baseParams: MutableRefObject<SearchBarParams> 
                 aria-expanded={isOpen}
                 aria-controls='travelers-dropdown'
             >
-                <div className='mt-1 tracking-wide'>{numAdults + numChildren} putnika</div>
+                <div className='tracking-wide'>{numAdults + numChildren} putnika</div>
                 <HailIcon className='text-primary' aria-hidden='true' />
-                <div className='absolute left-4 top-1 text-xs text-strong font-semibold'>
+                <div className='absolute left-4 top-[5px] text-xs text-strong font-semibold'>
                     Koliko Putnika?
                 </div>
             </button>

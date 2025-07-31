@@ -156,7 +156,7 @@ function CardHeader({ reservation }: { reservation: ReservationAggregate }) {
         [ReservationStatus.PENDING]: 'bg-yellow-100 text-yellow-600 border-yellow-100',
         [ReservationStatus.APPROVED]: 'bg-green-100 text-green-600 border-green-100',
         [ReservationStatus.REJECTED]: 'bg-red-100 text-red-600 border-red-100',
-        [ReservationStatus.EXPIRED]: 'bg-gray-100 text-gray-600 border-borderFaint',
+        [ReservationStatus.EXPIRED]: 'bg-gray-100 text-gray-600 border-border-faint',
         [ReservationStatus.CANCELLED]: 'bg-orange-100 text-orange-600 border-orange-100'
     }
 

@@ -18,7 +18,7 @@ export default {
 				strong: 'var(--strong)',
 				faint: 'var(--faint)',
 				icon: 'var(--icon)',
-				borderFaint: 'var(--border-faint)',
+				'border-faint': 'var(--border-faint)',
 			},
 			borderRadius: {
 				DEFAULT: 'var(--border-radius)',

@@ -136,7 +136,7 @@ function RoomsPerTour({ propertyId, numRoomsPerTour }: { propertyId: string, num
     const filteredNumRoomsPerTour = numRoomsPerTour.filter(numRoomsPerTour => numRoomsPerTour.property_id == propertyId)
 
     return (
-        <div className='bg-secondary rounded p-4 border border-borderFaint space-y-4'>
+        <div className='bg-secondary rounded p-4 border border-border-faint space-y-4'>
             <div className='flex gap-4 justify-between font-semibold'>
                 <div> Ture:</div>
                 <div> Preostale Sobe:</div>

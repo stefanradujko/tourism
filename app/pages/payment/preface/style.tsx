@@ -56,7 +56,7 @@ function Body({ numAdults, childrenArray, propertyName, tour, room, totalPrice }
                 </ul>
             </div>
 
-            <div className='bg-secondary rounded-xl p-6 border border-borderFaint space-y-5'>
+            <div className='bg-secondary rounded-xl p-6 border border-border-faint space-y-5'>
                 <div className='text-center mx-auto w-fit'>
                     <h2 className='text-xl font-semibold'>Vaša rezervacija</h2>
                     <Underline />

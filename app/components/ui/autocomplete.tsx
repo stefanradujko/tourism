@@ -86,7 +86,7 @@ export default function Autocomplete({
                     {label && (
                         <label
                             className={`absolute z-50 font-semibold text-strong left-4 transition-all duration-200 pointer-events-none
-                                ${(isFocused || inputValue) ? 'top-0.5 text-xs' : 'top-1/2 -translate-y-1/2'}
+                                ${(isFocused || inputValue) ? 'top-0 text-xs' : 'top-1/2 -translate-y-1/2'}
                                 ${centered ? 'w-full text-center left-0' : ''}
                             `}
                         >
