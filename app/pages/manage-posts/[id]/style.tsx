@@ -1327,7 +1327,7 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
                     <span className='text-3xl font-semibold text-primary tracking-wide'>
                         {price}
                     </span>
-                    <EuroIcon />
+                    <EuroIcon className='text-gray-600'/>
                 </div>
             </div>
             <Alert enabled={alert} message={alertMessage} onClose={() => setAlert(false)} />
