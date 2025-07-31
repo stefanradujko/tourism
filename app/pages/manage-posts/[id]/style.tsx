@@ -1,5 +1,7 @@
 'use client'
 
+import EuroIcon from '@mui/icons-material/Euro'
+import RemoveIcon from '@mui/icons-material/Remove'
 import Select from '@/app/components/ui/select'
 import { CheckboxOption, Variable, createEmptyChildPrice, createEmptyImage, createEmptyPrice, createEmptyRoomType, createEmptyTour, createEmptyTourRoom } from '@/app/lib/utils'
 import { useState, useRef, MutableRefObject, useEffect } from 'react'
@@ -1043,12 +1045,15 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
         const childrenAged0To2 = childrenAges.filter(age => age >= 0 && age <= 2).length
         const totalPeople = numAdults + numChildren
         
-        // If we're at normal capacity and have no 0-2 children, the last child must be 0-2
-        if (totalPeople === room.capacity && childrenAged0To2 === 0) {
+
+        
+        // If we're over capacity and have no 0-2 children, the last child must be 0-2
+        if (totalPeople > room.capacity && childrenAged0To2 === 0) {
             return childIndex === childrenAges.length - 1
         }
         
         // If we have exactly one 0-2 child and we're over capacity, that child must stay 0-2
+        // But if we're at capacity, we should allow the 0-2 child to be changed
         if (childrenAged0To2 === 1 && totalPeople > room.capacity) {
             return childrenAges[childIndex] >= 0 && childrenAges[childIndex] <= 2
         }
@@ -1117,6 +1122,8 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
 
     const changeChildAge = (age: number, index: number): void => {
         const newAges = [...childrenAges]
+        
+
         
         // Check if this change would violate the additional_baby rule
         const room = rooms.find(r => r.id === selectedRoomId)
@@ -1217,123 +1224,114 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
     const room = rooms.find(r => r.id === selectedRoomId)
 
     return (
-        <div className='flex flex-col gap-4 max-w-md min-w-[350px] md:min-w-[400px] mx-auto p-10 pt-9 border rounded shadow animate-fadeIn'>
-            <div className='space-y-8'>
-                <div className='space-y-3.5'>
-                    <div className='relative justify-self-center px-2.5'>
-                        <Label label='Izaberite sobu:' />
-                    </div>
+        <div className='flex flex-col gap-8 p-10 pt-9 border rounded animate-fadeIn'>
+            <div className='flex flex-col sm:flex-row gap-8 justify-center'>
+                <Field label='Izaberite sobu:' className='sm:w-64'>
                     {rooms.length > 0 && (
-                        <div className='w-full max-w-[300px] mx-auto'>
-                            <Select
-                                options={rooms.map(room => ({ label: room.name, value: room.id }))}
-                                selectedOption={new Variable(selectedRoomId, setSelectedRoomId)}
-                                ariaLabel='Izaberite sobu'
-                                paddingY='4'
-                            />
-                        </div>
+                        <Select
+                            options={rooms.map(room => ({ label: room.name, value: room.id }))}
+                            selectedOption={new Variable(selectedRoomId, setSelectedRoomId)}
+                            ariaLabel='Izaberite sobu'
+                            paddingY='4'
+                        />
                     )}
-                </div>
+                </Field>
                 {availableTransport.length > 0 && (
-                    <div className='space-y-3.5'>
-                        <div className='relative justify-self-center px-2.5'>
-                            <Label label='Izaberite prevoz:' />
-                        </div>
-                        <div className='w-full max-w-[300px] mx-auto'>
-                            <Select
-                                options={availableTransport.map(opt => ({ label: opt.label, value: opt.key }))}
-                                selectedOption={new Variable(selectedTransport, setSelectedTransport)}
-                                ariaLabel='Izaberite prevoz'
-                                paddingY='4'
-                            />
-                        </div>
-                    </div>
+                    <Field label='Izaberite prevoz:' className='sm:w-64'>
+                        <Select
+                            options={availableTransport.map(opt => ({ label: opt.label, value: opt.key }))}
+                            selectedOption={new Variable(selectedTransport, setSelectedTransport)}
+                            ariaLabel='Izaberite prevoz'
+                            paddingY='4'
+                        />
+                    </Field>
                 )}
-                <div className='space-y-3.5'>
-                    <div className='relative justify-self-center px-2.5'>
-                        <Label label='Odrasli:' />
+            </div>
+            <div className='flex flex-col sm:flex-row gap-8 justify-center'>
+                <Field label='Odrasli:'>
+                    <div className='flex items-center justify-center gap-2'>
+                        <button
+                            type='button'
+                            className={`rounded-full p-1.5 ${numAdults > (room?.min_adults ?? 1) ? 'text-primary hover:bg-secondary' : 'text-gray-400'}`}
+                            onClick={() => changeNumAdults(numAdults - 1)}
+                            disabled={numAdults <= (room?.min_adults ?? 1)}
+                        >
+                            <RemoveIcon fontSize='small' />
+                        </button>
+                        <div className='w-8 text-center text-lg'>
+                            {numAdults}
+                        </div>
+                        <button
+                            type='button'
+                            className={`rounded-full p-1.5 ${(numAdults + numChildren) < (room?.capacity ?? 5) ? 'text-primary hover:bg-secondary' : 'text-gray-400'}`}
+                            onClick={() => changeNumAdults(numAdults + 1)}
+                            disabled={(numAdults + numChildren) >= (room?.capacity ?? 5)}
+                        >
+                            <AddIcon fontSize='small' />
+                        </button>
                     </div>
-                    <div className='flex items-center justify-center gap-4'>
-                                        <button
-                    type='button'
-                    className={`rounded-full p-3 text-2xl ${numAdults > (room?.min_adults ?? 1) ? 'text-primary hover:bg-secondary' : 'text-gray-400'}`}
-                    onClick={() => changeNumAdults(numAdults - 1)}
-                    disabled={numAdults <= (room?.min_adults ?? 1)}
-                    aria-label='Smanji broj odraslih'
-                >
-                    -
-                </button>
-                        <div className='w-8 text-center text-lg'>{numAdults}</div>
-                                        <button
-                    type='button'
-                    className={`rounded-full p-3 text-2xl ${(numAdults + numChildren) < (room?.capacity ?? 5) ? 'text-primary hover:bg-secondary' : 'text-gray-400'}`}
-                    onClick={() => changeNumAdults(numAdults + 1)}
-                    disabled={(numAdults + numChildren) >= (room?.capacity ?? 5)}
-                    aria-label='Povećaj broj odraslih'
-                >
-                    +
-                </button>
-                    </div>
-                </div>
-                {/* Only show children controls if max_children > 0 for the selected room */}
+                </Field>
                 {room && room.max_children > 0 && (
                     <>
-                        <div className='space-y-3.5'>
-                            <div className='relative justify-self-center px-2.5'>
-                                <Label label='Deca:' />
-                            </div>
-                            <div className='flex items-center justify-center gap-4'>
-                                                        <button
-                            type='button'
-                            className={`rounded-full p-3 text-2xl ${numChildren > 0 ? 'text-primary hover:bg-secondary' : 'text-gray-400'}`}
-                            onClick={() => changeNumChildren(numChildren - 1)}
-                            disabled={numChildren <= 0}
-                            aria-label='Smanji broj dece'
-                        >
-                            -
-                        </button>
-                                <div className='w-8 text-center text-lg'>{numChildren}</div>
-                                                        <button
-                            type='button'
-                            className={`rounded-full p-3 text-2xl ${(numAdults + numChildren) < getEffectiveCapacity() || canAddRestrictedChild() ? 'text-primary hover:bg-secondary' : 'text-gray-400'}`}
-                            onClick={() => changeNumChildren(numChildren + 1)}
-                            disabled={(numAdults + numChildren) >= getEffectiveCapacity() && !canAddRestrictedChild()}
-                            aria-label='Povećaj broj dece'
-                        >
-                            +
-                        </button>
-                            </div>
-                        </div>
-                        {numChildren > 0 && childrenAges.map((childAge, index) => {
-                            return (
-                                <div key={index} className='space-y-3.5'>
-                                    <div className='relative justify-self-center px-2.5'>
-                                        <Label label={`Dete ${index + 1}:`} />
-                                    </div>
-                                    <div className='w-fit mx-auto'>
-                                        <Select
-                                            options={shouldRestrictChild(index) ? restrictedAges : ages}
-                                            selectedOption={new Variable(childAge, (value: number) => changeChildAge(value, index))}
-                                            selectedIcon={<div className='ml-1'>god.</div>}
-                                            paddingX='3'
-                                            paddingY='3'
-                                            ariaLabel={`Izaberite starost deteta ${index + 1}`}
-                                        />
-                                    </div>
+                        <Field label='Deca:'>
+                            <div className='flex items-center justify-center gap-2'>
+                                <button
+                                    type='button'
+                                    className={`rounded-full p-1.5 ${numChildren > 0 ? 'text-primary hover:bg-secondary' : 'text-gray-400'}`}
+                                    onClick={() => changeNumChildren(numChildren - 1)}
+                                    disabled={numChildren <= 0}
+                                >
+                                    <RemoveIcon fontSize='small' />
+                                </button>
+                                <div className='w-8 text-center text-lg'>
+                                    {numChildren}
                                 </div>
-                            )
-                        })}
+                                <button
+                                    type='button'
+                                    className={`rounded-full p-1.5 ${(numAdults + numChildren) < getEffectiveCapacity() || canAddRestrictedChild() ? 'text-primary hover:bg-secondary' : 'text-gray-400'}`}
+                                    onClick={() => changeNumChildren(numChildren + 1)}
+                                    disabled={(numAdults + numChildren) >= getEffectiveCapacity() || canAddRestrictedChild()}
+                                >
+                                    <AddIcon fontSize='small' />
+                                </button>
+                            </div>
+                        </Field>
                     </>
                 )}
             </div>
-            <div className='w-fit mx-auto'>
-                <Button onClick={handleTestPrice} paddingX='5' paddingY='4'>Testiraj cenu</Button>
+            <div className='flex flex-col sm:flex-row gap-8 justify-center'>
+                {numChildren > 0 && childrenAges.map((childAge, index) => (
+                    <Field label={`Dete ${index + 1}:`} key={index} className='w-28 mx-auto sm:mx-0'>
+                        <Select
+                            options={shouldRestrictChild(index) ? restrictedAges : ages}
+                            selectedOption={new Variable(childAge, (value: number) => changeChildAge(value, index))}
+                            selectedIcon={<div className='ml-1'>god.</div>}
+                            paddingX='3'
+                            paddingY='3'
+                            ariaLabel={`Izaberite starost deteta ${index + 1}`}
+                        />
+                    </Field>
+                ))}
+
             </div>
-            <div className='text-center text-lg font-semibold'>
-                Cena: {price} €
+            <div className='w-fit mx-auto'>
+                <Button onClick={handleTestPrice}>
+                    Testiraj Cenu
+                </Button>
+            </div>
+            <div className='flex flex-col items-center gap-3'>
+                <div className='text-lg font-medium'>
+                    Ukupna cena:
+                </div>
+                <div className='flex items-center gap-1 px-6 py-4 rounded border shadow-sm'>
+                    <span className='text-3xl font-semibold text-primary tracking-wide'>
+                        {price}
+                    </span>
+                    <EuroIcon />
+                </div>
             </div>
             <Alert enabled={alert} message={alertMessage} onClose={() => setAlert(false)} />
-        </div>
+        </div >
     )
 }
 
