@@ -1037,6 +1037,7 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
 
     // Helper function to determine if a specific child should be restricted to 0-2 ages
     const shouldRestrictChild = (childIndex: number): boolean => {
+        const room = rooms.find(r => r.id === selectedRoomId)
         if (!room) return false
         
         const hasAdditionalBaby = room.additional_baby === true
@@ -1106,9 +1107,16 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
         const totalPeople = numAdults + value
         
         // Special case: if we can add a restricted child, allow it even if it exceeds effective capacity
-        const canAddRestricted = hasAdditionalBaby && (numAdults + numChildren) === room.capacity && childrenAged0To2 === 0
+        // When adding a child, the new child will have age 0, so we need to consider that
+        const newChildrenAged0To2 = childrenAged0To2 + (value > numChildren ? 1 : 0)
+        const canAddRestricted = hasAdditionalBaby && (numAdults + value) === room.capacity && newChildrenAged0To2 === 1
         
-        if (value >= 0 && value <= effectiveMaxChildren && (totalPeople <= effectiveCapacity || canAddRestricted)) {
+        // Additional check: if we're adding a child and there are no 0-2 children currently,
+        // and we have additional_baby enabled, then the new child will be the additional baby
+        // This should allow us to exceed the normal max_children limit
+        const willBeAdditionalBaby = hasAdditionalBaby && (value > numChildren) && (childrenAged0To2 === 0) && ((numAdults + value) === room.capacity + 1)
+        
+        if (value >= 0 && (value <= effectiveMaxChildren || willBeAdditionalBaby) && (totalPeople <= effectiveCapacity || canAddRestricted || willBeAdditionalBaby)) {
             setNumChildren(value)
             if (value > childrenAges.length) {
                 // Add new children with age 0
@@ -1158,6 +1166,7 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
 
     // Helper function to calculate effective capacity considering additional_baby
     const getEffectiveCapacity = (): number => {
+        const room = rooms.find(r => r.id === selectedRoomId)
         if (!room) return 0
         
         const hasAdditionalBaby = room.additional_baby === true
@@ -1174,6 +1183,7 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
 
     // Helper function to check if we can add one more child with restricted ages (0-2)
     const canAddRestrictedChild = (): boolean => {
+        const room = rooms.find(r => r.id === selectedRoomId)
         if (!room) return false
         
         const hasAdditionalBaby = room.additional_baby === true
@@ -1290,7 +1300,7 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
                                     type='button'
                                     className={`rounded-full p-1.5 ${(numAdults + numChildren) < getEffectiveCapacity() || canAddRestrictedChild() ? 'text-primary hover:bg-secondary' : 'text-gray-400'}`}
                                     onClick={() => changeNumChildren(numChildren + 1)}
-                                    disabled={(numAdults + numChildren) >= getEffectiveCapacity() || canAddRestrictedChild()}
+                                    disabled={(numAdults + numChildren) >= getEffectiveCapacity() && !canAddRestrictedChild()}
                                 >
                                     <AddIcon fontSize='small' />
                                 </button>
