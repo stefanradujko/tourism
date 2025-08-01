@@ -919,79 +919,6 @@ function AvailableRooms({ tour, rooms, tourRooms }: {
     )
 }
 
-function calculateRoomPrice({
-    room,
-    price,
-    childPrices,
-    numAdults,
-    childrenAges
-}: {
-    room: Room_Type,
-    price: Price,
-    childPrices: Child_Price[],
-    numAdults: number,
-    childrenAges: number[]
-}): number {
-    // 1. Fixed price
-    if (price.fixed_room_price != null && price.fixed_room_price > 0) {
-        return price.fixed_room_price
-    }
-    // 2. Single adult price
-    if (
-        price.single_adult_price != null && price.single_adult_price > 0 &&
-        numAdults === 1 && childrenAges.length === 0
-    ) {
-        return price.single_adult_price
-    }
-    // 3. Calculate regular beds (double beds * 2 + single beds)
-    const regularBeds = (room.double_beds || 0) * 2 + (room.single_beds || 0)
-    let adultPrice = 0
-    if (
-        price.sofa_adult_price != null && price.sofa_adult_price > 0 &&
-        numAdults > regularBeds
-    ) {
-        // Some adults on sofa beds
-        const sofaAdults = numAdults - regularBeds
-        adultPrice =
-            (price.base_price || 0) * regularBeds +
-            price.sofa_adult_price * sofaAdults
-    } else {
-        adultPrice = (price.base_price || 0) * numAdults
-    }
-    // 4. Child price sum with free baby logic
-    let childPrice = 0
-    let freeBabyUsed = false
-    
-    // Sort children ages to process youngest first (for free baby logic)
-    const sortedChildrenAges = [...childrenAges].sort((a, b) => a - b)
-    
-    for (const age of sortedChildrenAges) {
-        // Check if this child should be free (first child 0-2 years when first_child_free is true)
-        const shouldBeFree = room.additional_baby === true && 
-                           age <= 2 && 
-                           age >= 0 && 
-                           !freeBabyUsed
-        
-        if (shouldBeFree) {
-            freeBabyUsed = true
-            continue // Skip this child for price calculation
-        }
-        
-        // Find the matching child price range
-        const match = childPrices.find(
-            (cp) =>
-                cp.age_from <= age &&
-                cp.age_to >= age &&
-                cp.tour_room_id === price.tour_room_id &&
-                cp.transport_type === price.transport_type
-        )
-        if (match) {
-            childPrice += match.price
-        }
-    }
-    return adultPrice + childPrice
-}
-
 function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
     rooms: Room_Type[],
     prices: Price[],
@@ -1000,16 +927,8 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
     tourRooms: Tour_Room[],
     property: Property
 }) {
-    const [selectedRoomId, setSelectedRoomId] = useState<string>(rooms[0]?.id || '')
-    useEffect(() => {
-        const initialRoom = rooms.find(r => r.id === selectedRoomId) || rooms[0]
-        if (!rooms.find(r => r.id === selectedRoomId)) {
-            setSelectedRoomId(rooms[0]?.id || '')
-            setNumAdults(rooms[0]?.min_adults ?? 1)
-        } else if (initialRoom) {
-            setNumAdults(initialRoom.min_adults ?? 1)
-        }
-    }, [rooms, selectedRoomId])
+    const selectedRoomIdRef = useRef<string>(rooms[0]?.id || '')
+    
     const [numAdults, setNumAdults] = useState<number>(rooms[0]?.min_adults ?? 1)
     const [numChildren, setNumChildren] = useState<number>(0)
     const [childrenAges, setChildrenAges] = useState<number[]>([])
@@ -1024,10 +943,7 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
         if (opt.key === 'PLANE') return tour.transport_plane
         return false
     })
-    const [selectedTransport, setSelectedTransport] = useState<string>(availableTransport[0]?.key || 'OWN')
-    useEffect(() => {
-        setSelectedTransport(availableTransport[0]?.key || 'OWN')
-    }, [tour])
+    const selectedTransportRef = useRef<string>(availableTransport[0]?.key || 'OWN')
 
     // Ages options for children
     const ages = Array.from({ length: property.max_child_age + 1 }, (_, index) => ({ label: index.toString(), value: index }))
@@ -1037,7 +953,7 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
 
     // Helper function to determine if a specific child should be restricted to 0-2 ages
     const shouldRestrictChild = (childIndex: number): boolean => {
-        const room = rooms.find(r => r.id === selectedRoomId)
+        const room = rooms.find(r => r.id === selectedRoomIdRef.current)
         if (!room) return false
         
         const hasAdditionalBaby = room.additional_baby === true
@@ -1063,7 +979,7 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
     }
 
     const changeNumAdults = (value: number): void => {
-        const room = rooms.find(r => r.id === selectedRoomId)
+        const room = rooms.find(r => r.id === selectedRoomIdRef.current)
         if (!room) return
         const min = room.min_adults ?? 1
         const max = room.max_adults ?? 5
@@ -1075,7 +991,7 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
     }
 
     const changeNumChildren = (value: number): void => {
-        const room = rooms.find(r => r.id === selectedRoomId)
+        const room = rooms.find(r => r.id === selectedRoomIdRef.current)
         if (!room) return
         
         // Check if room has additional_baby enabled
@@ -1134,7 +1050,7 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
 
         
         // Check if this change would violate the additional_baby rule
-        const room = rooms.find(r => r.id === selectedRoomId)
+        const room = rooms.find(r => r.id === selectedRoomIdRef.current)
         if (!room) return
         
         const hasAdditionalBaby = room.additional_baby === true
@@ -1166,7 +1082,7 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
 
     // Helper function to calculate effective capacity considering additional_baby
     const getEffectiveCapacity = (): number => {
-        const room = rooms.find(r => r.id === selectedRoomId)
+        const room = rooms.find(r => r.id === selectedRoomIdRef.current)
         if (!room) return 0
         
         const hasAdditionalBaby = room.additional_baby === true
@@ -1183,7 +1099,7 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
 
     // Helper function to check if we can add one more child with restricted ages (0-2)
     const canAddRestrictedChild = (): boolean => {
-        const room = rooms.find(r => r.id === selectedRoomId)
+        const room = rooms.find(r => r.id === selectedRoomIdRef.current)
         if (!room) return false
         
         const hasAdditionalBaby = room.additional_baby === true
@@ -1197,29 +1113,103 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
         return totalPeople === room.capacity && hasAdditionalBaby && childrenAged0To2 === 0
     }
 
+    // Helper function to calculate room price
+    const calculateRoomPrice = ({
+        room,
+        price,
+        childPrices,
+        numAdults,
+        childrenAges
+    }: {
+        room: Room_Type,
+        price: Price,
+        childPrices: Child_Price[],
+        numAdults: number,
+        childrenAges: number[]
+    }): number => {
+        // 1. Fixed price
+        if (price.fixed_room_price != null && price.fixed_room_price > 0) {
+            return price.fixed_room_price
+        }
+        // 2. Single adult price
+        if (
+            price.single_adult_price != null && price.single_adult_price > 0 &&
+            numAdults === 1 && childrenAges.length === 0
+        ) {
+            return price.single_adult_price
+        }
+        // 3. Calculate regular beds (double beds * 2 + single beds)
+        const regularBeds = (room.double_beds || 0) * 2 + (room.single_beds || 0)
+        let adultPrice = 0
+        if (
+            price.sofa_adult_price != null && price.sofa_adult_price > 0 &&
+            numAdults > regularBeds
+        ) {
+            // Some adults on sofa beds
+            const sofaAdults = numAdults - regularBeds
+            adultPrice =
+                (price.base_price || 0) * regularBeds +
+                price.sofa_adult_price * sofaAdults
+        } else {
+            adultPrice = (price.base_price || 0) * numAdults
+        }
+        // 4. Child price sum with free baby logic
+        let childPrice = 0
+        let freeBabyUsed = false
+        
+        // Sort children ages to process youngest first (for free baby logic)
+        const sortedChildrenAges = [...childrenAges].sort((a, b) => a - b)
+        
+        for (const age of sortedChildrenAges) {
+            // Check if this child should be free (first child 0-2 years when first_child_free is true)
+            const shouldBeFree = room.additional_baby === true && 
+                               age <= 2 && 
+                               age >= 0 && 
+                               !freeBabyUsed
+            
+            if (shouldBeFree) {
+                freeBabyUsed = true
+                continue // Skip this child for price calculation
+            }
+            
+            // Find the matching child price range
+            const match = childPrices.find(
+                (cp) =>
+                    cp.age_from <= age &&
+                    cp.age_to >= age &&
+                    cp.tour_room_id === price.tour_room_id &&
+                    cp.transport_type === price.transport_type
+            )
+            if (match) {
+                childPrice += match.price
+            }
+        }
+        return adultPrice + childPrice
+    }
+
     const handleTestPrice = () => {
-        const room = rooms.find(r => r.id === selectedRoomId)
+        const room = rooms.find(r => r.id === selectedRoomIdRef.current)
         if (!room) {
             setAlertMessage('Nije pronađena soba za izabrani ID!')
             setAlert(true)
             return setPrice(0)
         }
         // Find the tour_room for this tour and room
-        const tourRoom = tourRooms.find(tr => tr.room_id === selectedRoomId && tr.tour_id === tour.id)
+        const tourRoom = tourRooms.find(tr => tr.room_id === selectedRoomIdRef.current && tr.tour_id === tour.id)
         if (!tourRoom) {
             setAlertMessage('Nije pronađena tura za izabranu sobu!')
             setAlert(true)
             return setPrice(0)
         }
         // Find the price for this tour_room and selected transport
-        const priceObj = prices.find(p => p.tour_room_id === tourRoom.id && p.transport_type === selectedTransport)
+        const priceObj = prices.find(p => p.tour_room_id === tourRoom.id && p.transport_type === selectedTransportRef.current)
         if (!priceObj) {
             setAlertMessage('Nije pronađena cena za izabranu sobu i prevoz!')
             setAlert(true)
             return setPrice(0)
         }
         // Get all child prices for this tour_room and transport
-        const childPricesForRoom = childPrices.filter(cp => cp.tour_room_id === tourRoom.id && cp.transport_type === selectedTransport)
+        const childPricesForRoom = childPrices.filter(cp => cp.tour_room_id === tourRoom.id && cp.transport_type === selectedTransportRef.current)
         const calculated = calculateRoomPrice({
             room,
             price: priceObj,
@@ -1231,7 +1221,7 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
     }
 
     // Make 'room' available for JSX
-    const room = rooms.find(r => r.id === selectedRoomId)
+    const room = rooms.find(r => r.id === selectedRoomIdRef.current)
 
     return (
         <div className='flex flex-col gap-8 p-10 pt-9 border rounded animate-fadeIn'>
@@ -1240,7 +1230,15 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
                     {rooms.length > 0 && (
                         <Select
                             options={rooms.map(room => ({ label: room.name, value: room.id }))}
-                            selectedOption={new Variable(selectedRoomId, setSelectedRoomId)}
+                            selectedOption={new Variable(selectedRoomIdRef.current, (value: string) => {
+                                selectedRoomIdRef.current = value
+                                setNumChildren(0)
+                                setChildrenAges([])
+                                const room = rooms.find(r => r.id === value)
+                                if (room) {
+                                    setNumAdults(room.min_adults ?? 1)
+                                }
+                            })}
                             ariaLabel='Izaberite sobu'
                             paddingY='4'
                         />
@@ -1250,7 +1248,9 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
                     <Field label='Izaberite prevoz:' className='sm:w-64'>
                         <Select
                             options={availableTransport.map(opt => ({ label: opt.label, value: opt.key }))}
-                            selectedOption={new Variable(selectedTransport, setSelectedTransport)}
+                            selectedOption={new Variable(selectedTransportRef.current, (value: string) => {
+                                selectedTransportRef.current = value
+                            })}
                             ariaLabel='Izaberite prevoz'
                             paddingY='4'
                         />
