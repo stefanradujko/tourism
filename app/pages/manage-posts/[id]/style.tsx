@@ -1,5 +1,7 @@
 'use client'
 
+import EuroIcon from '@mui/icons-material/Euro'
+import RemoveIcon from '@mui/icons-material/Remove'
 import Select from '@/app/components/ui/select'
 import { CheckboxOption, Variable, createEmptyChildPrice, createEmptyDescription, createEmptyImage, createEmptyPrice, createEmptyRoomType, createEmptyTour, createEmptyTourRoom } from '@/app/lib/utils'
 import { useState, useRef, MutableRefObject, useEffect } from 'react'
@@ -824,6 +826,16 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
                                 tourRooms={tourRooms}
                             />
                         )}
+                        {selectedTab == 'Testiranje' && (
+                            <PriceTest
+                                rooms={rooms.current}
+                                prices={prices.current}
+                                childPrices={childPrices.current}
+                                tour={tour}
+                                tourRooms={tourRooms.current}
+                                property={property.current}
+                            />
+                        )}
                     </div>
 
                     <div className='flex justify-between'>
@@ -912,6 +924,439 @@ function AvailableRooms({ tour, rooms, tourRooms }: {
         </>
     )
 }
+
+function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
+    rooms: Room_Type[],
+    prices: Price[],
+    childPrices: Child_Price[],
+    tour: Tour,
+    tourRooms: Tour_Room[],
+    property: Property
+}) {
+    const selectedRoomIdRef = useRef<string>(rooms[0]?.id || '')
+    
+    const [numAdults, setNumAdults] = useState<number>(rooms[0]?.min_adults ?? 1)
+    const [numChildren, setNumChildren] = useState<number>(0)
+    const [childrenAges, setChildrenAges] = useState<number[]>([])
+    const [price, setPrice] = useState<number>(0)
+    const [alert, setAlert] = useState<boolean>(false)
+    const [alertMessage, setAlertMessage] = useState<string>('')
+
+    // Transport dropdown logic
+    const availableTransport = transportOptions.filter(opt => {
+        if (opt.key === 'OWN') return tour.transport_own
+        if (opt.key === 'BUS') return tour.transport_bus
+        if (opt.key === 'PLANE') return tour.transport_plane
+        return false
+    })
+    const selectedTransportRef = useRef<string>(availableTransport[0]?.key || 'OWN')
+
+    // Ages options for children
+    const ages = Array.from({ length: property.max_child_age + 1 }, (_, index) => ({ label: index.toString(), value: index }))
+    
+    // Ages options for restricted child (0-2 only)
+    const restrictedAges = Array.from({ length: 3 }, (_, index) => ({ label: index.toString(), value: index }))
+
+    // Helper function to handle room selection and reset children
+    const handleRoomSelection = (value: string) => {
+        selectedRoomIdRef.current = value
+        setNumChildren(0)
+        setChildrenAges([])
+        const room = rooms.find(r => r.id === value)
+        if (room) {
+            setNumAdults(room.min_adults ?? 1)
+        }
+    }
+
+    // Helper function to handle transport selection
+    const handleTransportSelection = (value: string) => {
+        selectedTransportRef.current = value
+    }
+
+    // Helper function to determine if a specific child should be restricted to 0-2 ages
+    const shouldRestrictChild = (childIndex: number): boolean => {
+        const room = rooms.find(r => r.id === selectedRoomIdRef.current)
+        if (!room) return false
+        
+        const hasAdditionalBaby = room.additional_baby === true
+        if (!hasAdditionalBaby) return false
+        
+        const childrenAged0To2 = childrenAges.filter(age => age >= 0 && age <= 2).length
+        const totalPeople = numAdults + numChildren
+        
+
+        
+        // If we're over capacity and have no 0-2 children, the last child must be 0-2
+        if (totalPeople > room.capacity && childrenAged0To2 === 0) {
+            return childIndex === childrenAges.length - 1
+        }
+        
+        // If we have exactly one 0-2 child and we're over capacity, that child must stay 0-2
+        // But if we're at capacity, we should allow the 0-2 child to be changed
+        if (childrenAged0To2 === 1 && totalPeople > room.capacity) {
+            return childrenAges[childIndex] >= 0 && childrenAges[childIndex] <= 2
+        }
+        
+        return false
+    }
+
+    const changeNumAdults = (value: number): void => {
+        const room = rooms.find(r => r.id === selectedRoomIdRef.current)
+        if (!room) return
+        const min = room.min_adults ?? 1
+        const max = room.max_adults ?? 5
+        // Check if the new value would exceed room capacity when combined with current children
+        const totalPeople = value + numChildren
+        if (value >= min && value <= max && totalPeople <= room.capacity) {
+            setNumAdults(value)
+        }
+    }
+
+    const changeNumChildren = (value: number): void => {
+        const room = rooms.find(r => r.id === selectedRoomIdRef.current)
+        if (!room) return
+        
+        // Check if room has additional_baby enabled
+        const hasAdditionalBaby = room.additional_baby === true
+        
+        // Count children aged 0-2
+        const childrenAged0To2 = childrenAges.filter(age => age >= 0 && age <= 2).length
+        
+        // Calculate effective max_children considering additional_baby
+        // If additional_baby is true, allow one more child than max_children if that child is 0-2
+        let effectiveMaxChildren = room.max_children ?? 4
+        if (hasAdditionalBaby && childrenAged0To2 > 0) {
+            // If additional_baby is true and we have children 0-2, ignore one in max_children check
+            effectiveMaxChildren = (room.max_children ?? 4) + 1
+        } else if (hasAdditionalBaby && (numAdults + numChildren) === room.capacity && childrenAged0To2 === 0) {
+            // If additional_baby is true, we're at capacity, and no 0-2 children exist,
+            // allow one more child (the additional baby)
+            effectiveMaxChildren = (room.max_children ?? 4) + 1
+        }
+        
+        // Calculate effective capacity considering additional_baby
+        let effectiveCapacity = room.capacity
+        if (hasAdditionalBaby && childrenAged0To2 > 0) {
+            // If additional_baby is true and we have children 0-2, ignore one in capacity check
+            effectiveCapacity = room.capacity + 1
+        }
+        
+        // Check if the new value would exceed room capacity when combined with current adults
+        const totalPeople = numAdults + value
+        
+        // Special case: if we can add a restricted child, allow it even if it exceeds effective capacity
+        // When adding a child, the new child will have age 0, so we need to consider that
+        const newChildrenAged0To2 = childrenAged0To2 + (value > numChildren ? 1 : 0)
+        const canAddRestricted = hasAdditionalBaby && (numAdults + value) === room.capacity && newChildrenAged0To2 === 1
+        
+        // Additional check: if we're adding a child and there are no 0-2 children currently,
+        // and we have additional_baby enabled, then the new child will be the additional baby
+        // This should allow us to exceed the normal max_children limit
+        const willBeAdditionalBaby = hasAdditionalBaby && (value > numChildren) && (childrenAged0To2 === 0) && ((numAdults + value) === room.capacity + 1)
+        
+        if (value >= 0 && (value <= effectiveMaxChildren || willBeAdditionalBaby) && (totalPeople <= effectiveCapacity || canAddRestricted || willBeAdditionalBaby)) {
+            setNumChildren(value)
+            if (value > childrenAges.length) {
+                // Add new children with age 0
+                const newChildren = Array(value - childrenAges.length).fill(0)
+                setChildrenAges([...childrenAges, ...newChildren])
+            } else if (value < childrenAges.length) {
+                setChildrenAges(childrenAges.slice(0, value))
+            }
+        }
+    }
+
+    const changeChildAge = (age: number, index: number): void => {
+        const newAges = [...childrenAges]
+        
+
+        
+        // Check if this change would violate the additional_baby rule
+        const room = rooms.find(r => r.id === selectedRoomIdRef.current)
+        if (!room) return
+        
+        const hasAdditionalBaby = room.additional_baby === true
+        if (hasAdditionalBaby) {
+            // Create a temporary array with the proposed change
+            const tempAges = [...newAges]
+            tempAges[index] = age
+            
+            const childrenAged0To2 = tempAges.filter(age => age >= 0 && age <= 2).length
+            const totalPeople = numAdults + numChildren
+            
+            // If we're over capacity and this change would remove the only 0-2 child, prevent it
+            if (totalPeople > room.capacity && childrenAged0To2 === 0) {
+                return // Don't allow the change
+            }
+            
+            // If this child is currently 0-2 and would become >2, check if it's the only 0-2 child
+            if (newAges[index] >= 0 && newAges[index] <= 2 && age > 2) {
+                const current0To2Count = newAges.filter(age => age >= 0 && age <= 2).length
+                if (current0To2Count === 1 && totalPeople > room.capacity) {
+                    return // Don't allow the change - this would violate the additional_baby rule
+                }
+            }
+        }
+        
+        newAges[index] = age
+        setChildrenAges(newAges)
+    }
+
+    // Helper function to calculate effective capacity considering additional_baby
+    const getEffectiveCapacity = (): number => {
+        const room = rooms.find(r => r.id === selectedRoomIdRef.current)
+        if (!room) return 0
+        
+        const hasAdditionalBaby = room.additional_baby === true
+        const childrenAged0To2 = childrenAges.filter(age => age >= 0 && age <= 2).length
+        
+        let effectiveCapacity = room.capacity
+        if (hasAdditionalBaby && childrenAged0To2 > 0) {
+            // If additional_baby is true and we have children 0-2, ignore one in capacity check
+            effectiveCapacity = room.capacity + 1
+        }
+        
+        return effectiveCapacity
+    }
+
+    // Helper function to check if we can add one more child with restricted ages (0-2)
+    const canAddRestrictedChild = (): boolean => {
+        const room = rooms.find(r => r.id === selectedRoomIdRef.current)
+        if (!room) return false
+        
+        const hasAdditionalBaby = room.additional_baby === true
+        const childrenAged0To2 = childrenAges.filter(age => age >= 0 && age <= 2).length
+        const totalPeople = numAdults + numChildren
+        
+        // Can add restricted child if:
+        // 1. Capacity is met (totalPeople equals room.capacity)
+        // 2. additional_baby is true
+        // 3. No child aged 0-2 has been selected yet
+        return totalPeople === room.capacity && hasAdditionalBaby && childrenAged0To2 === 0
+    }
+
+    // Helper function to calculate room price
+    const calculateRoomPrice = ({
+        room,
+        price,
+        childPrices,
+        numAdults,
+        childrenAges
+    }: {
+        room: Room_Type,
+        price: Price,
+        childPrices: Child_Price[],
+        numAdults: number,
+        childrenAges: number[]
+    }): number => {
+        // 1. Fixed price
+        if (price.fixed_room_price != null && price.fixed_room_price > 0) {
+            return price.fixed_room_price
+        }
+        // 2. Single adult price
+        if (
+            price.single_adult_price != null && price.single_adult_price > 0 &&
+            numAdults === 1 && childrenAges.length === 0
+        ) {
+            return price.single_adult_price
+        }
+        // 3. Calculate regular beds (double beds * 2 + single beds)
+        const regularBeds = (room.double_beds || 0) * 2 + (room.single_beds || 0)
+        let adultPrice = 0
+        if (
+            price.sofa_adult_price != null && price.sofa_adult_price > 0 &&
+            numAdults > regularBeds
+        ) {
+            // Some adults on sofa beds
+            const sofaAdults = numAdults - regularBeds
+            adultPrice =
+                (price.base_price || 0) * regularBeds +
+                price.sofa_adult_price * sofaAdults
+        } else {
+            adultPrice = (price.base_price || 0) * numAdults
+        }
+        // 4. Child price sum with free baby logic
+        let childPrice = 0
+        let freeBabyUsed = false
+        
+        // Sort children ages to process youngest first (for free baby logic)
+        const sortedChildrenAges = [...childrenAges].sort((a, b) => a - b)
+        
+        for (const age of sortedChildrenAges) {
+            // Check if this child should be free (first child 0-2 years when first_child_free is true)
+            const shouldBeFree = room.additional_baby === true && 
+                               age <= 2 && 
+                               age >= 0 && 
+                               !freeBabyUsed
+            
+            if (shouldBeFree) {
+                freeBabyUsed = true
+                continue // Skip this child for price calculation
+            }
+            
+            // Find the matching child price range
+            const match = childPrices.find(
+                (cp) =>
+                    cp.age_from <= age &&
+                    cp.age_to >= age &&
+                    cp.tour_room_id === price.tour_room_id &&
+                    cp.transport_type === price.transport_type
+            )
+            if (match) {
+                childPrice += match.price
+            }
+        }
+        return adultPrice + childPrice
+    }
+
+    const handleTestPrice = () => {
+        const room = rooms.find(r => r.id === selectedRoomIdRef.current)
+        if (!room) {
+            setAlertMessage('Nije pronađena soba za izabrani ID!')
+            setAlert(true)
+            return setPrice(0)
+        }
+        // Find the tour_room for this tour and room
+        const tourRoom = tourRooms.find(tr => tr.room_id === selectedRoomIdRef.current && tr.tour_id === tour.id)
+        if (!tourRoom) {
+            setAlertMessage('Nije pronađena tura za izabranu sobu!')
+            setAlert(true)
+            return setPrice(0)
+        }
+        // Find the price for this tour_room and selected transport
+        const priceObj = prices.find(p => p.tour_room_id === tourRoom.id && p.transport_type === selectedTransportRef.current)
+        if (!priceObj) {
+            setAlertMessage('Nije pronađena cena za izabranu sobu i prevoz!')
+            setAlert(true)
+            return setPrice(0)
+        }
+        // Get all child prices for this tour_room and transport
+        const childPricesForRoom = childPrices.filter(cp => cp.tour_room_id === tourRoom.id && cp.transport_type === selectedTransportRef.current)
+        const calculated = calculateRoomPrice({
+            room,
+            price: priceObj,
+            childPrices: childPricesForRoom,
+            numAdults,
+            childrenAges
+        })
+        setPrice(calculated)
+    }
+
+    // Make 'room' available for JSX
+    const room = rooms.find(r => r.id === selectedRoomIdRef.current)
+
+    return (
+        <div className='flex flex-col gap-8 p-10 pt-9 border rounded animate-fadeIn'>
+            <div className='flex flex-col sm:flex-row gap-8 justify-center'>
+                <Field label='Izaberite sobu:' className='sm:w-64'>
+                    {rooms.length > 0 && (
+                        <Select
+                            options={rooms.map(room => ({ label: room.name, value: room.id }))}
+                            selectedOption={new Variable(selectedRoomIdRef.current, handleRoomSelection)}
+                            ariaLabel='Izaberite sobu'
+                            paddingY='4'
+                        />
+                    )}
+                </Field>
+                {availableTransport.length > 0 && (
+                    <Field label='Izaberite prevoz:' className='sm:w-64'>
+                        <Select
+                            options={availableTransport.map(opt => ({ label: opt.label, value: opt.key }))}
+                            selectedOption={new Variable(selectedTransportRef.current, handleTransportSelection)}
+                            ariaLabel='Izaberite prevoz'
+                            paddingY='4'
+                        />
+                    </Field>
+                )}
+            </div>
+            <div className='flex flex-col sm:flex-row gap-8 justify-center'>
+                <Field label='Odrasli:'>
+                    <div className='flex items-center justify-center gap-2'>
+                        <button
+                            type='button'
+                            className={`rounded-full p-1.5 ${numAdults > (room?.min_adults ?? 1) ? 'text-primary hover:bg-secondary' : 'text-gray-400'}`}
+                            onClick={() => changeNumAdults(numAdults - 1)}
+                            disabled={numAdults <= (room?.min_adults ?? 1)}
+                        >
+                            <RemoveIcon fontSize='small' />
+                        </button>
+                        <div className='w-8 text-center text-lg'>
+                            {numAdults}
+                        </div>
+                        <button
+                            type='button'
+                            className={`rounded-full p-1.5 ${(numAdults + numChildren) < (room?.capacity ?? 5) ? 'text-primary hover:bg-secondary' : 'text-gray-400'}`}
+                            onClick={() => changeNumAdults(numAdults + 1)}
+                            disabled={(numAdults + numChildren) >= (room?.capacity ?? 5)}
+                        >
+                            <AddIcon fontSize='small' />
+                        </button>
+                    </div>
+                </Field>
+                {room && room.max_children > 0 && (
+                    <>
+                        <Field label='Deca:'>
+                            <div className='flex items-center justify-center gap-2'>
+                                <button
+                                    type='button'
+                                    className={`rounded-full p-1.5 ${numChildren > 0 ? 'text-primary hover:bg-secondary' : 'text-gray-400'}`}
+                                    onClick={() => changeNumChildren(numChildren - 1)}
+                                    disabled={numChildren <= 0}
+                                >
+                                    <RemoveIcon fontSize='small' />
+                                </button>
+                                <div className='w-8 text-center text-lg'>
+                                    {numChildren}
+                                </div>
+                                <button
+                                    type='button'
+                                    className={`rounded-full p-1.5 ${(numAdults + numChildren) < getEffectiveCapacity() || canAddRestrictedChild() ? 'text-primary hover:bg-secondary' : 'text-gray-400'}`}
+                                    onClick={() => changeNumChildren(numChildren + 1)}
+                                    disabled={(numAdults + numChildren) >= getEffectiveCapacity() && !canAddRestrictedChild()}
+                                >
+                                    <AddIcon fontSize='small' />
+                                </button>
+                            </div>
+                        </Field>
+                    </>
+                )}
+            </div>
+            <div className='flex flex-col sm:flex-row gap-8 justify-center'>
+                {numChildren > 0 && childrenAges.map((childAge, index) => (
+                    <Field label={`Dete ${index + 1}:`} key={index} className='w-28 mx-auto sm:mx-0'>
+                        <Select
+                            options={shouldRestrictChild(index) ? restrictedAges : ages}
+                            selectedOption={new Variable(childAge, (value: number) => changeChildAge(value, index))}
+                            selectedIcon={<div className='ml-1'>god.</div>}
+                            paddingX='3'
+                            paddingY='3'
+                            ariaLabel={`Izaberite starost deteta ${index + 1}`}
+                        />
+                    </Field>
+                ))}
+
+            </div>
+            <div className='w-fit mx-auto'>
+                <Button onClick={handleTestPrice}>
+                    Testiraj Cenu
+                </Button>
+            </div>
+            <div className='flex flex-col items-center gap-3'>
+                <div className='text-lg font-medium'>
+                    Ukupna cena:
+                </div>
+                <div className='flex items-center gap-1 px-6 py-4 rounded border shadow-sm'>
+                    <span className='text-3xl font-semibold text-primary tracking-wide'>
+                        {price}
+                    </span>
+                    <EuroIcon className='text-gray-600'/>
+                </div>
+            </div>
+            <Alert enabled={alert} message={alertMessage} onClose={() => setAlert(false)} />
+        </div >
+    )
+}
+
 
 function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isFixedPrice, hasSofaAdultPrice, hasSingleAdultPrice }: {
     tour: Tour,
