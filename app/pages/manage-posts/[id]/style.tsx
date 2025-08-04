@@ -951,6 +951,22 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
     // Ages options for restricted child (0-2 only)
     const restrictedAges = Array.from({ length: 3 }, (_, index) => ({ label: index.toString(), value: index }))
 
+    // Helper function to handle room selection and reset children
+    const handleRoomSelection = (value: string) => {
+        selectedRoomIdRef.current = value
+        setNumChildren(0)
+        setChildrenAges([])
+        const room = rooms.find(r => r.id === value)
+        if (room) {
+            setNumAdults(room.min_adults ?? 1)
+        }
+    }
+
+    // Helper function to handle transport selection
+    const handleTransportSelection = (value: string) => {
+        selectedTransportRef.current = value
+    }
+
     // Helper function to determine if a specific child should be restricted to 0-2 ages
     const shouldRestrictChild = (childIndex: number): boolean => {
         const room = rooms.find(r => r.id === selectedRoomIdRef.current)
@@ -1230,15 +1246,7 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
                     {rooms.length > 0 && (
                         <Select
                             options={rooms.map(room => ({ label: room.name, value: room.id }))}
-                            selectedOption={new Variable(selectedRoomIdRef.current, (value: string) => {
-                                selectedRoomIdRef.current = value
-                                setNumChildren(0)
-                                setChildrenAges([])
-                                const room = rooms.find(r => r.id === value)
-                                if (room) {
-                                    setNumAdults(room.min_adults ?? 1)
-                                }
-                            })}
+                            selectedOption={new Variable(selectedRoomIdRef.current, handleRoomSelection)}
                             ariaLabel='Izaberite sobu'
                             paddingY='4'
                         />
@@ -1248,9 +1256,7 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
                     <Field label='Izaberite prevoz:' className='sm:w-64'>
                         <Select
                             options={availableTransport.map(opt => ({ label: opt.label, value: opt.key }))}
-                            selectedOption={new Variable(selectedTransportRef.current, (value: string) => {
-                                selectedTransportRef.current = value
-                            })}
+                            selectedOption={new Variable(selectedTransportRef.current, handleTransportSelection)}
                             ariaLabel='Izaberite prevoz'
                             paddingY='4'
                         />
