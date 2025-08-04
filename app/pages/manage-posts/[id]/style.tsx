@@ -1,7 +1,7 @@
 'use client'
 
 import Select from '@/app/components/ui/select'
-import { CheckboxOption, Variable, createEmptyChildPrice, createEmptyImage, createEmptyPrice, createEmptyRoomType, createEmptyTour, createEmptyTourRoom } from '@/app/lib/utils'
+import { CheckboxOption, Variable, createEmptyChildPrice, createEmptyDescription, createEmptyImage, createEmptyPrice, createEmptyRoomType, createEmptyTour, createEmptyTourRoom } from '@/app/lib/utils'
 import { useState, useRef, MutableRefObject, useEffect } from 'react'
 import { upsert, upsertImages } from '@/app/api/actions/upsert'
 import ClearIcon from '@mui/icons-material/Clear'
@@ -552,9 +552,15 @@ function Tours({ property, tours, onOpenPrice, callback }: { property: MutableRe
     const [rerender, setRerender] = useState<number>(0)
 
     const handleTourChange = <T extends keyof Tour>(index: number, field: T, value: Tour[T]) => {
-        tours.current = tours.current.map((tour, i) =>
-            i == index ? { ...tour, [field]: value } : tour
-        )
+        console.log(value)
+        if (field == 'additional_costs' && JSON.stringify(value) === JSON.stringify(createEmptyDescription())) {
+            console.log('true')
+            tours.current[index] = { ...tours.current[index], [field]: null }
+        } else {
+            tours.current = tours.current.map((tour, i) =>
+                i == index ? { ...tour, [field]: value } : tour
+            )
+        }
     }
 
     const handleAddTour = () => {

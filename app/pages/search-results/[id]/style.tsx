@@ -52,7 +52,10 @@ export default function Style({ property, images, tours, rooms, numAdults, child
                             <Description title='Plan putovanja' content={property.additional_info} />
                             <TourAmenities tour={tours[currentTour]} />
                         </div>
-                        <AdditonalCosts tour={tours[currentTour]} />
+                        {tours[currentTour].additional_costs &&
+                            <Description title='Dodatni Troškovi' content={tours[currentTour].additional_costs as JSONContent} />
+                        }
+                        <Description title='Polisa otkazivanja' content={property.cancellation_policy} />
                     </div>
                 ) : (
                     <Message message='Molimo izaberite datum i broj ljudi.' title='Ture Nisu Nađene!' type='info' />
@@ -371,17 +374,9 @@ function TourAmenities({ tour }: { tour: Tour }) {
             <div className='grid grid-cols-3 gap-4 sm:gap-6'>
                 <AmenityCard label={offerOption.label} icon={<offerOption.icon />} />
                 <AmenityCard label={mealOption.label} icon={<mealOption.icon />} />
-                <AmenityCard label={dateDiff + ' dana'} icon={<span className='font-bold text-xl'>{dateDiff}</span>} />
+                <AmenityCard label={dateDiff + ' dana'} icon={<span className='font-semibold text-xl'>{dateDiff}</span>} />
             </div>
         </div>
-    )
-}
-
-function AdditonalCosts({ tour }: { tour: Tour }) {
-    return (
-        tour.additional_costs && (
-            <Description title='Dodatni Troškovi' content={tour.additional_costs as unknown as JSONContent} />
-        )
     )
 }
 
@@ -409,7 +404,7 @@ function AmenityCard({ label, icon }: { label: string, icon: React.ReactNode }) 
         <div className='group bg-faint-gradient rounded border border-border-faint p-5 flex flex-col items-center transition-all duration-500 hover:shadow-hover cursor-default will-change-transform hover:-translate-y-2'>
             <div className='relative w-14 h-14 rounded bg-primary-gradient flex items-center justify-center group-hover:scale-110 transition-all duration-500 text-white mb-4'>
                 <div className='absolute inset-0 bg-white/10 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300' />
-                <div className='z-10 scale-90 group-hover:scale-100 transition-transform duration-300'>
+                <div className='z-10 scale-95 group-hover:scale-100 transition-transform duration-300'>
                     {icon}
                 </div>
             </div>
