@@ -5,10 +5,10 @@ import Message from '@/app/components/ui/message'
 import Style from './style'
 
 export default async function ForgotPassword() {
-    const userRole = await validateUser()
+    const user = await validateUser()
 
     return (
-        userRole ?
+        user ?
             <Message title='Ulogovani ste!' message='Ulogovani ste na sistem.' type='info' />
             :
             <Style />

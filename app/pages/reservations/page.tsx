@@ -1,13 +1,13 @@
 import 'server-only'
 
 import prisma from '@/app/lib/db'
-import { validateUser, getUserId } from '@/app/api/actions/auth'
-import { notFound } from 'next/navigation'
+import { validateUser } from '@/app/api/actions/auth'
 import Style from './style'
 import { ReservationStatus, Role } from '@prisma/client'
 import { Prisma } from '@prisma/client'
 import { ReservationAggregate } from '@/app/lib/utils'
 import { expireReservations } from '@/app/api/actions/reservations'
+import { redirect } from 'next/navigation'
 
 function isReservationExpired(createdAt: Date): boolean {
     const now = new Date()
@@ -35,14 +35,9 @@ export default async function Reservations({ searchParams }: { searchParams: Pro
     const params = await searchParams
     const page = Number(params?.page) || 1
 
-    const userRole = await validateUser()
-    if (!userRole) {
-        notFound()
-    }
-
-    const userId = await getUserId()
-    if (!userId) {
-        notFound()
+    const user = await validateUser()
+    if (!user) {
+        redirect('/pages/auth/login')
     }
 
     const commonClause = Prisma.sql`
@@ -51,9 +46,9 @@ export default async function Reservations({ searchParams }: { searchParams: Pro
         INNER JOIN Room_Type ON Room_Type.id = Tour_Room.room_id
         INNER JOIN Property ON Property.id = Room_Type.property_id
         INNER JOIN Agency ON Agency.id = Property.agency_id
-        WHERE ${userRole == Role.VENDOR
-            ? Prisma.sql`Agency.user_id = ${userId}::uuid`
-            : Prisma.sql`Reservation.user_id = ${userId}::uuid`
+        WHERE ${user.role == Role.VENDOR
+            ? Prisma.sql`Agency.user_id = ${user.id}::uuid`
+            : Prisma.sql`Reservation.user_id = ${user.id}::uuid`
         }
     `
 
@@ -85,7 +80,7 @@ export default async function Reservations({ searchParams }: { searchParams: Pro
         }
 
         return (
-            <Style reservations={reservations} role={userRole} numPages={Math.ceil(Number(numReservations[0].count) / 15)} />
+            <Style reservations={reservations} role={user.role} numPages={Math.ceil(Number(numReservations[0].count) / 15)} />
         )
     } catch (error) {
         console.error('Error in Reservations: ', error instanceof Error ? error.message : 'Unknown error')

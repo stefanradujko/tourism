@@ -1,21 +1,20 @@
 import 'server-only'
 
 import prisma from '@/app/lib/db'
-import { getUserId, validateUser } from '@/app/api/actions/auth'
-import { notFound } from 'next/navigation'
+import { validateUser } from '@/app/api/actions/auth'
 import { DashboardPost, NumRoomsPerTour } from '@/app/lib/utils'
 import Style from './style'
 import { Role } from '@prisma/client'
+import { redirect } from 'next/navigation'
 
 export default async function ManagePosts({ searchParams }: { searchParams: Promise<{ page: string }> | undefined }) {
     const params = await searchParams
     const page = Number(params?.page) || 1
 
-    const userRole = await validateUser()
-    if (userRole != Role.VENDOR) {
-        notFound()
+    const user = await validateUser()
+    if (!user || user.role != Role.VENDOR) {
+        redirect('/pages/auth/login')
     }
-    const userId = await getUserId()
 
     try {
         const [numPosts, posts, numRoomsPerTour] = await Promise.all([
@@ -23,7 +22,7 @@ export default async function ManagePosts({ searchParams }: { searchParams: Prom
                 SELECT COUNT(*) 
                 FROM Property
                 INNER JOIN Agency ON Property.agency_id = Agency.id
-                WHERE Agency.user_id = ${userId}::uuid
+                WHERE Agency.user_id = ${user.id}::uuid
             `,
             prisma.$queryRaw<DashboardPost[]>`
                 SELECT Property.id, Property.name, Property.stars,
@@ -31,7 +30,7 @@ export default async function ManagePosts({ searchParams }: { searchParams: Prom
                 FROM Property
                 INNER JOIN Agency ON Property.agency_id = Agency.id
                 INNER JOIN Image ON Property.id = Image.property_id
-                WHERE Agency.user_id = ${userId}::uuid
+                WHERE Agency.user_id = ${user.id}::uuid
                 GROUP BY Property.id, Property.name, Property.stars,
                 Property.country, Property.location
                 OFFSET 15 * ${page - 1} LIMIT 15
@@ -46,7 +45,7 @@ export default async function ManagePosts({ searchParams }: { searchParams: Prom
                     INNER JOIN Property ON Tour.property_id = Property.id
                     INNER JOIN Agency ON Property.agency_id = Agency.id
                     WHERE Tour.start_date > NOW()
-                    AND Agency.user_id = ${userId}::uuid
+                    AND Agency.user_id = ${user.id}::uuid
                     GROUP BY Tour.start_date, Tour.end_date, Tour.property_id
                 )
                 SELECT start_date, end_date, property_id, num_rooms

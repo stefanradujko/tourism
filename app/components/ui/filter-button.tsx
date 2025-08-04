@@ -22,7 +22,7 @@ export default function FilterButton({
     return (
         <button
             type='button'
-            className={`flex rounded-full hover:shadow-hover justify-center items-center gap-2 font-medium py-${paddingY} px-${paddingX} shadow transition-all duration-200 ease-linear ${selected ? 'text-white bg-primary scale-105' : 'bg-white'} ${className}`}
+            className={`flex rounded-full hover:shadow-hover justify-center items-center gap-2 font-medium py-${paddingY} px-${paddingX} shadow transition-all duration-200 ease-linear will-change-transform ${selected ? 'text-white bg-primary scale-105' : 'bg-white'} ${className}`}
             onClick={onClick}
             aria-label={ariaLabel}
             aria-pressed={ariaPressed}

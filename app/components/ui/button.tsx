@@ -26,7 +26,7 @@ export default function Button({
             aria-label={ariaLabel}
         >
             <div className='absolute inset-0 bg-white/10 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-150 ease-linear' />
-            <div className='sm:group-hover:scale-105 sm:group-active:scale-95 transition-all duration-150 ease-linear'>
+            <div className='sm:group-hover:scale-105 sm:group-active:scale-95 will-change-transform transition-all duration-150 ease-linear'>
                 {children}
             </div>
         </button>

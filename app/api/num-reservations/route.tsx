@@ -2,16 +2,11 @@ import { NextResponse } from 'next/server'
 import prisma from '@/app/lib/db'
 import { Prisma, ReservationStatus, Role } from '@prisma/client'
 import { validateUser } from '@/app/api/actions/auth'
-import { getUserId } from '@/app/api/actions/auth'
 
 
 export async function GET() {
-    const [role, userId] = await Promise.all([
-        validateUser(),
-        getUserId()
-    ])
-
-    if (!userId) {
+    const user = await validateUser()
+    if (!user) {
         return
     }
 
@@ -20,19 +15,19 @@ export async function GET() {
         WHERE (status = ${ReservationStatus.PENDING}::Reservation_Status
         OR status = ${ReservationStatus.CANCELLED}::Reservation_Status)
         AND seen = FALSE
-        AND Agency.user_id = ${userId}::uuid
+        AND Agency.user_id = ${user.id}::uuid
     `
     const userReservations = Prisma.sql`
         WHERE status != ${ReservationStatus.PENDING}::Reservation_Status
         AND seen = FALSE
-        AND user_id = ${userId}::uuid
+        AND user_id = ${user.id}::uuid
     `
 
     try {
         const dbNumReservations: { count: bigint }[] = await prisma.$queryRaw`
             SELECT COUNT(*) 
             FROM Reservation
-            ${role == Role.VENDOR ? agencyReservations : userReservations}
+            ${user.role == Role.VENDOR ? agencyReservations : userReservations}
         `
 
         const numReservations: bigint = dbNumReservations[0].count

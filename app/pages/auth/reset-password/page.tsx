@@ -5,9 +5,12 @@ import Message from '@/app/components/ui/message'
 import Style from './style'
 
 export default async function Page() {
-    const userRole = await validateUser()
+    const user = await validateUser()
 
     return (
-        userRole ? <Message title='Ulogovani ste!' message='Ulogovani ste na sistem.' type='info' /> : <Style />
+        user ?
+            <Message title='Ulogovani ste!' message='Ulogovani ste na sistem.' type='info' />
+            :
+            <Style />
     )
 }

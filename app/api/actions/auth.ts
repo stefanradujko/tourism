@@ -132,15 +132,15 @@ export async function logout(): Promise<void> {
     redirect('/pages/auth/login')
 }
 
-export async function validateUser(): Promise<Role | undefined> {
+export async function validateUser(): Promise<UserRole | undefined> {
     const userId = await validateSession()
     if (!userId) {
         return
     }
 
     try {
-        const user: { role: Role }[] = await prisma.$queryRaw`
-        SELECT role
+        const user: { id: string, role: Role }[] = await prisma.$queryRaw`
+        SELECT id, role
         FROM public.User
         WHERE id = ${userId}::uuid
         `
@@ -148,31 +148,9 @@ export async function validateUser(): Promise<Role | undefined> {
         if (user.length == 0) {
             return
         }
-        return user[0].role
+        return user[0]
     } catch (error) {
-        console.error('Greška pri dobijanju uloge korisnika:', error instanceof Error ? error.message : 'Unknown error')
-    }
-}
-
-export async function getUserId(): Promise<string | undefined> {
-    const userId = await validateSession()
-    if (!userId) {
-        return
-    }
-
-    try {
-        const user: { id: string }[] = await prisma.$queryRaw`
-        SELECT id
-        FROM public.User
-        WHERE id = ${userId}::uuid
-        `
-
-        if (user.length == 0) {
-            return
-        }
-        return user[0].id
-    } catch (error) {
-        console.error('Greška pri dobijanju ID-a korisnika:', error instanceof Error ? error.message : 'Unknown error')
+        console.error('Greška pri validaciji korisnika:', error instanceof Error ? error.message : 'Unknown error')
     }
 }
 

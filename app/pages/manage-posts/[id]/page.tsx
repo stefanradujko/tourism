@@ -2,23 +2,21 @@ import 'server-only'
 
 import prisma from '@/app/lib/db'
 import Style from './style'
-import { notFound } from 'next/navigation'
-import { getUserId, validateUser } from '@/app/api/actions/auth'
+import { validateUser } from '@/app/api/actions/auth'
 import { Property, Role, Room_Type, Tour, Image, Tour_Room, Price, Child_Price } from '@prisma/client'
 import { createEmptyProperty } from '@/app/lib/utils'
+import { notFound, redirect } from 'next/navigation'
 
 export default async function ManagePost({ params }: { params: Promise<{ id: string }> }) {
     const id = (await params).id
-    const userRole = await validateUser()
-    if (userRole != Role.VENDOR) {
-        notFound()
+    const user = await validateUser()
+    if (!user || user.role != Role.VENDOR) {
+        redirect('/pages/auth/login')
     }
-    const userId = await getUserId()
-
     if (id == 'new') {
         // Get the agency_id for the current user
         const agencyResult = await prisma.$queryRaw<{ id: string }[]>`
-            SELECT id FROM Agency WHERE user_id = ${userId}::uuid
+            SELECT id FROM Agency WHERE user_id = ${user.id}::uuid
         `
         const agencyId = agencyResult[0]?.id
         const emptyProperty: Property = createEmptyProperty(agencyId)
@@ -39,7 +37,7 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
                 SELECT Property.*
                 FROM Property
                 INNER JOIN Agency ON Property.agency_id = Agency.id
-                WHERE Property.id=${id}::uuid AND Agency.user_id = ${userId}::uuid
+                WHERE Property.id=${id}::uuid AND Agency.user_id = ${user.id}::uuid
             `,
             prisma.$queryRaw<Image[]>`
                 SELECT *

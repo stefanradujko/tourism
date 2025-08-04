@@ -3,7 +3,7 @@
 import { Property, Room_Type, Tour, Image, Child_Price, Price, Tour_Room } from '@prisma/client'
 import prisma from '@/app/lib/db'
 import { Prisma } from '@prisma/client'
-import { validateUser, getUserId } from './auth'
+import { validateUser } from './auth'
 import { Role } from '@prisma/client'
 import { put, del } from '@vercel/blob'
 import sharp from 'sharp'
@@ -11,16 +11,12 @@ import sharp from 'sharp'
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export async function upsert({ property, rooms, tours, tourRooms, prices, childPrices }: { property: Property, rooms: Room_Type[], tours: Tour[], tourRooms: Tour_Room[], prices: Price[], childPrices: Child_Price[] }): Promise<{ success: boolean, error?: string }> {
     try {
-        const role = await validateUser()
-        if (role !== Role.VENDOR) {
+        const user = await validateUser()
+        if (!user || user.role != Role.VENDOR) {
             return { success: false, error: 'Unauthorized: Nemate potrebne dozvole za dodavanje/menjanje!' }
         }
-        const userId = await getUserId()
-        if (!userId) {
-            return { success: false, error: 'Unauthorized' }
-        }
         // Check if the property.agency_id belongs to the current user
-        const agency = await prisma.agency.findFirst({ where: { id: property.agency_id, user_id: userId } })
+        const agency = await prisma.agency.findFirst({ where: { id: property.agency_id, user_id: user.id } })
         if (!agency) {
             return { success: false, error: 'Unauthorized: Nemate pristup ovoj agenciji!' }
         }
@@ -173,15 +169,11 @@ export async function upsert({ property, rooms, tours, tourRooms, prices, childP
 
 export async function upsertImages({ images, property }: { images: Image[], property: Property }): Promise<{ success: boolean, error?: string }> {
     try {
-        const role = await validateUser()
-        if (role !== Role.VENDOR) {
+        const user = await validateUser()
+        if (!user || user.role != Role.VENDOR) {
             return { success: false, error: 'Unauthorized: Nemate potrebne dozvole za dodavanje/menjanje!' }
         }
-        const userId = await getUserId()
-        if (!userId) {
-            return { success: false, error: 'Unauthorized' }
-        }
-        const agency = await prisma.agency.findFirst({ where: { id: property.agency_id, user_id: userId } })
+        const agency = await prisma.agency.findFirst({ where: { id: property.agency_id, user_id: user.id } })
         if (!agency) {
             return { success: false, error: 'Unauthorized: Nemate pristup ovoj agenciji!' }
         }

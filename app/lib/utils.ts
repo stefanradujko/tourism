@@ -1,7 +1,7 @@
 import { ReactElement } from 'react'
 import { Dayjs } from 'dayjs'
 import { JSONContent } from '@tiptap/react'
-import { Child_Price, Price, Property, PropertyType, Room_Type, Tour, Tour_Room, Transport, Image } from '@prisma/client'
+import { Child_Price, Price, Property, PropertyType, Room_Type, Tour, Tour_Room, Transport, Image, Role } from '@prisma/client'
 
 export function handleClickOutside(dropdownRef: React.RefObject<HTMLElement>, callback: () => void): () => void {
     const handleClick = (event: MouseEvent) => {
@@ -219,7 +219,7 @@ export type ReservationAggregate = {
 
 export type UserRole = {
     id: string
-    role: string
+    role: Role
 }
 
 export type UserPassword = {
