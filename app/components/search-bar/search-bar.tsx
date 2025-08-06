@@ -116,7 +116,9 @@ function Location({ baseParams }: { baseParams: MutableRefObject<SearchBarParams
                 ...locations,
                 ...properties,
             ])
-            setOptions(Array.from(merged))
+            const optionsArray = Array.from(merged)
+            optionsArray.unshift('Sve lokacije')
+            setOptions(optionsArray)
         }
         fetchAll()
     }, [])

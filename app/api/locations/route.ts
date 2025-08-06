@@ -4,10 +4,11 @@ import { NextResponse } from 'next/server'
 export async function GET() {
     try {
         const dbValues = await prisma.$queryRaw<{ value: string }[]>`
-            SELECT DISTINCT location AS value FROM Property
+            SELECT DISTINCT name AS value FROM Location
         `
 
-        const res = dbValues.map(entry => entry.value)
+        let res = dbValues.map(entry => entry.value)
+        
 
         return NextResponse.json(res, { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=60' } });
     } catch (error) {

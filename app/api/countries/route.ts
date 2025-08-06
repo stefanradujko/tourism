@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server'
 export async function GET() {
     try {
         const dbValues = await prisma.$queryRaw<{ value: string }[]>`
-            SELECT DISTINCT country AS value FROM Property
+            SELECT DISTINCT name AS value FROM Country
         `
 
         const res = dbValues.map(entry => entry.value)

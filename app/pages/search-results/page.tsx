@@ -60,7 +60,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
         const totalPriceExpr = getTotalPriceSQL({ numAdults, numChildren })
 
         const whereClause = Prisma.sql`
-            WHERE (Country.name=${paramLocation} OR Location.name=${paramLocation} OR Property.name=${paramLocation}) 
+            WHERE (${paramLocation} = 'Sve lokacije' OR Country.name=${paramLocation} OR Location.name=${paramLocation} OR Property.name=${paramLocation}) 
                 AND Tour.start_date>${paramStartDate} 
                 AND Tour.start_date<${endDate}
                 AND (${paramOffer}::text IS NULL OR ${paramOffer} = 'STANDARD' OR Tour.offer=${paramOffer}::Offer)
