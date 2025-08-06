@@ -26,8 +26,7 @@ export async function upsert({ property, rooms, tours, tourRooms, prices, childP
                 where: { id: property.id },
                 update: {
                     name: property.name,
-                    country: property.country,
-                    location: property.location,
+                    location_id: property.location_id,
                     address: property.address,
                     description: property.description as Prisma.InputJsonValue,
                     additional_info: property.additional_info as Prisma.InputJsonValue,
@@ -50,8 +49,7 @@ export async function upsert({ property, rooms, tours, tourRooms, prices, childP
                 create: {
                     id: property.id,
                     name: property.name,
-                    country: property.country,
-                    location: property.location,
+                    location_id: property.location_id,
                     address: property.address,
                     description: property.description as Prisma.InputJsonValue,
                     additional_info: property.additional_info as Prisma.InputJsonValue,

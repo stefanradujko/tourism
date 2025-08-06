@@ -21,18 +21,20 @@ export default async function ManagePosts({ searchParams }: { searchParams: Prom
             prisma.$queryRaw<{ count: bigint }[]>`
                 SELECT COUNT(*) 
                 FROM Property
-                INNER JOIN Agency ON Property.agency_id = Agency.id
+                JOIN Agency ON Property.agency_id = Agency.id
                 WHERE Agency.user_id = ${user.id}::uuid
             `,
             prisma.$queryRaw<DashboardPost[]>`
                 SELECT Property.id, Property.name, Property.stars,
-                Property.country, Property.location, MIN(Image.image_url) as image_url
+                Country.name as country, Location.name as location, MIN(Image.image_url) as image_url
                 FROM Property
-                INNER JOIN Agency ON Property.agency_id = Agency.id
-                INNER JOIN Image ON Property.id = Image.property_id
+                JOIN Agency ON Property.agency_id = Agency.id
+                JOIN Image ON Property.id = Image.property_id
+                JOIN Location ON Property.location_id = Location.id
+                JOIN Country ON Location.country_id = Country.id
                 WHERE Agency.user_id = ${user.id}::uuid
                 GROUP BY Property.id, Property.name, Property.stars,
-                Property.country, Property.location
+                Country.name, Location.name
                 OFFSET 15 * ${page - 1} LIMIT 15
             `,
             prisma.$queryRaw<NumRoomsPerTour[]>`
@@ -41,9 +43,9 @@ export default async function ManagePosts({ searchParams }: { searchParams: Prom
                            SUM(Tour_Room.num_rooms) as num_rooms,
                            ROW_NUMBER() OVER (PARTITION BY Tour.property_id ORDER BY Tour.start_date ASC) as rn
                     FROM Tour
-                    INNER JOIN Tour_Room ON Tour.id = Tour_Room.tour_id
-                    INNER JOIN Property ON Tour.property_id = Property.id
-                    INNER JOIN Agency ON Property.agency_id = Agency.id
+                    JOIN Tour_Room ON Tour.id = Tour_Room.tour_id
+                    JOIN Property ON Tour.property_id = Property.id
+                    JOIN Agency ON Property.agency_id = Agency.id
                     WHERE Tour.start_date > NOW()
                     AND Agency.user_id = ${user.id}::uuid
                     GROUP BY Tour.start_date, Tour.end_date, Tour.property_id

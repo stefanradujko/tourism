@@ -263,8 +263,7 @@ export function createEmptyProperty(agencyId: string): Property {
     return {
         id: crypto.randomUUID(),
         name: '',
-        country: '',
-        location: '',
+        location_id: '',
         address: '',
         description: createEmptyDescription(),
         additional_info: createEmptyDescription(),
