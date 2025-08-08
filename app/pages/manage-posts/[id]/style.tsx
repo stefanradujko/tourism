@@ -210,16 +210,17 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
 }
 
 function PropertySection({ property }: { property: MutableRefObject<Property> }) {
-    const [countries, setCountries] = useState<string[]>([])
+    const [countries, setCountries] = useState<{ id: string, value: string }[]>([])
     const [locations, setLocations] = useState<{ id: string, value: string, country_id: string }[]>([])
+    const [selectedCountry, setSelectedCountry] = useState<string>((property.current as any).country || '')
+    const [selectedLocation, setSelectedLocation] = useState<string>((property.current as any).location || '')
 
     useEffect(() => {
         const fetchCountries = async () => {
             const response = await fetch('/api/countries')
             const data = await response.json()
-            // Extract the value property from each country object
-            const countryValues = data.map((country: any) => country.value)
-            setCountries(countryValues)
+            // Store the full country objects with id and value
+            setCountries(data)
         }
         fetchCountries()
     }, [])
@@ -238,6 +239,16 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
         property.current = { ...property.current, [field]: value }
     }
 
+    const handleCountryChange = (countryName: string | null) => {
+        if (countryName) {
+            setSelectedCountry(countryName)
+            ;(property.current as any).country = countryName
+        } else {
+            setSelectedCountry('')
+            ;(property.current as any).country = ''
+        }
+    }
+
     const handleLocationChange = (locationName: string | null) => {
         if (locationName) {
             // Find the location object that matches the selected name
@@ -245,13 +256,26 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
             if (selectedLocation) {
                 // Update the location_id field with the selected location's ID
                 handlePropertyChange('location_id', selectedLocation.id)
-                // Also update the display value for the UI
+                // Update the state variable for UI
+                setSelectedLocation(locationName)
                 ;(property.current as any).location = locationName
+                
+                // Find the corresponding country based on the location's country_id
+                const correspondingCountry = countries.find(country => country.id === selectedLocation.country_id)
+                if (correspondingCountry) {
+                    // Update the country field to show the matching country
+                    setSelectedCountry(correspondingCountry.value)
+                    ;(property.current as any).country = correspondingCountry.value
+                }
             }
         } else {
             // Clear the location
             handlePropertyChange('location_id', '')
+            setSelectedLocation('')
             ;(property.current as any).location = ''
+            // Also clear the country when location is cleared
+            setSelectedCountry('')
+            ;(property.current as any).country = ''
         }
     }
 
@@ -269,16 +293,16 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
                     </Field>
                     <Field label='Država'>
                         <Autocomplete
-                            options={countries.map(country => ({ label: country, value: country }))}
-                            value={(property.current as any).country || ''}
-                            onChange={(value: string | null) => handlePropertyChange('country' as any, value || '')}
+                            options={countries.map(country => ({ label: country.value, value: country.value }))}
+                            value={selectedCountry}
+                            onChange={(value: string | null) => handleCountryChange(value)}
                             centered={true}
                         />
                     </Field>
                     <Field label='Lokacija'>
                         <Autocomplete
                             options={locations.map(location => ({ label: location.value, value: location.value }))}
-                            value={(property.current as any).location || ''}
+                            value={selectedLocation}
                             onChange={(value: string | null) => handleLocationChange(value)}
                             centered={true}
                         />
