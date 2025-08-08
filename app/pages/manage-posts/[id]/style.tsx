@@ -253,9 +253,19 @@ function PropertySection({ property }: { property: MutableRefObject<PropertyWith
         if (countryName) {
             setSelectedCountry(countryName)
             property.current.country = countryName
+            
+            // Clear the location when country changes
+            setSelectedLocation('')
+            property.current.location = ''
+            handlePropertyChange('location_id', '')
         } else {
             setSelectedCountry('')
             property.current.country = ''
+            
+            // Clear the location when country is cleared
+            setSelectedLocation('')
+            property.current.location = ''
+            handlePropertyChange('location_id', '')
         }
     }
 
@@ -272,8 +282,8 @@ function PropertySection({ property }: { property: MutableRefObject<PropertyWith
                 
                 // Find the corresponding country based on the location's country_id
                 const correspondingCountry = countries.find(country => country.id === selectedLocation.country_id)
-                if (correspondingCountry) {
-                    // Update the country field to show the matching country
+                if (correspondingCountry && correspondingCountry.value !== selectedCountry) {
+                    // Only update the country if it's different from the current selection
                     setSelectedCountry(correspondingCountry.value)
                     property.current.country = correspondingCountry.value
                 }
@@ -283,11 +293,23 @@ function PropertySection({ property }: { property: MutableRefObject<PropertyWith
             handlePropertyChange('location_id', '')
             setSelectedLocation('')
             property.current.location = ''
-            // Also clear the country when location is cleared
-            setSelectedCountry('')
-            property.current.country = ''
+            // Don't clear the country when location is cleared - let user keep the country selection
         }
     }
+
+    // Filter locations based on selected country
+    const filteredLocations = selectedCountry 
+        ? locations.filter(location => {
+            const selectedCountryObj = countries.find(country => country.value === selectedCountry)
+            return selectedCountryObj && location.country_id === selectedCountryObj.id
+        })
+        : locations
+
+    // Create location options for the Autocomplete
+    const locationOptions = filteredLocations.map(location => ({ 
+        label: location.value, 
+        value: location.value 
+    }))
 
     return (
         <Collapsable title='Informacije o Objektu'>
@@ -311,7 +333,7 @@ function PropertySection({ property }: { property: MutableRefObject<PropertyWith
                     </Field>
                     <Field label='Lokacija'>
                         <Autocomplete
-                            options={locations.map(location => ({ label: location.value, value: location.value }))}
+                            options={locationOptions}
                             value={selectedLocation}
                             onChange={(value: string | null) => handleLocationChange(value)}
                             centered={true}
