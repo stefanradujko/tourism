@@ -111,10 +111,16 @@ function Location({ baseParams }: { baseParams: MutableRefObject<SearchBarParams
                 countriesRes.json(),
                 propertiesRes.json(),
             ])
+            
+            // Extract values from different API response formats
+            const locationValues = locations.map((loc: any) => loc.value)
+            const countryValues = countries.map((country: any) => country.value)
+            const propertyValues = properties // properties is already an array of strings
+            
             const merged = new Set([
-                ...countries,
-                ...locations,
-                ...properties,
+                ...countryValues,
+                ...locationValues,
+                ...propertyValues,
             ])
             const optionsArray = Array.from(merged)
             optionsArray.unshift('Sve lokacije')

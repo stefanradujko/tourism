@@ -34,9 +34,11 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
     try {
         const [property, images, tours, rooms, tourRooms, prices, childPrices] = await Promise.all([
             prisma.$queryRaw<Property[]>`
-                SELECT Property.*
+                SELECT Property.*, Country.name as country, Location.name as location
                 FROM Property
-                INNER JOIN Agency ON Property.agency_id = Agency.id
+                JOIN Agency ON Property.agency_id = Agency.id
+                JOIN Location ON Property.location_id = Location.id
+                JOIN Country ON Location.country_id = Country.id
                 WHERE Property.id=${id}::uuid AND Agency.user_id = ${user.id}::uuid
             `,
             prisma.$queryRaw<Image[]>`

@@ -94,7 +94,7 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
     }
 
     async function handleSubmit(): Promise<void> {
-        if (property.current.country == '' || property.current.location == '') {
+        if ((property.current as any).country == '' || (property.current as any).location == '') {
             setAlert(true)
             alertMessage.current = 'Država i lokacija su obavezni!'
             return
@@ -211,18 +211,48 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
 
 function PropertySection({ property }: { property: MutableRefObject<Property> }) {
     const [countries, setCountries] = useState<string[]>([])
+    const [locations, setLocations] = useState<{ id: string, value: string, country_id: string }[]>([])
 
     useEffect(() => {
         const fetchCountries = async () => {
             const response = await fetch('/api/countries')
             const data = await response.json()
-            setCountries(data)
+            // Extract the value property from each country object
+            const countryValues = data.map((country: any) => country.value)
+            setCountries(countryValues)
         }
         fetchCountries()
     }, [])
 
+    useEffect(() => {
+        const fetchLocations = async () => {
+            const response = await fetch('/api/locations')
+            const data = await response.json()
+            // Store the full location objects with id, value, and country_id
+            setLocations(data)
+        }
+        fetchLocations()
+    }, [])
+
     const handlePropertyChange = <T extends keyof Property>(field: T, value: Property[T]) => {
         property.current = { ...property.current, [field]: value }
+    }
+
+    const handleLocationChange = (locationName: string | null) => {
+        if (locationName) {
+            // Find the location object that matches the selected name
+            const selectedLocation = locations.find(loc => loc.value === locationName)
+            if (selectedLocation) {
+                // Update the location_id field with the selected location's ID
+                handlePropertyChange('location_id', selectedLocation.id)
+                // Also update the display value for the UI
+                ;(property.current as any).location = locationName
+            }
+        } else {
+            // Clear the location
+            handlePropertyChange('location_id', '')
+            ;(property.current as any).location = ''
+        }
     }
 
     return (
@@ -240,17 +270,17 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
                     <Field label='Država'>
                         <Autocomplete
                             options={countries.map(country => ({ label: country, value: country }))}
-                            value={property.current.country}
-                            onChange={(value: string | null) => handlePropertyChange('country', value || '')}
+                            value={(property.current as any).country || ''}
+                            onChange={(value: string | null) => handlePropertyChange('country' as any, value || '')}
                             centered={true}
                         />
                     </Field>
                     <Field label='Lokacija'>
-                        <TextField
-                            value={String(property.current.location)}
-                            onChange={(value: string) => handlePropertyChange('location', value)}
-                            className='text-center'
-                            paddingY='5'
+                        <Autocomplete
+                            options={locations.map(location => ({ label: location.value, value: location.value }))}
+                            value={(property.current as any).location || ''}
+                            onChange={(value: string | null) => handleLocationChange(value)}
+                            centered={true}
                         />
                     </Field>
                     <Field label='Adresa'>
