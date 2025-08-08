@@ -36,8 +36,14 @@ import ConfirmationDialog from '@/app/components/ui/confirmation-dialog'
 import Underline from '@/app/components/ui/underline'
 import Autocomplete from '@/app/components/ui/autocomplete'
 
+// Extend Property type to include country and location fields for UI purposes
+type PropertyWithUI = Property & {
+    country?: string
+    location?: string
+}
+
 export default function Style({ paramProperty, paramImages, paramTours, paramRooms, paramTourRooms, paramPrices, paramChildPrices }: { paramProperty: Property, paramImages: Image[], paramTours: Tour[], paramRooms: Room_Type[], paramTourRooms: Tour_Room[], paramPrices: Price[], paramChildPrices: Child_Price[] }) {
-    const property = useRef<Property>(paramProperty)
+    const property = useRef<PropertyWithUI>(paramProperty as PropertyWithUI)
     const images = useRef<Image[]>(paramImages)
     const tours = useRef<Tour[]>(paramTours)
     const rooms = useRef<Room_Type[]>(paramRooms)
@@ -94,7 +100,7 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
     }
 
     async function handleSubmit(): Promise<void> {
-        if ((property.current as any).country == '' || (property.current as any).location == '') {
+        if (property.current.country == '' || property.current.location == '') {
             setAlert(true)
             alertMessage.current = 'Država i lokacija su obavezni!'
             return
@@ -107,22 +113,26 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
         }
 
         for (const tour of tours.current) {
-            if (!tour.start_date || !dayjs(tour.start_date).isValid()) {
+            // Explicitly cast DateTime to Date to avoid TypeScript inference issues
+            const startDate = tour.start_date as unknown as Date
+            const endDate = tour.end_date as unknown as Date
+            
+            if (!startDate || !dayjs(startDate).isValid()) {
                 setAlert(true)
                 alertMessage.current = 'Datum polaska je neispravan!'
                 return
             }
-            if (!tour.end_date || !dayjs(tour.end_date).isValid()) {
+            if (!endDate || !dayjs(endDate).isValid()) {
                 setAlert(true)
                 alertMessage.current = 'Datum povratka je neispravan!'
                 return
             }
-            if (tour.end_date < tour.start_date) {
+            if (endDate < startDate) {
                 setAlert(true)
                 alertMessage.current = 'Datum povratka je pre datuma polaska!'
                 return
             }
-            if (!paramTours.some(t => t.id == tour.id) && tour.start_date < new Date()) {
+            if (!paramTours.some(t => t.id == tour.id) && startDate < new Date()) {
                 setAlert(true)
                 alertMessage.current = 'Datum polaska je u prošlosti!'
                 return
@@ -209,11 +219,11 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
     )
 }
 
-function PropertySection({ property }: { property: MutableRefObject<Property> }) {
+function PropertySection({ property }: { property: MutableRefObject<PropertyWithUI> }) {
     const [countries, setCountries] = useState<{ id: string, value: string }[]>([])
     const [locations, setLocations] = useState<{ id: string, value: string, country_id: string }[]>([])
-    const [selectedCountry, setSelectedCountry] = useState<string>((property.current as any).country || '')
-    const [selectedLocation, setSelectedLocation] = useState<string>((property.current as any).location || '')
+    const [selectedCountry, setSelectedCountry] = useState<string>(property.current.country || '')
+    const [selectedLocation, setSelectedLocation] = useState<string>(property.current.location || '')
 
     useEffect(() => {
         const fetchCountries = async () => {
@@ -242,10 +252,10 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
     const handleCountryChange = (countryName: string | null) => {
         if (countryName) {
             setSelectedCountry(countryName)
-            ;(property.current as any).country = countryName
+            property.current.country = countryName
         } else {
             setSelectedCountry('')
-            ;(property.current as any).country = ''
+            property.current.country = ''
         }
     }
 
@@ -258,24 +268,24 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
                 handlePropertyChange('location_id', selectedLocation.id)
                 // Update the state variable for UI
                 setSelectedLocation(locationName)
-                ;(property.current as any).location = locationName
+                property.current.location = locationName
                 
                 // Find the corresponding country based on the location's country_id
                 const correspondingCountry = countries.find(country => country.id === selectedLocation.country_id)
                 if (correspondingCountry) {
                     // Update the country field to show the matching country
                     setSelectedCountry(correspondingCountry.value)
-                    ;(property.current as any).country = correspondingCountry.value
+                    property.current.country = correspondingCountry.value
                 }
             }
         } else {
             // Clear the location
             handlePropertyChange('location_id', '')
             setSelectedLocation('')
-            ;(property.current as any).location = ''
+            property.current.location = ''
             // Also clear the country when location is cleared
             setSelectedCountry('')
-            ;(property.current as any).country = ''
+            property.current.country = ''
         }
     }
 
@@ -376,7 +386,7 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
     )
 }
 
-function Images({ property, images }: { property: MutableRefObject<Property>, images: MutableRefObject<Image[]> }) {
+function Images({ property, images }: { property: MutableRefObject<PropertyWithUI>, images: MutableRefObject<Image[]> }) {
     const [imageToDelete, setImageToDelete] = useState<string | undefined>(undefined)
     const [rerender, setRerender] = useState<number>(0)
     const [uploading, setUploading] = useState<boolean>(false)
@@ -445,7 +455,7 @@ function Images({ property, images }: { property: MutableRefObject<Property>, im
     )
 }
 
-function Rooms({ property, rooms, callback }: { property: MutableRefObject<Property>, rooms: MutableRefObject<Room_Type[]>, callback: () => void }) {
+function Rooms({ property, rooms, callback }: { property: MutableRefObject<PropertyWithUI>, rooms: MutableRefObject<Room_Type[]>, callback: () => void }) {
     const [roomToDelete, setRoomToDelete] = useState<string | undefined>(undefined)
     const [rerender, setRerender] = useState<number>(0)
 
@@ -603,7 +613,7 @@ function RoomCard({ room, onDelete, onRoomChange }: {
     )
 }
 
-function Tours({ property, tours, onOpenPrice, callback }: { property: MutableRefObject<Property>, tours: MutableRefObject<Tour[]>, onOpenPrice: (tourIndex: number) => void, callback: () => void }) {
+function Tours({ property, tours, onOpenPrice, callback }: { property: MutableRefObject<PropertyWithUI>, tours: MutableRefObject<Tour[]>, onOpenPrice: (tourIndex: number) => void, callback: () => void }) {
     const [tourToDelete, setTourToDelete] = useState<string | undefined>(undefined)
     const [rerender, setRerender] = useState<number>(0)
 
@@ -747,7 +757,7 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
     prices: MutableRefObject<Price[]>,
     childPrices: MutableRefObject<Child_Price[]>,
     onClose: () => void,
-    property: MutableRefObject<Property>
+    property: MutableRefObject<PropertyWithUI>
 }) {
     // Remove pricesCopy and childPricesCopy
     // Use only prices.current and childPrices.current
@@ -1418,7 +1428,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
     rooms: MutableRefObject<Room_Type[]>,
     tourRooms: MutableRefObject<Tour_Room[]>,
     childPrices: MutableRefObject<Child_Price[]>,
-    property: MutableRefObject<Property>,
+    property: MutableRefObject<PropertyWithUI>,
     isFixedPrice: MutableRefObject<boolean[]>,
     hasSofaAdultPrice: MutableRefObject<boolean[]>,
     hasSingleAdultPrice: MutableRefObject<boolean[]>
