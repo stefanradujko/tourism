@@ -100,10 +100,19 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
     }
 
     async function handleSubmit(): Promise<void> {
-        if (property.current.country == '' || property.current.location == '') {
-            setAlert(true)
-            alertMessage.current = 'Država i lokacija su obavezni!'
-            return
+        // For SHIP properties, only location is required; for others, both country and location are required
+        if (property.current.type === 'SHIP') {
+            if (property.current.location == '') {
+                setAlert(true)
+                alertMessage.current = 'Lokacija je obavezna!'
+                return
+            }
+        } else {
+            if (property.current.country == '' || property.current.location == '') {
+                setAlert(true)
+                alertMessage.current = 'Država i lokacija su obavezni!'
+                return
+            }
         }
 
         if (images.current.length < 3 || images.current.length > 9) {
@@ -222,30 +231,139 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
 function PropertySection({ property }: { property: MutableRefObject<PropertyWithUI> }) {
     const [countries, setCountries] = useState<{ id: string, value: string }[]>([])
     const [locations, setLocations] = useState<{ id: string, value: string, country_id: string }[]>([])
+    const [cruiseLocations, setCruiseLocations] = useState<{ id: string, value: string, country_id: string }[]>([])
     const [selectedCountry, setSelectedCountry] = useState<string>(property.current.country || '')
     const [selectedLocation, setSelectedLocation] = useState<string>(property.current.location || '')
 
     useEffect(() => {
         const fetchCountries = async () => {
-            const response = await fetch('/api/countries')
-            const data = await response.json()
-            // Store the full country objects with id and value
-            setCountries(data)
+            try {
+                const response = await fetch('/api/countries')
+                if (!response.ok) {
+                    console.error('Failed to fetch countries:', response.status, response.statusText)
+                    return
+                }
+                const data = await response.json()
+                // Store the full country objects with id and value
+                setCountries(data)
+            } catch (error) {
+                console.error('Error fetching countries:', error)
+            }
         }
         fetchCountries()
     }, [])
 
     useEffect(() => {
         const fetchLocations = async () => {
-            const response = await fetch('/api/locations')
-            const data = await response.json()
-            // Store the full location objects with id, value, and country_id
-            setLocations(data)
+            try {
+                const response = await fetch('/api/locations')
+                if (!response.ok) {
+                    console.error('Failed to fetch locations:', response.status, response.statusText)
+                    return
+                }
+                const data = await response.json()
+                // Store the full location objects with id, value, and country_id
+                setLocations(data)
+            } catch (error) {
+                console.error('Error fetching locations:', error)
+            }
         }
         fetchLocations()
     }, [])
 
+    useEffect(() => {
+        const fetchCruiseLocations = async () => {
+            try {
+                const response = await fetch('/api/cruises')
+                if (!response.ok) {
+                    console.error('Failed to fetch cruise locations:', response.status, response.statusText)
+                    return
+                }
+                const data = await response.json()
+                // Store the full cruise location objects with id, value, and country_id
+                setCruiseLocations(data)
+            } catch (error) {
+                console.error('Error fetching cruise locations:', error)
+            }
+        }
+        fetchCruiseLocations()
+    }, [])
+
+
+
+    // Initialize selectedLocation for existing SHIP properties after cruise locations are loaded
+    useEffect(() => {
+        if (property.current.type === 'SHIP' && property.current.location && cruiseLocations.length > 0) {
+            // Find the matching cruise location by name
+            const matchingLocation = cruiseLocations.find(loc => loc.value === property.current.location)
+            if (matchingLocation) {
+                setSelectedLocation(matchingLocation.value)
+                property.current.location_id = matchingLocation.id
+            }
+        }
+    }, [cruiseLocations, property.current.type, property.current.location])
+
+    // Initialize selectedLocation for existing non-SHIP properties after locations are loaded
+    useEffect(() => {
+        if (property.current.type !== 'SHIP' && property.current.location && locations.length > 0) {
+            // Find the matching location by name
+            const matchingLocation = locations.find(loc => loc.value === property.current.location)
+            if (matchingLocation) {
+                setSelectedLocation(matchingLocation.value)
+                property.current.location_id = matchingLocation.id
+            }
+        }
+    }, [locations, property.current.type, property.current.location])
+
+    // Initialize selectedCountry for existing non-SHIP properties after countries are loaded
+    useEffect(() => {
+        if (property.current.type !== 'SHIP' && property.current.country && countries.length > 0) {
+            // Find the matching country by name
+            const matchingCountry = countries.find(country => country.value === property.current.country)
+            if (matchingCountry) {
+                setSelectedCountry(matchingCountry.value)
+            }
+        }
+    }, [countries, property.current.type, property.current.country])
+
     const handlePropertyChange = <T extends keyof Property>(field: T, value: Property[T]) => {
+        // If property type is changing to/from SHIP, validate and clear invalid locations
+        if (field === 'type') {
+            const isShip = value === 'SHIP'
+            const wasShip = property.current.type === 'SHIP'
+            
+            if (isShip !== wasShip) {
+                // Clear country when switching to SHIP
+                if (isShip) {
+                    setSelectedCountry('')
+                    property.current.country = ''
+                    
+                    // Check if current location is valid for SHIP type
+                    if (property.current.location && cruiseLocations.length > 0) {
+                        const isValidCruiseLocation = cruiseLocations.some(loc => loc.value === property.current.location)
+                        if (!isValidCruiseLocation) {
+                            // Clear location if it's not valid for SHIP type
+                            setSelectedLocation('')
+                            property.current.location = ''
+                            property.current.location_id = ''
+                        }
+                    }
+                } else {
+                    // Switching from SHIP to non-SHIP type
+                    // Check if current location is valid for non-SHIP type
+                    if (property.current.location && locations.length > 0) {
+                        const isValidLocation = locations.some(loc => loc.value === property.current.location)
+                        if (!isValidLocation) {
+                            // Clear location if it's not valid for non-SHIP type
+                            setSelectedLocation('')
+                            property.current.location = ''
+                            property.current.location_id = ''
+                        }
+                    }
+                }
+            }
+        }
+        
         property.current = { ...property.current, [field]: value }
     }
 
@@ -257,7 +375,7 @@ function PropertySection({ property }: { property: MutableRefObject<PropertyWith
             // Clear the location when country changes
             setSelectedLocation('')
             property.current.location = ''
-            handlePropertyChange('location_id', '')
+            property.current.location_id = ''
         } else {
             setSelectedCountry('')
             property.current.country = ''
@@ -265,45 +383,55 @@ function PropertySection({ property }: { property: MutableRefObject<PropertyWith
             // Clear the location when country is cleared
             setSelectedLocation('')
             property.current.location = ''
-            handlePropertyChange('location_id', '')
+            property.current.location_id = ''
         }
     }
 
     const handleLocationChange = (locationName: string | null) => {
         if (locationName) {
+            // Use appropriate locations array based on property type
+            const currentLocations = property.current.type === 'SHIP' ? cruiseLocations : locations
             // Find the location object that matches the selected name
-            const selectedLocation = locations.find(loc => loc.value === locationName)
+            const selectedLocation = currentLocations.find(loc => loc.value === locationName)
             if (selectedLocation) {
                 // Update the location_id field with the selected location's ID
-                handlePropertyChange('location_id', selectedLocation.id)
+                property.current.location_id = selectedLocation.id
                 // Update the state variable for UI
                 setSelectedLocation(locationName)
                 property.current.location = locationName
                 
-                // Find the corresponding country based on the location's country_id
-                const correspondingCountry = countries.find(country => country.id === selectedLocation.country_id)
-                if (correspondingCountry && correspondingCountry.value !== selectedCountry) {
-                    // Only update the country if it's different from the current selection
-                    setSelectedCountry(correspondingCountry.value)
-                    property.current.country = correspondingCountry.value
+                // For cruise locations, don't update country since they don't have country_id
+                if (property.current.type !== 'SHIP' && selectedLocation.country_id) {
+                    // Find the corresponding country based on the location's country_id
+                    const correspondingCountry = countries.find(country => country.id === selectedLocation.country_id)
+                    if (correspondingCountry && correspondingCountry.value !== selectedCountry) {
+                        // Only update the country if it's different from the current selection
+                        setSelectedCountry(correspondingCountry.value)
+                        property.current.country = correspondingCountry.value
+                    }
                 }
             }
         } else {
             // Clear the location
-            handlePropertyChange('location_id', '')
+            property.current.location_id = ''
             setSelectedLocation('')
             property.current.location = ''
             // Don't clear the country when location is cleared - let user keep the country selection
         }
     }
 
-    // Filter locations based on selected country
-    const filteredLocations = selectedCountry 
-        ? locations.filter(location => {
-            const selectedCountryObj = countries.find(country => country.value === selectedCountry)
-            return selectedCountryObj && location.country_id === selectedCountryObj.id
-        })
-        : locations
+    // Check if current property type is SHIP
+    const isShipProperty = property.current.type === 'SHIP'
+
+    // Filter locations based on selected country (only for non-ship properties)
+    const filteredLocations = isShipProperty 
+        ? cruiseLocations // Use all cruise locations for ships
+        : (selectedCountry 
+            ? locations.filter(location => {
+                const selectedCountryObj = countries.find(country => country.value === selectedCountry)
+                return selectedCountryObj && location.country_id === selectedCountryObj.id
+            })
+            : locations)
 
     // Create location options for the Autocomplete
     const locationOptions = filteredLocations.map(location => ({ 
@@ -323,14 +451,17 @@ function PropertySection({ property }: { property: MutableRefObject<PropertyWith
                             paddingY='5'
                         />
                     </Field>
-                    <Field label='Država'>
-                        <Autocomplete
-                            options={countries.map(country => ({ label: country.value, value: country.value }))}
-                            value={selectedCountry}
-                            onChange={(value: string | null) => handleCountryChange(value)}
-                            centered={true}
-                        />
-                    </Field>
+                    {/* Only show Country field for non-ship properties */}
+                    {!isShipProperty && (
+                        <Field label='Država'>
+                            <Autocomplete
+                                options={countries.map(country => ({ label: country.value, value: country.value }))}
+                                value={selectedCountry}
+                                onChange={(value: string | null) => handleCountryChange(value)}
+                                centered={true}
+                            />
+                        </Field>
+                    )}
                     <Field label='Lokacija'>
                         <Autocomplete
                             options={locationOptions}

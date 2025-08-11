@@ -68,6 +68,7 @@ export const mealOptions: Option[] = [
 export const propertyTypeOptions: Option[] = [
     { key: 'HOTEL', label: 'Hotel', icon: HolidayVillageIcon },
     { key: 'APARTMENT', label: 'Apartman', icon: ApartmentIcon },
+    { key: 'SHIP', label: 'Brod', icon: ApartmentIcon } //TODO: Add ship icon
 ]
 
 export const offerOptions: Option[] = [

@@ -98,8 +98,12 @@ function CardMidsection({ post }: { post: SearchResultsPost }) {
                     <LocationOnIcon fontSize='small' className='text-primary' aria-hidden='true' />
                     <span className='font-medium'>
                         <span itemProp='addressLocality'>{post.location}</span>
-                        <span className='mx-1'>•</span>
-                        <span itemProp='addressCountry'>{post.country}</span>
+                        {post.country && (
+                            <>
+                                <span className='mx-1'>•</span>
+                                <span itemProp='addressCountry'>{post.country}</span>
+                            </>
+                        )}
                     </span>
                 </div>
                 <span className='flex items-center px-3 py-2 bg-faint-gradient font-medium text-[0.85rem] rounded-full border border-border-faint' aria-label='Tip smeštaja'>

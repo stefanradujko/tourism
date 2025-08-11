@@ -98,32 +98,38 @@ function Location({ baseParams }: { baseParams: MutableRefObject<SearchBarParams
 
     useEffect(() => {
         const fetchAll = async () => {
-            const [locationsRes, countriesRes, propertiesRes] = await Promise.all([
+            const [locationsRes, countriesRes, propertiesRes, cruisesRes] = await Promise.all([
                 fetch('/api/locations'),
                 fetch('/api/countries'),
                 fetch('/api/properties'),
+                fetch('/api/cruises'),
             ])
-            if (!locationsRes.ok || !countriesRes.ok || !propertiesRes.ok) {
-                throw new Error(locationsRes.statusText + ' ' + countriesRes.statusText + ' ' + propertiesRes.statusText)
+            if (!locationsRes.ok || !countriesRes.ok || !propertiesRes.ok || !cruisesRes.ok) {
+                throw new Error(locationsRes.statusText + ' ' + countriesRes.statusText + ' ' + propertiesRes.statusText + ' ' + cruisesRes.statusText)
             }
-            const [locations, countries, properties] = await Promise.all([
+            const [locations, countries, properties, cruises] = await Promise.all([
                 locationsRes.json(),
                 countriesRes.json(),
                 propertiesRes.json(),
+                cruisesRes.json(),
             ])
             
             // Extract values from different API response formats
             const locationValues = locations.map((loc: { id: string, value: string, country_id: string }) => loc.value)
             const countryValues = countries.map((country: { id: string, value: string }) => country.value)
             const propertyValues = properties // properties is already an array of strings
+            const cruiseValues = cruises.map((cruise: { id: string, value: string, country_id: string | null }) => cruise.value)
             
-            const merged = new Set([
+            // Separate locations with '-' from other options
+            const locationsWithDash = locationValues.filter((loc: string) => loc.includes('-'))
+            const otherOptions = new Set([
                 ...countryValues,
-                ...locationValues,
+                ...locationValues.filter((loc: string) => !loc.includes('-')),
                 ...propertyValues,
+                ...cruiseValues,
             ])
-            const optionsArray = Array.from(merged)
-            optionsArray.unshift('Sve lokacije')
+            
+            const optionsArray = ['Sve lokacije', ...locationsWithDash, ...Array.from(otherOptions)]
             setOptions(optionsArray)
         }
         fetchAll()

@@ -26,15 +26,15 @@ export default async function ManagePosts({ searchParams }: { searchParams: Prom
             `,
             prisma.$queryRaw<DashboardPost[]>`
                 SELECT Property.id, Property.name, Property.stars,
-                Country.name as country, Location.name as location, MIN(Image.image_url) as image_url
+                COALESCE(Country.name, '') as country, Location.name as location, MIN(Image.image_url) as image_url
                 FROM Property
                 JOIN Agency ON Property.agency_id = Agency.id
                 JOIN Image ON Property.id = Image.property_id
                 JOIN Location ON Property.location_id = Location.id
-                JOIN Country ON Location.country_id = Country.id
+                LEFT JOIN Country ON Location.country_id = Country.id
                 WHERE Agency.user_id = ${user.id}::uuid
                 GROUP BY Property.id, Property.name, Property.stars,
-                Country.name, Location.name
+                COALESCE(Country.name, ''), Location.name
                 OFFSET 15 * ${page - 1} LIMIT 15
             `,
             prisma.$queryRaw<NumRoomsPerTour[]>`
