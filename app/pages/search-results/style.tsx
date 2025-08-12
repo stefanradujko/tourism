@@ -160,7 +160,7 @@ function CardFooter({ post }: { post: SearchResultsPost }) {
                     Cena od
                 </div>
                 <div className='text-2xl font-semibold tracking-wide text-primary leading-none' itemProp='priceRange'>
-                    {post.min_price}€
+                    {Math.round(post.min_price)}€
                 </div>
             </div>
         </div>

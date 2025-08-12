@@ -38,9 +38,10 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
     }, [])
 
     const handleSubmit = (): void => {
+        console.log(baseParams.current)
         const yesterday = new Date()
         yesterday.setDate(yesterday.getDate() - 1)
-        if (baseParams.current.startDate == null || baseParams.current.startDate <= dayjs(yesterday) || (!propertyPage && baseParams.current.location == null)) {
+        if (baseParams.current.startDate == null || !baseParams.current.startDate.isValid() || baseParams.current.startDate <= dayjs(yesterday) || (!propertyPage && baseParams.current.location == null)) {
             setAlert(true)
             return
         }
@@ -71,7 +72,7 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
                         <Location baseParams={baseParams} />
                     </fieldset>
                 }
-                <fieldset className='sm:w-48 rounded hover:shadow-hover sm:p-1.5 sm:pr-3 flex items-center bg-white transition-all duration-300'>
+                <fieldset className='sm:w-48 rounded hover:shadow-hover sm:p-1.5 flex items-center bg-white transition-all duration-300'>
                     <StartDatePicker baseParams={baseParams} />
                 </fieldset>
                 <fieldset className='sm:w-40 h-full rounded hover:shadow-hover sm:pl-1 bg-white transition-all duration-300'>

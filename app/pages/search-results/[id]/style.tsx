@@ -1,6 +1,6 @@
 'use client'
 
-import { PropertyAggregate, RoomAggregate, Variable } from '@/app/lib/utils'
+import { CheckoutData, RoomAggregate, Variable } from '@/app/lib/utils'
 import { mealOptions, offerOptions, propertyAmenities, roomAmenities, transportOptions } from '@/app/lib/options'
 import React, { useState } from 'react'
 import LocationOnIcon from '@mui/icons-material/LocationOn'
@@ -12,50 +12,87 @@ import { propertyTypeOptions } from '@/app/lib/options'
 import HotelIcon from '@mui/icons-material/Hotel'
 import BedIcon from '@mui/icons-material/Bed'
 import ChairIcon from '@mui/icons-material/Chair'
-import EuroIcon from '@mui/icons-material/Euro'
 import ZoomOutMapIcon from '@mui/icons-material/ZoomOutMap'
 import { ImageBasics } from '@/app/lib/utils'
-import { Tour } from '@prisma/client'
+import { Agency, Property, Tour } from '@prisma/client'
 import PriorityHighIcon from '@mui/icons-material/PriorityHigh'
 import TravelExploreIcon from '@mui/icons-material/TravelExplore'
 import Message from '@/app/components/ui/message'
 import Button from '@/app/components/ui/button'
-import Link from 'next/link'
 import { JSONContent } from '@tiptap/react'
 import SearchBar from '@/app/components/search-bar/search-bar'
 import Tab from '@/app/components/ui/tab'
 import GoogleMap from '@/app/components/ui/map'
 import { InstantFilterButton } from '@/app/components/ui/filter-button'
+import { useRouter } from 'next/navigation'
 
-export default function Style({ property, images, tours, rooms, numAdults, childrenArray }: { property: PropertyAggregate, images: ImageBasics[], tours: Tour[], rooms: RoomAggregate[], numAdults: number, childrenArray: number[] }) {
+export default function Style({ agency, property, images, tours, rooms, numAdults, childrenArray }: { agency: Agency, property: Property, images: ImageBasics[], tours: Tour[], rooms: RoomAggregate[], numAdults: number, childrenArray: number[] }) {
     const [currentTour, setCurrentTour] = React.useState<number>(0)
+    const router = useRouter()
+
+    const handleReservation = (room: RoomAggregate, tour: Tour) => {
+        const checkoutData: CheckoutData = {
+            agencyId: agency.id,
+            agencyName: agency.name,
+            accountNumber: agency.account_number,
+            advancePaymentPercentage: agency.advance_payment_percentage,
+            daysBeforeLastPayment: agency.days_before_last_payment,
+            propertyId: property.id,
+            propertyName: property.name,
+            tourId: tour.id,
+            tourStartDate: tour.start_date,
+            tourEndDate: tour.end_date,
+            roomId: room.id,
+            roomName: room.name,
+            transport: room.transport_type,
+            totalPrice: room.total_price,
+            numAdults: numAdults,
+            children: childrenArray,
+            contactData: {
+                email: '',
+                phone: '',
+                address: '',
+                city: '',
+                postalCode: ''
+            },
+            guests: Array.from({ length: numAdults + childrenArray.length }, () => ({
+                firstName: '',
+                lastName: '',
+                birthDate: null,
+                nationality: ''
+            }))
+        }
+
+        sessionStorage.setItem('checkoutData', JSON.stringify(checkoutData))
+        router.push('/pages/payment/preface')
+    }
 
     return (
         <main className='space-y-10 pb-20'>
             <div className='bg-white rounded-b border border-t-0 py-4 lg:pt-14 lg:pb-9 p-6 sm:px-10 space-y-14'>
-                <PropertyHeader property={property} />
+                <PropertyHeader property={property} agency={agency} />
                 <Images images={images} />
             </div>
             <div className='grid lg:grid-cols-2 gap-10'>
                 <PropertyInfo property={property} />
                 <PropertyAmenities property={property} />
             </div>
-            <Description title='Opis objekta' content={property.description} />
+            <Description title='Opis objekta' content={property.description as JSONContent} />
             <div className='flex justify-center'>
                 <SearchBar propertyPage={true} />
             </div>
             {
                 rooms.length > 0 ? (
                     <div className='space-y-10'>
-                        <TourTable tours={tours} rooms={rooms} currentTour={new Variable<number>(currentTour, setCurrentTour)} numAdults={numAdults} childrenArray={childrenArray} />
+                        <TourTable tours={tours} rooms={rooms} currentTour={new Variable<number>(currentTour, setCurrentTour)} onReservation={handleReservation} />
                         <div className='grid lg:grid-cols-2 gap-10'>
-                            <Description title='Plan putovanja' content={property.additional_info} />
+                            <Description title='Plan putovanja' content={property.additional_info as JSONContent} />
                             <TourAmenities tour={tours[currentTour]} />
                         </div>
                         {tours[currentTour].additional_costs &&
                             <Description title='Dodatni Troškovi' content={tours[currentTour].additional_costs as JSONContent} />
                         }
-                        <Description title='Polisa otkazivanja' content={property.cancellation_policy} />
+                        <Description title='Polisa otkazivanja' content={agency.cancellation_policy as JSONContent} />
                     </div>
                 ) : (
                     <Message message='Molimo izaberite datum i broj ljudi.' title='Ture Nisu Nađene!' type='info' />
@@ -65,7 +102,7 @@ export default function Style({ property, images, tours, rooms, numAdults, child
     )
 }
 
-function PropertyHeader({ property }: { property: PropertyAggregate }) {
+function PropertyHeader({ property, agency }: { property: Property, agency: Agency }) {
     return (
         <div className='flex flex-col lg:flex-row lg:justify-between lg:items-center gap-8 text-center lg:text-left'>
             <div className='flex flex-col gap-4 items-center lg:items-start'>
@@ -75,7 +112,7 @@ function PropertyHeader({ property }: { property: PropertyAggregate }) {
             <div className='mx-auto lg:mx-0 bg-white rounded p-4 border border-border-faint bg-faint-gradient shadow-sm'>
                 <img
                     className='h-12 w-auto'
-                    src={property.agency_logo_url}
+                    src={agency.logo_url}
                     alt={`${property.name} logo`}
                 />
             </div>
@@ -109,7 +146,7 @@ function Images({ images }: { images: ImageBasics[] }) {
     )
 }
 
-function PropertyInfo({ property }: { property: PropertyAggregate }) {
+function PropertyInfo({ property }: { property: Property }) {
     const propertyType = propertyTypeOptions.find(option => option.key == property.type)!
 
     return (
@@ -140,9 +177,9 @@ function PropertyInfo({ property }: { property: PropertyAggregate }) {
     )
 }
 
-function PropertyAmenities({ property }: { property: PropertyAggregate }) {
+function PropertyAmenities({ property }: { property: Property }) {
     const availableAmenities = propertyAmenities.filter(amenity =>
-        property[amenity.key as keyof PropertyAggregate] == true
+        property[amenity.key as keyof Property] == true
     )
 
     return (
@@ -157,8 +194,8 @@ function PropertyAmenities({ property }: { property: PropertyAggregate }) {
     )
 }
 
-function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { tours: Tour[], rooms: RoomAggregate[], currentTour: Variable<number>, numAdults: number, childrenArray: number[] }) {
-    const roomsForCurrentTour = rooms.filter(room => room.tour_id === tours[currentTour.get].id)
+function TourTable({ tours, rooms, currentTour, onReservation }: { tours: Tour[], rooms: RoomAggregate[], currentTour: Variable<number>, onReservation: (room: RoomAggregate, tour: Tour) => void }) {
+    const roomsForCurrentTour = rooms.filter(room => room.tour_id == tours[currentTour.get].id)
     const availableTransport: string[] = []
     if (tours[currentTour.get].transport_own && roomsForCurrentTour.some(r => r.transport_type == 'OWN')) availableTransport.push('OWN')
     if (tours[currentTour.get].transport_bus && roomsForCurrentTour.some(r => r.transport_type == 'BUS')) availableTransport.push('BUS')
@@ -186,7 +223,11 @@ function TourTable({ tours, rooms, currentTour, numAdults, childrenArray }: { to
                     <div key={i} className='bg-white rounded px-8 py-6 border hover:shadow-hover transition-all duration-300 grid lg:grid-cols-12 gap-8 items-center'>
                         <RoomDetails room={room} />
                         <BedCards room={room} />
-                        <Price room={room} tours={tours} currentTour={currentTour} link={`/pages/payment/preface?propertyId=${tours[currentTour.get].property_id}&tourId=${tours[currentTour.get].id}&roomId=${room.id}&numAdults=${numAdults}&children=${childrenArray.join(',')}&totalPrice=${room.total_price}`} />
+                        <Price
+                            room={room}
+                            tour={tours[currentTour.get]}
+                            onReservation={onReservation}
+                        />
                     </div>
                 ))}
             </div>
@@ -264,12 +305,10 @@ function RoomDetails({ room }: { room: RoomAggregate }) {
             <h3 className='text-xl font-bold'>{room.name}</h3>
 
             <div className='flex flex-wrap gap-3 text-sm'>
-                {room.size && (
-                    <div className='border border-border-faint bg-faint-gradient rounded px-3 py-2 flex items-center gap-2'>
-                        <ZoomOutMapIcon fontSize='small' className='text-primary' />
-                        <span className='font-medium'>{room.size} m<sup>2</sup>` </span>
-                    </div>
-                )}
+                <div className='border border-border-faint bg-faint-gradient rounded px-3 py-2 flex items-center gap-2'>
+                    <ZoomOutMapIcon fontSize='small' className='text-primary' />
+                    <span className='font-medium'>{room.size} m<sup>2</sup></span>
+                </div>
                 {roomAmenities.map(({ key, label, icon: Icon }) =>
                     room[key as keyof RoomAggregate] && (
                         <div key={key} className='border border-border-faint bg-faint-gradient rounded px-3 py-2 flex items-center gap-2'>
@@ -326,38 +365,41 @@ function BedCards({ room }: { room: RoomAggregate }) {
     )
 }
 
-function Price({ room, tours, currentTour, link }: { room: RoomAggregate, tours: Tour[], currentTour: Variable<number>, link: string }) {
+function Price({ room, tour, onReservation }: {
+    room: RoomAggregate,
+    tour: Tour,
+    onReservation: (room: RoomAggregate, tour: Tour) => void
+}) {
+    const handleReservation = () => {
+        onReservation(room, tour)
+    }
+
     return (
         <div className='lg:col-span-3 flex flex-col items-center space-y-4'>
             <div className='text-center'>
                 <div className='flex items-start justify-center gap-2'>
                     <div className='flex items-center gap-1'>
-                        <span className='text-3xl font-bold'>
-                            {Number(room.total_price)}
+                        <span className='text-3xl flex items-center gap-1'>
+                            <span className='font-bold'>{Math.round(room.total_price)}</span>
+                            <span className='font-semibold text-primary'>€</span>
                         </span>
-                        <EuroIcon className='text-primary' />
                     </div>
-                    {tours[currentTour.get].discount && (
+                    {tour.discount && (
                         <span className='text-xl line-through text-faint'>
-                            {Math.round(Number(room.total_price) / (1 - tours[currentTour.get].discount!))}€
+                            {Math.round(room.total_price / (1 - tour.discount!))}€
                         </span>
                     )}
                 </div>
-                {tours[currentTour.get].discount && (
+                {tour.discount && (
                     <div className='font-medium text-green-600 mt-2'>
-                        Ušteda: {Math.round(Number(room.total_price) * tours[currentTour.get].discount! / (1 - tours[currentTour.get].discount!))}€
+                        Ušteda: {Math.round(room.total_price * tour.discount! / (1 - tour.discount!))}€
                     </div>
                 )}
             </div>
 
-            <Link
-                href={link}
-                className='w-full'
-            >
-                <Button>
-                    Rezerviši
-                </Button>
-            </Link>
+            <Button onClick={handleReservation} className='w-full'>
+                Rezerviši
+            </Button>
         </div>
     )
 }

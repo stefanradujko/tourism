@@ -2,7 +2,8 @@
 
 import Alert from '@/app/components/ui/alert'
 import Button from '@/app/components/ui/button'
-import { RegisterData } from '@/app/lib/utils'
+import Checkbox from '@/app/components/ui/checkbox'
+import { RegisterData, CheckboxOption, Variable } from '@/app/lib/utils'
 import VisibilityIcon from '@mui/icons-material/Visibility'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import LoginIcon from '@mui/icons-material/Login'
@@ -14,9 +15,15 @@ export default function Style() {
     const [alert, setAlert] = React.useState<boolean>(false)
     const [alertMessage, setAlertMessage] = React.useState<string>('')
     const [pending, setPending] = React.useState<boolean>(false)
+    const [termsAccepted, setTermsAccepted] = React.useState<boolean>(false)
 
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault()
+
+        if (!termsAccepted) {
+            return
+        }
+
         setPending(true)
 
         const registerData: RegisterData = {
@@ -35,7 +42,7 @@ export default function Style() {
 
     return (
         <main className='h-full flex justify-center items-center'>
-            <div className='w-full max-w-md rounded bg-white shadow-hover p-8 md:px-10 py-9 transition-all duration-200' aria-label='Forma za registraciju'>
+            <div className='w-full max-w-md rounded bg-white border p-8 md:px-10 py-9 transition-all duration-200' aria-label='Forma za registraciju'>
                 <form onSubmit={(e) => handleSubmit(e)} className='space-y-7'>
                     <div className='text-center space-y-5'>
                         <h1 className='text-4xl font-bold w-fit mx-auto'>
@@ -48,15 +55,8 @@ export default function Style() {
                     <Email />
                     <Password />
                     <RepeatedPassword />
+                    <Footer checked={new Variable(termsAccepted, setTermsAccepted)} pending={pending} />
 
-                    <Button
-                        type='submit'
-                        disabled={pending}
-                        className='disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none'
-                    >
-                        <span className='font-semibold'>{pending ? 'Registrovanje...' : 'Registruj se'}</span>
-                        <LoginIcon aria-hidden='true' className='py-0.5 ml-1' />
-                    </Button>
 
                     <Alert enabled={alert} message={alertMessage} onClose={() => setAlert(false)} />
                 </form>
@@ -147,6 +147,49 @@ function RepeatedPassword() {
                     {showPassword ? <VisibilityIcon fontSize='small' /> : <VisibilityOffIcon fontSize='small' />}
                 </button>
             </div>
+        </div>
+    )
+}
+
+function Footer({ checked, pending }: { checked: Variable<boolean>, pending: boolean }) {
+    return (
+        <div className='space-y-6'>
+            <div className='flex items-center gap-4'>
+                <Checkbox
+                    id='terms'
+                    option={new CheckboxOption(checked)}
+                    className='shadow-none hover:shadow-none !w-fit'
+                    paddingY='0'
+                    paddingX='0'
+                />
+                <div className='text-sm text-faint'>
+                    Prihvatam{' '}
+                    <a
+                        href='/terms'
+                        className='text-primary hover:underline'
+                        target='_blank'
+                        rel='noopener noreferrer'
+                    >
+                        uslove korišćenja
+                    </a>
+                    {' '}i{' '}
+                    <a
+                        href='/privacy'
+                        className='text-primary hover:underline'
+                        target='_blank'
+                        rel='noopener noreferrer'
+                    >
+                        politiku privatnosti
+                    </a>
+                </div>
+            </div>
+            <Button
+                type='submit'
+                disabled={pending || !checked.get}
+            >
+                <span className='font-semibold'>{pending ? 'Registrovanje...' : 'Registruj se'}</span>
+                <LoginIcon aria-hidden='true' className='py-0.5 ml-1' />
+            </Button>
         </div>
     )
 }

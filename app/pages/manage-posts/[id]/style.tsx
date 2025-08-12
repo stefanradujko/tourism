@@ -620,7 +620,7 @@ function TourCard({ index, tour, onDelete, onTourChange, onOpenPrice }: {
             <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10'>
                 <div className='space-y-8'>
                     <Field label='Datum Polaska'>
-                        <div className='rounded shadow hover:shadow-hover transition-all duration-300 xl:pr-3 xl:pl-10'>
+                        <div className='rounded shadow hover:shadow-hover transition-all duration-300 sm:px-2'>
                             <DatePicker
                                 date={new Variable<Dayjs | null>(dayjs(tour.start_date), (value) => onTourChange(index, 'start_date', value?.toDate() || new Date()))}
                                 centered={true}
@@ -630,7 +630,7 @@ function TourCard({ index, tour, onDelete, onTourChange, onOpenPrice }: {
                     </Field>
 
                     <Field label='Datum Povratka'>
-                        <div className='rounded shadow hover:shadow-hover transition-all duration-300 xl:pr-3 xl:pl-10'>
+                        <div className='rounded shadow hover:shadow-hover transition-all duration-300 sm:px-2'>
                             <DatePicker
                                 date={new Variable<Dayjs | null>(dayjs(tour.end_date), (value) => onTourChange(index, 'end_date', value?.toDate() || new Date()))}
                                 centered={true}
@@ -934,7 +934,7 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
     property: Property
 }) {
     const selectedRoomIdRef = useRef<string>(rooms[0]?.id || '')
-    
+
     const [numAdults, setNumAdults] = useState<number>(rooms[0]?.min_adults ?? 1)
     const [numChildren, setNumChildren] = useState<number>(0)
     const [childrenAges, setChildrenAges] = useState<number[]>([])
@@ -953,7 +953,7 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
 
     // Ages options for children
     const ages = Array.from({ length: property.max_child_age + 1 }, (_, index) => ({ label: index.toString(), value: index }))
-    
+
     // Ages options for restricted child (0-2 only)
     const restrictedAges = Array.from({ length: 3 }, (_, index) => ({ label: index.toString(), value: index }))
 
@@ -977,26 +977,26 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
     const shouldRestrictChild = (childIndex: number): boolean => {
         const room = rooms.find(r => r.id === selectedRoomIdRef.current)
         if (!room) return false
-        
+
         const hasAdditionalBaby = room.additional_baby === true
         if (!hasAdditionalBaby) return false
-        
+
         const childrenAged0To2 = childrenAges.filter(age => age >= 0 && age <= 2).length
         const totalPeople = numAdults + numChildren
-        
 
-        
+
+
         // If we're over capacity and have no 0-2 children, the last child must be 0-2
         if (totalPeople > room.capacity && childrenAged0To2 === 0) {
             return childIndex === childrenAges.length - 1
         }
-        
+
         // If we have exactly one 0-2 child and we're over capacity, that child must stay 0-2
         // But if we're at capacity, we should allow the 0-2 child to be changed
         if (childrenAged0To2 === 1 && totalPeople > room.capacity) {
             return childrenAges[childIndex] >= 0 && childrenAges[childIndex] <= 2
         }
-        
+
         return false
     }
 
@@ -1015,13 +1015,13 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
     const changeNumChildren = (value: number): void => {
         const room = rooms.find(r => r.id === selectedRoomIdRef.current)
         if (!room) return
-        
+
         // Check if room has additional_baby enabled
         const hasAdditionalBaby = room.additional_baby === true
-        
+
         // Count children aged 0-2
         const childrenAged0To2 = childrenAges.filter(age => age >= 0 && age <= 2).length
-        
+
         // Calculate effective max_children considering additional_baby
         // If additional_baby is true, allow one more child than max_children if that child is 0-2
         let effectiveMaxChildren = room.max_children ?? 4
@@ -1033,27 +1033,27 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
             // allow one more child (the additional baby)
             effectiveMaxChildren = (room.max_children ?? 4) + 1
         }
-        
+
         // Calculate effective capacity considering additional_baby
         let effectiveCapacity = room.capacity
         if (hasAdditionalBaby && childrenAged0To2 > 0) {
             // If additional_baby is true and we have children 0-2, ignore one in capacity check
             effectiveCapacity = room.capacity + 1
         }
-        
+
         // Check if the new value would exceed room capacity when combined with current adults
         const totalPeople = numAdults + value
-        
+
         // Special case: if we can add a restricted child, allow it even if it exceeds effective capacity
         // When adding a child, the new child will have age 0, so we need to consider that
         const newChildrenAged0To2 = childrenAged0To2 + (value > numChildren ? 1 : 0)
         const canAddRestricted = hasAdditionalBaby && (numAdults + value) === room.capacity && newChildrenAged0To2 === 1
-        
+
         // Additional check: if we're adding a child and there are no 0-2 children currently,
         // and we have additional_baby enabled, then the new child will be the additional baby
         // This should allow us to exceed the normal max_children limit
         const willBeAdditionalBaby = hasAdditionalBaby && (value > numChildren) && (childrenAged0To2 === 0) && ((numAdults + value) === room.capacity + 1)
-        
+
         if (value >= 0 && (value <= effectiveMaxChildren || willBeAdditionalBaby) && (totalPeople <= effectiveCapacity || canAddRestricted || willBeAdditionalBaby)) {
             setNumChildren(value)
             if (value > childrenAges.length) {
@@ -1068,27 +1068,27 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
 
     const changeChildAge = (age: number, index: number): void => {
         const newAges = [...childrenAges]
-        
 
-        
+
+
         // Check if this change would violate the additional_baby rule
         const room = rooms.find(r => r.id === selectedRoomIdRef.current)
         if (!room) return
-        
+
         const hasAdditionalBaby = room.additional_baby === true
         if (hasAdditionalBaby) {
             // Create a temporary array with the proposed change
             const tempAges = [...newAges]
             tempAges[index] = age
-            
+
             const childrenAged0To2 = tempAges.filter(age => age >= 0 && age <= 2).length
             const totalPeople = numAdults + numChildren
-            
+
             // If we're over capacity and this change would remove the only 0-2 child, prevent it
             if (totalPeople > room.capacity && childrenAged0To2 === 0) {
                 return // Don't allow the change
             }
-            
+
             // If this child is currently 0-2 and would become >2, check if it's the only 0-2 child
             if (newAges[index] >= 0 && newAges[index] <= 2 && age > 2) {
                 const current0To2Count = newAges.filter(age => age >= 0 && age <= 2).length
@@ -1097,7 +1097,7 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
                 }
             }
         }
-        
+
         newAges[index] = age
         setChildrenAges(newAges)
     }
@@ -1106,16 +1106,16 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
     const getEffectiveCapacity = (): number => {
         const room = rooms.find(r => r.id === selectedRoomIdRef.current)
         if (!room) return 0
-        
+
         const hasAdditionalBaby = room.additional_baby === true
         const childrenAged0To2 = childrenAges.filter(age => age >= 0 && age <= 2).length
-        
+
         let effectiveCapacity = room.capacity
         if (hasAdditionalBaby && childrenAged0To2 > 0) {
             // If additional_baby is true and we have children 0-2, ignore one in capacity check
             effectiveCapacity = room.capacity + 1
         }
-        
+
         return effectiveCapacity
     }
 
@@ -1123,11 +1123,11 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
     const canAddRestrictedChild = (): boolean => {
         const room = rooms.find(r => r.id === selectedRoomIdRef.current)
         if (!room) return false
-        
+
         const hasAdditionalBaby = room.additional_baby === true
         const childrenAged0To2 = childrenAges.filter(age => age >= 0 && age <= 2).length
         const totalPeople = numAdults + numChildren
-        
+
         // Can add restricted child if:
         // 1. Capacity is met (totalPeople equals room.capacity)
         // 2. additional_baby is true
@@ -1178,22 +1178,22 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
         // 4. Child price sum with free baby logic
         let childPrice = 0
         let freeBabyUsed = false
-        
+
         // Sort children ages to process youngest first (for free baby logic)
         const sortedChildrenAges = [...childrenAges].sort((a, b) => a - b)
-        
+
         for (const age of sortedChildrenAges) {
             // Check if this child should be free (first child 0-2 years when first_child_free is true)
-            const shouldBeFree = room.additional_baby === true && 
-                               age <= 2 && 
-                               age >= 0 && 
-                               !freeBabyUsed
-            
+            const shouldBeFree = room.additional_baby === true &&
+                age <= 2 &&
+                age >= 0 &&
+                !freeBabyUsed
+
             if (shouldBeFree) {
                 freeBabyUsed = true
                 continue // Skip this child for price calculation
             }
-            
+
             // Find the matching child price range
             const match = childPrices.find(
                 (cp) =>
@@ -1349,7 +1349,7 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
                     <span className='text-3xl font-semibold text-primary tracking-wide'>
                         {price}
                     </span>
-                    <EuroIcon className='text-gray-600'/>
+                    <EuroIcon className='text-gray-600' />
                 </div>
             </div>
             <Alert enabled={alert} message={alertMessage} onClose={() => setAlert(false)} />

@@ -62,7 +62,7 @@ export default function Style() {
                     </Link>
                 </div>
                 :
-                <div className='w-full max-w-md rounded bg-white shadow-hover p-8 md:px-10 py-9 transition-all duration-200' aria-label='Forma za promenu šifre'>
+                <div className='w-full max-w-md rounded bg-white border p-8 md:px-10 py-9 transition-all duration-200' aria-label='Forma za promenu šifre'>
                     <form onSubmit={(e) => handleSubmit(e)} className='space-y-7'>
                         <div className='text-center space-y-4'>
                             <h1 className='text-4xl font-bold w-fit mx-auto'>

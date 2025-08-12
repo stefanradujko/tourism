@@ -1,10 +1,10 @@
 import 'server-only'
 
 import prisma from '@/app/lib/db'
-import { PropertyAggregate, RoomAggregate, PropertyParams, ImageBasics } from '@/app/lib/utils'
+import { RoomAggregate, PropertyParams, ImageBasics } from '@/app/lib/utils'
 import Style from './style'
 import { notFound } from 'next/navigation'
-import { Tour, Prisma } from '@prisma/client'
+import { Tour, Prisma, Property, Agency } from '@prisma/client'
 import { getChildPriceCalculationsSQL, getTotalPriceSQL } from '@/app/lib/price'
 
 export default async function SearchResult({ params, searchParams }: { params: Promise<{ id: string }>, searchParams: Promise<PropertyParams> | undefined }) {
@@ -39,12 +39,16 @@ export default async function SearchResult({ params, searchParams }: { params: P
         const priceCTEs = getChildPriceCalculationsSQL({ childrenAgeArray, babyPresent })
         const totalPriceExpr = getTotalPriceSQL({ numAdults, numChildren })
 
-        const [property, images, tours, rooms] = await Promise.all([
-            prisma.$queryRaw<PropertyAggregate[]>`
-                SELECT Property.id, Property.name, Property.country, Property.location, Property.address,
-                       Property.description, Property.additional_info, Property.type, Property.stars, Property.restaurant, Property.bar, Property.gym, Property.parking, Property.spa, Property.pool, Property.wifi, Property.beach, Property.ski_track, Agency.logo_url as agency_logo_url, Agency.name as agency_name, Agency.cancellation_policy, Property.map_latitude, Property.map_longitude
+        const [agency, property, images, tours, rooms] = await Promise.all([
+            prisma.$queryRaw<Agency[]>`
+                SELECT *
+                FROM Agency
+                INNER JOIN Property ON Property.agency_id=Agency.id
+                WHERE Property.id=${id}::uuid
+            `,
+            prisma.$queryRaw<Property[]>`
+                SELECT * 
                 FROM Property
-                INNER JOIN Agency on Agency.id=Property.agency_id
                 WHERE Property.id=${id}::uuid
             `,
             prisma.$queryRaw<ImageBasics[]>`
@@ -130,6 +134,7 @@ export default async function SearchResult({ params, searchParams }: { params: P
         return (
             <Style
                 property={property[0]}
+                agency={agency[0]}
                 images={images}
                 tours={tours}
                 rooms={rooms}
