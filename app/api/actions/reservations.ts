@@ -2,16 +2,72 @@
 
 import { validateUser } from '@/app/api/actions/auth'
 import prisma from '@/app/lib/db'
-import { Prisma, ReservationStatus, Role } from '@prisma/client'
+import { Guest, PaymentType, Prisma, ReservationStatus, Role, Transport } from '@prisma/client'
 import { getChildPriceCalculationsSQL, getTotalPriceSQL } from '@/app/lib/price'
+import { sendReservationCancellationUserEmail, sendReservationCancellationVendorEmail, sendReservationNotPayedUserEmail, sendReservationPayedUserEmail, sendReservationPayedVendorEmail, sendReservationUserEmail } from './email'
+import { generateIPSQRCode } from '@/app/lib/qr-payment'
+import { ContactData, ServerGuestData } from '@/app/lib/utils'
+import dayjs, { Dayjs } from 'dayjs'
 
-export async function reserve(tourRoomId: string, numAdults: number, children: string, transport: string): Promise<string | undefined> {
+export async function reserve(tourId: string, roomId: string, guests: ServerGuestData[], contactData: ContactData, transport: Transport, referenceNumber: string, paymentType: PaymentType): Promise<string | undefined> {
     const user = await validateUser()
     if (!user || user.role != Role.USER) {
         return 'Morate biti ulogovani!'
     }
 
-    const sortedChildren = children.split(',').sort().join(',')
+    if (!tourId || !roomId || !transport || !referenceNumber || !paymentType) {
+        return 'Greška pri rezervaciji!'
+    }
+
+    if (!guests || guests.length == 0) {
+        return 'Mora postojati najmanje jedan gost!'
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    const cleanPhone = contactData.phone.replace(/[\s\-\(\)]/g, '')
+    if (!contactData || !contactData.address || !contactData.city || !contactData.email || !contactData.phone || !/^\d{5}$/.test(contactData.postalCode) || !emailRegex.test(contactData.email) || !/^(06\d{7,8}|(\+381)\d{8,9})$/.test(cleanPhone)) {
+        return 'Kontakt podaci nisu validni!'
+    }
+
+    for (let i = 0; i < guests.length; i++) {
+        const guest = guests[i]
+
+        if (!guest.firstName || !guest.lastName || !guest.birthDate || !guest.nationality) {
+            return 'Podaci gostiju nisu validni!'
+        }
+        const birthDate = dayjs(guest.birthDate)
+        if (!birthDate.isValid() || birthDate.isAfter(dayjs())) {
+            return 'Datum rođenja gostiju nije validan!'
+        }
+    }
+
+    const calculateAge = (birthDate: Dayjs): number => {
+        return dayjs().diff(birthDate, 'year')
+    }
+
+    const calculateExpirationTime = (): Date => {
+        const createdAt = new Date()
+        const dayOfWeek = createdAt.getDay()
+
+        let expirationTime: Date
+        if (dayOfWeek >= 1 && dayOfWeek <= 4) {
+            expirationTime = new Date(createdAt)
+            expirationTime.setDate(createdAt.getDate() + 1)
+            expirationTime.setHours(23, 59, 59, 999)
+        } else {
+            const daysUntilMonday = dayOfWeek == 0 ? 1 : (8 - dayOfWeek)
+            expirationTime = new Date(createdAt)
+            expirationTime.setDate(createdAt.getDate() + daysUntilMonday)
+            expirationTime.setHours(23, 59, 59, 999)
+        }
+
+        return expirationTime
+    }
+
+    const numAdults = guests.filter(guest => calculateAge(dayjs(guest.birthDate!)) >= 18).length
+    const childrenAges = guests.filter(guest => calculateAge(dayjs(guest.birthDate!)) < 18).map(guest => calculateAge(dayjs(guest.birthDate!)))
+
+    const sortedChildren = childrenAges.sort().join(',')
     const childrenAgeArray = sortedChildren ? sortedChildren.split(',').map(Number) : []
     let babyPresent = false
     for (const child of childrenAgeArray) {
@@ -20,36 +76,78 @@ export async function reserve(tourRoomId: string, numAdults: number, children: s
             break
         }
     }
-    const numChildren = childrenAgeArray.length
 
-    // Calculate price using shared SQL logic
+    const expirationTime = calculateExpirationTime()
+    const numChildren = childrenAgeArray.length
+    const contactName = guests[0].firstName + ' ' + guests[0].lastName
+
     const priceCTEs = getChildPriceCalculationsSQL({ childrenAgeArray, babyPresent })
     const totalPriceExpr = getTotalPriceSQL({ numAdults, numChildren })
 
-    // Query the price for the given tourRoomId and transport
-    const priceResult = await prisma.$queryRawUnsafe(
-        `
-        ${priceCTEs.toString()}
-        SELECT ${totalPriceExpr} as total_price
-        FROM Room_Type
-        JOIN Tour_Room ON Room_Type.id = Tour_Room.room_id
-        JOIN Tour ON Tour_Room.tour_id = Tour.id
-        JOIN Price ON Price.tour_room_id = Tour_Room.id
-        LEFT JOIN child_prices ON child_prices.tour_room_id = Tour_Room.id AND child_prices.transport = Price.transport_type
-        JOIN child_counts ON child_counts.id = Room_Type.property_id
-        WHERE Tour_Room.id = $1 AND Price.transport_type = $2
-        LIMIT 1
-        `,
-        tourRoomId,
-        transport
-    ) as Array<{ total_price: number }>
-    const price = priceResult && priceResult[0]?.total_price ? priceResult[0].total_price : 0
-
     try {
-        await prisma.$executeRaw`
-            INSERT INTO reservation (status,num_adults,children,user_id,tour_room_id,price,transport)
-            VALUES (${ReservationStatus.PENDING},${numAdults},${sortedChildren},${user.id},${tourRoomId},${price},${transport})
+        const priceResult = await prisma.$queryRaw<{ total_price: number }[]>`
+            ${priceCTEs}
+            SELECT ${Prisma.raw(totalPriceExpr)} as total_price
+            FROM Room_Type
+            JOIN Tour_Room ON Room_Type.id = Tour_Room.room_id
+            JOIN Tour ON Tour_Room.tour_id = Tour.id
+            JOIN Price ON Price.tour_room_id = Tour_Room.id
+            LEFT JOIN child_prices ON child_prices.tour_room_id = Tour_Room.id AND child_prices.transport = Price.transport_type
+            JOIN child_counts ON child_counts.id = Room_Type.property_id
+            WHERE Tour.id = ${tourId}::uuid AND Room_Type.id = ${roomId}::uuid AND Price.transport_type = ${transport}::Transport
+            LIMIT 1
         `
+        const price = priceResult[0].total_price
+
+        const reservation = await prisma.$queryRaw<{ tour_room_id: string, property_name: string, start_date: Date, room_name: string, agency_id: string, agency_name: string, account_number: string, advance_payment_percentage: number }[]>`
+            SELECT Tour_Room.id as tour_room_id, Property.name AS property_name, Tour.start_date, Room_Type.name AS room_name, Agency.id as agency_id, Agency.name AS agency_name, Agency.account_number, Agency.advance_payment_percentage
+            FROM Tour_Room
+            JOIN Room_Type ON Tour_Room.room_id = Room_Type.id
+            JOIN Tour ON Tour_Room.tour_id = Tour.id
+            JOIN Property ON Room_Type.property_id = Property.id
+            JOIN Agency ON Property.agency_id = Agency.id
+            WHERE Tour.id = ${tourId}::uuid AND Room_Type.id = ${roomId}::uuid
+        `
+
+        const id = crypto.randomUUID()
+
+        await prisma.$executeRaw`
+            INSERT INTO Reservation (id, created_at, expires_at, status, user_id, tour_room_id, price, transport, agency_id, reference_number, contact_name, email, phone, address, city, postal_code, payment_type)
+            VALUES (${id}::uuid, NOW(), ${expirationTime}, ${ReservationStatus.PENDING}::Reservation_Status, ${user.id}::uuid, ${reservation[0].tour_room_id}::uuid, ${price}, ${transport}::Transport, ${reservation[0].agency_id}::uuid, ${referenceNumber}, ${contactName}, ${contactData.email}, ${contactData.phone}, ${contactData.address}, ${contactData.city}, ${contactData.postalCode}, ${paymentType}::Payment_Type)
+        `
+
+        for (const guest of guests) {
+            const guestName = `${guest.firstName} ${guest.lastName}`;
+            await prisma.$executeRaw`
+                INSERT INTO Guest (reservation_id, name, birth_date, nationality)
+                VALUES (${id}::uuid,${guestName},${guest.birthDate},${guest.nationality})
+            `
+        }
+
+        const priceToPay = paymentType == 'ADVANCE' || paymentType == 'INSTALLMENT' ? price * reservation[0].advance_payment_percentage : price
+
+        const qrCodeUrl = await generateIPSQRCode({
+            accountNumber: reservation[0].account_number,
+            amount: priceToPay,
+            referenceNumber: referenceNumber,
+            payerName: contactName,
+            payeeName: reservation[0].agency_name,
+            advancePaymentPercentage: reservation[0].advance_payment_percentage
+        })
+
+        sendReservationUserEmail(
+            contactData.email,
+            reservation[0].property_name,
+            reservation[0].start_date,
+            reservation[0].room_name,
+            priceToPay,
+            reservation[0].account_number,
+            referenceNumber,
+            reservation[0].agency_name,
+            qrCodeUrl,
+            numAdults,
+            numChildren
+        )
     } catch (error) {
         console.error('Greška pri rezervaciji:', error)
         return 'Greška pri rezervaciji'
@@ -59,16 +157,71 @@ export async function reserve(tourRoomId: string, numAdults: number, children: s
 export async function updateReservation(reservationStatus: { reservationId: string, newStatus: ReservationStatus }): Promise<string | undefined> {
     const user = await validateUser()
 
-    if (!user || user.role != Role.VENDOR) {
+    if (!user) {
         return 'Morate biti ulogovani!'
     }
 
     try {
+        const reservationCheck = await prisma.$queryRaw<{ user_id: string, agency_id: string }[]>`
+            SELECT user_id, agency_id 
+            FROM reservation 
+            WHERE id = ${reservationStatus.reservationId}::uuid
+        `
+
+        if (reservationCheck.length == 0 || (reservationCheck[0].user_id != user.id && reservationCheck[0].agency_id != user.id)) {
+            return 'Unauthorized'
+        }
+
+        const guests = await prisma.$queryRaw<Guest[]>`
+            SELECT * FROM Guest
+            WHERE reservation_id = ${reservationStatus.reservationId}::uuid
+        `
+        const numAdults = guests.filter(guest => dayjs().diff(dayjs(guest.birth_date), 'year') >= 18).length
+        const numChildren = guests.filter(guest => dayjs().diff(dayjs(guest.birth_date), 'year') < 18).length
+
+        const reservationArray: { status: ReservationStatus, property: string, start_date: Date, user_email: string, agency_email: string, room: string, reference_number: string, contact_name: string, agency_name: string, price: number, email: string, phone: string, address: string, city: string, postal_code: string }[] = await prisma.$queryRaw`
+            SELECT Reservation.status, Property.name AS property, Tour.start_date, Reservation.email AS user_email, Agency.email AS agency_email, Room_Type.name AS room, Reservation.reference_number, Reservation.contact_name, Agency.name as agency_name, Reservation.price, Reservation.email, Reservation.phone, Reservation.address, Reservation.city, Reservation.postal_code
+            FROM reservation 
+            INNER JOIN Tour_Room ON reservation.tour_room_id = Tour_Room.id
+            INNER JOIN Tour ON Tour_Room.tour_id = Tour.id
+            INNER JOIN Property ON Tour.property_id = Property.id
+            INNER JOIN Room_Type ON Tour_Room.room_id = Room_Type.id
+            INNER JOIN Agency ON Property.agency_id = Agency.id
+            WHERE reservation.id = ${reservationStatus.reservationId}::uuid
+            GROUP BY Reservation.id, Reservation.status, Property.name, Tour.start_date, Reservation.email, Agency.email, Room_Type.name, Reservation.reference_number, Reservation.contact_name, Agency.name, Reservation.price, Reservation.email, Reservation.phone
+        `
+        const reservation = reservationArray[0]
+        const prevStatus = reservation.status
+        const contactData = {
+            email: reservation.email,
+            phone: reservation.phone,
+            address: reservation.address,
+            city: reservation.city,
+            postalCode: reservation.postal_code
+        }
+
         await prisma.$executeRaw`
             UPDATE reservation
             SET status = ${reservationStatus.newStatus}::Reservation_Status, updated_at = NOW()
             WHERE id = ${reservationStatus.reservationId}::uuid
         `
+
+        if (reservationStatus.newStatus == ReservationStatus.PAYED) {
+            sendReservationPayedUserEmail(reservation.user_email, reservation.property, reservation.start_date, reservation.room, reservation.agency_name, numAdults, numChildren)
+            sendReservationPayedVendorEmail(reservation.agency_email, reservation.property, reservation.start_date, contactData, guests, reservation.reference_number, reservation.room, reservation.price)
+        }
+        else if (reservationStatus.newStatus == ReservationStatus.CANCELLED) {
+            if (prevStatus == ReservationStatus.PENDING) {
+                sendReservationCancellationUserEmail(reservation.user_email, reservation.property, reservation.start_date)
+            }
+            else {
+                sendReservationCancellationUserEmail(reservation.user_email, reservation.property, reservation.start_date)
+                sendReservationCancellationVendorEmail(reservation.agency_email, reservation.property, reservation.start_date, reservation.contact_name, reservation.reference_number, reservation.room)
+            }
+        }
+        else if (reservationStatus.newStatus == ReservationStatus.EXPIRED || reservationStatus.newStatus == ReservationStatus.NOT_PAYED) {
+            sendReservationNotPayedUserEmail(reservation.user_email, reservation.property, reservation.start_date, reservation.room, reservation.agency_name, numAdults, numChildren)
+        }
     } catch (error) {
         console.error('Greška pri ažuriranju rezervacije:', error instanceof Error ? error.message : 'Unknown error')
         return 'Greška pri ažuriranju rezervacije!'
@@ -102,91 +255,5 @@ export async function markReservationsAsSeen(): Promise<string | undefined> {
     } catch (error) {
         console.error('Greška pri označavanju rezervacije kao vidljive:', error instanceof Error ? error.message : 'Unknown error')
         return 'Greška pri označavanju rezervacije kao vidljive!'
-    }
-}
-
-export async function cancelReservation(reservationId: string): Promise<string | undefined> {
-    const user = await validateUser()
-    if (!user) {
-        return 'Morate biti ulogovani!'
-    }
-
-    const status: { status: ReservationStatus }[] = await prisma.$queryRaw`
-        SELECT status 
-        FROM reservation 
-        WHERE id = ${reservationId}::uuid
-    `
-    const prevStatus = status[0].status
-
-    if (user.role == Role.VENDOR && prevStatus == ReservationStatus.APPROVED) {
-    }
-    else if (user.role == Role.USER && prevStatus == ReservationStatus.APPROVED) {
-    }
-    else if (user.role == Role.USER && prevStatus == ReservationStatus.PENDING) {
-        //return reserved money or do nothing
-    }
-
-    try {
-        await prisma.$executeRaw`
-            UPDATE reservation
-            SET status = ${ReservationStatus.CANCELLED}::Reservation_Status, updated_at = NOW()
-            WHERE id = ${reservationId}::uuid
-        `
-    } catch (error) {
-        console.error('Greška pri otkazivanju rezervacije:', error instanceof Error ? error.message : 'Unknown error')
-        return 'Greška pri otkazivanju rezervacije!'
-    }
-}
-
-export async function expireReservations(): Promise<void> {
-    const user = await validateUser()
-    if (!user) {
-        return
-    }
-
-    const expireUser: Prisma.Sql = Prisma.sql`
-        Reservation.user_id = ${user.id}::uuid
-    `
-    const expireAgency: Prisma.Sql = Prisma.sql`
-        EXISTS (
-            SELECT 1
-            FROM Agency
-            INNER JOIN Reservation ON Reservation.agency_id = Agency.id
-            WHERE Agency.user_id = ${user.id}::uuid
-        )
-    `
-
-    try {
-        await prisma.$executeRaw`
-            UPDATE Reservation
-            SET status = ${ReservationStatus.EXPIRED}::Reservation_Status, updated_at = NOW()
-            WHERE ${user.role == Role.USER ? expireUser : expireAgency}
-            AND Reservation.status = ${ReservationStatus.PENDING}::Reservation_Status 
-            AND (
-                -- Weekend reservations (Fri, Sat, Sun) expire on Tuesday
-                (EXTRACT(DOW FROM Reservation.created_at) IN (5, 6, 0) AND 
-                 Reservation.created_at < (
-                    CASE 
-                        WHEN EXTRACT(DOW FROM Reservation.created_at) = 0 THEN -- Sunday
-                            DATE_TRUNC('day', Reservation.created_at) + INTERVAL '2 days'
-                        WHEN EXTRACT(DOW FROM Reservation.created_at) = 5 THEN -- Friday
-                            DATE_TRUNC('day', Reservation.created_at) + INTERVAL '4 days'
-                        WHEN EXTRACT(DOW FROM Reservation.created_at) = 6 THEN -- Saturday
-                            DATE_TRUNC('day', Reservation.created_at) + INTERVAL '3 days'
-                    END
-                 ))
-                -- Weekday reservations (Mon-Thu) expire after 24 hours
-                OR (EXTRACT(DOW FROM Reservation.created_at) NOT IN (0, 5, 6) AND 
-                    Reservation.created_at < NOW() - INTERVAL '24 hours')
-            OR EXISTS (
-                SELECT 1 
-                FROM Tour
-                INNER JOIN Tour_Room ON Tour_Room.tour_id = Tour.id
-                WHERE Tour_Room.id = Reservation.tour_room_id
-                AND Tour.start_date <= NOW()
-            ))
-        `
-    } catch (error) {
-        console.error('Greška pri setovanju isteklih rezervacija:', error instanceof Error ? error.message : 'Unknown error')
     }
 }

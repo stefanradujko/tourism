@@ -8,6 +8,14 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+enum PaymentType {
+  ADVANCE
+  FULL
+  INSTALLMENT
+
+  @@map("payment_type")
+}
+
 enum PropertyType {
   APARTMENT
   HOTEL
@@ -52,8 +60,8 @@ enum Role {
 
 enum ReservationStatus {
   PENDING
-  APPROVED
-  REJECTED
+  PAYED
+  NOT_PAYED
   CANCELLED
   EXPIRED
 
@@ -160,34 +168,55 @@ model Child_Price {
 }
 
 model Agency {
-  id                  String @id
-  name                String
-  description         Json
-  phone               String
-  email               String
-  website             String
-  logo_url            String
-  user_id             String
-  cancellation_policy Json
+  id                         String  @id
+  name                       String
+  description                Json
+  phone                      String
+  email                      String
+  website                    String
+  logo_url                   String
+  user_id                    String
+  account_number             String
+  cancellation_policy        Json
+  advance_payment_percentage Float
+  allow_installments         Boolean
+  days_before_last_payment   Int
 
   @@map("agency")
 }
 
 model Reservation {
-  id           String            @id
-  created_at   DateTime
-  updated_at   DateTime
-  status       ReservationStatus
-  num_adults   Int
-  children     String
-  user_id      String
-  tour_room_id String
-  price        Int
-  seen         Boolean
-  transport    Transport
-  agency_id    String
+  id               String            @id
+  created_at       DateTime
+  updated_at       DateTime?
+  expires_at       DateTime
+  status           ReservationStatus
+  user_id          String
+  tour_room_id     String
+  price            Float
+  seen             Boolean
+  transport        Transport
+  agency_id        String
+  reference_number String
+  contact_name     String
+  email            String
+  phone            String
+  address          String
+  city             String
+  postal_code      String
+  payment_type     PaymentType
 
   @@map("reservation")
+}
+
+model Guest {
+  id             String   @id
+  name           String
+  birth_date     DateTime
+  nationality    String
+  reservation_id String
+
+  @@map("guest")
 }
 
 model Image {
@@ -220,4 +249,15 @@ model Password_Reset {
   token String
 
   @@map("password_reset")
+}
+
+model Reservation_Guest {
+  id             String   @id
+  first_name     String
+  last_name      String
+  birth_date     DateTime
+  nationality    String
+  reservation_id String
+
+  @@map("reservation_guest")
 }

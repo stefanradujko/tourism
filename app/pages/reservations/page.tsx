@@ -6,30 +6,8 @@ import Style from './style'
 import { ReservationStatus, Role } from '@prisma/client'
 import { Prisma } from '@prisma/client'
 import { ReservationAggregate } from '@/app/lib/utils'
-import { expireReservations } from '@/app/api/actions/reservations'
+import { updateReservation } from '@/app/api/actions/reservations'
 import { redirect } from 'next/navigation'
-
-function isReservationExpired(createdAt: Date): boolean {
-    const now = new Date()
-    const dayOfWeek = createdAt.getDay()
-
-    let expirationTime: Date
-    if (dayOfWeek == 5 || dayOfWeek == 6 || dayOfWeek == 0) { // Friday, Saturday, or Sunday
-        // Find the next Monday after creation date
-        const daysUntilMonday = dayOfWeek == 0 ? 1 : (8 - dayOfWeek) // Sunday: 1 day, Friday: 3 days, Saturday: 2 days
-        const nextMonday = new Date(createdAt)
-        nextMonday.setDate(createdAt.getDate() + daysUntilMonday)
-        nextMonday.setHours(0, 0, 0, 0) // Set to start of Monday
-
-        // Expire on Tuesday (24 hours after Monday starts)
-        expirationTime = new Date(nextMonday.getTime() + 24 * 60 * 60 * 1000)
-    } else {
-        // Monday-Thursday: expire after 24 hours
-        expirationTime = new Date(createdAt.getTime() + 24 * 60 * 60 * 1000)
-    }
-
-    return now > expirationTime
-}
 
 export default async function Reservations({ searchParams }: { searchParams: Promise<{ page: string }> | undefined }) {
     const params = await searchParams
@@ -47,7 +25,7 @@ export default async function Reservations({ searchParams }: { searchParams: Pro
         INNER JOIN Property ON Property.id = Room_Type.property_id
         INNER JOIN Agency ON Agency.id = Property.agency_id
         WHERE ${user.role == Role.VENDOR
-            ? Prisma.sql`Agency.user_id = ${user.id}::uuid`
+            ? Prisma.sql`Agency.user_id = ${user.id}::uuid AND Reservation.status != ${ReservationStatus.PENDING}::reservation_status AND Reservation.status != ${ReservationStatus.EXPIRED}::reservation_status AND Reservation.status != ${ReservationStatus.NOT_PAYED}::reservation_status`
             : Prisma.sql`Reservation.user_id = ${user.id}::uuid`
         }
     `
@@ -60,24 +38,26 @@ export default async function Reservations({ searchParams }: { searchParams: Pro
                 ${commonClause}
             `,
             prisma.$queryRaw<ReservationAggregate[]>`
-                SELECT Reservation.id, Reservation.created_at, Reservation.updated_at, Reservation.status, Tour.offer, Reservation.num_adults, Reservation.children, Reservation.price, Reservation.transport, Property.name AS property_name, Room_Type.name AS room_name, Tour.start_date, Tour.end_date, Property.id AS property_id, Agency.name AS agency_name
+                SELECT Reservation.id, Reservation.created_at, Reservation.updated_at, Reservation.expires_at, Reservation.status, Tour.offer, COUNT(Guest.id) FILTER (WHERE Guest.birth_date <= CURRENT_DATE - INTERVAL '18 years') as num_adults, COUNT(Guest.id) FILTER (WHERE Guest.birth_date > CURRENT_DATE - INTERVAL '18 years') as num_children, Reservation.price, Reservation.transport, Property.name AS property_name, Room_Type.name AS room_name, Tour.start_date, Tour.end_date, Property.id AS property_id, Agency.name AS agency_name
                 FROM Reservation
+                INNER JOIN Guest ON Reservation.id = Guest.reservation_id
                 ${commonClause}
+                GROUP BY Reservation.id, Reservation.created_at, Reservation.updated_at, Reservation.expires_at, Reservation.status, Tour.offer, Reservation.price, Reservation.transport, Property.name, Room_Type.name, Tour.start_date, Tour.end_date, Property.id, Agency.name
                 ORDER BY Reservation.updated_at DESC, Reservation.created_at DESC
                         OFFSET 15 * ${page - 1} LIMIT 15
             `
         ])
 
-        let hasExpired: boolean = false
         reservations.forEach((reservation) => {
-            if (reservation.status == ReservationStatus.PENDING && (isReservationExpired(reservation.created_at) || reservation.start_date < new Date())) {
+            if (reservation.status == ReservationStatus.PENDING && reservation.expires_at < new Date()) {
+                reservation.status = ReservationStatus.NOT_PAYED
+                updateReservation({ reservationId: reservation.id, newStatus: ReservationStatus.NOT_PAYED })
+            } else if (reservation.status == ReservationStatus.PENDING && reservation.start_date < new Date()) {
                 reservation.status = ReservationStatus.EXPIRED
-                hasExpired = true
+                updateReservation({ reservationId: reservation.id, newStatus: ReservationStatus.EXPIRED })
             }
+            reservation.updated_at = new Date()
         })
-        if (hasExpired) {
-            expireReservations()
-        }
 
         return (
             <Style reservations={reservations} role={user.role} numPages={Math.ceil(Number(numReservations[0].count) / 15)} />

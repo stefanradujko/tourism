@@ -1,50 +1,23 @@
 import 'server-only'
 
-import { PaymentParams } from "@/app/lib/utils"
-import prisma from '@/app/lib/db'
 import Style from './style'
-import { Room_Type, Tour } from '@prisma/client'
+import { validateUser } from '@/app/api/actions/auth'
+import { redirect } from 'next/navigation'
+import prisma from '@/app/lib/db'
 
-export default async function PaymentPreface({ searchParams }: { searchParams: Promise<PaymentParams> | undefined }) {
-    const params = await searchParams
-    if (!params?.propertyId || !params?.tourId || !params?.roomId || !params?.numAdults || !params?.totalPrice) {
-        return <></>
+export default async function PaymentPreface() {
+    const user = await validateUser()
+    if (!user || user.role != 'USER') {
+        redirect('/pages/auth/login')
     }
-    const numAdults: number = Number(params.numAdults)
-    const children: number[] = params.children ? params.children.split(',').map(Number) : []
-    const totalPrice: number = Number(params.totalPrice)
 
-    try {
-        const [propertyName, tour, room] = await Promise.all([
-            prisma.$queryRaw<{ name: string }[]>`
-            SELECT name 
-            FROM property 
-            WHERE id = ${params.propertyId}::uuid
-        `,
-            prisma.$queryRaw<Tour[]>`
-            SELECT *
-            FROM tour 
-            WHERE id = ${params.tourId}::uuid
-        `,
-            prisma.$queryRaw<Room_Type[]>`
-            SELECT *
-            FROM room_type 
-            WHERE id = ${params.roomId}::uuid
-            `
-        ])
+    const userEmail: { email: string }[] = await prisma.$queryRaw<{ email: string }[]>`
+        SELECT email
+        FROM public.User
+        WHERE id=${user.id}::uuid
+    `
 
-        return (
-            <Style
-                numAdults={numAdults}
-                childrenArray={children}
-                propertyName={propertyName[0].name}
-                tour={tour[0]}
-                room={room[0]}
-                totalPrice={totalPrice}
-            />
-        )
-    } catch (error) {
-        console.error('Error in PaymentPreface: ', error instanceof Error ? error.message : 'Unknown error')
-        throw error
-    }
+    return (
+        <Style userEmail={userEmail[0].email} />
+    )
 }
