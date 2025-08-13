@@ -160,8 +160,8 @@ export default function Style({ userEmail }: { userEmail: string }) {
                     <ReservationDetails
                         checkoutData={checkoutData as MutableRefObject<CheckoutData>}
                         status={status}
-                        onSubmit={handleSubmit}
                         errorMessage={errorMessage}
+                        handleSubmit={handleSubmit}
                     />
                 </div>
             </div>
@@ -199,10 +199,12 @@ function PaymentForm({ checkoutData, validationCallback }: { checkoutData: Mutab
                 <p className='text-faint leading-snug'>
                     Unesite podatke osobe za kontakt.
                 </p>
-                <form className='space-y-6'>
+                <div className='space-y-6'>
                     <div className='grid sm:grid-cols-2 gap-6'>
                         <FormField label='Ime'>
                             <TextField
+                                name='firstName'
+                                autoComplete='given-name'
                                 type='text'
                                 value={checkoutData.current.guests[0].firstName}
                                 onChange={(value) => setGuestData(0, 'firstName', value)}
@@ -211,6 +213,8 @@ function PaymentForm({ checkoutData, validationCallback }: { checkoutData: Mutab
                         </FormField>
                         <FormField label='Prezime'>
                             <TextField
+                                name='lastName'
+                                autoComplete='family-name'
                                 type='text'
                                 value={checkoutData.current.guests[0].lastName}
                                 onChange={(value) => setGuestData(0, 'lastName', value)}
@@ -233,6 +237,8 @@ function PaymentForm({ checkoutData, validationCallback }: { checkoutData: Mutab
                         </FormField>
                         <FormField label='Nacionalnost'>
                             <TextField
+                                name='nationality'
+                                autoComplete='country-name'
                                 type='text'
                                 value={checkoutData.current.guests[0].nationality}
                                 onChange={(value) => setGuestData(0, 'nationality', value)}
@@ -245,6 +251,8 @@ function PaymentForm({ checkoutData, validationCallback }: { checkoutData: Mutab
                     <div className='grid sm:grid-cols-2 gap-6'>
                         <FormField label='Email'>
                             <TextField
+                                name='email'
+                                autoComplete='email'
                                 type='text'
                                 value={checkoutData.current.contactData.email}
                                 onChange={(value) => setContactData('email', value)}
@@ -253,6 +261,8 @@ function PaymentForm({ checkoutData, validationCallback }: { checkoutData: Mutab
                         </FormField>
                         <FormField label='Broj telefona'>
                             <TextField
+                                name='phone'
+                                autoComplete='tel'
                                 type='text'
                                 value={checkoutData.current.contactData.phone}
                                 onChange={(value) => setContactData('phone', value)}
@@ -263,6 +273,8 @@ function PaymentForm({ checkoutData, validationCallback }: { checkoutData: Mutab
 
                     <FormField label='Adresa'>
                         <TextField
+                            name='address'
+                            autoComplete='address-line1'
                             type='text'
                             value={checkoutData.current.contactData.address}
                             onChange={(value) => setContactData('address', value)}
@@ -273,6 +285,8 @@ function PaymentForm({ checkoutData, validationCallback }: { checkoutData: Mutab
                     <div className='grid sm:grid-cols-2 gap-6'>
                         <FormField label='Grad'>
                             <TextField
+                                name='city'
+                                autoComplete='address-level2'
                                 type='text'
                                 value={checkoutData.current.contactData.city}
                                 onChange={(value) => setContactData('city', value)}
@@ -281,6 +295,8 @@ function PaymentForm({ checkoutData, validationCallback }: { checkoutData: Mutab
                         </FormField>
                         <FormField label='Poštanski broj'>
                             <TextField
+                                name='postalCode'
+                                autoComplete='postal-code'
                                 type='text'
                                 value={checkoutData.current.contactData.postalCode}
                                 onChange={(value) => setContactData('postalCode', value)}
@@ -288,7 +304,7 @@ function PaymentForm({ checkoutData, validationCallback }: { checkoutData: Mutab
                             />
                         </FormField>
                     </div>
-                </form>
+                </div>
             </div>
 
             <div className='bg-white rounded px-8 py-7 shadow-sm border space-y-5'>
@@ -306,6 +322,8 @@ function PaymentForm({ checkoutData, validationCallback }: { checkoutData: Mutab
                                 <div className='grid sm:grid-cols-2 gap-6'>
                                     <FormField label='Ime'>
                                         <TextField
+                                            name={`firstName-${index + 1}`}
+                                            autoComplete='given-name'
                                             type='text'
                                             value={checkoutData.current.guests[index + 1].firstName}
                                             onChange={(value) => setGuestData(index + 1, 'firstName', value)}
@@ -314,6 +332,8 @@ function PaymentForm({ checkoutData, validationCallback }: { checkoutData: Mutab
                                     </FormField>
                                     <FormField label='Prezime'>
                                         <TextField
+                                            name={`lastName-${index + 1}`}
+                                            autoComplete='family-name'
                                             type='text'
                                             value={checkoutData.current.guests[index + 1].lastName}
                                             onChange={(value) => setGuestData(index + 1, 'lastName', value)}
@@ -338,6 +358,8 @@ function PaymentForm({ checkoutData, validationCallback }: { checkoutData: Mutab
                                     </FormField>
                                     <FormField label='Nacionalnost'>
                                         <TextField
+                                            name={`nationality-${index + 1}`}
+                                            autoComplete='country-name'
                                             type='text'
                                             value={checkoutData.current.guests[index + 1].nationality}
                                             onChange={(value) => setGuestData(index + 1, 'nationality', value)}
@@ -358,13 +380,13 @@ function PaymentForm({ checkoutData, validationCallback }: { checkoutData: Mutab
 function ReservationDetails({
     checkoutData,
     status,
-    onSubmit,
-    errorMessage
+    errorMessage,
+    handleSubmit
 }: {
     checkoutData: MutableRefObject<CheckoutData>,
     status: 'pending' | 'valid' | 'invalid',
-    onSubmit: () => void,
-    errorMessage: string
+    errorMessage: string,
+    handleSubmit: () => void
 }) {
     return (
         <div className='space-y-6'>
@@ -419,7 +441,7 @@ function ReservationDetails({
 
             <ProcessExplanation />
 
-            <Button onClick={onSubmit} disabled={status != 'valid'}>
+            <Button type='submit' disabled={status != 'valid'} onClick={handleSubmit}>
                 <span>Nastavite Plaćanje</span>
                 <LoginIcon className='py-0.5 ml-1' />
             </Button>

@@ -3,6 +3,9 @@
 import { useState, useEffect } from 'react'
 
 export default function TextField<T extends string | number>({
+    id,
+    name,
+    autoComplete,
     type = 'text',
     onChange,
     value,
@@ -17,6 +20,9 @@ export default function TextField<T extends string | number>({
     paddingX = '5',
     paddingY = '4',
 }: {
+    id?: string,
+    name?: string,
+    autoComplete?: string,
     type?: 'text' | 'number',
     onChange: (value: T) => void,
     value: T,
@@ -59,6 +65,9 @@ export default function TextField<T extends string | number>({
         <div className='relative'>
             {label && !disabled && <span className='absolute right-5 top-1/2 -translate-y-1/2 text-icon'>{label}</span>}
             <input
+                id={id}
+                name={name}
+                autoComplete={autoComplete}
                 value={disabled ? '-' : localValue}
                 className={`w-full bg-white shadow rounded px-${paddingX} py-${paddingY} ${disabled ? 'bg-secondary' : 'hover:shadow-hover transition-all duration-200'} ${isError ? 'border-red-500 hover:border-red-500 focus:border-red-500' : ''} ${className}`}
                 placeholder={placeholder}
