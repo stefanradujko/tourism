@@ -3,7 +3,7 @@
 import { validateUser } from '@/app/api/actions/auth'
 import prisma from '@/app/lib/db'
 import { Guest, PaymentType, Prisma, ReservationStatus, Role, Transport } from '@prisma/client'
-import { getChildPriceCalculationsSQL, getTotalPriceSQL } from '@/app/lib/price'
+import { convertToRSD, getChildPriceCalculationsSQL, getTotalPriceSQL } from '@/app/lib/price'
 import { sendReservationCancellationUserEmail, sendReservationCancellationVendorEmail, sendReservationNotPayedUserEmail, sendReservationPayedUserEmail, sendReservationPayedVendorEmail, sendReservationUserEmail } from './email'
 import { generateIPSQRCode } from '@/app/lib/qr-payment'
 import { ContactData, ServerGuestData } from '@/app/lib/utils'
@@ -124,7 +124,7 @@ export async function reserve(tourId: string, roomId: string, guests: ServerGues
             `
         }
 
-        const priceToPay = paymentType == 'ADVANCE' || paymentType == 'INSTALLMENT' ? price * reservation[0].advance_payment_percentage : price
+        const priceToPay = await convertToRSD(paymentType == 'ADVANCE' || paymentType == 'INSTALLMENT' ? price * reservation[0].advance_payment_percentage : price)
 
         const qrCodeUrl = await generateIPSQRCode({
             accountNumber: reservation[0].account_number,
@@ -207,8 +207,9 @@ export async function updateReservation(reservationStatus: { reservationId: stri
         `
 
         if (reservationStatus.newStatus == ReservationStatus.PAYED) {
+            const priceRSD = await convertToRSD(reservation.price)
             sendReservationPayedUserEmail(reservation.user_email, reservation.property, reservation.start_date, reservation.room, reservation.agency_name, numAdults, numChildren)
-            sendReservationPayedVendorEmail(reservation.agency_email, reservation.property, reservation.start_date, contactData, guests, reservation.reference_number, reservation.room, reservation.price)
+            sendReservationPayedVendorEmail(reservation.agency_email, reservation.property, reservation.start_date, contactData, guests, reservation.reference_number, reservation.room, priceRSD)
         }
         else if (reservationStatus.newStatus == ReservationStatus.CANCELLED) {
             if (prevStatus == ReservationStatus.PENDING) {

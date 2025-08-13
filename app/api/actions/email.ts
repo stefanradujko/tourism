@@ -6,7 +6,6 @@ import { resendService } from '@/app/lib/resend'
 import { ForgotPasswordEmail, ReservationCancellationUserEmail, ReservationCancellationVendorEmail, ReservationConfirmationUserEmail, ReservationNotPayedUserEmail, ReservationPayedUserEmail, ReservationPayedVendorEmail, VerificationEmail } from '@/app/lib/email-templates'
 import { format } from 'date-fns'
 import { Guest } from '@prisma/client'
-import { convertToRSD } from '@/app/lib/price'
 
 export async function sendVerificationEmail(link: string, receiverEmail: string) {
     const email: EmailData = {
@@ -36,15 +35,14 @@ export async function sendForgotPasswordEmail(link: string, receiverEmail: strin
 
 export async function sendReservationUserEmail(receiverEmail: string, propertyName: string, startDate: Date, room: string, price: number, accountNumber: string, referenceNumber: string, agencyName: string, qrCodeUrl: string, adults: number, children: number) {
     const date = format(startDate, 'dd.MM.yyyy')
-    const priceRSD = await convertToRSD(price)
 
     const email: EmailData = {
         from: 'noreply@notifications.runotech.com',
         to: receiverEmail,
         subject: 'Nova Rezervacija',
-        react: ReservationConfirmationUserEmail({ propertyName, date, price: priceRSD, accountNumber, referenceNumber, agencyName, qrCodeUrl, adults, children, room }),
-        html: await render(ReservationConfirmationUserEmail({ propertyName, date, price: priceRSD, accountNumber, referenceNumber, agencyName, qrCodeUrl, adults, children, room })),
-        text: await render(ReservationConfirmationUserEmail({ propertyName, date, price: priceRSD, accountNumber, referenceNumber, agencyName, qrCodeUrl, adults, children, room }), { plainText: true })
+        react: ReservationConfirmationUserEmail({ propertyName, date, price, accountNumber, referenceNumber, agencyName, qrCodeUrl, adults, children, room }),
+        html: await render(ReservationConfirmationUserEmail({ propertyName, date, price, accountNumber, referenceNumber, agencyName, qrCodeUrl, adults, children, room })),
+        text: await render(ReservationConfirmationUserEmail({ propertyName, date, price, accountNumber, referenceNumber, agencyName, qrCodeUrl, adults, children, room }), { plainText: true })
     }
 
     await resendService.sendEmailWithRetry(email)
@@ -67,15 +65,14 @@ export async function sendReservationPayedUserEmail(receiverEmail: string, prope
 
 export async function sendReservationPayedVendorEmail(receiverEmail: string, propertyName: string, startDate: Date, contactData: ContactData, guests: Guest[], referenceNumber: string, room: string, price: number) {
     const date = format(startDate, 'dd.MM.yyyy')
-    const priceRSD = await convertToRSD(price)
 
     const email: EmailData = {
         from: 'noreply@notifications.runotech.com',
         to: receiverEmail,
         subject: 'Nova Rezervacija',
-        react: ReservationPayedVendorEmail({ propertyName, date, price: priceRSD, referenceNumber, room, contactData, guests }),
-        html: await render(ReservationPayedVendorEmail({ propertyName, date, price: priceRSD, referenceNumber, room, contactData, guests })),
-        text: await render(ReservationPayedVendorEmail({ propertyName, date, price: priceRSD, referenceNumber, room, contactData, guests }), { plainText: true })
+        react: ReservationPayedVendorEmail({ propertyName, date, price, referenceNumber, room, contactData, guests }),
+        html: await render(ReservationPayedVendorEmail({ propertyName, date, price, referenceNumber, room, contactData, guests })),
+        text: await render(ReservationPayedVendorEmail({ propertyName, date, price, referenceNumber, room, contactData, guests }), { plainText: true })
     }
 
     await resendService.sendEmailWithRetry(email)
