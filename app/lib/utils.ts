@@ -91,6 +91,7 @@ export type Filters = {
     own: string
     apartment: string
     hotel: string
+    ship: string
     sortBy: string
     offer: string
 }

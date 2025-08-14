@@ -23,6 +23,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
     const paramPropertyTypes: PropertyType[] = []
     if (!params.apartment || params.apartment == 'true') paramPropertyTypes.push(PropertyType.APARTMENT)
     if (!params.hotel || params.hotel == 'true') paramPropertyTypes.push(PropertyType.HOTEL)
+    if (!params.ship || params.ship == 'true') paramPropertyTypes.push(PropertyType.SHIP)
     const paramNumDays: number | null = !params.numDays || params.numDays == 'Sve' ? null : parseInt(params.numDays)
     const paramAgency: string | null = !params.agency || params.agency == 'Sve' ? null : params.agency
     const paramStars: number = parseInt(params.stars || '1')
@@ -86,7 +87,8 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
                 AND ((${params.apartment}::text IS NULL AND ${params.hotel}::text IS NULL) OR
                     (
                         (${params.apartment}::boolean = true AND Property.type = ANY(${paramPropertyTypes}::Property_Type[])) OR
-                        (${params.hotel}::boolean = true AND Property.type = ANY(${paramPropertyTypes}::Property_Type[]))
+                        (${params.hotel}::boolean = true AND Property.type = ANY(${paramPropertyTypes}::Property_Type[])) OR
+                        (${params.ship}::boolean = true AND Property.type = ANY(${paramPropertyTypes}::Property_Type[]))
                     )
                 )
 

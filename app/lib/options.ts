@@ -30,6 +30,7 @@ import CountertopsOutlinedIcon from '@mui/icons-material/CountertopsOutlined'
 import ApartmentIcon from '@mui/icons-material/Apartment'
 import HolidayVillageIcon from '@mui/icons-material/HolidayVillage'
 import DoneAllSharpIcon from '@mui/icons-material/DoneAllSharp'
+import DirectionsBoatIcon from '@mui/icons-material/DirectionsBoat'
 
 export type Option = {
     key: string
@@ -68,7 +69,7 @@ export const mealOptions: Option[] = [
 export const propertyTypeOptions: Option[] = [
     { key: 'HOTEL', label: 'Hotel', icon: HolidayVillageIcon },
     { key: 'APARTMENT', label: 'Apartman', icon: ApartmentIcon },
-    { key: 'SHIP', label: 'Brod', icon: ApartmentIcon } //TODO: Add ship icon
+    { key: 'SHIP', label: 'Brod', icon: DirectionsBoatIcon }
 ]
 
 export const offerOptions: Option[] = [

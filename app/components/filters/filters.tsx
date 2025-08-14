@@ -34,6 +34,7 @@ export default function Filters() {
         agency: params.get('agency') || '',
         apartment: params.get('apartment') || 'true',
         hotel: params.get('hotel') || 'true',
+        ship: params.get('ship') || 'true',
         bus: params.get('bus') || 'true',
         plane: params.get('plane') || 'true',
         own: params.get('own') || 'true',
@@ -49,6 +50,7 @@ export default function Filters() {
         params.set('agency', filters.current.agency)
         params.set('apartment', filters.current.apartment)
         params.set('hotel', filters.current.hotel)
+        params.set('ship', filters.current.ship)
         params.set('bus', String(filters.current.bus))
         params.set('plane', String(filters.current.plane))
         params.set('own', String(filters.current.own))
