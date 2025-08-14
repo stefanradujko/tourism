@@ -194,7 +194,7 @@ function People({ baseParams }: { baseParams: MutableRefObject<SearchBarParams> 
 
     const dropdownRef = React.useRef<HTMLDivElement>(null)
 
-    const ages: SelectOption<number>[] = Array.from({ length: 15 }, (_, index) => new SelectOption(index, index.toString()))
+    const ages: SelectOption<number>[] = Array.from({ length: 18 }, (_, index) => new SelectOption(index, index.toString()))
 
     useEffect(() => {
         setNumAdults(baseParams.current.numAdults)

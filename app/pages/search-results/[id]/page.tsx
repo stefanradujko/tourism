@@ -20,7 +20,7 @@ export default async function SearchResult({ params, searchParams }: { params: P
     const mapChildArray = () => {
         const array = propertyParams?.children ? propertyParams.children.split(',').map(Number) : []
         for (const child of array) {
-            if (isNaN(child) || child < 0 || child > 14) {
+            if (isNaN(child) || child < 0 || child > 17) {
                 return []
             }
             if (child <= 2) {

@@ -8,6 +8,8 @@ import EventAvailableIcon from '@mui/icons-material/EventAvailable'
 import PaymentIcon from '@mui/icons-material/Payment'
 import StarHalfIcon from '@mui/icons-material/StarHalf'
 import TuneIcon from '@mui/icons-material/Tune'
+import PoolIcon from '@mui/icons-material/Pool'
+import LocalParkingIcon from '@mui/icons-material/LocalParking'
 import Select from '@/app/components/ui/select'
 import TextField from '@/app/components/ui/text-field'
 import { MultiRangeSlider } from '@/app/components/ui/slider'
@@ -35,6 +37,9 @@ export default function Filters() {
         apartment: params.get('apartment') || 'true',
         hotel: params.get('hotel') || 'true',
         ship: params.get('ship') || 'true',
+        mealPlan: params.get('mealPlan') || 'Sve',
+        pool: params.get('pool') || 'false',
+        parking: params.get('parking') || 'false',
         bus: params.get('bus') || 'true',
         plane: params.get('plane') || 'true',
         own: params.get('own') || 'true',
@@ -51,6 +56,9 @@ export default function Filters() {
         params.set('apartment', filters.current.apartment)
         params.set('hotel', filters.current.hotel)
         params.set('ship', filters.current.ship)
+        params.set('mealPlan', filters.current.mealPlan)
+        params.set('pool', String(filters.current.pool))
+        params.set('parking', String(filters.current.parking))
         params.set('bus', String(filters.current.bus))
         params.set('plane', String(filters.current.plane))
         params.set('own', String(filters.current.own))
@@ -110,6 +118,14 @@ function FiltersCard({ filters, handleSubmit, className }: { filters: MutableRef
             <Section>
                 <SectionTitle>Smeštaj</SectionTitle>
                 <PropertyTypeFilter filters={filters} />
+            </Section>
+            <Section>
+                <SectionTitle>Pogodnosti Smeštaja</SectionTitle>
+                <AmenitiesFilter filters={filters} />
+            </Section>
+            <Section>
+                <SectionTitle>Plan Ishrane</SectionTitle>
+                <MealPlanFilter filters={filters} />
             </Section>
             <Section>
                 <SectionTitle>Zvezdice Smeštaja</SectionTitle>
@@ -280,6 +296,8 @@ function PropertyTypeFilter({ filters }: { filters: MutableRefObject<SearchFilte
     )
 }
 
+
+
 function StarsFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) {
     const handleSubmit = (stars: number | null): void => {
         filters.current.stars = stars?.toString() || '1'
@@ -377,5 +395,63 @@ function OfferButton({ label, icon, selected, onClick }: { label: string, icon: 
                 {icon}
             </span>}
         </InstantFilterButton>
+    )
+}
+
+function MealPlanFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) {
+    const mealPlanOptions: SelectOption[] = [
+        new SelectOption('Sve', 'Sve'),
+        new SelectOption('BREAKFAST', 'Doručak'),
+        new SelectOption('HALF_BOARD', 'Polupansion'),
+        new SelectOption('FULL_BOARD', 'Pun Pansion'),
+        new SelectOption('ALL_INCLUSIVE', 'All Inclusive'),
+        new SelectOption('OWN', 'Sopstvena Prehrana')
+    ]
+
+    // Find the current option to display the label instead of the key
+    const currentOption = mealPlanOptions.find(option => option.value === filters.current.mealPlan)
+    const displayValue = currentOption ? currentOption.label : 'Sve'
+
+    return (
+        <Autocomplete
+            options={mealPlanOptions}
+            value={displayValue}
+            onChange={(value: string | null) => {
+                // Find the option by label and set the key value
+                const selectedOption = mealPlanOptions.find(option => option.label === value)
+                filters.current.mealPlan = selectedOption ? selectedOption.value : 'Sve'
+            }}
+            ariaLabel='Izaberite plan ishrane'
+            centered={true}
+        />
+    )
+}
+
+function AmenitiesFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) {
+    const amenitiesOptions: CheckboxOption[] = [
+        {
+            label: 'Bazen',
+            value: new Variable(
+                filters.current.pool === 'true',
+                (value: boolean) => filters.current.pool = String(value)
+            ),
+            icon: <PoolIcon />
+        },
+        {
+            label: 'Parking',
+            value: new Variable(
+                filters.current.parking === 'true',
+                (value: boolean) => filters.current.parking = String(value)
+            ),
+            icon: <LocalParkingIcon />
+        }
+    ]
+
+    return (
+        <div className='w-full space-y-3.5' role='group' aria-label='Pogodnosti smeštaja'>
+            {amenitiesOptions.map((option, index) => (
+                <Checkbox key={index} option={option} />
+            ))}
+        </div>
     )
 }

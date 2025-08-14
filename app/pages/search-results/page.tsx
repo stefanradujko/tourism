@@ -26,6 +26,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
     if (!params.ship || params.ship == 'true') paramPropertyTypes.push(PropertyType.SHIP)
     const paramNumDays: number | null = !params.numDays || params.numDays == 'Sve' ? null : parseInt(params.numDays)
     const paramAgency: string | null = !params.agency || params.agency == 'Sve' ? null : params.agency
+    const paramMealPlan: string | null = !params.mealPlan || params.mealPlan == 'Sve' ? null : params.mealPlan
     const paramStars: number = parseInt(params.stars || '1')
     const paramPage: number = parseInt(params.page || '1')
     const paramSortBy: string = params.sortBy || 'date'
@@ -35,7 +36,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
     const mapChildArray = () => {
         const array = params.children ? params.children.split(',').map(Number) : []
         for (const child of array) {
-            if (isNaN(child) || child < 0 || child > 14) {
+            if (isNaN(child) || child < 0 || child > 17) {
                 return []
             }
             if (child <= 2) {
@@ -94,6 +95,9 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
 
                 AND (${paramAgency}::text IS NULL OR Agency.name=${paramAgency}::text)
                 AND (${paramNumDays}::integer IS NULL OR (Tour.end_date - Tour.start_date) = ${paramNumDays}::integer) 
+                AND (${paramMealPlan}::text IS NULL OR Tour.meal_plan::text = ${paramMealPlan}::text)
+                AND (${params.pool}::text IS NULL OR ${params.pool}::text = 'false' OR Property.pool = (${params.pool}::text = 'true'))
+                AND (${params.parking}::text IS NULL OR ${params.parking}::text = 'false' OR Property.parking = (${params.parking}::text = 'true'))
                 AND Property.stars>=${paramStars}`
 
         const [numPosts, posts] = await Promise.all([

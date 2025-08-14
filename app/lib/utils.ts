@@ -92,6 +92,9 @@ export type Filters = {
     apartment: string
     hotel: string
     ship: string
+    mealPlan: string
+    pool: string
+    parking: string
     sortBy: string
     offer: string
 }
