@@ -117,23 +117,23 @@ function Location({ baseParams }: { baseParams: MutableRefObject<SearchBarParams
             // Extract values from different API response formats and filter out invalid data
             const locationValues = Array.isArray(locations) 
                 ? locations
-                    .filter((loc: any) => loc && typeof loc === 'object' && loc.value && typeof loc.value === 'string')
+                    .filter((loc: unknown) => loc && typeof loc === 'object' && loc !== null && 'value' in loc && typeof (loc as { value: unknown }).value === 'string')
                     .map((loc: { id: string, value: string, country_id: string }) => loc.value)
                 : []
             
             const countryValues = Array.isArray(countries)
                 ? countries
-                    .filter((country: any) => country && typeof country === 'object' && country.value && typeof country.value === 'string')
+                    .filter((country: unknown) => country && typeof country === 'object' && country !== null && 'value' in country && typeof (country as { value: unknown }).value === 'string')
                     .map((country: { id: string, value: string }) => country.value)
                 : []
             
             const propertyValues = Array.isArray(properties) 
-                ? properties.filter((prop: any) => prop && typeof prop === 'string')
+                ? properties.filter((prop: unknown) => prop && typeof prop === 'string')
                 : []
             
             const cruiseValues = Array.isArray(cruises)
                 ? cruises
-                    .filter((cruise: any) => cruise && typeof cruise === 'object' && cruise.value && typeof cruise.value === 'string')
+                    .filter((cruise: unknown) => cruise && typeof cruise === 'object' && cruise !== null && 'value' in cruise && typeof (cruise as { value: unknown }).value === 'string')
                     .map((cruise: { id: string, value: string, country_id: string | null }) => cruise.value)
                 : []
             
