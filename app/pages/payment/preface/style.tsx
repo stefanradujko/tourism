@@ -1,20 +1,171 @@
+'use client'
+
+import { MutableRefObject, useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { CheckoutData, ContactData, GuestData, Variable } from '@/app/lib/utils'
 import Button from '@/app/components/ui/button'
-import { Room_Type, Tour } from '@prisma/client'
-import dayjs from 'dayjs'
-import Link from 'next/link'
+import TextField from '@/app/components/ui/text-field'
+import DatePicker from '@/app/components/ui/date-picker'
+import dayjs, { Dayjs } from 'dayjs'
 import TaskAltIcon from '@mui/icons-material/TaskAlt'
 import LoginIcon from '@mui/icons-material/Login'
 import Underline from '@/app/components/ui/underline'
+import Loading from '@/app/components/ui/loading'
+import { transportOptions } from '@/app/lib/options'
 
-export default function Style({ numAdults, childrenArray, propertyName, tour, room, totalPrice }: { numAdults: number, childrenArray: number[], propertyName: string, tour: Tour, room: Room_Type, totalPrice: number }) {
+export default function Style({ userEmail }: { userEmail: string }) {
+    const router = useRouter()
+
+    const checkoutData = useRef<CheckoutData | null>(null)
+
+    const [isLoading, setIsLoading] = useState(true)
+    const [status, setStatus] = useState<'pending' | 'valid' | 'invalid'>('pending')
+    const [errorMessage, setErrorMessage] = useState<string>('')
+
+    useEffect(() => {
+        const storedData = sessionStorage.getItem('checkoutData')
+        if (storedData) {
+            try {
+                const parsedData: CheckoutData = JSON.parse(storedData)
+
+                // Convert string dates back to Dayjs objects
+                parsedData.guests = parsedData.guests.map(guest => ({
+                    ...guest,
+                    birthDate: guest.birthDate ? dayjs(guest.birthDate) : null
+                }))
+                parsedData.contactData.email = userEmail
+
+                checkoutData.current = parsedData
+                setIsLoading(false)
+            } catch {
+                router.push('/')
+            }
+        } else {
+            router.push('/')
+        }
+    }, [])
+
+    const handleSubmit = () => {
+        if (status != 'valid') {
+            return
+        }
+
+        sessionStorage.setItem('checkoutData', JSON.stringify(checkoutData.current))
+        router.push('/pages/payment/checkout')
+    }
+
+    const validationCallback = () => {
+        if (checkoutData.current == null) {
+            return
+        }
+
+        const isValidEmail = (email: string) => {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+            return emailRegex.test(email)
+        }
+
+        const isValidPhone = (phone: string) => {
+            const cleanPhone = phone.replace(/[\s\-\(\)]/g, '')
+            return /^(06\d{7,8}|(\+381)\d{8,9})$/.test(cleanPhone)
+        }
+
+        const isValidPostalCode = (postalCode: string) => {
+            return /^\d{5}$/.test(postalCode)
+        }
+
+        const isValidDate = (date: Dayjs | null) => {
+            return date != null && date.isValid() && date.isBefore(dayjs())
+        }
+
+        const contactValidation = {
+            email: isValidEmail(checkoutData.current.contactData.email),
+            phone: isValidPhone(checkoutData.current.contactData.phone),
+            postalCode: isValidPostalCode(checkoutData.current.contactData.postalCode)
+        }
+
+        const guestValidation = checkoutData.current.guests.map((guest, index) => ({
+            index,
+            birthDate: isValidDate(guest.birthDate)
+        }))
+
+        const isContactDataFilled = checkoutData.current.contactData.email != '' &&
+            checkoutData.current.contactData.phone != '' &&
+            checkoutData.current.contactData.address != '' &&
+            checkoutData.current.contactData.city != '' &&
+            checkoutData.current.contactData.postalCode != ''
+
+        const isGuestDataFilled = checkoutData.current.guests.every(guest =>
+            guest.firstName != '' &&
+            guest.lastName != '' &&
+            guest.birthDate != null &&
+            guest.nationality != ''
+        )
+
+        if (!isContactDataFilled || !isGuestDataFilled) {
+            setStatus('pending')
+            return
+        }
+
+        if (!contactValidation.email) {
+            setErrorMessage('Email adresa nije validna.')
+            setStatus('invalid')
+            return
+        }
+        if (!contactValidation.phone) {
+            setErrorMessage('Broj telefona mora počinjati sa 06 ili +381 i biti validan srpski broj.')
+            setStatus('invalid')
+            return
+        }
+        if (!contactValidation.postalCode) {
+            setErrorMessage('Poštanski broj mora imati 5 cifara.')
+            setStatus('invalid')
+            return
+        }
+
+        for (const { index, birthDate } of guestValidation) {
+            if (!birthDate) {
+                setErrorMessage(`Datum rođenja za ${index + 1}. osobu nije validan.`)
+                setStatus('invalid')
+                return
+            }
+        }
+
+        const ages = checkoutData.current.guests.map(guest => dayjs().diff(guest.birthDate, 'year'))
+
+        // Validate that children ages match checkoutData.children
+        const childrenAges = ages.filter(age => age < 18).sort((a, b) => a - b)
+        const expectedChildrenAges = [...checkoutData.current.children].sort((a, b) => a - b)
+
+        if (childrenAges.length != expectedChildrenAges.length ||
+            !childrenAges.every((age, index) => age == expectedChildrenAges[index])) {
+            setErrorMessage('Uzrasti gostiju ne odgovaraju početnoj rezervaciji. Molimo Vas proverite datume rođenja ili ponovo pretražite aranžmane.')
+            setStatus('invalid')
+            return
+        }
+
+        setStatus('valid')
+    }
+
     return (
-        <div className='h-full w-full flex items-center justify-center py-4 lg:py-14'>
-            <div className='max-w-2xl w-full rounded bg-white shadow-hover p-8 md:px-10 py-9 transition-all duration-200 space-y-7'>
+        isLoading ? (
+            <Loading />
+        ) : (
+            <div className='py-4 lg:py-14 space-y-8'>
                 <Header />
-                <Body numAdults={numAdults} childrenArray={childrenArray} propertyName={propertyName} tour={tour} room={room} totalPrice={totalPrice} />
-                <Footer link={`/pages/payment/checkout?tourId=${tour.id}&roomId=${room.id}&numAdults=${numAdults}&children=${childrenArray}`} />
+                <div className='grid lg:grid-cols-2 gap-8'>
+                    <PaymentForm
+                        checkoutData={checkoutData as MutableRefObject<CheckoutData>}
+                        validationCallback={validationCallback}
+                    />
+                    <ReservationDetails
+                        checkoutData={checkoutData as MutableRefObject<CheckoutData>}
+                        status={status}
+                        errorMessage={errorMessage}
+                        handleSubmit={handleSubmit}
+                    />
+                </div>
             </div>
-        </div>
+        )
     )
 }
 
@@ -25,91 +176,374 @@ function Header() {
                 Rezervacija
                 <Underline className='mt-1' />
             </h1>
-            <p className='text-faint text-sm max-w-2xl'>Pregledajte detalje rezervacije pre nego što nastavite sa plaćanjem.</p>
+            <p className='text-faint text-sm max-w-2xl mx-auto'>Unesite Vaše podatke i pregledajte detalje rezervacije pre nego što nastavite sa plaćanjem.</p>
         </div>
     )
 }
 
-function Body({ numAdults, childrenArray, propertyName, tour, room, totalPrice }: { numAdults: number, childrenArray: number[], propertyName: string, tour: Tour, room: Room_Type, totalPrice: number }) {
+function PaymentForm({ checkoutData, validationCallback }: { checkoutData: MutableRefObject<CheckoutData>, validationCallback: () => void }) {
+    const setContactData = <T extends keyof ContactData>(key: T, value: ContactData[T]) => {
+        checkoutData.current.contactData[key] = value
+        validationCallback()
+    }
+
+    const setGuestData = <T extends keyof GuestData>(index: number, key: T, value: GuestData[T]) => {
+        checkoutData.current.guests[index][key] = value
+        validationCallback()
+    }
+
     return (
-        <div className='space-y-7'>
-            <div className='space-y-6'>
-                <h2 className='text-xl font-semibold'>Kako funkcioniše proces rezervisanja:</h2>
-                <ul className='space-y-3'>
-                    {[
-                        // 'Na sledećem koraku bićete zatraženi da unesete podatke za plaćanje',
-                        // 'Nakon što unesete podatke, zahtev za odobrenje će biti poslat agenciji',
-                        // 'Status rezervacije možete videti na vašem profilu u sekciji Rezervacije',
-                        // 'Tek nakon što rezervacija bude odobrena, novac će biti skinut sa Vašeg računa',
-                        // 'Dobićete email sa potvrdom rezervacije',
-                        // 'Naša politika otkazivanja omogućava otkazivanje do 48 sati pre početka putovanja'
-                        'Klikom na dugme "Nastavite Plaćanje" rezervišete smeštaj.',
-                        'Imate 24h da uplatite avans na bilo koji od ponuđenih načina, u suprotnom rezervacija će biti otkazana.',
-                        'Nakon uplate avansa, agencija će Vas kontaktirati o detaljima putovanja.',
-                        'Ukoliko želite da otkažete rezervaciju, možete to učiniti klikom na dugme "Otkaži" u sekciji "Rezervacije", pri čemu podležete uslovima otkazivanja agencije.',
-                    ].map((item, i) => (
-                        <li key={i} className='flex items-start gap-3'>
-                            <TaskAltIcon className='text-primary mt-0.5 flex-shrink-0' fontSize='small' />
-                            <span className={`${i == 1 ? 'font-semibold' : ''} leading-relaxed`}>{item}</span>
-                        </li>
+        <div className='space-y-6'>
+            <div className='bg-white rounded px-8 py-7 shadow-sm border space-y-6'>
+                <SectionTitle title='Kontakt podaci' />
+                <p className='text-faint leading-snug'>
+                    Unesite podatke osobe za kontakt.
+                </p>
+                <div className='space-y-6'>
+                    <div className='grid sm:grid-cols-2 gap-6'>
+                        <FormField label='Ime'>
+                            <TextField
+                                name='firstName'
+                                autoComplete='given-name'
+                                type='text'
+                                value={checkoutData.current.guests[0].firstName}
+                                onChange={(value) => setGuestData(0, 'firstName', value)}
+                                placeholder='Ime'
+                            />
+                        </FormField>
+                        <FormField label='Prezime'>
+                            <TextField
+                                name='lastName'
+                                autoComplete='family-name'
+                                type='text'
+                                value={checkoutData.current.guests[0].lastName}
+                                onChange={(value) => setGuestData(0, 'lastName', value)}
+                                placeholder='Prezime'
+                            />
+                        </FormField>
+                    </div>
+
+                    <div className='grid sm:grid-cols-2 gap-6'>
+                        <FormField label='Datum rođenja'>
+                            <div className='rounded px-2 shadow hover:shadow-hover transition-shadow duration-200'>
+                                <DatePicker
+                                    date={new Variable(checkoutData.current.guests[0].birthDate, (date) => setGuestData(0, 'birthDate', date))}
+                                    ariaLabel='Datum rođenja'
+                                    disablePast={false}
+                                    disableFuture={true}
+                                    iconPrimary={false}
+                                />
+                            </div>
+                        </FormField>
+                        <FormField label='Nacionalnost'>
+                            <TextField
+                                name='nationality'
+                                autoComplete='country-name'
+                                type='text'
+                                value={checkoutData.current.guests[0].nationality}
+                                onChange={(value) => setGuestData(0, 'nationality', value)}
+                                placeholder='Nacionalnost na pasošu'
+                                ariaLabel='Nacionalnost'
+                            />
+                        </FormField>
+                    </div>
+
+                    <div className='grid sm:grid-cols-2 gap-6'>
+                        <FormField label='Email'>
+                            <TextField
+                                name='email'
+                                autoComplete='email'
+                                type='text'
+                                value={checkoutData.current.contactData.email}
+                                onChange={(value) => setContactData('email', value)}
+                                placeholder='primer@email.com'
+                            />
+                        </FormField>
+                        <FormField label='Broj telefona'>
+                            <TextField
+                                name='phone'
+                                autoComplete='tel'
+                                type='text'
+                                value={checkoutData.current.contactData.phone}
+                                onChange={(value) => setContactData('phone', value)}
+                                placeholder='06X XXX XXXX'
+                            />
+                        </FormField>
+                    </div>
+
+                    <FormField label='Adresa'>
+                        <TextField
+                            name='address'
+                            autoComplete='address-line1'
+                            type='text'
+                            value={checkoutData.current.contactData.address}
+                            onChange={(value) => setContactData('address', value)}
+                            placeholder='Adresa'
+                        />
+                    </FormField>
+
+                    <div className='grid sm:grid-cols-2 gap-6'>
+                        <FormField label='Grad'>
+                            <TextField
+                                name='city'
+                                autoComplete='address-level2'
+                                type='text'
+                                value={checkoutData.current.contactData.city}
+                                onChange={(value) => setContactData('city', value)}
+                                placeholder='Grad'
+                            />
+                        </FormField>
+                        <FormField label='Poštanski broj'>
+                            <TextField
+                                name='postalCode'
+                                autoComplete='postal-code'
+                                type='text'
+                                value={checkoutData.current.contactData.postalCode}
+                                onChange={(value) => setContactData('postalCode', value)}
+                                placeholder='11000'
+                            />
+                        </FormField>
+                    </div>
+                </div>
+            </div>
+
+            <div className='bg-white rounded px-8 py-7 shadow-sm border space-y-5'>
+                <SectionTitle title='Podaci putnika' />
+                <p className='text-faint leading-snug'>
+                    Unesite podatke za ostale putnike.
+                </p>
+                <div className='space-y-6'>
+                    {Array.from({ length: checkoutData.current.numAdults + checkoutData.current.children.length - 1 }, (_, index) => (
+                        <div key={`adult-${index}`}>
+                            <h3 className='text-lg font-medium mb-4 text-primary'>
+                                {index + 2}. Osoba
+                            </h3>
+                            <div className='space-y-6'>
+                                <div className='grid sm:grid-cols-2 gap-6'>
+                                    <FormField label='Ime'>
+                                        <TextField
+                                            name={`firstName-${index + 1}`}
+                                            autoComplete='given-name'
+                                            type='text'
+                                            value={checkoutData.current.guests[index + 1].firstName}
+                                            onChange={(value) => setGuestData(index + 1, 'firstName', value)}
+                                            placeholder='Ime'
+                                        />
+                                    </FormField>
+                                    <FormField label='Prezime'>
+                                        <TextField
+                                            name={`lastName-${index + 1}`}
+                                            autoComplete='family-name'
+                                            type='text'
+                                            value={checkoutData.current.guests[index + 1].lastName}
+                                            onChange={(value) => setGuestData(index + 1, 'lastName', value)}
+                                            placeholder='Prezime'
+                                        />
+                                    </FormField>
+                                </div>
+                                <div className='grid sm:grid-cols-2 gap-6'>
+                                    <FormField label='Datum rođenja'>
+                                        <div className='rounded px-2 shadow hover:shadow-hover transition-shadow duration-200'>
+                                            <DatePicker
+                                                date={new Variable(
+                                                    checkoutData.current.guests[index + 1].birthDate,
+                                                    (date) => setGuestData(index + 1, 'birthDate', date)
+                                                )}
+                                                ariaLabel={`Datum rođenja odrasle osobe ${index + 2}`}
+                                                disablePast={false}
+                                                disableFuture={true}
+                                                iconPrimary={false}
+                                            />
+                                        </div>
+                                    </FormField>
+                                    <FormField label='Nacionalnost'>
+                                        <TextField
+                                            name={`nationality-${index + 1}`}
+                                            autoComplete='country-name'
+                                            type='text'
+                                            value={checkoutData.current.guests[index + 1].nationality}
+                                            onChange={(value) => setGuestData(index + 1, 'nationality', value)}
+                                            placeholder='Nacionalnost na pasošu'
+                                            ariaLabel={`Nacionalnost odrasle osobe ${index + 2}`}
+                                        />
+                                    </FormField>
+                                </div>
+                            </div>
+                        </div>
                     ))}
-                </ul>
-            </div>
-
-            <div className='bg-secondary rounded-xl p-6 border border-border-faint space-y-5'>
-                <div className='text-center mx-auto w-fit'>
-                    <h2 className='text-xl font-semibold'>Vaša rezervacija</h2>
-                    <Underline />
-                </div>
-
-                <div className='grid sm:grid-cols-2 gap-6'>
-                    <div className='space-y-3'>
-                        <InfoItem label='Smeštaj' value={propertyName} />
-                        <InfoItem label='Soba' value={room.name} />
-                        <InfoItem label='Polazak' value={dayjs(tour.start_date).format('DD.MM.YYYY.')} />
-                    </div>
-                    <div className='space-y-3'>
-                        <InfoItem label='Broj dana' value={`${dayjs(tour.end_date).diff(tour.start_date, 'day') + 1}`} />
-                        <InfoItem label='Broj odraslih' value={numAdults.toString()} />
-                        <InfoItem label='Broj dece' value={`${childrenArray.length} ${childrenArray.length > 0 ? 'uzrasta' : ''} ${childrenArray.join(', ')}`} />
-                    </div>
-                </div>
-
-                <div className='border-t pt-4'>
-                    <InfoItem label='Ukupna cena' value={`${totalPrice} €`} isHighlighted={true} />
                 </div>
             </div>
+        </div >
+    )
+}
+
+function ReservationDetails({
+    checkoutData,
+    status,
+    errorMessage,
+    handleSubmit
+}: {
+    checkoutData: MutableRefObject<CheckoutData>,
+    status: 'pending' | 'valid' | 'invalid',
+    errorMessage: string,
+    handleSubmit: () => void
+}) {
+    return (
+        <div className='space-y-6'>
+            <div className='bg-white rounded px-8 py-7 shadow-sm border space-y-6'>
+                <SectionTitle title='Vaša rezervacija' />
+                <p className='text-faint leading-snug'>
+                    Proverite detalje rezervacije.
+                </p>
+                <div className='space-y-3.5 rounded bg-secondary border px-5 py-4'>
+                    <div className='grid sm:grid-cols-2 gap-6'>
+                        <InfoItem label='Smeštaj'>
+                            {checkoutData.current.propertyName}
+                        </InfoItem>
+                        <InfoItem label='Soba'>
+                            {checkoutData.current.roomName}
+                        </InfoItem>
+                    </div>
+                    <div className='grid sm:grid-cols-2 gap-6'>
+                        <InfoItem label='Polazak'>
+                            {dayjs(checkoutData.current.tourStartDate).format('DD.MM.YYYY.')}
+                        </InfoItem>
+                        <InfoItem label='Povratak'>
+                            {dayjs(checkoutData.current.tourEndDate).format('DD.MM.YYYY.')}
+                        </InfoItem>
+                    </div>
+                    <div className='grid sm:grid-cols-2 gap-6'>
+                        <InfoItem label='Broj odraslih'>
+                            {checkoutData.current.numAdults}
+                        </InfoItem>
+                        <InfoItem label='Broj dece'>
+                            {checkoutData.current.children.length}
+                        </InfoItem>
+                    </div>
+                    <div className='grid sm:grid-cols-2 gap-6'>
+                        <InfoItem label='Transport'>
+                            {transportOptions.find(option => option.key == checkoutData.current.transport)?.label}
+                        </InfoItem>
+                    </div>
+                </div>
+
+                <div className='border-t pt-5'>
+                    <InfoItem label='Ukupna cena' isHighlighted={true}>
+                        <div className='flex text-xl gap-1'>
+                            <span className='font-bold'> {`${checkoutData.current.totalPrice}`} </span>
+                            <span className='font-semibold text-primary'> € </span>
+                        </div>
+                    </InfoItem>
+                </div>
+
+                <StatusBar status={status} errorMessage={errorMessage} />
+            </div>
+
+            <ProcessExplanation />
+
+            <Button type='submit' disabled={status != 'valid'} onClick={handleSubmit}>
+                <span>Nastavite Plaćanje</span>
+                <LoginIcon className='py-0.5 ml-1' />
+            </Button>
         </div>
     )
 }
 
-function InfoItem({ label, value, isHighlighted = false }: { label: string, value: string, isHighlighted?: boolean }) {
+function ProcessExplanation() {
     return (
-        <div className='flex justify-between items-start gap-3'>
-            <span className={`${isHighlighted ? 'font-semibold text-lg' : 'font-medium text-faint'}`}>
+        <div className='bg-white rounded px-8 py-7 shadow-sm border space-y-6'>
+            <SectionTitle title='Kako funkcioniše proces rezervisanja' />
+            <ul className='space-y-3'>
+                {[
+                    'Klikom na dugme "Nastavite Plaćanje" bićete u mogćnosti da izaberete način plaćanja, nakon čega je rezervacija zaključena.',
+                    'Rezervacija važi do kraja narednog radnog dana. Ukoliko do tada ne uplatite avans, rezervacija se otkazuje.',
+                    'Većina banaka obrađuje transakcije do 17h, stoga molimo izvršite uplatu do 15h kako bi zasigurno stigla tog dana.',
+                    'Nakon što legne uplata dobićete email potvrdu rezervacije. Agencija će Vas potom kontaktirati o detaljima putovanja.',
+                    'Ukoliko želite da otkažete rezervaciju, možete to učiniti klikom na dugme "Otkaži" u sekciji "Rezervacije", pri čemu podležete uslovima otkazivanja agencije.',
+                ].map((item, i) => (
+                    <li key={i} className='flex items-start gap-3'>
+                        <TaskAltIcon className='text-primary mt-0.5' fontSize='small' />
+                        <span className={`${i == 1 ? 'font-semibold' : ''} leading-relaxed`}>{item}</span>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    )
+}
+
+function InfoItem({ label, isHighlighted = false, children }: { label: string, isHighlighted?: boolean, children: React.ReactNode }) {
+    return (
+        <div className='flex justify-between gap-3 text-right'>
+            <span className={`${isHighlighted ? 'font-medium text-lg' : 'font-medium text-faint'}`}>
                 {label}:
             </span>
-            <span className={`${isHighlighted ? 'font-bold text-xl text-primary' : 'font-medium'}`}>
-                {value}
+            <span className='font-medium'>
+                {children}
             </span>
         </div>
     )
 }
 
-function Footer({ link }: { link: string }) {
+function SectionTitle({ title }: { title: string }) {
     return (
-        <div className='space-y-5'>
-            <Link href={link} className='block'>
-                <Button className=''>
-                    <span>Nastavite Plaćanje</span>
-                    <LoginIcon className='py-0.5 ml-1' />
-                </Button>
-            </Link>
-            <div className='text-sm text-faint text-center leading-relaxed'>
-                Nastavljanjem, slažete se sa našim{' '}
-                <Link href='/pages/terms-and-conditions' className='text-primary hover:underline font-medium'>
-                    Uslovima korišćenja
-                </Link>
+        <h2 className='text-xl font-semibold leading-none'>{title}</h2>
+    )
+}
+
+function FormField({ label, children }: { label: string, children: React.ReactNode }) {
+    return (
+        <div className='space-y-3'>
+            <div className='font-medium'>
+                {label}
+            </div>
+            {children}
+        </div>
+    )
+}
+
+function StatusBar({ status, errorMessage }: { status: 'pending' | 'valid' | 'invalid', errorMessage: string }) {
+    const getStatusConfig = () => {
+        switch (status) {
+            case 'pending':
+                return {
+                    bgColor: 'bg-yellow-50',
+                    borderColor: 'border-yellow-200',
+                    iconColor: 'text-yellow-600',
+                    textColor: 'text-yellow-800',
+                    title: 'Validacija',
+                    message: 'Molimo Vas popunite sva polja.'
+                }
+            case 'valid':
+                return {
+                    bgColor: 'bg-green-50',
+                    borderColor: 'border-green-200',
+                    iconColor: 'text-green-600',
+                    textColor: 'text-green-800',
+                    title: 'Gotovi ste!',
+                    message: 'Nastavite sa plaćanjem.'
+                }
+            case 'invalid':
+                return {
+                    bgColor: 'bg-red-50',
+                    borderColor: 'border-red-200',
+                    iconColor: 'text-red-600',
+                    textColor: 'text-red-800',
+                    title: 'Greška u podacima',
+                    message: errorMessage
+                }
+        }
+    }
+
+    const config = getStatusConfig()
+
+    return (
+        <div className={`${config.bgColor} border ${config.borderColor} p-4 rounded`}>
+            <div className='flex items-start gap-3'>
+                <TaskAltIcon className={config.iconColor} fontSize='small' />
+                <div className={`text-sm ${config.textColor}`}>
+                    <p className='font-medium'>{config.title}</p>
+                    <p>{config.message}</p>
+                </div>
             </div>
         </div>
     )

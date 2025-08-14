@@ -25,8 +25,8 @@ export default function Button({
             onClick={onClick}
             aria-label={ariaLabel}
         >
-            <div className='absolute inset-0 bg-white/10 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-150 ease-linear' />
-            <div className='sm:group-hover:scale-105 sm:group-active:scale-95 will-change-transform transition-all duration-150 ease-linear'>
+            <div className={`absolute inset-0 bg-white/10 rounded opacity-0 transition-opacity duration-150 ease-linear ${!disabled ? 'group-hover:opacity-100' : ''}`} />
+            <div className={`will-change-transform transition-all duration-150 ease-linear ${!disabled ? 'sm:group-hover:scale-105 sm:group-active:scale-95' : ''}`}>
                 {children}
             </div>
         </button>

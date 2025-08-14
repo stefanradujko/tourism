@@ -13,7 +13,6 @@ import LocalBarRoundedIcon from '@mui/icons-material/LocalBarRounded'
 import BeachAccessRoundedIcon from '@mui/icons-material/BeachAccessRounded'
 import PoolIcon from '@mui/icons-material/Pool'
 import DownhillSkiingRoundedIcon from '@mui/icons-material/DownhillSkiingRounded'
-import CommuteIcon from '@mui/icons-material/Commute'
 import RestaurantRoundedIcon from '@mui/icons-material/RestaurantRounded'
 import LocalOfferIcon from '@mui/icons-material/LocalOffer'
 import DirectionsBusRoundedIcon from '@mui/icons-material/DirectionsBusRounded'
@@ -38,11 +37,11 @@ export type Option = {
 }
 
 export const reservationStatusOptions: Option[] = [
-    { key: 'PENDING', label: 'Na Čekanju', icon: DirectionsBusRoundedIcon },
-    { key: 'APPROVED', label: 'Odobreno', icon: DirectionsCarRoundedIcon },
-    { key: 'REJECTED', label: 'Odbijeno', icon: CommuteIcon },
-    { key: 'EXPIRED', label: 'Isteklo', icon: DirectionsBusRoundedIcon },
+    { key: 'PENDING', label: 'Čeka Uplatu', icon: DirectionsBusRoundedIcon },
+    { key: 'PAYED', label: 'Plaćeno', icon: DirectionsCarRoundedIcon },
+    { key: 'NOT_PAYED', label: 'Nije Plaćeno', icon: DirectionsCarRoundedIcon },
     { key: 'CANCELLED', label: 'Otkazano', icon: DirectionsBusRoundedIcon },
+    { key: 'EXPIRED', label: 'Isteklo', icon: DirectionsBusRoundedIcon },
 ]
 
 export const transportOptions: Option[] = [

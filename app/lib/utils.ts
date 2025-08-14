@@ -14,7 +14,6 @@ export function handleClickOutside(dropdownRef: React.RefObject<HTMLElement>, ca
     return () => document.removeEventListener('mousedown', handleClick)
 }
 
-
 export class CheckboxOption {
     value: Variable<boolean>
     label?: string
@@ -154,32 +153,6 @@ export type ImageBasics = {
     image_url: string
 }
 
-export type PropertyAggregate = {
-    id: string
-    name: string
-    country: string
-    location: string
-    address: string
-    description: JSONContent
-    additional_info: JSONContent
-    type: string
-    stars: number
-    restaurant: boolean
-    bar: boolean
-    gym: boolean
-    parking: boolean
-    spa: boolean
-    pool: boolean
-    wifi: boolean
-    beach: boolean
-    ski_track: boolean
-    agency_logo_url: string
-    agency_name: string
-    cancellation_policy: JSONContent
-    map_latitude: number
-    map_longitude: number
-}
-
 export type RoomAggregate = {
     id: string
     name: string
@@ -202,11 +175,12 @@ export type RoomAggregate = {
 export type ReservationAggregate = {
     id: string
     created_at: Date
-    updated_at: Date
+    updated_at: Date | null
+    expires_at: Date
     status: string
     offer: string
     num_adults: number
-    children: string
+    num_children: number
     price: number
     transport: string
     property_name: string
@@ -257,6 +231,58 @@ export type EmailData = {
     react: React.ReactElement
     html: string
     text: string
+}
+
+export type ContactData = {
+    email: string
+    phone: string
+    address: string
+    city: string
+    postalCode: string
+}
+
+export type GuestData = {
+    firstName: string
+    lastName: string
+    birthDate: Dayjs | null
+    nationality: string
+}
+
+export type ServerGuestData = {
+    firstName: string
+    lastName: string
+    birthDate: Date | null
+    nationality: string
+}
+
+export type CheckoutData = {
+    agencyId: string
+    agencyName: string
+    accountNumber: string
+    advancePaymentPercentage: number
+    daysBeforeLastPayment: number
+    propertyId: string
+    propertyName: string
+    tourId: string
+    tourStartDate: Date
+    tourEndDate: Date
+    roomId: string
+    roomName: string
+    transport: Transport
+    totalPrice: number
+    contactData: ContactData
+    guests: GuestData[]
+    numAdults: number
+    children: number[]
+}
+
+export type PaymentData = {
+    accountNumber: string
+    amount: number
+    referenceNumber: string
+    payerName: string
+    payeeName: string
+    advancePaymentPercentage: number
 }
 
 export function createEmptyProperty(agencyId: string): Property {

@@ -110,10 +110,10 @@ export default function Autocomplete({
             </div>
             {isOpen && (
                 <div className={`absolute z-50 w-full mt-1 bg-white rounded shadow overflow-hidden ${dropdownClassName}`}>
-                    <ul role='listbox' className={`w-full min-h-[2.8rem] max-h-52 overflow-y-auto`}>
+                    <ul role='listbox' className={`w-full min-h-14 max-h-52 overflow-y-auto`}>
                         {options.length == 0 ? (
-                            <li className='flex justify-center items-center h-16'>
-                                <Loading className='h-7 w-7 border-y-[3px]' />
+                            <li className='flex justify-center items-center h-24'>
+                                <Loading className='h-6 w-6 border-b-[3px]' />
                             </li>
                         ) : (
                             filteredOptions.map((option, i) => (

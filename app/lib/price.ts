@@ -7,7 +7,7 @@ import { Prisma } from '@prisma/client'
  * @param babyPresent Boolean indicating if a baby is present
  * @returns Prisma SQL template for price calculation
  */
-export function getChildPriceCalculationsSQL({childrenAgeArray, babyPresent }: {childrenAgeArray: number[], babyPresent: boolean }) {
+export function getChildPriceCalculationsSQL({ childrenAgeArray, babyPresent }: { childrenAgeArray: number[], babyPresent: boolean }) {
     // CTEs and CASE logic as used in search-results/[id]/page.tsx and page.tsx
     return Prisma.sql`
         WITH first_baby AS (
@@ -75,5 +75,15 @@ export function getTotalPriceSQL({ numAdults, numChildren }: { numAdults: number
                     ELSE Price.base_price * (${numAdults} + child_counts.exceeding_count)
                 END + COALESCE(child_prices.child_total_price, 0)
         END
-    ) * (1 - COALESCE(Tour.discount, 0)))`;
+    ) * (1 - COALESCE(Tour.discount::numeric, 0)), 2)::double precision`;
+}
+
+export async function convertToRSD(amountInEUR: number): Promise<number> {
+    const response = await fetch('https://api.exchangerate-api.com/v4/latest/EUR')
+    const data = await response.json()
+    return parseFloat((amountInEUR * data.rates.RSD).toFixed(2))
+}
+
+export function generateReferenceNumber(): string {
+    return crypto.randomUUID().replace(/-/g, '').slice(0, 10)
 }
