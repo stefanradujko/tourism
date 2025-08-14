@@ -114,17 +114,34 @@ function Location({ baseParams }: { baseParams: MutableRefObject<SearchBarParams
                 cruisesRes.json(),
             ])
             
-            // Extract values from different API response formats
-            const locationValues = locations.map((loc: { id: string, value: string, country_id: string }) => loc.value)
-            const countryValues = countries.map((country: { id: string, value: string }) => country.value)
-            const propertyValues = properties // properties is already an array of strings
-            const cruiseValues = cruises.map((cruise: { id: string, value: string, country_id: string | null }) => cruise.value)
+            // Extract values from different API response formats and filter out invalid data
+            const locationValues = Array.isArray(locations) 
+                ? locations
+                    .filter((loc: any) => loc && typeof loc === 'object' && loc.value && typeof loc.value === 'string')
+                    .map((loc: { id: string, value: string, country_id: string }) => loc.value)
+                : []
+            
+            const countryValues = Array.isArray(countries)
+                ? countries
+                    .filter((country: any) => country && typeof country === 'object' && country.value && typeof country.value === 'string')
+                    .map((country: { id: string, value: string }) => country.value)
+                : []
+            
+            const propertyValues = Array.isArray(properties) 
+                ? properties.filter((prop: any) => prop && typeof prop === 'string')
+                : []
+            
+            const cruiseValues = Array.isArray(cruises)
+                ? cruises
+                    .filter((cruise: any) => cruise && typeof cruise === 'object' && cruise.value && typeof cruise.value === 'string')
+                    .map((cruise: { id: string, value: string, country_id: string | null }) => cruise.value)
+                : []
             
             // Separate locations with '-' from other options
-            const locationsWithDash = locationValues.filter((loc: string) => loc.includes('-'))
+            const locationsWithDash = locationValues.filter((loc: string) => loc && loc.includes('-'))
             const otherOptions = new Set([
                 ...countryValues,
-                ...locationValues.filter((loc: string) => !loc.includes('-')),
+                ...locationValues.filter((loc: string) => loc && !loc.includes('-')),
                 ...propertyValues,
                 ...cruiseValues,
             ])
