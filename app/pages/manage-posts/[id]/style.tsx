@@ -4,7 +4,7 @@ import EuroIcon from '@mui/icons-material/Euro'
 import RemoveIcon from '@mui/icons-material/Remove'
 import Select from '@/app/components/ui/select'
 import { CheckboxOption, Variable, createEmptyChildPrice, createEmptyDescription, createEmptyImage, createEmptyPrice, createEmptyRoomType, createEmptyTour, createEmptyTourRoom } from '@/app/lib/utils'
-import { useState, useRef, MutableRefObject, useEffect } from 'react'
+import { useState, useRef, MutableRefObject, useEffect, useMemo, useCallback } from 'react'
 import { upsert, upsertImages } from '@/app/api/actions/upsert'
 import ClearIcon from '@mui/icons-material/Clear'
 import { useRouter } from 'next/navigation'
@@ -234,6 +234,7 @@ function PropertySection({ property }: { property: MutableRefObject<PropertyWith
     const [cruiseLocations, setCruiseLocations] = useState<{ id: string, value: string, country_id: string }[]>([])
     const [selectedCountry, setSelectedCountry] = useState<string>(property.current.country || '')
     const [selectedLocation, setSelectedLocation] = useState<string>(property.current.location || '')
+    const [forceUpdate, setForceUpdate] = useState<number>(0)
 
     useEffect(() => {
         const fetchCountries = async () => {
@@ -299,6 +300,11 @@ function PropertySection({ property }: { property: MutableRefObject<PropertyWith
             if (matchingLocation) {
                 setSelectedLocation(matchingLocation.value)
                 property.current.location_id = matchingLocation.id
+            } else {
+                // Clear location if it doesn't exist in cruise locations
+                setSelectedLocation('')
+                property.current.location = ''
+                property.current.location_id = ''
             }
         }
     }, [cruiseLocations, property.current.type, property.current.location])
@@ -311,6 +317,11 @@ function PropertySection({ property }: { property: MutableRefObject<PropertyWith
             if (matchingLocation) {
                 setSelectedLocation(matchingLocation.value)
                 property.current.location_id = matchingLocation.id
+            } else {
+                // Clear location if it doesn't exist in regular locations
+                setSelectedLocation('')
+                property.current.location = ''
+                property.current.location_id = ''
             }
         }
     }, [locations, property.current.type, property.current.location])
@@ -322,11 +333,52 @@ function PropertySection({ property }: { property: MutableRefObject<PropertyWith
             const matchingCountry = countries.find(country => country.value === property.current.country)
             if (matchingCountry) {
                 setSelectedCountry(matchingCountry.value)
+            } else {
+                // Clear country if it doesn't exist
+                setSelectedCountry('')
+                property.current.country = ''
             }
         }
     }, [countries, property.current.type, property.current.country])
 
-    const handlePropertyChange = <T extends keyof Property>(field: T, value: Property[T]) => {
+    // Add a new useEffect to handle property type changes and clear invalid selections
+    useEffect(() => {
+        if (property.current.type === 'SHIP') {
+            // For SHIP type, clear country and validate location
+            setSelectedCountry('')
+            property.current.country = ''
+            
+            // Check if current location is valid for SHIP type
+            if (property.current.location && cruiseLocations.length > 0) {
+                const isValidCruiseLocation = cruiseLocations.some(loc => loc.value === property.current.location)
+                if (!isValidCruiseLocation) {
+                    setSelectedLocation('')
+                    property.current.location = ''
+                    property.current.location_id = ''
+                }
+            }
+        } else {
+            // For non-SHIP types, validate location and country
+            if (property.current.location && locations.length > 0) {
+                const isValidLocation = locations.some(loc => loc.value === property.current.location)
+                if (!isValidLocation) {
+                    setSelectedLocation('')
+                    property.current.location = ''
+                    property.current.location_id = ''
+                }
+            }
+            
+            if (property.current.country && countries.length > 0) {
+                const isValidCountry = countries.find(country => country.value === property.current.country)
+                if (!isValidCountry) {
+                    setSelectedCountry('')
+                    property.current.country = ''
+                }
+            }
+        }
+    }, [property.current.type, cruiseLocations, locations, countries, setSelectedCountry, setSelectedLocation])
+
+    const handlePropertyChange = useCallback(<T extends keyof Property>(field: T, value: Property[T]) => {
         // If property type is changing to/from SHIP, validate and clear invalid locations
         if (field === 'type') {
             const isShip = value === 'SHIP'
@@ -365,9 +417,14 @@ function PropertySection({ property }: { property: MutableRefObject<PropertyWith
         }
         
         property.current = { ...property.current, [field]: value }
-    }
+        
+        // Force re-render of the component to update autocomplete values
+        if (field === 'type') {
+            setForceUpdate(prev => prev + 1)
+        }
+    }, [cruiseLocations, locations, setSelectedCountry, setSelectedLocation])
 
-    const handleCountryChange = (countryName: string | null) => {
+    const handleCountryChange = useCallback((countryName: string | null) => {
         if (countryName) {
             setSelectedCountry(countryName)
             property.current.country = countryName
@@ -385,9 +442,9 @@ function PropertySection({ property }: { property: MutableRefObject<PropertyWith
             property.current.location = ''
             property.current.location_id = ''
         }
-    }
+    }, [setSelectedCountry, setSelectedLocation])
 
-    const handleLocationChange = (locationName: string | null) => {
+    const handleLocationChange = useCallback((locationName: string | null) => {
         if (locationName) {
             // Use appropriate locations array based on property type
             const currentLocations = property.current.type === 'SHIP' ? cruiseLocations : locations
@@ -418,26 +475,35 @@ function PropertySection({ property }: { property: MutableRefObject<PropertyWith
             property.current.location = ''
             // Don't clear the country when location is cleared - let user keep the country selection
         }
-    }
+    }, [cruiseLocations, locations, countries, selectedCountry, setSelectedLocation, setSelectedCountry])
 
     // Check if current property type is SHIP
-    const isShipProperty = property.current.type === 'SHIP'
+    const isShipProperty = useMemo(() => property.current.type === 'SHIP', [property.current.type])
+    
+    // Add a useEffect to update the component when property type changes
+    useEffect(() => {
+        // This will run whenever the property type changes, ensuring proper re-rendering
+    }, [property.current.type])
 
     // Filter locations based on selected country (only for non-ship properties)
-    const filteredLocations = isShipProperty 
-        ? cruiseLocations // Use all cruise locations for ships
-        : (selectedCountry 
-            ? locations.filter(location => {
-                const selectedCountryObj = countries.find(country => country.value === selectedCountry)
-                return selectedCountryObj && location.country_id === selectedCountryObj.id
-            })
-            : locations)
+    const filteredLocations = useMemo(() => {
+        return isShipProperty 
+            ? cruiseLocations // Use all cruise locations for ships
+            : (selectedCountry 
+                ? locations.filter(location => {
+                    const selectedCountryObj = countries.find(country => country.value === selectedCountry)
+                    return selectedCountryObj && location.country_id === selectedCountryObj.id
+                })
+                : locations)
+    }, [isShipProperty, cruiseLocations, locations, selectedCountry])
 
     // Create location options for the Autocomplete
-    const locationOptions = filteredLocations.map(location => ({ 
-        label: location.value, 
-        value: location.value 
-    }))
+    const locationOptions = useMemo(() => {
+        return filteredLocations.map(location => ({ 
+            label: location.value, 
+            value: location.value 
+        }))
+    }, [filteredLocations])
 
     return (
         <Collapsable title='Informacije o Objektu'>
@@ -451,22 +517,22 @@ function PropertySection({ property }: { property: MutableRefObject<PropertyWith
                             paddingY='5'
                         />
                     </Field>
-                    {/* Only show Country field for non-ship properties */}
-                    {!isShipProperty && (
-                        <Field label='Država'>
-                            <Autocomplete
-                                options={countries.map(country => ({ label: country.value, value: country.value }))}
-                                value={selectedCountry}
-                                onChange={(value: string | null) => handleCountryChange(value)}
-                                centered={true}
-                            />
-                        </Field>
-                    )}
+                    {/* Always render Country field but conditionally show it */}
+                    <Field label='Država' className={isShipProperty ? 'hidden' : ''}>
+                        <Autocomplete
+                            key={`country-${property.current.type}-${forceUpdate}`}
+                                                            options={useMemo(() => countries.map(country => ({ label: country.value, value: country.value })), [countries])}
+                            value={selectedCountry}
+                            onChange={handleCountryChange}
+                            centered={true}
+                        />
+                    </Field>
                     <Field label='Lokacija'>
                         <Autocomplete
+                            key={`location-${property.current.type}-${forceUpdate}`}
                             options={locationOptions}
                             value={selectedLocation}
-                            onChange={(value: string | null) => handleLocationChange(value)}
+                            onChange={handleLocationChange}
                             centered={true}
                         />
                     </Field>
@@ -2073,10 +2139,10 @@ function SectionTitle({ title }: { title: string }) {
 function AmenityButton({ amenity, isActive, onClick }: { amenity: Option, isActive: boolean, onClick: () => void }) {
     const [localValue, setLocalValue] = useState<boolean>(isActive)
 
-    const onChange = () => {
+    const onChange = useCallback(() => {
         setLocalValue(!localValue)
         onClick()
-    }
+    }, [localValue, onClick])
 
     return (
         <FilterButton
