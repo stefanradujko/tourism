@@ -36,14 +36,13 @@ import ConfirmationDialog from '@/app/components/ui/confirmation-dialog'
 import Underline from '@/app/components/ui/underline'
 import Autocomplete from '@/app/components/ui/autocomplete'
 
-// Extend Property type to include country and location fields for UI purposes
-type PropertyWithUI = Property & {
-    country?: string
-    location?: string
-}
-
-export default function Style({ paramProperty, paramImages, paramTours, paramRooms, paramTourRooms, paramPrices, paramChildPrices }: { paramProperty: Property, paramImages: Image[], paramTours: Tour[], paramRooms: Room_Type[], paramTourRooms: Tour_Room[], paramPrices: Price[], paramChildPrices: Child_Price[] }) {
-    const property = useRef<PropertyWithUI>(paramProperty as PropertyWithUI)
+export default function Style({ paramProperty, paramImages, paramTours, paramRooms, paramTourRooms, paramPrices, paramChildPrices, locationData }: { paramProperty: Property, paramImages: Image[], paramTours: Tour[], paramRooms: Room_Type[], paramTourRooms: Tour_Room[], paramPrices: Price[], paramChildPrices: Child_Price[], locationData: { id: string, value: string, country_id: string | null, country_name: string | null }[] }) {
+    // Create a property object with additional fields
+    const property = useRef<Property & { country?: string, location?: string }>({
+        ...paramProperty,
+        country: locationData.length > 0 ? locationData[0].country_name || '' : '',
+        location: locationData.length > 0 ? locationData[0].value || '' : ''
+    })
     const images = useRef<Image[]>(paramImages)
     const tours = useRef<Tour[]>(paramTours)
     const rooms = useRef<Room_Type[]>(paramRooms)
@@ -115,6 +114,30 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
             }
         }
 
+        if(property.current.name == '') {
+            setAlert(true)
+            alertMessage.current = 'Ime je obavezno!'
+            return
+        }
+
+        if(property.current.description == '') {
+            setAlert(true)
+            alertMessage.current = 'Opis je obavezan!'
+            return
+        }
+
+        if(property.current.additional_info == null) {
+            setAlert(true)
+            alertMessage.current = 'Dodatne informacije su obavezne!'
+            return
+        }
+
+        if(property.current.map_latitude == null || property.current.map_longitude == null) {
+            setAlert(true)
+            alertMessage.current = 'Mapa je obavezna!'
+            return
+        }
+
         if (images.current.length < 3 || images.current.length > 9) {
             setAlert(true)
             alertMessage.current = 'Broj slika mora biti između 3 i 9!'
@@ -168,8 +191,13 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
 
         setPending(true)
 
+        // Extract the base property for the API call (excluding UI-only fields)
+        const propertyForAPI = { ...property.current }
+        delete propertyForAPI.country
+        delete propertyForAPI.location
+
         const result = await upsert({
-            property: property.current,
+            property: propertyForAPI,
             rooms: rooms.current,
             tours: tours.current,
             tourRooms: tourRooms.current,
@@ -185,7 +213,7 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
 
         const imageResult = await upsertImages({
             images: images.current,
-            property: property.current
+            property: propertyForAPI
         })
 
         if (!imageResult.success) {
@@ -209,7 +237,7 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
                 </p>
             </div>
             <form className='space-y-8'>
-                <PropertySection property={property} />
+                <PropertySection property={property} locationData={locationData} />
                 <Images property={property} images={images} />
                 <Rooms property={property} rooms={rooms} callback={tourRoomsChangeCallback} />
                 <Tours property={property} tours={tours} onOpenPrice={(tourIndex: number) => setCurrentTour(tourIndex)} callback={tourRoomsChangeCallback} />
@@ -228,69 +256,75 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
     )
 }
 
-function PropertySection({ property }: { property: MutableRefObject<PropertyWithUI> }) {
+function PropertySection({ property, locationData }: { 
+    property: MutableRefObject<Property & { country?: string, location?: string }>, 
+    locationData: { id: string, value: string, country_id: string | null, country_name: string | null }[]
+}) {
     const [countries, setCountries] = useState<{ id: string, value: string }[]>([])
     const [locations, setLocations] = useState<{ id: string, value: string, country_id: string }[]>([])
     const [cruiseLocations, setCruiseLocations] = useState<{ id: string, value: string, country_id: string }[]>([])
-    const [selectedCountry, setSelectedCountry] = useState<string>(property.current.country || '')
-    const [selectedLocation, setSelectedLocation] = useState<string>(property.current.location || '')
+    
+    // Initialize selected values from locationData
+    const initialLocation = locationData.length > 0 ? locationData[0] : null
+    const [selectedCountry, setSelectedCountry] = useState<string>(initialLocation?.country_name || '')
+    const [selectedLocation, setSelectedLocation] = useState<string>(initialLocation?.value || '')
     const [forceUpdate, setForceUpdate] = useState<number>(0)
 
+    // Initialize property fields from locationData and fetch all data in parallel
     useEffect(() => {
-        const fetchCountries = async () => {
-            try {
-                const response = await fetch('/api/countries')
-                if (!response.ok) {
-                    console.error('Failed to fetch countries:', response.status, response.statusText)
-                    return
-                }
-                const data = await response.json()
-                // Store the full country objects with id and value
-                setCountries(data)
-            } catch (error) {
-                console.error('Error fetching countries:', error)
+        // Initialize property fields from locationData
+        if (locationData.length > 0) {
+            const location = locationData[0]
+            if (location.country_name) {
+                property.current.country = location.country_name
+            }
+            if (location.value) {
+                property.current.location = location.value
+            }
+            if (location.id) {
+                property.current.location_id = location.id
             }
         }
-        fetchCountries()
-    }, [])
 
-    useEffect(() => {
-        const fetchLocations = async () => {
+        // Fetch all data in parallel using Promise.all
+        const fetchAllData = async () => {
             try {
-                const response = await fetch('/api/locations')
-                if (!response.ok) {
-                    console.error('Failed to fetch locations:', response.status, response.statusText)
-                    return
+                const [countriesResponse, locationsResponse, cruiseLocationsResponse] = await Promise.all([
+                    fetch('/api/countries'),
+                    fetch('/api/locations'),
+                    fetch('/api/cruises')
+                ])
+
+                // Handle countries response
+                if (countriesResponse.ok) {
+                    const countriesData = await countriesResponse.json()
+                    setCountries(countriesData)
+                } else {
+                    console.error('Failed to fetch countries:', countriesResponse.status, countriesResponse.statusText)
                 }
-                const data = await response.json()
-                // Store the full location objects with id, value, and country_id
-                setLocations(data)
+
+                // Handle locations response
+                if (locationsResponse.ok) {
+                    const locationsData = await locationsResponse.json()
+                    setLocations(locationsData)
+                } else {
+                    console.error('Failed to fetch locations:', locationsResponse.status, locationsResponse.statusText)
+                }
+
+                // Handle cruise locations response
+                if (cruiseLocationsResponse.ok) {
+                    const cruiseLocationsData = await cruiseLocationsResponse.json()
+                    setCruiseLocations(cruiseLocationsData)
+                } else {
+                    console.error('Failed to fetch cruise locations:', cruiseLocationsResponse.status, cruiseLocationsResponse.statusText)
+                }
             } catch (error) {
-                console.error('Error fetching locations:', error)
+                console.error('Error fetching data:', error)
             }
         }
-        fetchLocations()
-    }, [])
 
-    useEffect(() => {
-        const fetchCruiseLocations = async () => {
-            try {
-                const response = await fetch('/api/cruises')
-                if (!response.ok) {
-                    console.error('Failed to fetch cruise locations:', response.status, response.statusText)
-                    return
-                }
-                const data = await response.json()
-                // Store the full cruise location objects with id, value, and country_id
-                setCruiseLocations(data)
-            } catch (error) {
-                console.error('Error fetching cruise locations:', error)
-            }
-        }
-        fetchCruiseLocations()
-    }, [])
-
-
+        fetchAllData()
+    }, [locationData, property])
 
     // Initialize selectedLocation for existing SHIP properties after cruise locations are loaded
     useEffect(() => {
@@ -521,7 +555,7 @@ function PropertySection({ property }: { property: MutableRefObject<PropertyWith
                     <Field label='Država' className={isShipProperty ? 'hidden' : ''}>
                         <Autocomplete
                             key={`country-${property.current.type}-${forceUpdate}`}
-                                                            options={useMemo(() => countries.map(country => ({ label: country.value, value: country.value })), [countries])}
+                            options={useMemo(() => countries.map(country => ({ label: country.value, value: country.value })), [countries])}
                             value={selectedCountry}
                             onChange={handleCountryChange}
                             centered={true}
@@ -605,7 +639,7 @@ function PropertySection({ property }: { property: MutableRefObject<PropertyWith
     )
 }
 
-function Images({ property, images }: { property: MutableRefObject<PropertyWithUI>, images: MutableRefObject<Image[]> }) {
+function Images({ property, images }: { property: MutableRefObject<Property & { country?: string, location?: string }>, images: MutableRefObject<Image[]> }) {
     const [imageToDelete, setImageToDelete] = useState<string | undefined>(undefined)
     const [rerender, setRerender] = useState<number>(0)
     const [uploading, setUploading] = useState<boolean>(false)
@@ -674,7 +708,7 @@ function Images({ property, images }: { property: MutableRefObject<PropertyWithU
     )
 }
 
-function Rooms({ property, rooms, callback }: { property: MutableRefObject<PropertyWithUI>, rooms: MutableRefObject<Room_Type[]>, callback: () => void }) {
+function Rooms({ property, rooms, callback }: { property: MutableRefObject<Property & { country?: string, location?: string }>, rooms: MutableRefObject<Room_Type[]>, callback: () => void }) {
     const [roomToDelete, setRoomToDelete] = useState<string | undefined>(undefined)
     const [rerender, setRerender] = useState<number>(0)
 
@@ -832,7 +866,7 @@ function RoomCard({ room, onDelete, onRoomChange }: {
     )
 }
 
-function Tours({ property, tours, onOpenPrice, callback }: { property: MutableRefObject<PropertyWithUI>, tours: MutableRefObject<Tour[]>, onOpenPrice: (tourIndex: number) => void, callback: () => void }) {
+function Tours({ property, tours, onOpenPrice, callback }: { property: MutableRefObject<Property & { country?: string, location?: string }>, tours: MutableRefObject<Tour[]>, onOpenPrice: (tourIndex: number) => void, callback: () => void }) {
     const [tourToDelete, setTourToDelete] = useState<string | undefined>(undefined)
     const [rerender, setRerender] = useState<number>(0)
 
@@ -976,7 +1010,7 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
     prices: MutableRefObject<Price[]>,
     childPrices: MutableRefObject<Child_Price[]>,
     onClose: () => void,
-    property: MutableRefObject<PropertyWithUI>
+    property: MutableRefObject<Property & { country?: string, location?: string }>
 }) {
     // Remove pricesCopy and childPricesCopy
     // Use only prices.current and childPrices.current
@@ -1647,7 +1681,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
     rooms: MutableRefObject<Room_Type[]>,
     tourRooms: MutableRefObject<Tour_Room[]>,
     childPrices: MutableRefObject<Child_Price[]>,
-    property: MutableRefObject<PropertyWithUI>,
+    property: MutableRefObject<Property & { country?: string, location?: string }>,
     isFixedPrice: MutableRefObject<boolean[]>,
     hasSofaAdultPrice: MutableRefObject<boolean[]>,
     hasSingleAdultPrice: MutableRefObject<boolean[]>

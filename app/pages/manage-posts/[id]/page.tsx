@@ -28,13 +28,14 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
             paramTourRooms={[]}
             paramPrices={[]}
             paramChildPrices={[]}
+            locationData={[]}
         />
     }
 
     try {
-        const [property, images, tours, rooms, tourRooms, prices, childPrices] = await Promise.all([
+        const [property, images, tours, rooms, tourRooms, prices, childPrices, locationData] = await Promise.all([
             prisma.$queryRaw<Property[]>`
-                SELECT Property.*, COALESCE(Country.name, '') as country, Location.name as location
+                SELECT Property.*
                 FROM Property
                 JOIN Agency ON Property.agency_id = Agency.id
                 JOIN Location ON Property.location_id = Location.id
@@ -76,6 +77,17 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
                 INNER JOIN Tour_Room ON Child_Price.tour_room_id = Tour_Room.id
                 INNER JOIN Tour ON Tour_Room.tour_id = Tour.id
                 WHERE Tour.property_id = ${id}::uuid
+            `,
+            prisma.$queryRaw<{ id: string, value: string, country_id: string | null, country_name: string | null }[]>`
+                SELECT
+                    Location.id,
+                    Location.name as value,
+                    Location.country_id,
+                    COALESCE(Country.name, '') as country_name
+                FROM Location
+                LEFT JOIN Country ON Location.country_id = Country.id
+                JOIN Property ON Location.id = Property.location_id
+                WHERE Property.id = ${id}::uuid
             `
         ])
 
@@ -92,6 +104,7 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
                 paramTourRooms={tourRooms}
                 paramPrices={prices}
                 paramChildPrices={childPrices}
+                locationData={locationData}
             />
         )
     } catch (error) {
