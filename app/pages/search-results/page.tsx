@@ -61,7 +61,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
 
         const whereClause = Prisma.sql`
             WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation}) 
-                AND Tour.start_date>${paramStartDate} 
+                AND Tour.start_date>${paramStartDate} + INTERVAL '48 hours' 
                 AND Tour.start_date<${endDate}
                 AND (${paramOffer}::text IS NULL OR ${paramOffer} = 'STANDARD' OR Tour.offer=${paramOffer}::Offer)
 

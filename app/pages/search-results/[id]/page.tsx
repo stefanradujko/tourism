@@ -60,7 +60,7 @@ export default async function SearchResult({ params, searchParams }: { params: P
                 SELECT *
                 FROM Tour
                 WHERE Tour.property_id=${id}::uuid
-                AND Tour.start_date>${startDate} 
+                AND Tour.start_date > ${startDate} + INTERVAL '48 hours' 
                 AND Tour.start_date<${endDate}
                 AND(Tour.transport_bus IS TRUE OR Tour.transport_plane IS TRUE OR Tour.transport_own IS TRUE)
                 ORDER BY Tour.start_date
@@ -93,7 +93,7 @@ export default async function SearchResult({ params, searchParams }: { params: P
                         AND child_prices.transport = Price.transport_type
                     JOIN child_counts ON child_counts.id = Room_Type.property_id
                     WHERE Room_Type.property_id = ${id}::uuid
-                    AND Tour.start_date > ${startDate}
+                    AND Tour.start_date > ${startDate} + INTERVAL '48 hours' 
                     AND Tour.end_date < ${endDate}
                     AND Tour_Room.num_rooms > 0
                     AND (Room_Type.min_adults <= ${numAdults} + child_counts.exceeding_count AND Room_Type.max_adults >= ${numAdults} + child_counts.exceeding_count)
