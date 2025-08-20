@@ -15,6 +15,26 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
     const paramLocation: string = params.location
     const paramStartDate: Date = new Date(params.startDate)
     const endDate: Date = new Date(params.endDate || (new Date(paramStartDate).setDate(paramStartDate.getDate() + 60)))
+    // Simple day increment logic - check if selected date is tomorrow or day after tomorrow
+    const today = new Date()
+    today.setHours(0, 0, 0, 0) // Reset time to start of day
+    
+    const tomorrow = new Date(today)
+    tomorrow.setDate(today.getDate() + 1)
+    
+    const dayAfterTomorrow = new Date(today)
+    dayAfterTomorrow.setDate(today.getDate() + 2)
+    
+    // Compare only the date parts (year, month, day) to avoid time-related mismatches
+    const isTomorrow: boolean = paramStartDate.getFullYear() === tomorrow.getFullYear() && 
+                               paramStartDate.getMonth() === tomorrow.getMonth() && 
+                               paramStartDate.getDate() === tomorrow.getDate()
+    
+    const isDayAfterTomorrow: boolean = paramStartDate.getFullYear() === dayAfterTomorrow.getFullYear() && 
+                                       paramStartDate.getMonth() === dayAfterTomorrow.getMonth() && 
+                                       paramStartDate.getDate() === dayAfterTomorrow.getDate()
+    
+    console.log('isTomorrow:', isTomorrow, 'isDayAfterTomorrow:', isDayAfterTomorrow)
 
     const priceFrom = params.priceFrom ? parseInt(params.priceFrom) : 0;
     const priceTo = params.priceTo ? parseInt(params.priceTo) : 20000;
@@ -60,9 +80,16 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
         const totalPriceExpr = getTotalPriceSQL({ numAdults, numChildren })
 
         const whereClause = Prisma.sql`
-            WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation}) 
-                AND Tour.start_date>${paramStartDate} + INTERVAL '48 hours' 
-                AND Tour.start_date<${endDate}
+            WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation})
+                AND (CASE 
+                    WHEN ${isDayAfterTomorrow} THEN
+                        Tour.start_date >= ${paramStartDate}
+                    WHEN ${isTomorrow} THEN
+                        Tour.start_date >= ${paramStartDate} + INTERVAL '24 hours'
+                    ELSE
+                        Tour.start_date >= ${paramStartDate} + INTERVAL '48 hours'
+                END)
+                AND Tour.start_date < ${endDate}
                 AND (${paramOffer}::text IS NULL OR ${paramOffer} = 'STANDARD' OR Tour.offer=${paramOffer}::Offer)
 
                 --Logic for showing Properties with Tours that have Rooms able to accomodate number of guests that user inputed

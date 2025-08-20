@@ -50,7 +50,7 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
         if (baseParams.current.location != null) {
             params.set('location', baseParams.current.location)
         }
-        params.set('startDate', baseParams.current.startDate.format('DD.MMMM.YYYY'))
+        params.set('startDate', baseParams.current.startDate.format('YYYY-MM-DD'))
         params.set('numAdults', baseParams.current.numAdults.toString())
         params.set('children', baseParams.current.children.join(','))
 
