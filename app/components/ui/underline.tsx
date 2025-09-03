@@ -15,6 +15,6 @@ export function MovingUnderline({
     className?: string
 }) {
     return (
-        <span className={`absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-0 h-1 bg-primary transition-all duration-700 group-hover/button:w-full ${className}`} aria-hidden='true' />
+        <span className={`absolute -bottom-1 left-1/2 -translate-x-1/2 w-0 h-[3px] bg-primary rounded-full transition-all duration-700 group-hover:w-full ${className}`} aria-hidden='true' />
     )
 }

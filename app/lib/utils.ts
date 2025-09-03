@@ -196,11 +196,6 @@ export type UserRole = {
     role: Role
 }
 
-export type UserPassword = {
-    id: string
-    password: string
-}
-
 export type LoginData = {
     email: string
     password: string

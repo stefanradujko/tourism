@@ -17,10 +17,11 @@ import Checkbox from '@/app/components/ui/checkbox'
 import { transportOptions, propertyTypeOptions, offerFilterOptions } from '@/app/lib/options'
 import Autocomplete from '@/app/components/ui/autocomplete'
 import Underline from '@/app/components/ui/underline'
-import { InstantFilterButton } from '../ui/filter-button'
+import { InstantFilterButton } from '@/app/components/ui/filter-button'
 
 export default function Filters() {
     const [showFilter, setShowFilter] = React.useState<boolean>(false)
+    const [isPending, setIsPending] = React.useState<boolean>(false)
 
     const params = new URLSearchParams(useSearchParams())
     const pathname = usePathname()
@@ -42,6 +43,8 @@ export default function Filters() {
     })
 
     const handleSubmit = (): void => {
+        setIsPending(true)
+
         params.set('stars', filters.current.stars)
         params.set('priceFrom', filters.current.priceFrom)
         params.set('priceTo', filters.current.priceTo)
@@ -56,6 +59,9 @@ export default function Filters() {
         params.set('offer', filters.current.offer)
 
         replace(`${pathname}?${params.toString()}`)
+
+        // Reset pending state after a brief delay to allow for URL update
+        setTimeout(() => setIsPending(false), 600)
     }
 
     return (
@@ -68,13 +74,13 @@ export default function Filters() {
                     <TuneIcon />
                 </Button>
             </div>
-            {showFilter && <FiltersCard filters={filters} handleSubmit={handleSubmit} className='sm:hidden' />}
-            <FiltersCard filters={filters} handleSubmit={handleSubmit} className='hidden sm:block' />
+            {showFilter && <FiltersCard filters={filters} handleSubmit={handleSubmit} isPending={isPending} className='sm:hidden' />}
+            <FiltersCard filters={filters} handleSubmit={handleSubmit} isPending={isPending} className='hidden sm:block' />
         </section>
     )
 }
 
-function FiltersCard({ filters, handleSubmit, className }: { filters: MutableRefObject<SearchFilters>, handleSubmit: () => void, className?: string }) {
+function FiltersCard({ filters, handleSubmit, isPending, className }: { filters: MutableRefObject<SearchFilters>, handleSubmit: () => void, isPending: boolean, className?: string }) {
     return (
         <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }} className={`max-w-[95%] sm:max-w-md fixed sm:static inset-3 bottom-[92px] bg-white rounded border overflow-auto space-y-5 py-5 px-7 sm:px-6 ${className}`}>
             <h2 className='font-bold tracking-wide text-xl w-fit mx-auto'>
@@ -113,11 +119,13 @@ function FiltersCard({ filters, handleSubmit, className }: { filters: MutableRef
                 <SectionTitle>Zvezdice Smeštaja</SectionTitle>
                 <StarsFilter filters={filters} />
             </Section>
-            <Button type='submit' ariaLabel='Primeni filtere za pretragu'>
-                <FilterListIcon fontSize='small' className='mb-1 mr-1' aria-hidden='true' />
-                Primeni Filtere
+            <Button type='submit' disabled={isPending} ariaLabel='Primeni filtere za pretragu'>
+                <div className='flex items-center justify-center gap-1'>
+                    <FilterListIcon fontSize='small' />
+                    {isPending ? 'Primenjivanje...' : 'Primeni Filtere'}
+                </div>
             </Button>
-        </form>
+        </form >
     )
 }
 
@@ -138,7 +146,7 @@ function OfferTypeFilter({ filters }: { filters: MutableRefObject<SearchFilters>
     }
 
     return (
-        <div className='flex flex-col justify-center gap-3.5'>
+        <div className='flex flex-col justify-center gap-2.5'>
             {offerFilterOptions.map((offer) => (
                 <OfferButton
                     key={offer.key}
@@ -153,7 +161,7 @@ function OfferTypeFilter({ filters }: { filters: MutableRefObject<SearchFilters>
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-    return <div className='font-semibold text-base tracking-wide text-center w-full'>{children}</div>
+    return <div className='font-semibold tracking-wide text-center w-full mt-0.5'>{children}</div>
 }
 
 function NumDaysFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) {
@@ -178,6 +186,7 @@ function NumDaysFilter({ filters }: { filters: MutableRefObject<SearchFilters> }
             onChange={(value: string | null) => filters.current.numDays = value || 'Sve'}
             ariaLabel='Izaberite dužinu putovanja'
             centered={true}
+            className='!px-10 !py-[1.1rem]'
         />
     )
 }
@@ -209,6 +218,7 @@ function AgencyFilter({ filters }: { filters: MutableRefObject<SearchFilters> })
             onChange={(value: string | null) => filters.current.agency = value || 'Sve'}
             ariaLabel='Izaberite turističku agenciju'
             centered={true}
+            className='!px-10 !py-[1.1rem]'
         />
     )
 }
@@ -251,9 +261,12 @@ function TransportFilter({ filters }: { filters: MutableRefObject<SearchFilters>
     }))
 
     return (
-        <div className='w-full space-y-3.5' role='group' aria-label='Opcije prevoza'>
+        <div className='w-full space-y-2.5' role='group' aria-label='Opcije prevoza'>
             {transportationOptions.map((option, index) => (
-                <Checkbox key={index} option={option} />
+                <Checkbox
+                    key={index}
+                    option={option}
+                />
             ))}
         </div>
     )
@@ -270,9 +283,12 @@ function PropertyTypeFilter({ filters }: { filters: MutableRefObject<SearchFilte
     }))
 
     return (
-        <div className='w-full space-y-3.5' role='group' aria-label='Tipovi smeštaja'>
+        <div className='w-full space-y-2.5' role='group' aria-label='Tipovi smeštaja'>
             {propertyTypeCheckboxOptions.map((option, index) => (
-                <Checkbox key={index} option={option} />
+                <Checkbox
+                    key={index}
+                    option={option}
+                />
             ))}
         </div>
     )
@@ -284,12 +300,12 @@ function StarsFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) 
     }
 
     return (
-        <div className='p-4 bg-white shadow rounded flex justify-center' aria-label='Mišelinove zvezde smeštaja'>
+        <div className='p-3 bg-white border hover:shadow-hover transition-all duration-300 rounded flex justify-center' aria-label='Mišelinove zvezde smeštaja'>
             <Rating
                 value={parseInt(filters.current.stars)}
                 onChange={(value) => handleSubmit(value)}
                 label={true}
-                className='-mt-1.5'
+                className='-mt-0.5'
                 ariaLabel='Minimalni broj zvezdica'
             />
         </div>
@@ -333,6 +349,7 @@ function PriceFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) 
                     placeholder='Od'
                     isError={isError}
                     ariaLabel='Minimalna cena'
+                    className='!py-[0.9rem]'
                 />
                 <span aria-hidden='true'>-</span>
                 <TextField
@@ -343,6 +360,7 @@ function PriceFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) 
                     placeholder='Do'
                     isError={isError}
                     ariaLabel='Maksimalna cena'
+                    className='!py-[0.9rem]'
                 />
             </div>
             <div className='flex justify-between text-sm'>
@@ -368,7 +386,7 @@ function PriceFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) 
 
 function OfferButton({ label, icon, selected, onClick }: { label: string, icon: React.ReactNode, selected: boolean, onClick: () => void }) {
     return (
-        <InstantFilterButton selected={selected} onClick={onClick}>
+        <InstantFilterButton selected={selected} onClick={onClick} className='!py-[1.1rem]'>
             <div className={`w-2 h-2 rounded-full transition-colors duration-150 ease-linear ${selected ? 'bg-white' : 'bg-icon'}`} />
             <span>{label}</span>
             {icon && <span className={`${selected ? 'text-white' : 'text-icon'} transition-colors duration-150 ease-linear`}>

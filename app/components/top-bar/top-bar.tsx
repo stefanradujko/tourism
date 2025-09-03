@@ -5,49 +5,59 @@ import Profile from '@/app/components/top-bar/profile/profile'
 import Dropdown from '@/app/components/top-bar/dropdown/dropdown'
 import { MovingUnderline } from '@/app/components/ui/underline'
 
-export default function TopBar() {
+export default function TopBar({ hasSearchBar = true }: { hasSearchBar?: boolean }) {
     return (
         <header className='site-header' role='banner'>
-            <nav aria-label='Glavni meni' className='relative h-full w-full z-20'>
-                <ul className='flex h-full bg-[url("/proprietery/top_bar_mobile.jpg")] sm:bg-[url("/proprietery/top_bar.jpg")] bg-cover bg-center shadow'>
-                    <Item>
-                        <Link href='/' className='h-full flex items-center justify-center drop-shadow hover:scale-110 active:scale-100 transition-all duration-150 ease-linear'>
-                            <img src='/proprietery/logo.png' alt='Logo' className='h-14' />
-                        </Link>
-                    </Item>
-                    <Item>
+            <nav aria-label='Glavni meni' className='relative h-full w-full z-50 bg-white border-b shadow-sm sm:flex items-center justify-evenly'>
+                <Logo className='hidden sm:flex' />
+                <div className={`hidden ${hasSearchBar ? 'xl:block mt-20' : ''}`}>
+                    <Suspense>
+                        <SearchBar />
+                    </Suspense>
+                </div>
+                <div className='h-full flex items-center justify-evenly sm:gap-12'>
+                    <Logo className='block sm:hidden' />
+                    <NavItem>
                         <Dropdown />
-                    </Item>
-                    <Item className='hidden xl:block'>
-                        <Link href='/pages/agencies' className='h-full flex items-center justify-center drop-shadow'>
+                    </NavItem>
+                    <NavItem>
+                        <Link href='/pages/agencies' className='h-full flex items-center justify-center group'>
                             <div className='relative'>
                                 Agencije
                                 <MovingUnderline />
                             </div>
                         </Link>
-                    </Item>
-                    <div className='hidden md:block col-span-auto flex-grow'>
-                    </div>
-                    <Item>
-                        <Suspense>
+                    </NavItem>
+                    <NavItem>
+                        <Suspense fallback='Login'>
                             <Profile />
                         </Suspense>
-                    </Item>
-                </ul>
-                <div className='hidden lg:block absolute left-1/2 -translate-x-1/2 top-14'>
-                    <Suspense>
-                        <SearchBar />
-                    </Suspense>
+                    </NavItem>
                 </div>
+
             </nav>
         </header>
     )
 }
 
-function Item({ children, className }: { children: React.ReactNode, className?: string }) {
+function NavItem({ children, className }: { children: React.ReactNode, className?: string }) {
     return (
-        <li className={`h-full group/button font-extrabold text-xl text-white flex-none w-1/3 md:w-[15%] lg:w-[10%] 2xl:w-1/12 ${className}`}>
+        <div className={`h-full flex items-center justify-center group/button text-lg font-medium ${className}`}>
             {children}
-        </li>
+        </div>
+    )
+}
+
+function Logo({ className }: { className?: string }) {
+    return (
+        <Link href='/' className={`xl:w-[296px] flex justify-center items-center gap-3 group relative ${className}`}>
+            <div className='absolute inset-0 bg-white/10 rounded opacity-0 transition-opacity duration-150 ease-linear group-hover:opacity-100' />
+            <div className='rounded bg-primary-gradient p-2'>
+                <img src='/proprietery/logo.png' alt='Logo' className='h-10' />
+            </div>
+            <div className='hidden xl:block text-xl font-bold bg-primary-gradient bg-clip-text text-transparent'>
+                Pick and Travel
+            </div>
+        </Link>
     )
 }

@@ -35,6 +35,7 @@ import GoogleMap from '@/app/components/ui/map'
 import ConfirmationDialog from '@/app/components/ui/confirmation-dialog'
 import Underline from '@/app/components/ui/underline'
 import Autocomplete from '@/app/components/ui/autocomplete'
+import PageTitle from '@/app/components/ui/page-title'
 
 export default function Style({ paramProperty, paramImages, paramTours, paramRooms, paramTourRooms, paramPrices, paramChildPrices }: { paramProperty: Property, paramImages: Image[], paramTours: Tour[], paramRooms: Room_Type[], paramTourRooms: Tour_Room[], paramPrices: Price[], paramChildPrices: Child_Price[] }) {
     const property = useRef<Property>(paramProperty)
@@ -161,6 +162,7 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
         if (!result.success) {
             setAlert(true)
             alertMessage.current = result.error || 'Unknown error'
+            setPending(false)
             return
         }
 
@@ -172,23 +174,17 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
         if (!imageResult.success) {
             setAlert(true)
             alertMessage.current = imageResult.error || 'Unknown error'
+            setPending(false)
             return
         }
 
+        setPending(false)
         router.push('/pages/manage-posts')
     }
 
     return (
-        <div className='py-4 lg:p-10 lg:py-14 flex flex-col gap-8'>
-            <div className='text-center space-y-5 max-w-2xl mx-auto'>
-                <h1 className='text-4xl font-bold w-fit mx-auto'>
-                    Upravljanje Oglasom
-                    <Underline className='mt-1' />
-                </h1>
-                <p className='text-faint text-sm max-w-2xl'>
-                    Uređujte informacije o objektu, sobe, aranžmane i cene za Vaš oglas.
-                </p>
-            </div>
+        <div className='py-4 sm:py-6 xl:py-14 flex flex-col gap-8'>
+            <PageTitle title='Upravljanje Oglasom' description='Uređujte informacije o objektu, sobe, aranžmane i cene za Vaš oglas.' />
             <form className='space-y-8'>
                 <PropertySection property={property} />
                 <Images property={property} images={images} />
@@ -228,13 +224,12 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
     return (
         <Collapsable title='Informacije o Objektu'>
             <div className='grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-6 sm:gap-10 p-10 pt-8'>
-                <div className='space-y-7'>
+                <div className='space-y-6'>
                     <Field label='Ime Objekta'>
                         <TextField
                             value={String(property.current.name)}
                             onChange={(value: string) => handlePropertyChange('name', value)}
                             className='text-center'
-                            paddingY='5'
                         />
                     </Field>
                     <Field label='Država'>
@@ -250,7 +245,6 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
                             value={String(property.current.location)}
                             onChange={(value: string) => handlePropertyChange('location', value)}
                             className='text-center'
-                            paddingY='5'
                         />
                     </Field>
                     <Field label='Adresa'>
@@ -258,7 +252,6 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
                             value={String(property.current.address)}
                             onChange={(value: string) => handlePropertyChange('address', value)}
                             className='text-center'
-                            paddingY='5'
                         />
                     </Field>
                     <Field label='Max Uzrast Dece'>
@@ -267,14 +260,13 @@ function PropertySection({ property }: { property: MutableRefObject<Property> })
                             type='number'
                             onChange={(value: number) => handlePropertyChange('max_child_age', value)}
                             className='text-center'
-                            paddingY='5'
                         />
                     </Field>
                     <Field label='Tip Objekta'>
                         <Select
                             options={propertyTypeOptions.map(option => ({ label: option.label, value: option.key }))}
                             selectedOption={new Variable(String(property.current.type), (value) => handlePropertyChange('type', value as PropertyType))}
-                            paddingY='4'
+                            className='!py-[13px]'
                         />
                     </Field>
                     <Field label='Broj Zvezdica'>
@@ -368,7 +360,7 @@ function Images({ property, images }: { property: MutableRefObject<Property>, im
         <Collapsable title='Slike'>
             <div className='relative grid sm:grid-cols-3 xl:grid-cols-4 gap-6 p-10 pt-9'>
                 {images.current.map((image, i) => (
-                    <div key={i} className='relative h-36 shadow hover:shadow-hover rounded overflow-hidden transition-shadow duration-200'>
+                    <div key={i} className='relative h-36 hover:shadow-hover rounded overflow-hidden transition-shadow duration-300'>
                         <img src={image.image_url} className='object-cover' />
                         <RemoveButton onClick={() => setImageToDelete(image.id)} />
                     </div>
@@ -378,8 +370,9 @@ function Images({ property, images }: { property: MutableRefObject<Property>, im
                     onClose={() => setImageToDelete(undefined)}
                     onConfirm={() => handleDeleteImage(imageToDelete)}
                     title='Brisanje Slike'
-                    message='Da li ste sigurni da želite da obrišete ovu sliku?'
-                />}
+                >
+                    <div className='text-center'>Da li ste sigurni da želite da obrišete ovu sliku?</div>
+                </ConfirmationDialog>}
                 {alert && <Alert
                     enabled={alert}
                     message={alertMessage.current}
@@ -436,8 +429,9 @@ function Rooms({ property, rooms, callback }: { property: MutableRefObject<Prope
                     onClose={() => setRoomToDelete(undefined)}
                     onConfirm={() => handleDeleteRoom(roomToDelete)}
                     title='Brisanje Sobe'
-                    message='Da li ste sigurni da želite da obrišete ovu sobu?'
-                />}
+                >
+                    <div className='text-center'>Da li ste sigurni da želite da obrišete ovu sobu?</div>
+                </ConfirmationDialog>}
             </div>
         </Collapsable>
     )
@@ -456,19 +450,17 @@ function RoomCard({ room, onDelete, onRoomChange }: {
     ]
 
     return (
-        <div className='relative border rounded p-10 pt-9 gap-8 hover:shadow-hover transition-shadow duration-200 grid'>
+        <div className='relative border rounded p-10 pt-9 gap-8 hover:shadow-hover transition-shadow duration-300 grid'>
             <SectionTitle title='Soba' />
             <div className='grid grid-cols-1 sm:grid-cols-2 gap-10'>
-                <div className='space-y-8'>
+                <div className='space-y-6'>
                     <Field label='Ime Sobe'>
                         <TextField
                             value={room.name}
                             onChange={(value: string) => onRoomChange(room.id, 'name', value)}
                             className='text-center'
-                            paddingY='5'
                         />
                     </Field>
-
                     {textFields.map((item) => (
                         <Field key={item.key} label={item.label}>
                             <TextField
@@ -476,13 +468,12 @@ function RoomCard({ room, onDelete, onRoomChange }: {
                                 value={Number(room[item.key as keyof Room_Type])}
                                 onChange={(value: number) => onRoomChange(room.id, item.key as keyof Room_Type, value)}
                                 className='text-center'
-                                paddingY='5'
                             />
                         </Field>
                     ))}
                 </div>
 
-                <div className='space-y-8'>
+                <div className='space-y-6'>
                     <Field label='Kapacitet' tooltip='Kapacitet sobe je zbir minimalnog broja odraslih osoba i maksimalnog broja dodatnih osoba koje mogu da rezervišu ovu sobu.'>
                         <div className='flex items-center gap-4'>
                             <TextField
@@ -490,7 +481,6 @@ function RoomCard({ room, onDelete, onRoomChange }: {
                                 type='number'
                                 onChange={(value: number) => onRoomChange(room.id, 'min_adults', value)}
                                 className='text-center'
-                                paddingY='5'
                             />
                             <span className='text-3xl font-medium'>+</span>
                             <TextField
@@ -498,7 +488,6 @@ function RoomCard({ room, onDelete, onRoomChange }: {
                                 type='number'
                                 onChange={(value: number) => onRoomChange(room.id, 'capacity', value)}
                                 className='text-center'
-                                paddingY='5'
                             />
                         </div>
                     </Field>
@@ -508,7 +497,6 @@ function RoomCard({ room, onDelete, onRoomChange }: {
                             type='number'
                             onChange={(value: number) => onRoomChange(room.id, 'max_adults', value)}
                             className='text-center'
-                            paddingY='5'
                         />
                     </Field>
                     <Field label='Max Br. Dece'>
@@ -517,7 +505,6 @@ function RoomCard({ room, onDelete, onRoomChange }: {
                             type='number'
                             onChange={(value: number) => onRoomChange(room.id, 'max_children', value)}
                             className='text-center'
-                            paddingY='5'
                         />
                     </Field>
                     <Field label='Beba Na Bračnom Krevetu' tooltip='Jedna beba 0-2 godine se ne računa u kapacitetu sobe i kalkulaciji cene.'>
@@ -528,6 +515,7 @@ function RoomCard({ room, onDelete, onRoomChange }: {
                                 'Gratis Beba',
                                 <ChildFriendlyIcon fontSize='small' />
                             )}
+                            className='!py-3.5 !px-5'
                         />
                     </Field>
                 </div >
@@ -554,9 +542,7 @@ function Tours({ property, tours, onOpenPrice, callback }: { property: MutableRe
     const [rerender, setRerender] = useState<number>(0)
 
     const handleTourChange = <T extends keyof Tour>(index: number, field: T, value: Tour[T]) => {
-        console.log(value)
-        if (field == 'additional_costs' && JSON.stringify(value) === JSON.stringify(createEmptyDescription())) {
-            console.log('true')
+        if (field == 'additional_costs' && JSON.stringify(value) == JSON.stringify(createEmptyDescription())) {
             tours.current[index] = { ...tours.current[index], [field]: null }
         } else {
             tours.current = tours.current.map((tour, i) =>
@@ -595,8 +581,9 @@ function Tours({ property, tours, onOpenPrice, callback }: { property: MutableRe
                     onClose={() => setTourToDelete(undefined)}
                     onConfirm={() => handleDeleteTour(tourToDelete)}
                     title='Brisanje Ture'
-                    message='Da li ste sigurni da želite da obrišete ovu turu?'
-                />}
+                >
+                    <div className='text-center'>Da li ste sigurni da želite da obrišete ovu turu?</div>
+                </ConfirmationDialog>}
             </div>
         </Collapsable>
     )
@@ -618,23 +605,21 @@ function TourCard({ index, tour, onDelete, onTourChange, onOpenPrice }: {
         <div className='relative border rounded p-10 pt-9 hover:shadow-hover transition-shadow duration-300 grid gap-8'>
             <SectionTitle title='Tura' />
             <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10'>
-                <div className='space-y-8'>
+                <div className='space-y-6'>
                     <Field label='Datum Polaska'>
-                        <div className='rounded shadow hover:shadow-hover transition-all duration-300 sm:px-2'>
+                        <div className='rounded border hover:shadow-hover transition-all duration-300 sm:px-2'>
                             <DatePicker
                                 date={new Variable<Dayjs | null>(dayjs(tour.start_date), (value) => onTourChange(index, 'start_date', value?.toDate() || new Date()))}
                                 centered={true}
-                                paddingY='5'
                             />
                         </div>
                     </Field>
 
                     <Field label='Datum Povratka'>
-                        <div className='rounded shadow hover:shadow-hover transition-all duration-300 sm:px-2'>
+                        <div className='rounded border hover:shadow-hover transition-all duration-300 sm:px-2'>
                             <DatePicker
                                 date={new Variable<Dayjs | null>(dayjs(tour.end_date), (value) => onTourChange(index, 'end_date', value?.toDate() || new Date()))}
                                 centered={true}
-                                paddingY='5'
                             />
                         </div>
                     </Field>
@@ -644,6 +629,7 @@ function TourCard({ index, tour, onDelete, onTourChange, onOpenPrice }: {
                             <Select
                                 options={item.options.map(option => ({ label: option.label, value: option.key }))}
                                 selectedOption={new Variable(String(tour[item.key as keyof Tour]), (value) => onTourChange(index, item.key as keyof Tour, value))}
+                                className='!py-[13px]'
                             />
                         </Field>
                     ))}
@@ -654,7 +640,7 @@ function TourCard({ index, tour, onDelete, onTourChange, onOpenPrice }: {
                                 value={tour.discount ? tour.discount * 100 : 0}
                                 type='number'
                                 onChange={(value: number) => onTourChange(index, 'discount', value / 100)}
-                                className='py-3.5 text-center'
+                                className='text-center'
                             />
                         </Field>
                     )}
@@ -670,8 +656,10 @@ function TourCard({ index, tour, onDelete, onTourChange, onOpenPrice }: {
                         ))}
                     </Field>
                     <Button onClick={() => onOpenPrice(index)}>
-                        <span>Raspoloživost i Cene</span>
-                        <LibraryBooksIcon fontSize='small' className='ml-1 pb-0.5' />
+                        <div className='flex items-center justify-center gap-1'>
+                            <span>Raspoloživost i Cene</span>
+                            <LibraryBooksIcon fontSize='small' />
+                        </div>
                     </Button>
                 </div>
                 <Field label='Dodatni troškovi' className='lg:col-span-2'>
@@ -804,7 +792,7 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
                         ))}
                     </div>
                 </div>
-                <div className='bg-white shadow rounded rounded-t-none sm:rounded-tr max-w-7xl max-h-[80vh] overflow-auto p-10 grid gap-8'>
+                <div className='bg-white border rounded rounded-t-none sm:rounded-tr max-w-7xl max-h-[80vh] overflow-auto p-10 grid gap-8'>
                     <div className='overflow-y-auto'>
                         {selectedTab == 'Cene' && (
                             <PriceTable
@@ -874,7 +862,7 @@ function AvailableRooms({ tour, rooms, tourRooms }: {
             {/* Desktop Table View */}
             <div className='w-fit mx-auto border rounded overflow-hidden animate-fadeIn hidden sm:block'>
                 <table>
-                    <thead className='bg-secondary shadow'>
+                    <thead className='bg-secondary border-b'>
                         <tr>
                             {rooms.map((room, i) => {
                                 return (
@@ -1247,24 +1235,22 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
 
     return (
         <div className='flex flex-col gap-8 p-10 pt-9 border rounded animate-fadeIn'>
-            <div className='flex flex-col sm:flex-row gap-8 justify-center'>
-                <Field label='Izaberite sobu:' className='sm:w-64'>
+            <div className='flex flex-col sm:flex-row gap-10 justify-center'>
+                <Field label='Izaberite sobu:' className='sm:w-60'>
                     {rooms.length > 0 && (
                         <Select
                             options={rooms.map(room => ({ label: room.name, value: room.id }))}
                             selectedOption={new Variable(selectedRoomIdRef.current, handleRoomSelection)}
                             ariaLabel='Izaberite sobu'
-                            paddingY='4'
                         />
                     )}
                 </Field>
                 {availableTransport.length > 0 && (
-                    <Field label='Izaberite prevoz:' className='sm:w-64'>
+                    <Field label='Izaberite prevoz:' className='sm:w-60'>
                         <Select
                             options={availableTransport.map(opt => ({ label: opt.label, value: opt.key }))}
                             selectedOption={new Variable(selectedTransportRef.current, handleTransportSelection)}
                             ariaLabel='Izaberite prevoz'
-                            paddingY='4'
                         />
                     </Field>
                 )}
@@ -1328,9 +1314,7 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
                             options={shouldRestrictChild(index) ? restrictedAges : ages}
                             selectedOption={new Variable(childAge, (value: number) => changeChildAge(value, index))}
                             selectedIcon={<div className='ml-1'>god.</div>}
-                            paddingX='3'
-                            paddingY='3'
-                            ariaLabel={`Izaberite starost deteta ${index + 1}`}
+                            className='!py-3'
                         />
                     </Field>
                 ))}
@@ -1345,11 +1329,11 @@ function PriceTest({ rooms, prices, childPrices, tour, tourRooms, property }: {
                 <div className='text-lg font-medium'>
                     Ukupna cena:
                 </div>
-                <div className='flex items-center gap-1 px-6 py-4 rounded border shadow-sm'>
-                    <span className='text-3xl font-semibold text-primary tracking-wide'>
+                <div className='flex items-center gap-1 px-5 py-2.5 rounded border shadow-sm'>
+                    <span className='text-2xl font-medium text-primary tracking-wide'>
                         {price}
                     </span>
-                    <EuroIcon className='text-gray-600' />
+                    <EuroIcon className='text-icon' fontSize='small' />
                 </div>
             </div>
             <Alert enabled={alert} message={alertMessage} onClose={() => setAlert(false)} />
@@ -1402,7 +1386,6 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                             icon={React.createElement(transportOption!.icon)}
                             selected={transportFilter == transport}
                             onClick={() => setTransportFilter(transport)}
-                            paddingX='5'
                         />
                     )
                 })}
@@ -1410,7 +1393,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
             {/* Desktop Table View */}
             <div key={`desktop-${transportFilter}`} className='hidden xl:block w-full rounded border animate-fadeIn'>
                 <table>
-                    <thead className='bg-secondary shadow rounded-t'>
+                    <thead className='bg-secondary border-b rounded-t'>
                         <tr>
                             <th className='px-2 py-4 text-xs font-medium text-faint tracking-wide rounded-tl'>SOBA</th>
                             <th className='px-2 py-4 text-xs font-medium text-faint tracking-wide'>FIKSNA CENA</th>
@@ -1441,7 +1424,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
 
                             return (
                                 <tr key={i} className='divide-x'>
-                                    <td className='px-3 sm:px-5 py-2 sm:py-4 text-sm text-center'>
+                                    <td className='px-3 sm:px-5 py-2 sm:py-4 text-xs text-center'>
                                         {room?.name.toUpperCase()}
                                     </td>
                                     <td>
@@ -1453,8 +1436,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                                     setRerender(rerender + 1)
                                                 })
                                             )}
-                                            className='border-none shadow-none hover:shadow-none my-0.5'
-                                            paddingY='4'
+                                            className='border-none hover:shadow-none'
                                         />
                                     </td>
                                     <td>
@@ -1464,7 +1446,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                             type='number'
                                             onChange={(value: number) => handlePriceChange(price.id, 'fixed_room_price', value)}
                                             disabled={!isFixedPrice.current[indexOfBooleanFields]}
-                                            className='border-none shadow-none hover:shadow-none text-center py-4'
+                                            className='border-none hover:shadow-none text-center'
                                         />
                                     </td>
                                     <td>
@@ -1474,7 +1456,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                             type='number'
                                             onChange={(value: number) => handlePriceChange(price.id, 'base_price', value)}
                                             disabled={isFixedPrice.current[indexOfBooleanFields]}
-                                            className='border-none shadow-none hover:shadow-none text-center py-4'
+                                            className='border-none hover:shadow-none text-center'
                                         />
                                     </td>
                                     <td>
@@ -1487,8 +1469,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                                 })
                                             )}
                                             disabled={isFixedPrice.current[indexOfBooleanFields]}
-                                            className='border-none shadow-none hover:shadow-none my-0.5'
-                                            paddingY='4'
+                                            className='border-none hover:shadow-none'
                                         />
                                     </td>
                                     <td>
@@ -1498,7 +1479,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                             type='number'
                                             onChange={(value: number) => handlePriceChange(price.id, 'sofa_adult_price', value)}
                                             disabled={isFixedPrice.current[indexOfBooleanFields] || !hasSofaAdultPrice.current[indexOfBooleanFields]}
-                                            className='border-none shadow-none hover:shadow-none text-center py-4'
+                                            className='border-none hover:shadow-none text-center'
                                         />
                                     </td>
                                     <td>
@@ -1511,8 +1492,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                                 })
                                             )}
                                             disabled={isFixedPrice.current[indexOfBooleanFields]}
-                                            className='border-none shadow-none hover:shadow-none my-0.5'
-                                            paddingY='4'
+                                            className='border-none hover:shadow-none'
                                         />
                                     </td>
                                     <td>
@@ -1522,7 +1502,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                             type='number'
                                             onChange={(value: number) => handlePriceChange(price.id, 'single_adult_price', value)}
                                             disabled={isFixedPrice.current[indexOfBooleanFields] || !hasSingleAdultPrice.current[indexOfBooleanFields]}
-                                            className='border-none shadow-none hover:shadow-none text-center py-4'
+                                            className='border-none hover:shadow-none text-center'
                                         />
                                     </td>
                                     <td className='p-3'>
@@ -1556,7 +1536,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                 <div className='text-lg font-semibold text-center'>{room?.name.toUpperCase()}</div>
                                 <Underline />
                             </div>
-                            <div className='space-y-8'>
+                            <div className='space-y-6'>
                                 <Field label='Fiksna Cena'>
                                     <div className='grid grid-cols-2 items-center justify-center gap-8'>
                                         <Checkbox
@@ -1574,7 +1554,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                             type='number'
                                             onChange={(value: number) => handlePriceChange(price.id, 'fixed_room_price', value)}
                                             disabled={!isFixedPrice.current[indexOfBooleanFields]}
-                                            className='text-center h-[61.6px]'
+                                            className='text-center h-[55px]'
                                         />
                                     </div>
                                 </Field>
@@ -1586,7 +1566,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                         type='number'
                                         onChange={(value: number) => handlePriceChange(price.id, 'base_price', value)}
                                         disabled={isFixedPrice.current[indexOfBooleanFields]}
-                                        className='text-center h-[61.6px]'
+                                        className='text-center h-[55px]'
                                     />
                                 </Field>
 
@@ -1611,7 +1591,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                             type='number'
                                             onChange={(value: number) => handlePriceChange(price.id, 'sofa_adult_price', value)}
                                             disabled={isFixedPrice.current[indexOfBooleanFields] || !hasSofaAdultPrice.current[indexOfBooleanFields]}
-                                            className='text-center h-[61.6px]'
+                                            className='text-center h-[55px]'
                                         />
                                     </div>
                                 </Field>
@@ -1637,7 +1617,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
                                             type='number'
                                             onChange={(value: number) => handlePriceChange(price.id, 'single_adult_price', value)}
                                             disabled={isFixedPrice.current[indexOfBooleanFields] || !hasSingleAdultPrice.current[indexOfBooleanFields]}
-                                            className='text-center h-[61.6px]'
+                                            className='text-center h-[55px]'
                                         />
                                     </div>
                                 </Field>
@@ -1822,7 +1802,7 @@ function Footer({ isPending, handleSubmit, alert, alertMessage }: { isPending: b
         <div className='flex justify-between relative'>
             <div />
             <div>
-                <ApproveButton onClick={handleSubmit}>
+                <ApproveButton onClick={handleSubmit} disabled={isPending}>
                     {isPending ? 'Čuvanje...' : 'Sačuvaj Izmene'}
                     <SaveAltIcon fontSize='small' className='ml-1 pb-0.5' />
                 </ApproveButton>
@@ -1838,7 +1818,7 @@ function Footer({ isPending, handleSubmit, alert, alertMessage }: { isPending: b
 
 function Label({ label }: { label: string }) {
     return (
-        <div className='font-semibold text-base text-center leading-none'>
+        <div className='font-semibold text-center leading-none'>
             {label}
         </div>
     )
@@ -1867,15 +1847,14 @@ function AmenityButton({ amenity, isActive, onClick }: { amenity: Option, isActi
             icon={<amenity.icon fontSize='small' />}
             selected={localValue}
             onClick={onChange}
-            className='flex justify-center duration-100'
-            paddingY='4'
+            className='!py-3.5'
         />
     )
 }
 
 function Description({ content, onChange }: { content: JSONContent, onChange: (content: JSONContent) => void }) {
     return (
-        <div className='rounded shadow hover:shadow-hover transition-all duration-300 pb-1'>
+        <div className='rounded border hover:shadow-hover transition-all duration-300 pb-1'>
             <RichTextEditor
                 content={content}
                 onChange={onChange}
@@ -1899,7 +1878,7 @@ function RemoveButton({ onClick }: { onClick: () => void }) {
 
 function AddButton({ onClick, className, disabled }: { onClick: () => void, className?: string, disabled?: boolean }) {
     return (
-        <button type='button' onClick={disabled ? undefined : onClick} className={`rounded bg-secondary shadow hover:shadow-hover transition-shadow duration-200 ${className} ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}>
+        <button type='button' onClick={disabled ? undefined : onClick} className={`rounded bg-secondary shadow-sm hover:shadow-hover transition-shadow duration-200 ${className} ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}>
             <AddIcon fontSize='large' />
         </button>
     )

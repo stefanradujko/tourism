@@ -1,11 +1,12 @@
 'use client'
-import { DashboardPost, NumRoomsPerTour } from '@/app/lib/utils'
+
+import { DashboardPost, NumRoomsPerTour, Variable } from '@/app/lib/utils'
 import Link from 'next/link'
 import LocationOnIcon from '@mui/icons-material/LocationOn'
 import Paging from '@/app/components/ui/paging'
 import Button from '@/app/components/ui/button'
 import Rating from '@/app/components/ui/rating'
-import { Suspense } from 'react'
+import { Suspense, useState } from 'react'
 import dayjs from 'dayjs'
 import PostAddIcon from '@mui/icons-material/PostAdd'
 import DeleteIcon from '@mui/icons-material/Delete'
@@ -15,30 +16,30 @@ import ConfirmationDialog from '@/app/components/ui/confirmation-dialog'
 import React from 'react'
 import Alert from '@/app/components/ui/alert'
 import Underline from '@/app/components/ui/underline'
+import PageTitle from '@/app/components/ui/page-title'
 
 export default function Style({ numPages, posts, numRoomsPerTour }: { numPages: number, posts: DashboardPost[], numRoomsPerTour: NumRoomsPerTour[] }) {
-    return (
-        <main className='flex flex-col py-4 lg:py-14 place-items-center gap-6 lg:gap-7'>
-            <div className='text-center space-y-5 max-w-2xl'>
-                <h1 className='text-4xl font-bold w-fit mx-auto'>
-                    Upravljanje Oglasima
-                    <Underline className='mt-1' />
-                </h1>
-                <p className='text-faint text-sm max-w-2xl'>
-                    Pregledajte, uređujte i upravljajte vašim oglasima za smeštaj.
-                </p>
-            </div>
+    const [navigatingButtonId, setNavigatingButtonId] = useState<string | null>(null)
 
+    return (
+        <main className='flex flex-col py-4 sm:py-6 xl:py-14 place-items-center gap-6 xl:gap-7'>
+            <PageTitle title='Upravljanje Oglasima' description='Pregledajte, uređujte i upravljajte vašim oglasima za smeštaj.' />
             <Link href='/pages/manage-posts/new'>
-                <Button className='bg-primary-gradient hover:shadow-lg hover:shadow-primary/20 transition-all duration-200'>
-                    <span>Dodaj Oglas</span>
-                    <PostAddIcon className='pb-0.5 ml-1' />
+                <Button
+                    disabled={navigatingButtonId == 'new'}
+                    onClick={() => setNavigatingButtonId('new')}
+                    className='bg-primary-gradient hover:shadow-lg hover:shadow-primary/20 transition-all duration-200'
+                >
+                    <div className='flex items-center justify-center gap-1'>
+                        <span>Dodaj Oglas</span>
+                        <PostAddIcon fontSize='small' />
+                    </div>
                 </Button>
             </Link>
 
-            <div className='grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 w-full'>
+            <div className='grid sm:grid-cols-2 lg:grid-cols-3 gap-6 xl:gap-8 w-full'>
                 {posts.map((post, i) => (
-                    <Card key={i} post={post} numRoomsPerTour={numRoomsPerTour} />
+                    <Card key={i} post={post} numRoomsPerTour={numRoomsPerTour} navigatingButtonId={new Variable(navigatingButtonId, setNavigatingButtonId)} />
                 ))}
             </div>
 
@@ -49,12 +50,12 @@ export default function Style({ numPages, posts, numRoomsPerTour }: { numPages: 
     )
 }
 
-function Card({ post, numRoomsPerTour }: { post: DashboardPost, numRoomsPerTour: NumRoomsPerTour[] }) {
+function Card({ post, numRoomsPerTour, navigatingButtonId }: { post: DashboardPost, numRoomsPerTour: NumRoomsPerTour[], navigatingButtonId: Variable<string | null> }) {
     const [alertEnabled, setAlertEnabled] = React.useState(false)
     const alertMessage = React.useRef<string>('')
     return (
-        <div className='group/card bg-white rounded border hover:shadow-hover transition-shadow duration-200 flex flex-col' >
-            <div className='relative h-40 w-full overflow-hidden'>
+        <div className='group/card bg-white rounded border hover:shadow-hover transition-shadow duration-300 flex flex-col overflow-hidden' >
+            <div className='relative h-40 w-full'>
                 <img
                     src={post.image_url}
                     alt={post.name}
@@ -69,7 +70,7 @@ function Card({ post, numRoomsPerTour }: { post: DashboardPost, numRoomsPerTour:
                     <RoomsPerTour propertyId={post.id} numRoomsPerTour={numRoomsPerTour} />
                 </div>
                 <div>
-                    <CardFooter post={post} />
+                    <CardFooter post={post} navigatingButtonId={navigatingButtonId} />
                 </div>
             </div>
         </div>
@@ -114,11 +115,9 @@ function CardMidsection({ post, setAlertEnabled, alertMessage }: { post: Dashboa
                 {post.location} · {post.country}
             </div>
             <Button
-                paddingX='2'
-                paddingY='1.5'
                 disabled={isPending}
                 onClick={() => setShowDeleteDialog(true)}
-                className='text-primary w-min'
+                className='text-primary w-min !px-2 !py-1.5 !rounded-lg'
             >
                 <DeleteIcon fontSize='small' />
             </Button>
@@ -126,8 +125,10 @@ function CardMidsection({ post, setAlertEnabled, alertMessage }: { post: Dashboa
                 onClose={() => setShowDeleteDialog(false)}
                 onConfirm={handleDelete}
                 title='Brisanje objekta'
-                message='Da li ste sigurni da želite da obrišete ovaj oglas? Ova akcija je nepovratna.'
-            />}
+            >
+                <div className='text-center'>Da li ste sigurni da želite da obrišete ovaj oglas? </div>
+                <div className='text-red-500 font-semibold text-center mt-2'>Ova akcija je nepovratna!</div>
+            </ConfirmationDialog>}
         </div>
     )
 }
@@ -158,10 +159,15 @@ function RoomsPerTour({ propertyId, numRoomsPerTour }: { propertyId: string, num
     )
 }
 
-function CardFooter({ post }: { post: DashboardPost }) {
+function CardFooter({ post, navigatingButtonId }: { post: DashboardPost, navigatingButtonId: Variable<string | null> }) {
     return (
         <Link href={`/pages/manage-posts/${post.id}`}>
-            <Button> Izmeni </Button>
+            <Button
+                disabled={navigatingButtonId.get == post.id}
+                onClick={() => navigatingButtonId.set(post.id)}
+            >
+                Izmeni
+            </Button>
         </Link>
     )
 }

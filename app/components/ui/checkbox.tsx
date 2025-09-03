@@ -7,15 +7,11 @@ export default function Checkbox({
     option,
     disabled = false,
     className,
-    paddingX = '6',
-    paddingY = '5'
 }: {
     id?: string,
     option: CheckboxOption,
     disabled?: boolean,
     className?: string,
-    paddingX?: string,
-    paddingY?: string
 }) {
     const [checked, setChecked] = useState(option.value.get)
 
@@ -25,7 +21,7 @@ export default function Checkbox({
     }
 
     return (
-        <label htmlFor={id || option.label} className={`bg-white w-full py-${paddingY} px-${paddingX} rounded ${disabled ? '' : 'cursor-pointer shadow hover:shadow-hover transition-all duration-200'} flex items-center gap-2 ${option.label && option.icon ? 'justify-between' : 'justify-center'} ${className}`}>
+        <label htmlFor={id || option.label} className={`bg-white w-full py-4 px-6 rounded ${disabled ? '' : 'cursor-pointer border hover:shadow-hover transition-all duration-300'} flex items-center gap-2 ${option.label && option.icon ? 'justify-between' : 'justify-center'} ${className}`}>
             <div>
                 <input
                     id={id || option.label}

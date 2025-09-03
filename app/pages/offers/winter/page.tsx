@@ -1,7 +1,7 @@
 import ImageGrid from '@/app/components/ui/image-grid'
 import { ImageGridOption } from '@/app/lib/utils'
-import Underline from '@/app/components/ui/underline'
 import dayjs from 'dayjs'
+import PageTitle from '@/app/components/ui/page-title'
 
 export default function Winter() {
     const startDate = dayjs(new Date() > new Date('2025-12-01') ? new Date() : '2025-12-01').format('DD.MMMM.YYYY')
@@ -25,18 +25,8 @@ export default function Winter() {
     )
 
     return (
-        <div className='py-4 lg:py-14 space-y-8'>
-            <div className='w-fit mx-auto text-center'>
-                <div className='text-center space-y-5'>
-                    <div className='text-4xl font-bold w-fit mx-auto'>
-                        <h1>Zimovanje 2025/2026.</h1>
-                        <Underline className='mt-1' />
-                    </div>
-                    <p className='text-faint text-sm max-w-2xl'>
-                        Otkrijte najlepše destinacije za nezaboravno zimovanje. Izdvojili smo najatraktivnije ponude za zimu 2025/2026. godine.
-                    </p>
-                </div>
-            </div>
+        <div className='py-4 sm:py-6 xl:py-14 space-y-8'>
+            <PageTitle title='Zimovanje 2025/2026.' description='Otkrijte najlepše destinacije za nezaboravno zimovanje. Izdvojili smo najatraktivnije ponude za zimu 2025/2026. godine.' />
             <ImageGrid images={images} />
         </div>
     )

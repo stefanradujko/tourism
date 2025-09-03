@@ -58,6 +58,7 @@ export default async function Reservations({ searchParams }: { searchParams: Pro
             }
             reservation.updated_at = new Date()
         })
+        reservations[0].status = ReservationStatus.PAYED
 
         return (
             <Style reservations={reservations} role={user.role} numPages={Math.ceil(Number(numReservations[0].count) / 15)} />

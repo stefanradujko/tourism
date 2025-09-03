@@ -8,7 +8,7 @@ import StarIcon from '@mui/icons-material/Star'
 import BusinessIcon from '@mui/icons-material/Business'
 import { Agency } from '@prisma/client'
 import { JSONContent } from '@tiptap/react'
-import Underline from '@/app/components/ui/underline'
+import PageTitle from '@/app/components/ui/page-title'
 
 export default function Style({ agencies }: { agencies: Agency[] }) {
     const [expandedCard, setExpandedCard] = useState<number | null>(null)
@@ -32,16 +32,8 @@ export default function Style({ agencies }: { agencies: Agency[] }) {
 
     return (
         <>
-            <main className='relative py-4 lg:py-14 space-y-8'>
-                <div className='text-center space-y-5'>
-                    <div className='text-4xl font-bold w-fit mx-auto'>
-                        <h1>Turističke Agencije</h1>
-                        <Underline className='mt-1' />
-                    </div>
-                    <p className='text-faint max-w-2xl text-sm mx-auto'>
-                        Otkrijte najkvalitetnije turističke agencije i započnite svoje putovanje sa poverenjem
-                    </p>
-                </div>
+            <main className='relative py-4 sm:py-6 xl:py-14 space-y-8'>
+                <PageTitle title='Turističke Agencije' description='Otkrijte najkvalitetnije turističke agencije i započnite svoje putovanje sa poverenjem' />
 
                 <div
                     onClick={collapseCard}

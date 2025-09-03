@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 export default function DeclineButton({
     onClick, type = 'button',
     children,
@@ -6,7 +8,7 @@ export default function DeclineButton({
     paddingX = '5',
     paddingY = '4'
 }: {
-    onClick: () => void,
+    onClick: (e: React.MouseEvent<HTMLButtonElement>) => void | Promise<void>,
     type?: 'button' | 'submit',
     children: React.ReactNode,
     className?: string,
@@ -14,14 +16,26 @@ export default function DeclineButton({
     paddingX?: string,
     paddingY?: string
 }) {
+    const [isRunning, setIsRunning] = useState(false)
+    const isDisabled = disabled || isRunning
     return (
         <button
-            onClick={onClick}
+            onClick={async (e) => {
+                if (isDisabled) return
+                try {
+                    setIsRunning(true)
+                    await Promise.resolve(onClick(e))
+                } finally {
+                    setIsRunning(false)
+                }
+            }}
             type={type}
-            className={`group relative px-${paddingX} py-${paddingY} bg-gradient-to-b from-red-600 to-red-700 tracking-wide text-white rounded font-semibold ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className}`}
+            disabled={isDisabled}
+            aria-busy={isRunning}
+            className={`group relative px-${paddingX} py-${paddingY} bg-gradient-to-br from-red-600 to-red-700 tracking-wide text-white rounded font-semibold ${isDisabled ? 'opacity-50 cursor-not-allowed' : ''} ${className}`}
         >
-            <div className='absolute inset-0 bg-white/15 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-150 ease-linear' />
-            <div className='sm:group-hover:scale-105 sm:group-active:scale-95 will-change-transform transition-transform duration-100 ease-linear'>
+            <div className={`absolute inset-0 bg-white/15 rounded opacity-0 transition-opacity duration-100 ease-linear ${!isDisabled ? 'group-hover:opacity-100' : ''}`} />
+            <div className={`will-change-transform transition-transform duration-100 ease-linear ${!isDisabled ? 'sm:group-hover:scale-105 sm:group-active:scale-95' : ''}`}>
                 {children}
             </div>
         </button>

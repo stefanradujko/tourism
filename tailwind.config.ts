@@ -8,6 +8,9 @@ export default {
 		'./app/**/*.{js,ts,jsx,tsx,mdx}',
 	],
 	theme: {
+		fontFamily: {
+			sans: ['var(--font-montserrat)', 'Montserrat', 'sans-serif'],
+		},
 		extend: {
 			colors: {
 				primary: 'var(--primary)',
@@ -44,6 +47,10 @@ export default {
 					'0%': { opacity: '0' },
 					'100%': { opacity: '1' }
 				},
+				fadeInRiseUp: {
+					'0%': { transform: 'translateY(2rem)', opacity: '0' },
+					'100%': { transform: 'translateY(0)', opacity: '1' }
+				},
 				fadeInSlideIn: {
 					'0%': { opacity: '0', transform: 'translateY(calc(-50% + 1rem)) translateX(-50%)' },
 					'100%': { opacity: '1', transform: 'translateY(-50%) translateX(-50%)' },
@@ -60,6 +67,7 @@ export default {
 			animation: {
 				fadeIn: 'fadeIn 0.2s ease-in',
 				fadeInSlow: 'fadeIn 0.5s ease-in',
+				fadeInRiseUp: 'fadeInRiseUp',
 				fadeInSlideIn: 'fadeInSlideIn 0.5s ease-out',
 				'slide-left': 'slide-left 0.5s ease-out',
 				'slide-right': 'slide-right 0.5s ease-out',
