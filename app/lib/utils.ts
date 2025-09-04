@@ -80,6 +80,11 @@ export type PropertyParams = {
     children: string | undefined
 }
 
+export type PropertyWithLocationData = Property & {
+    location: string
+    country: string
+}
+
 export type Filters = {
     stars: string
     priceFrom: string

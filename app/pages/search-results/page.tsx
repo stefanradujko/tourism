@@ -96,8 +96,6 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
                 AND (${paramAgency}::text IS NULL OR Agency.name=${paramAgency}::text)
                 AND (${paramNumDays}::integer IS NULL OR (Tour.end_date - Tour.start_date) = ${paramNumDays}::integer) 
                 AND (${paramMealPlan}::text IS NULL OR Tour.meal_plan::text = ${paramMealPlan}::text)
-                AND (${params.pool}::text IS NULL OR ${params.pool}::text = 'false' OR Property.pool = (${params.pool}::text = 'true'))
-                AND (${params.parking}::text IS NULL OR ${params.parking}::text = 'false' OR Property.parking = (${params.parking}::text = 'true'))
                 AND Property.stars>=${paramStars}`
 
         const [numPosts, posts] = await Promise.all([

@@ -8,15 +8,13 @@ import EventAvailableIcon from '@mui/icons-material/EventAvailable'
 import PaymentIcon from '@mui/icons-material/Payment'
 import StarHalfIcon from '@mui/icons-material/StarHalf'
 import TuneIcon from '@mui/icons-material/Tune'
-import PoolIcon from '@mui/icons-material/Pool'
-import LocalParkingIcon from '@mui/icons-material/LocalParking'
 import Select from '@/app/components/ui/select'
 import TextField from '@/app/components/ui/text-field'
 import { MultiRangeSlider } from '@/app/components/ui/slider'
 import Rating from '@/app/components/ui/rating'
 import Button from '@/app/components/ui/button'
 import Checkbox from '@/app/components/ui/checkbox'
-import { transportOptions, propertyTypeOptions, offerFilterOptions } from '@/app/lib/options'
+import { transportOptions, propertyTypeOptions, offerFilterOptions, mealOptions } from '@/app/lib/options'
 import Autocomplete from '@/app/components/ui/autocomplete'
 import Underline from '@/app/components/ui/underline'
 import { InstantFilterButton } from '../ui/filter-button'
@@ -118,10 +116,6 @@ function FiltersCard({ filters, handleSubmit, className }: { filters: MutableRef
             <Section>
                 <SectionTitle>Smeštaj</SectionTitle>
                 <PropertyTypeFilter filters={filters} />
-            </Section>
-            <Section>
-                <SectionTitle>Pogodnosti Smeštaja</SectionTitle>
-                <AmenitiesFilter filters={filters} />
             </Section>
             <Section>
                 <SectionTitle>Plan Ishrane</SectionTitle>
@@ -398,14 +392,15 @@ function OfferButton({ label, icon, selected, onClick }: { label: string, icon: 
     )
 }
 
+function handleMealPlanChange(value: string | null, options: SelectOption[], filters: MutableRefObject<SearchFilters>): void {
+    const selectedOption = options.find(option => option.label === value)
+    filters.current.mealPlan = selectedOption ? selectedOption.value : 'Sve'
+}
+
 function MealPlanFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) {
     const mealPlanOptions: SelectOption[] = [
         new SelectOption('Sve', 'Sve'),
-        new SelectOption('BREAKFAST', 'Doručak'),
-        new SelectOption('HALF_BOARD', 'Polupansion'),
-        new SelectOption('FULL_BOARD', 'Pun Pansion'),
-        new SelectOption('ALL_INCLUSIVE', 'All Inclusive'),
-        new SelectOption('OWN', 'Sopstvena Prehrana')
+        ...mealOptions.map(option => new SelectOption(option.key, option.label))
     ]
 
     // Find the current option to display the label instead of the key
@@ -416,42 +411,9 @@ function MealPlanFilter({ filters }: { filters: MutableRefObject<SearchFilters> 
         <Autocomplete
             options={mealPlanOptions}
             value={displayValue}
-            onChange={(value: string | null) => {
-                // Find the option by label and set the key value
-                const selectedOption = mealPlanOptions.find(option => option.label === value)
-                filters.current.mealPlan = selectedOption ? selectedOption.value : 'Sve'
-            }}
+            onChange={(value: string | null) => handleMealPlanChange(value, mealPlanOptions, filters)}
             ariaLabel='Izaberite plan ishrane'
             centered={true}
         />
-    )
-}
-
-function AmenitiesFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) {
-    const amenitiesOptions: CheckboxOption[] = [
-        {
-            label: 'Bazen',
-            value: new Variable(
-                filters.current.pool === 'true',
-                (value: boolean) => filters.current.pool = String(value)
-            ),
-            icon: <PoolIcon />
-        },
-        {
-            label: 'Parking',
-            value: new Variable(
-                filters.current.parking === 'true',
-                (value: boolean) => filters.current.parking = String(value)
-            ),
-            icon: <LocalParkingIcon />
-        }
-    ]
-
-    return (
-        <div className='w-full space-y-3.5' role='group' aria-label='Pogodnosti smeštaja'>
-            {amenitiesOptions.map((option, index) => (
-                <Checkbox key={index} option={option} />
-            ))}
-        </div>
     )
 }

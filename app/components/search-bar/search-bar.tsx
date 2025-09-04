@@ -123,17 +123,15 @@ function Location({ baseParams }: { baseParams: MutableRefObject<SearchBarParams
             
             const cruiseValues = cruises?.map((cruise: { id: string, value: string, country_id: string | null }) => cruise.value) || []
             
-            // Separate locations with '-' from other options
-            const locationsWithDash = locationValues.filter((loc: string) => loc && loc.includes('-'))
-            const otherOptions = new Set([
+            // Combine all options and deduplicate
+            const allOptions = new Set([
                 ...countryValues,
-                ...locationValues.filter((loc: string) => loc && !loc.includes('-')),
+                ...locationValues,
                 ...cruiseValues,
                 ...propertyValues
-                
             ])
             
-            const optionsArray = ['Sve lokacije', ...locationsWithDash, ...Array.from(otherOptions)]
+            const optionsArray = ['Sve lokacije', ...Array.from(allOptions)]
             setOptions(optionsArray)
         }
         fetchAll()

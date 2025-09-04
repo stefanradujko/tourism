@@ -3,7 +3,7 @@
 import EuroIcon from '@mui/icons-material/Euro'
 import RemoveIcon from '@mui/icons-material/Remove'
 import Select from '@/app/components/ui/select'
-import { CheckboxOption, Variable, createEmptyChildPrice, createEmptyDescription, createEmptyImage, createEmptyPrice, createEmptyRoomType, createEmptyTour, createEmptyTourRoom } from '@/app/lib/utils'
+import { CheckboxOption, Variable, PropertyWithLocationData, createEmptyChildPrice, createEmptyDescription, createEmptyImage, createEmptyPrice, createEmptyRoomType, createEmptyTour, createEmptyTourRoom } from '@/app/lib/utils'
 import { useState, useRef, MutableRefObject, useEffect, useMemo, useCallback } from 'react'
 import { upsert, upsertImages } from '@/app/api/actions/upsert'
 import ClearIcon from '@mui/icons-material/Clear'
@@ -37,8 +37,7 @@ import Underline from '@/app/components/ui/underline'
 import Autocomplete from '@/app/components/ui/autocomplete'
 
 export default function Style({ paramProperty, paramImages, paramTours, paramRooms, paramTourRooms, paramPrices, paramChildPrices, locationData }: { paramProperty: Property, paramImages: Image[], paramTours: Tour[], paramRooms: Room_Type[], paramTourRooms: Tour_Room[], paramPrices: Price[], paramChildPrices: Child_Price[], locationData: { id: string, value: string, country_id: string | null, country_name: string | null }[] }) {
-    // Create a property object with additional fields
-    const property = useRef<Property & { country?: string, location?: string }>({
+    const property = useRef<PropertyWithLocationData>({
         ...paramProperty,
         country: locationData.length > 0 ? locationData[0].country_name || '' : '',
         location: locationData.length > 0 ? locationData[0].value || '' : ''
@@ -191,10 +190,8 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
 
         setPending(true)
 
-        // Extract the base property for the API call (excluding UI-only fields)
+        // Extract the base property for the API call
         const propertyForAPI = { ...property.current }
-        delete propertyForAPI.country
-        delete propertyForAPI.location
 
         const result = await upsert({
             property: propertyForAPI,
@@ -237,7 +234,7 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
                 </p>
             </div>
             <form className='space-y-8'>
-                <PropertySection property={property} locationData={locationData} />
+                <PropertySection property={property} />
                 <Images property={property} images={images} />
                 <Rooms property={property} rooms={rooms} callback={tourRoomsChangeCallback} />
                 <Tours property={property} tours={tours} onOpenPrice={(tourIndex: number) => setCurrentTour(tourIndex)} callback={tourRoomsChangeCallback} />
@@ -256,37 +253,20 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
     )
 }
 
-function PropertySection({ property, locationData }: { 
-    property: MutableRefObject<Property & { country?: string, location?: string }>, 
-    locationData: { id: string, value: string, country_id: string | null, country_name: string | null }[]
+function PropertySection({ property }: { 
+    property: MutableRefObject<PropertyWithLocationData>
 }) {
     const [countries, setCountries] = useState<{ id: string, value: string }[]>([])
     const [locations, setLocations] = useState<{ id: string, value: string, country_id: string }[]>([])
     const [cruiseLocations, setCruiseLocations] = useState<{ id: string, value: string, country_id: string }[]>([])
     
-    // Initialize selected values from locationData
-    const initialLocation = locationData.length > 0 ? locationData[0] : null
-    const [selectedCountry, setSelectedCountry] = useState<string>(initialLocation?.country_name || '')
-    const [selectedLocation, setSelectedLocation] = useState<string>(initialLocation?.value || '')
+    // Initialize selected values from property
+    const [selectedCountry, setSelectedCountry] = useState<string>(property.current.country || '')
+    const [selectedLocation, setSelectedLocation] = useState<string>(property.current.location || '')
     const [forceUpdate, setForceUpdate] = useState<number>(0)
 
-    // Initialize property fields from locationData and fetch all data in parallel
+    // Fetch all data in parallel using Promise.all
     useEffect(() => {
-        // Initialize property fields from locationData
-        if (locationData.length > 0) {
-            const location = locationData[0]
-            if (location.country_name) {
-                property.current.country = location.country_name
-            }
-            if (location.value) {
-                property.current.location = location.value
-            }
-            if (location.id) {
-                property.current.location_id = location.id
-            }
-        }
-
-        // Fetch all data in parallel using Promise.all
         const fetchAllData = async () => {
             try {
                 const [countriesResponse, locationsResponse, cruiseLocationsResponse] = await Promise.all([
@@ -324,7 +304,7 @@ function PropertySection({ property, locationData }: {
         }
 
         fetchAllData()
-    }, [locationData, property])
+    }, [property])
 
     // Initialize selectedLocation for existing SHIP properties after cruise locations are loaded
     useEffect(() => {
@@ -639,7 +619,7 @@ function PropertySection({ property, locationData }: {
     )
 }
 
-function Images({ property, images }: { property: MutableRefObject<Property & { country?: string, location?: string }>, images: MutableRefObject<Image[]> }) {
+function Images({ property, images }: { property: MutableRefObject<PropertyWithLocationData>, images: MutableRefObject<Image[]> }) {
     const [imageToDelete, setImageToDelete] = useState<string | undefined>(undefined)
     const [rerender, setRerender] = useState<number>(0)
     const [uploading, setUploading] = useState<boolean>(false)
@@ -708,7 +688,7 @@ function Images({ property, images }: { property: MutableRefObject<Property & { 
     )
 }
 
-function Rooms({ property, rooms, callback }: { property: MutableRefObject<Property & { country?: string, location?: string }>, rooms: MutableRefObject<Room_Type[]>, callback: () => void }) {
+function Rooms({ property, rooms, callback }: { property: MutableRefObject<PropertyWithLocationData>, rooms: MutableRefObject<Room_Type[]>, callback: () => void }) {
     const [roomToDelete, setRoomToDelete] = useState<string | undefined>(undefined)
     const [rerender, setRerender] = useState<number>(0)
 
@@ -866,7 +846,7 @@ function RoomCard({ room, onDelete, onRoomChange }: {
     )
 }
 
-function Tours({ property, tours, onOpenPrice, callback }: { property: MutableRefObject<Property & { country?: string, location?: string }>, tours: MutableRefObject<Tour[]>, onOpenPrice: (tourIndex: number) => void, callback: () => void }) {
+function Tours({ property, tours, onOpenPrice, callback }: { property: MutableRefObject<PropertyWithLocationData>, tours: MutableRefObject<Tour[]>, onOpenPrice: (tourIndex: number) => void, callback: () => void }) {
     const [tourToDelete, setTourToDelete] = useState<string | undefined>(undefined)
     const [rerender, setRerender] = useState<number>(0)
 
@@ -1010,7 +990,7 @@ function Prices({ tour, rooms, tourRooms, prices, childPrices, onClose, property
     prices: MutableRefObject<Price[]>,
     childPrices: MutableRefObject<Child_Price[]>,
     onClose: () => void,
-    property: MutableRefObject<Property & { country?: string, location?: string }>
+    property: MutableRefObject<PropertyWithLocationData>
 }) {
     // Remove pricesCopy and childPricesCopy
     // Use only prices.current and childPrices.current
@@ -1681,7 +1661,7 @@ function PriceTable({ tour, prices, rooms, tourRooms, childPrices, property, isF
     rooms: MutableRefObject<Room_Type[]>,
     tourRooms: MutableRefObject<Tour_Room[]>,
     childPrices: MutableRefObject<Child_Price[]>,
-    property: MutableRefObject<Property & { country?: string, location?: string }>,
+    property: MutableRefObject<PropertyWithLocationData>,
     isFixedPrice: MutableRefObject<boolean[]>,
     hasSofaAdultPrice: MutableRefObject<boolean[]>,
     hasSingleAdultPrice: MutableRefObject<boolean[]>
