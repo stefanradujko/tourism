@@ -121,7 +121,7 @@ function CardHeader({ reservation }: { reservation: ReservationAggregate }) {
     return (
         <div className='flex flex-col sm:flex-row justify-between items-center gap-5'>
             <Link
-                href={`/pages/search-results/${reservation.property_id}?startDate=${dayjs(reservation.start_date).format('DD.MMMM.YYYY')}&numAdults=${reservation.num_adults}&children=${reservation.num_children}`}
+                href={`/pages/search-results/${reservation.property_id}?startDate=${dayjs(reservation.start_date).format('YYYY-MM-DD')}&numAdults=${reservation.num_adults}&children=${reservation.num_children}`}
                 className='group'
             >
                 <h2 className='text-2xl font-bold leading-none group-hover:text-blue-600'>

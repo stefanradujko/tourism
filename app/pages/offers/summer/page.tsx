@@ -4,8 +4,8 @@ import Underline from '@/app/components/ui/underline'
 import dayjs from 'dayjs'
 
 export default function Summer() {
-    const startDate = dayjs(new Date() > new Date('2025-06-01') ? new Date() : '2025-06-01').format('DD.MMMM.YYYY')
-    const endDate = dayjs('2025-09-15').format('DD.MMMM.YYYY')
+    const startDate = dayjs(new Date() > new Date('2025-06-01') ? new Date() : '2025-06-01').format('YYYY-MM-DD')
+    const endDate = dayjs('2025-09-15').format('YYYY-MM-DD')
 
     const url = '/pages/search-results?startDate=' + startDate + '&endDate=' + endDate + '&numAdults=2&children=0'
 

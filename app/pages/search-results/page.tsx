@@ -5,6 +5,7 @@ import { Prisma, PropertyType } from '@prisma/client'
 import { SearchResultsPost, SearchResultsParams } from '@/app/lib/utils'
 import Style from './style'
 import { getChildPriceCalculationsSQL, getTotalPriceSQL } from '@/app/lib/price'
+import dayjs from 'dayjs'
 
 export default async function SearchResults({ searchParams }: { searchParams: Promise<SearchResultsParams> | undefined }) {
     const params: SearchResultsParams | undefined = await searchParams
@@ -13,21 +14,19 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
     }
 
     const paramLocation: string = params.location
-    const paramStartDate: Date = new Date(params.startDate)
-    const endDate: Date = new Date(params.endDate || (new Date(paramStartDate).setDate(paramStartDate.getDate() + 60)))
+    let paramStartDate = dayjs(params.startDate).startOf('day')
+    const endDate = dayjs(params.endDate || paramStartDate.add(60, 'day'))
+    
     // Simple day increment logic - check if selected date is tomorrow or after tomorrow
-    const today = new Date()
-    today.setHours(0, 0, 0, 0) // Reset time to start of day
-    
-    const tomorrow = new Date(today)
-    tomorrow.setDate(today.getDate() + 1)
-    
-    // Compare only the date parts (year, month, day) to avoid time-related mismatches
-    const isTomorrow: boolean = paramStartDate.getFullYear() === tomorrow.getFullYear() && 
-                               paramStartDate.getMonth() === tomorrow.getMonth() && 
-                               paramStartDate.getDate() === tomorrow.getDate()
-    
-    const isAfterTomorrow: boolean = paramStartDate > tomorrow
+    const today = dayjs().startOf('day')
+    const afterTomorrow = today.add(2, 'day')
+
+    if(afterTomorrow.diff(paramStartDate) > 0) {
+        paramStartDate = paramStartDate.add(1, 'day') // Increment by 1 in case paramStartDate is set to tommorow, then check below will fail; this is to ensure that we do not miss tours if start date is set to tommorow
+        if(afterTomorrow.diff(paramStartDate) > 0) {
+            paramStartDate = paramStartDate.add(1, 'day')
+        }
+    }
 
     const priceFrom = params.priceFrom ? parseInt(params.priceFrom) : 0;
     const priceTo = params.priceTo ? parseInt(params.priceTo) : 20000;
@@ -74,15 +73,8 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
 
         const whereClause = Prisma.sql`
             WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation})
-                AND (CASE 
-                    WHEN ${isAfterTomorrow} THEN
-                        Tour.start_date >= ${paramStartDate}
-                    WHEN ${isTomorrow} THEN
-                        Tour.start_date >= ${paramStartDate} + INTERVAL '24 hours'
-                    ELSE
-                        Tour.start_date >= ${paramStartDate} + INTERVAL '48 hours'
-                END)
-                AND Tour.start_date < ${endDate}
+                AND Tour.start_date >= ${paramStartDate.toDate()}
+                AND Tour.start_date < ${endDate.toDate()}
                 AND (${paramOffer}::text IS NULL OR ${paramOffer} = 'STANDARD' OR Tour.offer=${paramOffer}::Offer)
 
                 --Logic for showing Properties with Tours that have Rooms able to accomodate number of guests that user inputed

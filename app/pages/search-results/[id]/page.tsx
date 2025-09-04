@@ -6,28 +6,24 @@ import Style from './style'
 import { notFound } from 'next/navigation'
 import { Tour, Prisma, Property, Agency } from '@prisma/client'
 import { getChildPriceCalculationsSQL, getTotalPriceSQL } from '@/app/lib/price'
+import dayjs from 'dayjs'
 
 export default async function SearchResult({ params, searchParams }: { params: Promise<{ id: string }>, searchParams: Promise<PropertyParams> | undefined }) {
     const id: string = (await params).id
     const propertyParams = await searchParams
-    const startDate: Date = new Date(propertyParams?.startDate || new Date())
-
-    const endDate: Date = new Date(startDate)
-    endDate.setDate(startDate.getDate() + 60)
+    let startDate = dayjs(propertyParams?.startDate || new Date()).startOf('day')
+    const endDate = startDate.add(60, 'day')
 
     // Simple day increment logic - check if selected date is tomorrow or after tomorrow
-    const today = new Date()
-    today.setHours(0, 0, 0, 0) // Reset time to start of day
-    
-    const tomorrow = new Date(today)
-    tomorrow.setDate(today.getDate() + 1)
-    
-    // Compare only the date parts (year, month, day) to avoid time-related mismatches
-    const isTomorrow: boolean = startDate.getFullYear() === tomorrow.getFullYear() && 
-                               startDate.getMonth() === tomorrow.getMonth() && 
-                               startDate.getDate() === tomorrow.getDate()
-    
-    const isAfterTomorrow: boolean = startDate > tomorrow   
+    const today = dayjs().startOf('day')
+    const afterTomorrow = today.add(2, 'day')
+
+    if(afterTomorrow.diff(startDate) > 0) {
+        startDate = startDate.add(1, 'day') // Increment by 1 in case startDate is set to tommorow, then check below will fail; this is to ensure that we do not miss tours if start date is set to tommorow
+        if(afterTomorrow.diff(startDate) > 0) {
+            startDate = startDate.add(1, 'day')
+        }
+    }   
 
     let babyPresent: boolean = false
 
@@ -74,15 +70,8 @@ export default async function SearchResult({ params, searchParams }: { params: P
                 SELECT *
                 FROM Tour
                 WHERE Tour.property_id=${id}::uuid
-                AND (CASE 
-                    WHEN ${isAfterTomorrow} THEN
-                        Tour.start_date >= ${startDate}
-                    WHEN ${isTomorrow} THEN
-                        Tour.start_date >= ${startDate} + INTERVAL '24 hours'
-                    ELSE
-                        Tour.start_date >= ${startDate} + INTERVAL '48 hours'
-                END)
-                AND Tour.start_date<${endDate}
+                AND Tour.start_date>=${startDate.toDate()}
+                AND Tour.start_date<${endDate.toDate()}
                 AND(Tour.transport_bus IS TRUE OR Tour.transport_plane IS TRUE OR Tour.transport_own IS TRUE)
                 ORDER BY Tour.start_date
             `,
@@ -114,15 +103,8 @@ export default async function SearchResult({ params, searchParams }: { params: P
                         AND child_prices.transport = Price.transport_type
                     JOIN child_counts ON child_counts.id = Room_Type.property_id
                     WHERE Room_Type.property_id = ${id}::uuid
-                    AND (CASE 
-                        WHEN ${isAfterTomorrow} THEN
-                            Tour.start_date >= ${startDate}
-                        WHEN ${isTomorrow} THEN
-                            Tour.start_date >= ${startDate} + INTERVAL '24 hours'
-                        ELSE
-                            Tour.start_date >= ${startDate} + INTERVAL '48 hours'
-                    END)
-                    AND Tour.end_date < ${endDate}
+                    AND Tour.start_date>=${startDate.toDate()}
+                    AND Tour.end_date < ${endDate.toDate()}
                     AND Tour_Room.num_rooms > 0
                     AND (Room_Type.min_adults <= ${numAdults} + child_counts.exceeding_count AND Room_Type.max_adults >= ${numAdults} + child_counts.exceeding_count)
                     AND (Room_Type.max_children >= ${numChildren} - child_counts.exceeding_count OR (Room_Type.max_children + 1 = ${numChildren} - child_counts.exceeding_count AND Room_Type.additional_baby AND ${babyPresent}))
