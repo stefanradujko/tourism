@@ -15,26 +15,19 @@ export default async function SearchResult({ params, searchParams }: { params: P
     const endDate: Date = new Date(startDate)
     endDate.setDate(startDate.getDate() + 60)
 
-    // Simple day increment logic - check if selected date is tomorrow or day after tomorrow
+    // Simple day increment logic - check if selected date is tomorrow or after tomorrow
     const today = new Date()
     today.setHours(0, 0, 0, 0) // Reset time to start of day
     
     const tomorrow = new Date(today)
     tomorrow.setDate(today.getDate() + 1)
     
-    const dayAfterTomorrow = new Date(today)
-    dayAfterTomorrow.setDate(today.getDate() + 2)
-    
     // Compare only the date parts (year, month, day) to avoid time-related mismatches
     const isTomorrow: boolean = startDate.getFullYear() === tomorrow.getFullYear() && 
                                startDate.getMonth() === tomorrow.getMonth() && 
                                startDate.getDate() === tomorrow.getDate()
     
-    const isDayAfterTomorrow: boolean = startDate.getFullYear() === dayAfterTomorrow.getFullYear() && 
-                                       startDate.getMonth() === dayAfterTomorrow.getMonth() && 
-                                       startDate.getDate() === dayAfterTomorrow.getDate()
-    
-    console.log('isTomorrow:', isTomorrow, 'isDayAfterTomorrow:', isDayAfterTomorrow)
+    const isAfterTomorrow: boolean = startDate > tomorrow   
 
     let babyPresent: boolean = false
 
@@ -82,7 +75,7 @@ export default async function SearchResult({ params, searchParams }: { params: P
                 FROM Tour
                 WHERE Tour.property_id=${id}::uuid
                 AND (CASE 
-                    WHEN ${isDayAfterTomorrow} THEN
+                    WHEN ${isAfterTomorrow} THEN
                         Tour.start_date >= ${startDate}
                     WHEN ${isTomorrow} THEN
                         Tour.start_date >= ${startDate} + INTERVAL '24 hours'
@@ -122,7 +115,7 @@ export default async function SearchResult({ params, searchParams }: { params: P
                     JOIN child_counts ON child_counts.id = Room_Type.property_id
                     WHERE Room_Type.property_id = ${id}::uuid
                     AND (CASE 
-                        WHEN ${isDayAfterTomorrow} THEN
+                        WHEN ${isAfterTomorrow} THEN
                             Tour.start_date >= ${startDate}
                         WHEN ${isTomorrow} THEN
                             Tour.start_date >= ${startDate} + INTERVAL '24 hours'
