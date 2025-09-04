@@ -28,78 +28,47 @@ import { useRouter } from 'next/navigation'
 
 export default function Style({ agency, property, images, tours, rooms, numAdults, childrenArray }: { agency: Agency, property: Property, images: ImageBasics[], tours: Tour[], rooms: RoomAggregate[], numAdults: number, childrenArray: number[] }) {
     const [currentTour, setCurrentTour] = React.useState<number>(0)
-    const [alert, setAlert] = React.useState<boolean>(false)
-    const alertMessage = React.useRef<string>('')
     const router = useRouter()
 
-    const handleReservation = async (room: RoomAggregate, tour: Tour) => {
-        try {
-            // Check for existing pending reservations
-            const response = await fetch('/api/check-pending-reservations')
-            const data = await response.json()
-            
-            if (data.hasPendingReservations) {
-                setAlert(true)
-                alertMessage.current = 'Možete imati samo jednu rezervaciju u statusu čekanja.'
-                return
-            }
-            
-            const checkoutData: CheckoutData = {
-                agencyId: agency.id,
-                agencyName: agency.name,
-                accountNumber: agency.account_number,
-                advancePaymentPercentage: agency.advance_payment_percentage,
-                daysBeforeLastPayment: agency.days_before_last_payment,
-                propertyId: property.id,
-                propertyName: property.name,
-                tourId: tour.id,
-                tourStartDate: tour.start_date,
-                tourEndDate: tour.end_date,
-                roomId: room.id,
-                roomName: room.name,
-                transport: room.transport_type,
-                totalPrice: room.total_price,
-                numAdults: numAdults,
-                children: childrenArray,
-                contactData: {
-                    email: '',
-                    phone: '',
-                    address: '',
-                    city: '',
-                    postalCode: ''
-                },
-                guests: Array.from({ length: numAdults + childrenArray.length }, () => ({
-                    firstName: '',
-                    lastName: '',
-                    birthDate: null,
-                    nationality: ''
-                }))
-            }
-
-            sessionStorage.setItem('checkoutData', JSON.stringify(checkoutData))
-            router.push('/pages/payment/preface')
-        } catch (error) {
-            console.error('Error checking reservations:', error)
-            setAlert(true)
-            alertMessage.current = 'Greška pri proveri rezervacija. Molimo pokušajte ponovo.'
+    const handleReservation = (room: RoomAggregate, tour: Tour) => {
+        const checkoutData: CheckoutData = {
+            agencyId: agency.id,
+            agencyName: agency.name,
+            accountNumber: agency.account_number,
+            advancePaymentPercentage: agency.advance_payment_percentage,
+            daysBeforeLastPayment: agency.days_before_last_payment,
+            propertyId: property.id,
+            propertyName: property.name,
+            tourId: tour.id,
+            tourStartDate: tour.start_date,
+            tourEndDate: tour.end_date,
+            roomId: room.id,
+            roomName: room.name,
+            transport: room.transport_type,
+            totalPrice: room.total_price,
+            numAdults: numAdults,
+            children: childrenArray,
+            contactData: {
+                email: '',
+                phone: '',
+                address: '',
+                city: '',
+                postalCode: ''
+            },
+            guests: Array.from({ length: numAdults + childrenArray.length }, () => ({
+                firstName: '',
+                lastName: '',
+                birthDate: null,
+                nationality: ''
+            }))
         }
+        
+        sessionStorage.setItem('checkoutData', JSON.stringify(checkoutData))
+        router.push('/pages/payment/preface')
     }
 
     return (
         <main className='space-y-10 pb-20'>
-            {alert && (
-                <div className='fixed top-4 right-4 z-50 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded shadow-lg'>
-                    <div className='flex items-center justify-between'>
-                        <span>{alertMessage.current}</span>
-                        <button 
-                            onClick={() => setAlert(false)}
-                            className='ml-4 text-red-500 hover:text-red-700 font-bold text-xl'
-                        >
-                            ×
-                        </button>
-                    </div>
-                </div>
-            )}
             <div className='bg-white rounded-b border border-t-0 py-4 lg:pt-14 lg:pb-9 p-6 sm:px-10 space-y-14'>
                 <PropertyHeader property={property} agency={agency} />
                 <Images images={images} />

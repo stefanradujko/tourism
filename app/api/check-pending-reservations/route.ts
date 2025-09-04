@@ -19,8 +19,7 @@ export async function GET() {
         const count = Number(pendingReservations[0]?.count || 0)
         
         return NextResponse.json({ 
-            hasPendingReservations: count > 0,
-            count: count
+            hasPendingReservations: count > 0
         })
     } catch (error) {
         console.error('Error checking pending reservations:', error)
