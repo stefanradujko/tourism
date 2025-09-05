@@ -144,57 +144,95 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
         }
 
         for (const tour of tours.current) {
-            // Explicitly cast DateTime to Date to avoid TypeScript inference issues
-            const startDate = tour.start_date as unknown as Date
-            const endDate = tour.end_date as unknown as Date
+            const startDate = tour.start_date
+            const endDate = tour.end_date
             
             if (!startDate || !dayjs(startDate).isValid()) {
                 setAlert(true)
-                alertMessage.current = 'Datum polaska je neispravan!'
+                alertMessage.current = 'Tura od ' + dayjs(tour.start_date).format('DD.MM.YYYY') + ' do ' + dayjs(tour.end_date).format('DD.MM.YYYY') + ' - Datum polaska je neispravan!'
                 return
             }
+
             if (!endDate || !dayjs(endDate).isValid()) {
                 setAlert(true)
-                alertMessage.current = 'Datum povratka je neispravan!'
+                alertMessage.current = 'Tura od ' + dayjs(tour.start_date).format('DD.MM.YYYY') + ' do ' + dayjs(tour.end_date).format('DD.MM.YYYY') + ' - Datum povratka je neispravan!'
                 return
             }
+
             if (endDate < startDate) {
                 setAlert(true)
-                alertMessage.current = 'Datum povratka je pre datuma polaska!'
+                alertMessage.current = 'Tura od ' + dayjs(tour.start_date).format('DD.MM.YYYY') + ' do ' + dayjs(tour.end_date).format('DD.MM.YYYY') + ' - Datum povratka je pre datuma polaska!'
                 return
             }
+
             if (!paramTours.some(t => t.id == tour.id) && startDate < new Date()) {
                 setAlert(true)
-                alertMessage.current = 'Datum polaska je u prošlosti!'
+                alertMessage.current = 'Tura od ' + dayjs(tour.start_date).format('DD.MM.YYYY') + ' do ' + dayjs(tour.end_date).format('DD.MM.YYYY') + ' - Datum polaska je u prošlosti!'
                 return
             }
+
+            if(tour.transport_bus == false && tour.transport_plane == false && tour.transport_own == false) {
+                setAlert(true)
+                alertMessage.current = 'Tura od ' + dayjs(tour.start_date).format('DD.MM.YYYY') + ' do ' + dayjs(tour.end_date).format('DD.MM.YYYY') + ' - Transport je neispravan!'
+                return
+            }
+
         }
 
         for (const room of rooms.current) {
+            if (room.name == null || room.name == '') {
+                setAlert(true)
+                alertMessage.current = 'Ime sobe je obavezno!'
+                return
+            }
+
+            if(room.size == 0) {
+                setAlert(true)
+                alertMessage.current = 'Soba: ' + room.name + ' - Veličina sobe mora biti veća od 0!'
+                return
+            }
+
+            if(room.min_adults == 0) {
+                setAlert(true)
+                alertMessage.current = 'Soba: ' + room.name + ' - Minimalan broj odraslih je obavezan!'
+                return
+            }
+
+            if(room.max_adults == 0) {
+                setAlert(true)
+                alertMessage.current = 'Soba: ' + room.name + ' - Maksimalan broj odraslih je obavezan!'
+                return
+            }
+
+           if(room.double_beds == 0 && room.single_beds == 0 && room.sofa_beds == 0) {
+            setAlert(true)
+            alertMessage.current = 'Soba: ' + room.name + ' - Broj kreveta je neispravan!'
+            return
+           }
+
             if (room.max_adults > room.capacity) {
                 setAlert(true)
-                alertMessage.current = 'Maksimalan broj odraslih je veći od kapaciteta sobe!'
+                alertMessage.current = 'Soba: ' + room.name + ' - Maksimalan broj odraslih je veći od kapaciteta sobe!'
                 return
             }
+
             if (room.max_children > room.capacity - room.min_adults) {
                 setAlert(true)
-                alertMessage.current = 'Maksimalan broj dece je veći od kapaciteta sobe!'
+                alertMessage.current = 'Soba: ' + room.name + ' - Maksimalan broj dece je veći od kapaciteta sobe!'
                 return
             }
+
             if (2 * room.double_beds + room.single_beds + room.sofa_beds != room.capacity) {
                 setAlert(true)
-                alertMessage.current = 'Kapacitet sobe se ne podudara sa kapacitetom kreveta!'
+                alertMessage.current = 'Soba: ' + room.name + ' - Kapacitet sobe se ne podudara sa kapacitetom kreveta!'
                 return
             }
         }
 
         setPending(true)
 
-        // Extract the base property for the API call
-        const propertyForAPI = { ...property.current }
-
         const result = await upsert({
-            property: propertyForAPI,
+            property: property.current,
             rooms: rooms.current,
             tours: tours.current,
             tourRooms: tourRooms.current,
@@ -210,7 +248,7 @@ export default function Style({ paramProperty, paramImages, paramTours, paramRoo
 
         const imageResult = await upsertImages({
             images: images.current,
-            property: propertyForAPI
+            property: property.current
         })
 
         if (!imageResult.success) {
@@ -436,6 +474,7 @@ function PropertySection({ property }: {
         if (field === 'type') {
             setForceUpdate(prev => prev + 1)
         }
+        
     }, [cruiseLocations, locations, setSelectedCountry, setSelectedLocation])
 
     const handleCountryChange = useCallback((countryName: string | null) => {
