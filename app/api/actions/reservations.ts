@@ -41,6 +41,23 @@ export async function reserve(tourId: string, roomId: string, guests: ServerGues
         }
     }
 
+        // Check for existing pending reservations
+        try {
+            const response = await fetch('/api/check-pending-reservations')
+            if (!response.ok) {
+                throw new Error('Failed to check pending reservations')
+            }
+            
+            const data = await response.json()
+            if (data.hasPendingReservations) {
+                return 'Možete imati samo jednu rezervaciju u statusu čekanja.'
+            }
+        } catch (error) {
+            console.error('Error checking pending reservations:', error)
+            return 'Greška pri proveri postojećih rezervacija!'
+        }
+    
+
     const calculateAge = (birthDate: Dayjs): number => {
         return dayjs().diff(birthDate, 'year')
     }

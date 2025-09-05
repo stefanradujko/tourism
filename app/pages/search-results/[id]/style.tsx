@@ -62,7 +62,7 @@ export default function Style({ agency, property, images, tours, rooms, numAdult
                 nationality: ''
             }))
         }
-
+        
         sessionStorage.setItem('checkoutData', JSON.stringify(checkoutData))
         router.push('/pages/payment/preface')
     }

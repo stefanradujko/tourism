@@ -5,6 +5,7 @@ import { Prisma, PropertyType } from '@prisma/client'
 import { SearchResultsPost, SearchResultsParams } from '@/app/lib/utils'
 import Style from './style'
 import { getChildPriceCalculationsSQL, getTotalPriceSQL } from '@/app/lib/price'
+import dayjs from 'dayjs'
 
 export default async function SearchResults({ searchParams }: { searchParams: Promise<SearchResultsParams> | undefined }) {
     const params: SearchResultsParams | undefined = await searchParams
@@ -13,8 +14,11 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
     }
 
     const paramLocation: string = params.location
-    const paramStartDate: Date = new Date(params.startDate)
-    const endDate: Date = new Date(params.endDate || (new Date(paramStartDate).setDate(paramStartDate.getDate() + 60)))
+
+    let paramStartDate = dayjs(params.startDate)
+    const afterTomorrow = dayjs().add(2, 'day')
+    paramStartDate = paramStartDate.isBefore(afterTomorrow) ? afterTomorrow : paramStartDate
+    const endDate = dayjs(params.endDate || paramStartDate.add(2, 'month'))
 
     const priceFrom = params.priceFrom ? parseInt(params.priceFrom) : 0;
     const priceTo = params.priceTo ? parseInt(params.priceTo) : 20000;
@@ -60,9 +64,9 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
         const totalPriceExpr = getTotalPriceSQL({ numAdults, numChildren })
 
         const whereClause = Prisma.sql`
-            WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation}) 
-                AND Tour.start_date>${paramStartDate} 
-                AND Tour.start_date<${endDate}
+            WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation})
+                AND Tour.start_date >= ${paramStartDate.toDate()}
+                AND Tour.start_date < ${endDate.toDate()}
                 AND (${paramOffer}::text IS NULL OR ${paramOffer} = 'STANDARD' OR Tour.offer=${paramOffer}::Offer)
 
                 --Logic for showing Properties with Tours that have Rooms able to accomodate number of guests that user inputed

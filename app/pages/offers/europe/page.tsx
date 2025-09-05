@@ -4,7 +4,7 @@ import Underline from '@/app/components/ui/underline'
 import dayjs from 'dayjs'
 
 export default function Europe() {
-    const startDate = dayjs(new Date()).format('DD.MMMM.YYYY')
+    const startDate = dayjs(new Date()).format('YYYY-MM-DD')
 
     const url = '/pages/search-results?startDate=' + startDate + '&numAdults=2&children=0'
 
