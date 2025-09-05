@@ -123,15 +123,15 @@ function Location({ baseParams }: { baseParams: MutableRefObject<SearchBarParams
             
             const cruiseValues = cruises?.map((cruise: { id: string, value: string, country_id: string | null }) => cruise.value) || []
             
-            // Combine all options and deduplicate
-            const allOptions = new Set([
+            // Combine all options
+            const allOptions = [
                 ...countryValues,
                 ...locationValues,
                 ...cruiseValues,
                 ...propertyValues
-            ])
+            ]
             
-            const optionsArray = ['Sve lokacije', ...Array.from(allOptions)]
+            const optionsArray = ['Sve lokacije', ...allOptions]
             setOptions(optionsArray)
         }
         fetchAll()

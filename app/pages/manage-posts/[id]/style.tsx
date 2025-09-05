@@ -304,7 +304,7 @@ function PropertySection({ property }: {
         }
 
         fetchAllData()
-    }, [property])
+    }, [])
 
     // Initialize selectedLocation for existing SHIP properties after cruise locations are loaded
     useEffect(() => {
