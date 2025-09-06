@@ -99,25 +99,41 @@ function Location({ baseParams }: { baseParams: MutableRefObject<SearchBarParams
 
     useEffect(() => {
         const fetchAll = async () => {
-            const [locationsRes, countriesRes, propertiesRes] = await Promise.all([
+            const [locationsRes, countriesRes, propertiesRes, cruisesRes] = await Promise.all([
                 fetch('/api/locations'),
                 fetch('/api/countries'),
                 fetch('/api/properties'),
+                fetch('/api/cruises'),
             ])
-            if (!locationsRes.ok || !countriesRes.ok || !propertiesRes.ok) {
-                throw new Error(locationsRes.statusText + ' ' + countriesRes.statusText + ' ' + propertiesRes.statusText)
+            if (!locationsRes.ok || !countriesRes.ok || !propertiesRes.ok || !cruisesRes.ok) {
+                throw new Error(locationsRes.statusText + ' ' + countriesRes.statusText + ' ' + propertiesRes.statusText + ' ' + cruisesRes.statusText)
             }
-            const [locations, countries, properties] = await Promise.all([
+            const [locations, countries, properties, cruises] = await Promise.all([
                 locationsRes.json(),
                 countriesRes.json(),
                 propertiesRes.json(),
+                cruisesRes.json(),
             ])
-            const merged = new Set([
-                ...countries,
-                ...locations,
-                ...properties,
-            ])
-            setOptions(Array.from(merged))
+            
+            // Extract values from different API response formats and filter out invalid data
+            const locationValues = locations?.map((loc: { id: string, value: string, country_id: string }) => loc.value) || []
+            
+            const countryValues = countries?.map((country: { id: string, value: string }) => country.value) || []
+            
+            const propertyValues = properties || []
+            
+            const cruiseValues = cruises?.map((cruise: { id: string, value: string, country_id: string | null }) => cruise.value) || []
+            
+            // Combine all options
+            const allOptions = [
+                ...countryValues,
+                ...locationValues,
+                ...cruiseValues,
+                ...propertyValues
+            ]
+            
+            const optionsArray = ['Sve lokacije', ...allOptions]
+            setOptions(optionsArray)
         }
         fetchAll()
     }, [])
@@ -164,7 +180,7 @@ function People({ baseParams }: { baseParams: MutableRefObject<SearchBarParams> 
 
     const dropdownRef = React.useRef<HTMLDivElement>(null)
 
-    const ages: SelectOption<number>[] = Array.from({ length: 15 }, (_, index) => new SelectOption(index, index.toString()))
+    const ages: SelectOption<number>[] = Array.from({ length: 18 }, (_, index) => new SelectOption(index, index.toString()))
 
     useEffect(() => {
         setNumAdults(baseParams.current.numAdults)

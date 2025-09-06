@@ -27,8 +27,10 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
     const paramPropertyTypes: PropertyType[] = []
     if (!params.apartment || params.apartment == 'true') paramPropertyTypes.push(PropertyType.APARTMENT)
     if (!params.hotel || params.hotel == 'true') paramPropertyTypes.push(PropertyType.HOTEL)
+    if (!params.ship || params.ship == 'true') paramPropertyTypes.push(PropertyType.SHIP)
     const paramNumDays: number | null = !params.numDays || params.numDays == 'Sve' ? null : parseInt(params.numDays)
     const paramAgency: string | null = !params.agency || params.agency == 'Sve' ? null : params.agency
+    const paramMealPlan: string | null = !params.mealPlan || params.mealPlan == 'Sve' ? null : params.mealPlan
     const paramStars: number = parseInt(params.stars || '1')
     const paramPage: number = parseInt(params.page || '1')
     const paramSortBy: string = params.sortBy || 'date'
@@ -38,7 +40,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
     const mapChildArray = () => {
         const array = params.children ? params.children.split(',').map(Number) : []
         for (const child of array) {
-            if (isNaN(child) || child < 0 || child > 14) {
+            if (isNaN(child) || child < 0 || child > 17) {
                 return []
             }
             if (child <= 2) {
@@ -64,9 +66,9 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
         const totalPriceExpr = getTotalPriceSQL({ numAdults, numChildren })
 
         const whereClause = Prisma.sql`
-            WHERE (Property.country=${paramLocation} OR Property.location=${paramLocation} OR Property.name=${paramLocation})
-                AND Tour.start_date >= ${paramStartDate.toDate()}
-                AND Tour.start_date < ${endDate.toDate()}
+            WHERE (${paramLocation} = 'Sve lokacije' OR COALESCE(Country.name, '')=${paramLocation} OR Location.name=${paramLocation} OR Property.name=${paramLocation}) 
+                AND Tour.start_date>${paramStartDate} 
+                AND Tour.start_date<${endDate}
                 AND (${paramOffer}::text IS NULL OR ${paramOffer} = 'STANDARD' OR Tour.offer=${paramOffer}::Offer)
 
                 --Logic for showing Properties with Tours that have Rooms able to accomodate number of guests that user inputed
@@ -90,12 +92,14 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
                 AND ((${params.apartment}::text IS NULL AND ${params.hotel}::text IS NULL) OR
                     (
                         (${params.apartment}::boolean = true AND Property.type = ANY(${paramPropertyTypes}::Property_Type[])) OR
-                        (${params.hotel}::boolean = true AND Property.type = ANY(${paramPropertyTypes}::Property_Type[]))
+                        (${params.hotel}::boolean = true AND Property.type = ANY(${paramPropertyTypes}::Property_Type[])) OR
+                        (${params.ship}::boolean = true AND Property.type = ANY(${paramPropertyTypes}::Property_Type[]))
                     )
                 )
 
                 AND (${paramAgency}::text IS NULL OR Agency.name=${paramAgency}::text)
                 AND (${paramNumDays}::integer IS NULL OR (Tour.end_date - Tour.start_date) = ${paramNumDays}::integer) 
+                AND (${paramMealPlan}::text IS NULL OR Tour.meal_plan::text = ${paramMealPlan}::text)
                 AND Property.stars>=${paramStars}`
 
         const [numPosts, posts] = await Promise.all([
@@ -106,7 +110,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
                         SELECT 
                             Property.id as property_id,
                             Property.name, Property.type, Property.stars, 
-                            Property.country, Property.location, Property.restaurant, Property.bar,
+                            Property.restaurant, Property.bar,
                             Property.gym, Property.parking, Property.spa, Property.pool, 
                             Property.wifi, Property.beach, Property.ski_track, 
                             Image.image_url,
@@ -114,10 +118,14 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
                             Agency.logo_url as agency_logo_url,
                             Agency.name as agency_name,
                             Tour.discount,
+                            Location.name as location_name,
+                            COALESCE(Country.name, '') as country_name,
                             ${Prisma.raw(totalPriceExpr)} as calculated_price
                         FROM Property 
                         JOIN Agency ON Agency.id = Property.agency_id
                         JOIN Image ON Property.id = Image.property_id
+                        JOIN Location ON Property.location_id = Location.id
+                        LEFT JOIN Country ON Location.country_id = Country.id
                         JOIN Room_Type ON Property.id = Room_Type.property_id
                         JOIN Tour_Room ON Room_Type.id = Tour_Room.room_id
                         JOIN Tour ON Tour_Room.tour_id = Tour.id
@@ -138,7 +146,7 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
                         SELECT 
                             Property.id as property_id,
                             Property.name, Property.type, Property.stars, 
-                            Property.country, Property.location, Property.restaurant, Property.bar,
+                            COALESCE(Country.name, '') as country, Location.name as location, Property.restaurant, Property.bar,
                             Property.gym, Property.parking, Property.spa, Property.pool, 
                             Property.wifi, Property.beach, Property.ski_track, 
                             Image.image_url,
@@ -150,6 +158,8 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
                         FROM Property 
                         JOIN Agency ON Agency.id = Property.agency_id
                         JOIN Image ON Property.id = Image.property_id
+                        JOIN Location ON Property.location_id = Location.id
+                        LEFT JOIN Country ON Location.country_id = Country.id
                         JOIN Room_Type ON Property.id = Room_Type.property_id
                         JOIN Tour_Room ON Room_Type.id = Tour_Room.room_id
                         JOIN Tour ON Tour_Room.tour_id = Tour.id

@@ -58,9 +58,12 @@ export default function Autocomplete({
         setHighlightedIndex(0)
         if (options.find(option => option.label == val) != null) {
             onChange(val)
-        } else {
+        }
+        // If val is empty, clear the selection
+        else if (val === '') {
             onChange(null)
         }
+        // Otherwise, don't call onChange - let the user continue typing
     }
 
     const handleSelect = (option: SelectOption<string>) => {

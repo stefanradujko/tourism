@@ -3,8 +3,8 @@ import 'server-only'
 import prisma from '@/app/lib/db'
 import Style from './style'
 import { validateUser } from '@/app/api/actions/auth'
-import { Property, Role, Room_Type, Tour, Image, Tour_Room, Price, Child_Price } from '@prisma/client'
-import { createEmptyProperty } from '@/app/lib/utils'
+import { Role, Room_Type, Tour, Image, Tour_Room, Price, Child_Price } from '@prisma/client'
+import { createEmptyProperty, PropertyWithLocationData } from '@/app/lib/utils'
 import { notFound, redirect } from 'next/navigation'
 
 export default async function ManagePost({ params }: { params: Promise<{ id: string }> }) {
@@ -19,7 +19,7 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
             SELECT id FROM Agency WHERE user_id = ${user.id}::uuid
         `
         const agencyId = agencyResult[0]?.id
-        const emptyProperty: Property = createEmptyProperty(agencyId)
+        const emptyProperty: PropertyWithLocationData = createEmptyProperty(agencyId)
         return <Style
             paramProperty={emptyProperty}
             paramImages={[]}
@@ -33,10 +33,12 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
 
     try {
         const [property, images, tours, rooms, tourRooms, prices, childPrices] = await Promise.all([
-            prisma.$queryRaw<Property[]>`
-                SELECT Property.*
+            prisma.$queryRaw<PropertyWithLocationData[]>`
+                SELECT Property.*, Location.name as location, COALESCE(Country.name, '') as country
                 FROM Property
-                INNER JOIN Agency ON Property.agency_id = Agency.id
+                JOIN Agency ON Property.agency_id = Agency.id
+                JOIN Location ON Property.location_id = Location.id
+                LEFT JOIN Country ON Location.country_id = Country.id
                 WHERE Property.id=${id}::uuid AND Agency.user_id = ${user.id}::uuid
             `,
             prisma.$queryRaw<Image[]>`
@@ -80,6 +82,7 @@ export default async function ManagePost({ params }: { params: Promise<{ id: str
         if (property.length == 0) {
             notFound()
         }
+
 
         return (
             <Style

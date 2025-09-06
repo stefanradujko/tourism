@@ -71,8 +71,7 @@ enum ReservationStatus {
 model Property {
   id              String       @id
   name            String
-  country         String
-  location        String
+  location_id     String
   address         String
   description     Json
   additional_info Json
@@ -260,4 +259,19 @@ model Reservation_Guest {
   reservation_id String
 
   @@map("reservation_guest")
+}
+
+model Country {
+  id   String @id
+  name String
+
+  @@map("country")
+}
+
+model Location {
+  id         String @id
+  name       String
+  country_id String
+
+  @@map("location")
 }

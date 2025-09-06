@@ -14,7 +14,7 @@ import { MultiRangeSlider } from '@/app/components/ui/slider'
 import Rating from '@/app/components/ui/rating'
 import Button from '@/app/components/ui/button'
 import Checkbox from '@/app/components/ui/checkbox'
-import { transportOptions, propertyTypeOptions, offerFilterOptions } from '@/app/lib/options'
+import { transportOptions, propertyTypeOptions, offerFilterOptions, mealOptions } from '@/app/lib/options'
 import Autocomplete from '@/app/components/ui/autocomplete'
 import Underline from '@/app/components/ui/underline'
 import { InstantFilterButton } from '../ui/filter-button'
@@ -34,6 +34,10 @@ export default function Filters() {
         agency: params.get('agency') || '',
         apartment: params.get('apartment') || 'true',
         hotel: params.get('hotel') || 'true',
+        ship: params.get('ship') || 'true',
+        mealPlan: params.get('mealPlan') || 'Sve',
+        pool: params.get('pool') || 'false',
+        parking: params.get('parking') || 'false',
         bus: params.get('bus') || 'true',
         plane: params.get('plane') || 'true',
         own: params.get('own') || 'true',
@@ -49,6 +53,10 @@ export default function Filters() {
         params.set('agency', filters.current.agency)
         params.set('apartment', filters.current.apartment)
         params.set('hotel', filters.current.hotel)
+        params.set('ship', filters.current.ship)
+        params.set('mealPlan', filters.current.mealPlan)
+        params.set('pool', String(filters.current.pool))
+        params.set('parking', String(filters.current.parking))
         params.set('bus', String(filters.current.bus))
         params.set('plane', String(filters.current.plane))
         params.set('own', String(filters.current.own))
@@ -108,6 +116,10 @@ function FiltersCard({ filters, handleSubmit, className }: { filters: MutableRef
             <Section>
                 <SectionTitle>Smeštaj</SectionTitle>
                 <PropertyTypeFilter filters={filters} />
+            </Section>
+            <Section>
+                <SectionTitle>Plan Ishrane</SectionTitle>
+                <MealPlanFilter filters={filters} />
             </Section>
             <Section>
                 <SectionTitle>Zvezdice Smeštaja</SectionTitle>
@@ -278,6 +290,8 @@ function PropertyTypeFilter({ filters }: { filters: MutableRefObject<SearchFilte
     )
 }
 
+
+
 function StarsFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) {
     const handleSubmit = (stars: number | null): void => {
         filters.current.stars = stars?.toString() || '1'
@@ -375,5 +389,31 @@ function OfferButton({ label, icon, selected, onClick }: { label: string, icon: 
                 {icon}
             </span>}
         </InstantFilterButton>
+    )
+}
+
+function handleMealPlanChange(value: string | null, options: SelectOption[], filters: MutableRefObject<SearchFilters>): void {
+    const selectedOption = options.find(option => option.label === value)
+    filters.current.mealPlan = selectedOption ? selectedOption.value : 'Sve'
+}
+
+function MealPlanFilter({ filters }: { filters: MutableRefObject<SearchFilters> }) {
+    const mealPlanOptions: SelectOption[] = [
+        new SelectOption('Sve', 'Sve'),
+        ...mealOptions.map(option => new SelectOption(option.key, option.label))
+    ]
+
+    // Find the current option to display the label instead of the key
+    const currentOption = mealPlanOptions.find(option => option.value === filters.current.mealPlan)
+    const displayValue = currentOption ? currentOption.label : 'Sve'
+
+    return (
+        <Autocomplete
+            options={mealPlanOptions}
+            value={displayValue}
+            onChange={(value: string | null) => handleMealPlanChange(value, mealPlanOptions, filters)}
+            ariaLabel='Izaberite plan ishrane'
+            centered={true}
+        />
     )
 }

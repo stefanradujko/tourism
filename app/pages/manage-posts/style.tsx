@@ -111,7 +111,7 @@ function CardMidsection({ post, setAlertEnabled, alertMessage }: { post: Dashboa
         <div className='flex items-center justify-between gap-3'>
             <div className='font-medium flex items-center gap-1'>
                 <LocationOnIcon fontSize='small' className='text-primary' />
-                {post.location} · {post.country}
+                {post.country ? `${post.location} · ${post.country}` : post.location}
             </div>
             <Button
                 paddingX='2'

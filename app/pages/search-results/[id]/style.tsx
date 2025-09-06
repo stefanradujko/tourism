@@ -1,6 +1,6 @@
 'use client'
 
-import { CheckoutData, RoomAggregate, Variable } from '@/app/lib/utils'
+import { CheckoutData, PropertyWithLocationData, RoomAggregate, Variable } from '@/app/lib/utils'
 import { mealOptions, offerOptions, propertyAmenities, roomAmenities, transportOptions } from '@/app/lib/options'
 import React, { useState } from 'react'
 import LocationOnIcon from '@mui/icons-material/LocationOn'
@@ -26,7 +26,7 @@ import GoogleMap from '@/app/components/ui/map'
 import { InstantFilterButton } from '@/app/components/ui/filter-button'
 import { useRouter } from 'next/navigation'
 
-export default function Style({ agency, property, images, tours, rooms, numAdults, childrenArray }: { agency: Agency, property: Property, images: ImageBasics[], tours: Tour[], rooms: RoomAggregate[], numAdults: number, childrenArray: number[] }) {
+export default function Style({ agency, property, images, tours, rooms, numAdults, childrenArray }: { agency: Agency, property: PropertyWithLocationData, images: ImageBasics[], tours: Tour[], rooms: RoomAggregate[], numAdults: number, childrenArray: number[] }) {
     const [currentTour, setCurrentTour] = React.useState<number>(0)
     const router = useRouter()
 
@@ -146,7 +146,7 @@ function Images({ images }: { images: ImageBasics[] }) {
     )
 }
 
-function PropertyInfo({ property }: { property: Property }) {
+function PropertyInfo({ property }: { property: PropertyWithLocationData }) {
     const propertyType = propertyTypeOptions.find(option => option.key == property.type)!
 
     return (
@@ -177,7 +177,7 @@ function PropertyInfo({ property }: { property: Property }) {
     )
 }
 
-function PropertyAmenities({ property }: { property: Property }) {
+function PropertyAmenities({ property }: { property: PropertyWithLocationData }) {
     const availableAmenities = propertyAmenities.filter(amenity =>
         property[amenity.key as keyof Property] == true
     )

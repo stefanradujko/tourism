@@ -79,6 +79,11 @@ export type PropertyParams = {
     children: string | undefined
 }
 
+export type PropertyWithLocationData = Property & {
+    location: string
+    country: string
+}
+
 export type Filters = {
     stars: string
     priceFrom: string
@@ -90,6 +95,10 @@ export type Filters = {
     own: string
     apartment: string
     hotel: string
+    ship: string
+    mealPlan: string
+    pool: string
+    parking: string
     sortBy: string
     offer: string
 }
@@ -285,12 +294,11 @@ export type PaymentData = {
     advancePaymentPercentage: number
 }
 
-export function createEmptyProperty(agencyId: string): Property {
+export function createEmptyProperty(agencyId: string): PropertyWithLocationData {
     return {
         id: crypto.randomUUID(),
         name: '',
-        country: '',
-        location: '',
+        location_id: '',
         address: '',
         description: createEmptyDescription(),
         additional_info: createEmptyDescription(),
@@ -308,7 +316,9 @@ export function createEmptyProperty(agencyId: string): Property {
         max_child_age: 0,
         agency_id: agencyId,
         map_latitude: 44.816,
-        map_longitude: 20.457
+        map_longitude: 20.457,
+        location: '',
+        country: ''
     }
 }
 

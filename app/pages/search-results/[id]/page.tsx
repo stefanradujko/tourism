@@ -1,10 +1,10 @@
 import 'server-only'
 
 import prisma from '@/app/lib/db'
-import { RoomAggregate, PropertyParams, ImageBasics } from '@/app/lib/utils'
+import { RoomAggregate, PropertyParams, ImageBasics, PropertyWithLocationData } from '@/app/lib/utils'
 import Style from './style'
 import { notFound } from 'next/navigation'
-import { Tour, Prisma, Property, Agency } from '@prisma/client'
+import { Tour, Prisma, Agency } from '@prisma/client'
 import { getChildPriceCalculationsSQL, getTotalPriceSQL } from '@/app/lib/price'
 import dayjs from 'dayjs'
 
@@ -22,7 +22,7 @@ export default async function SearchResult({ params, searchParams }: { params: P
     const mapChildArray = () => {
         const array = propertyParams?.children ? propertyParams.children.split(',').map(Number) : []
         for (const child of array) {
-            if (isNaN(child) || child < 0 || child > 14) {
+            if (isNaN(child) || child < 0 || child > 17) {
                 return []
             }
             if (child <= 2) {
@@ -48,8 +48,8 @@ export default async function SearchResult({ params, searchParams }: { params: P
                 INNER JOIN Property ON Property.agency_id=Agency.id
                 WHERE Property.id=${id}::uuid
             `,
-            prisma.$queryRaw<Property[]>`
-                SELECT * 
+            prisma.$queryRaw<PropertyWithLocationData[]>`
+                SELECT Property.*, COALESCE(Country.name, '') as country, Location.name as location
                 FROM Property
                 WHERE Property.id=${id}::uuid
             `,
