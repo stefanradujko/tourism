@@ -39,9 +39,9 @@ export default function Style({ role }: { role: Role }) {
     const dropDropdownCSS = 'h-full w-full px-6 flex flex-col text-center items-center justify-center gap-3'
 
     return (
-        <div className='group h-full' ref={dropdownRef}>
+        <div className='group h-full relative' ref={dropdownRef}>
             <button
-                className='h-full w-full flex items-center justify-center drop-shadow cursor-pointer'
+                className='h-full w-full flex items-center justify-center cursor-pointer'
                 onClick={() => setIsOpen(!isOpen)}
             >
                 <span className='relative'>
@@ -50,7 +50,7 @@ export default function Style({ role }: { role: Role }) {
                     {numReservations > 0 && <NotificationBanner numReservations={numReservations} />}
                 </span>
             </button>
-            <DropdownMenu className='right-0 text-foreground' isOpen={isOpen} items={[
+            <DropdownMenu className='left-1/2 -translate-x-1/2' isOpen={isOpen} items={[
                 <Link key='reservations' href='/pages/reservations' className={dropDropdownCSS}>
                     <ReceiptLongIcon className='text-primary' fontSize='large' />
                     <span> Rezervacije </span>

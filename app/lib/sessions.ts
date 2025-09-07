@@ -2,18 +2,21 @@ import 'server-only'
 
 import { JWTPayload, SignJWT, jwtVerify } from 'jose'
 import { cookies } from 'next/headers'
+import { UserRole } from './utils'
+import { Role } from '@prisma/client'
 
 const secretKey = process.env.SESSION_SECRET
 const encodedKey = new TextEncoder().encode(secretKey)
 
 type SessionPayload = {
     userId: string
+    role: string
     expiresAt: Date
 }
 
-export async function createSession(userId: string): Promise<void> {
+export async function createSession(userId: string, role: string): Promise<void> {
     const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 7)
-    const session = await encrypt({ userId, expiresAt })
+    const session = await encrypt({ userId, role, expiresAt })
     const cookieStore = await cookies()
 
     cookieStore.set('session', session, {
@@ -25,7 +28,7 @@ export async function createSession(userId: string): Promise<void> {
     })
 }
 
-export async function validateSession(): Promise<string | undefined> {
+export async function validateSession(): Promise<UserRole | undefined> {
     const sessionCookie = (await cookies()).get('session')
     if (!sessionCookie) {
         return
@@ -34,7 +37,7 @@ export async function validateSession(): Promise<string | undefined> {
     if (!session || session.expiresAt < new Date()) {
         return
     }
-    return session.userId
+    return { id: session.userId, role: session.role as Role }
 }
 
 export async function deleteSession(): Promise<void> {

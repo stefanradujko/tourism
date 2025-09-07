@@ -1,6 +1,7 @@
 import { ImageGridOption } from '@/app/lib/utils'
 import Link from 'next/link'
 import ArrowRightAltIcon from '@mui/icons-material/ArrowRightAlt'
+import ExploreIcon from '@mui/icons-material/Explore'
 
 export default function ImageGrid({
     images
@@ -10,32 +11,39 @@ export default function ImageGrid({
     return (
         <div>
             <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-8'>
-                {images.map((image) => (
+                {images.map((image, index) => (
                     <Link
-                        key={image.title}
+                        key={index}
                         href={image.link}
-                        className='group aspect-square relative hover:opacity-90 shadow hover:shadow-hover transition-all duration-150 ease-linear rounded overflow-hidden'
+                        className='group relative aspect-[4/5] overflow-hidden rounded animate-fadeInRiseUp duration-300 ease-linear opacity-0'
+                        style={{
+                            animationDelay: `${index * 100}ms`,
+                            animationFillMode: 'forwards',
+                        }}
                     >
                         <img
                             src={image.imageUrl}
                             alt={image.title}
-                            className='w-full h-full object-cover group-hover:scale-105 transition-all duration-500 '
+                            className='w-full h-full object-cover transition-all duration-500 ease-out group-hover:scale-105 group-hover:brightness-110 will-change-transform'
                         />
-                        <div className='absolute left-7 bottom-5 will-change-transform group-hover:translate-y-0 translate-y-2 transition-transform duration-500'>
-                            <h2 className='text-white leading-none font-bold text-3xl drop-shadow'>
+
+                        <div className='absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60 group-hover:opacity-50 transition-opacity duration-500 ease-out' />
+
+                        <div className='absolute bottom-7 left-8 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-500 ease-out will-change-transform space-y-1.5'>
+                            <h2 className='text-white leading-none font-semibold text-3xl drop-shadow'>
                                 {image.title}
                             </h2>
-
-                            <div className='w-full rounded-full h-0.5 bg-white/95 mt-2 origin-left will-change-transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500' />
-
-                            <p className='text-white font-semibold drop-shadow mt-2.5 will-change-auto opacity-0 group-hover:opacity-100 transition-opacity duration-500'>
-                                Istraži ponude
-                            </p>
+                            <div className='w-28 h-1 bg-primary-gradient rounded-full transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-out origin-left will-change-transform' />
+                            <div className='text-white flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-all duration-500 ease-out'>
+                                <ExploreIcon />
+                                <span className='font-semibold text-base lg:text-lg drop-shadow'>
+                                    Istraži ponude
+                                </span>
+                            </div>
                         </div>
 
-                        {/* Hover effect accent */}
-                        <div className='absolute top-4 right-4 p-1.5 bg-white/15 backdrop-blur-md text-white shadow rounded-full opacity-0 group-hover:opacity-100 transition-all duration-500 '>
-                            <ArrowRightAltIcon />
+                        <div className='absolute top-6 right-6 transform translate-x-2 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-500 ease-out bg-primary rounded-full p-3 shadow'>
+                            <ArrowRightAltIcon className='text-white' />
                         </div>
                     </Link>
                 ))}

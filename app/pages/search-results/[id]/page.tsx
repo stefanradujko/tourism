@@ -51,6 +51,8 @@ export default async function SearchResult({ params, searchParams }: { params: P
             prisma.$queryRaw<PropertyWithLocationData[]>`
                 SELECT Property.*, COALESCE(Country.name, '') as country, Location.name as location
                 FROM Property
+                JOIN Location ON Property.location_id = Location.id
+                LEFT JOIN Country ON Location.country_id = Country.id
                 WHERE Property.id=${id}::uuid
             `,
             prisma.$queryRaw<ImageBasics[]>`

@@ -39,7 +39,7 @@ export default function Verify() {
 
     return (
         <main className='w-full h-full flex justify-center items-center'>
-            <div className='flex flex-col gap-7'>
+            <div className='flex flex-col gap-5'>
                 <Message
                     title={status}
                     message={message}
@@ -47,9 +47,9 @@ export default function Verify() {
                 />
                 {status == 'Uspeh!' && (
                     <Link href='/pages/auth/login'>
-                        <Button className='flex items-center justify-center gap-2'>
+                        <Button className='flex items-center justify-center gap-1'>
                             <span>Prijavi Se</span>
-                            <LoginIcon aria-hidden='true' />
+                            <LoginIcon aria-hidden='true' fontSize='small' />
                         </Button>
                     </Link>
                 )}

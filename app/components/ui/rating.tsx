@@ -47,7 +47,7 @@ export default function Rating({
                 readOnly={readOnly}
                 itemProp={itemProp}
             />
-            {label && <span className='w-9 h-9 bg-secondary border border-zinc-100 shadow-sm rounded-full flex items-center justify-center font-semibold text-base'>
+            {label && <span className='w-8 h-8 bg-secondary border border-zinc-100 shadow-sm rounded-full flex items-center justify-center font-semibold text-base text-icon pt-[1px]'>
                 {starLabels[localValue]}
             </span>}
         </div>

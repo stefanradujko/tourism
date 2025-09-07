@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation'
 import { createSession, deleteSession, validateSession } from '@/app/lib/sessions'
-import { LoginData, RegisterData, ResetPasswordData, UserPassword, UserRole, VerifyEmailData } from '@/app/lib/utils'
+import { LoginData, RegisterData, ResetPasswordData, UserRole, VerifyEmailData } from '@/app/lib/utils'
 import prisma from '@/app/lib/db'
 import { Role } from '@prisma/client'
 import { sendForgotPasswordEmail, sendVerificationEmail } from './email'
@@ -19,9 +19,9 @@ export async function register(registerData: RegisterData): Promise<string | und
         return 'Neispravan email!'
     }
 
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>])[A-Za-z\d!@#$%^&*(),.?":{}|<>]{8,}$/
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d]{8,}$/
     if (!passwordRegex.test(registerData.password)) {
-        return 'Šifra mora biti duža od 8 karaktera i sadržati bar jedno veliko slovo, jedno malo slovo, jedan broj i jedan specijalni karakter!'
+        return 'Šifra mora biti duža od 8 karaktera i sadržati bar jedno veliko slovo, jedno malo slovo i jedan broj!'
     }
 
     if (registerData.password != registerData.repeatedPassword) {
@@ -104,8 +104,8 @@ export async function login(loginData: LoginData): Promise<string | undefined> {
     }
 
     try {
-        const user: UserPassword[] = await prisma.$queryRaw`
-        SELECT id, password
+        const user: { id: string, password: string, role: Role }[] = await prisma.$queryRaw`
+        SELECT id, password, role
         FROM public.User
         WHERE email = ${loginData.email}
         `
@@ -119,7 +119,7 @@ export async function login(loginData: LoginData): Promise<string | undefined> {
             return 'Pogrešan email ili šifra!'
         }
 
-        await createSession(user[0].id)
+        await createSession(user[0].id, user[0].role)
     } catch (error) {
         console.error('Greška pri logovanju:', error instanceof Error ? error.message : 'Unknown error')
         return 'Greška pri logovanju!'
@@ -133,25 +133,12 @@ export async function logout(): Promise<void> {
 }
 
 export async function validateUser(): Promise<UserRole | undefined> {
-    const userId = await validateSession()
-    if (!userId) {
+    const sessionData = await validateSession()
+    if (!sessionData) {
         return
     }
 
-    try {
-        const user: { id: string, role: Role }[] = await prisma.$queryRaw`
-        SELECT id, role
-        FROM public.User
-        WHERE id = ${userId}::uuid
-        `
-
-        if (user.length == 0) {
-            return
-        }
-        return user[0]
-    } catch (error) {
-        console.error('Greška pri validaciji korisnika:', error instanceof Error ? error.message : 'Unknown error')
-    }
+    return sessionData
 }
 
 export async function forgotPassword(email: string): Promise<string | undefined> {
@@ -161,7 +148,7 @@ export async function forgotPassword(email: string): Promise<string | undefined>
     }
 
     try {
-        const user: UserPassword[] = await prisma.$queryRaw`
+        const user: { id: string, password: string }[] = await prisma.$queryRaw`
         SELECT id, password
         FROM public.User
         WHERE email = ${email}
@@ -191,9 +178,9 @@ export async function forgotPassword(email: string): Promise<string | undefined>
 }
 
 export async function resetPassword(resetPasswordData: ResetPasswordData): Promise<string | undefined> {
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>])[A-Za-z\d!@#$%^&*(),.?":{}|<>]{8,}$/
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d]{8,}$/
     if (!passwordRegex.test(resetPasswordData.password)) {
-        return 'Šifra mora biti duža od 8 karaktera i sadržati bar jedno veliko slovo, jedno malo slovo, jedan broj i jedan specijalni karakter!'
+        return 'Šifra mora biti duža od 8 karaktera i sadržati bar jedno veliko slovo, jedno malo slovo i jedan broj!'
     }
 
     if (resetPasswordData.password != resetPasswordData.repeatedPassword) {

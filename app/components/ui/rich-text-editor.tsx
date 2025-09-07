@@ -114,7 +114,8 @@ export default function RichTextEditor({
             >
                 <EditorContent
                     editor={editor}
-                    className={`-my-2 tracking-wide leading-6 prose w-full [&_.ProseMirror]:outline-none [&_ul]:list-disc [&_ul]:ml-4 [&_ol]:list-decimal [&_ol]:ml-4 [&_h3]:text-lg [&_h3]:font-bold ${className}`}
+                    className={`-my-2 tracking-wide leading-6 prose w-full [&_.ProseMirror]:outline-none [&_.ProseMirror]:spellcheck-false [&_ul]:list-disc [&_ul]:ml-4 [&_ol]:list-decimal [&_ol]:ml-4 [&_h3]:text-lg [&_h3]:font-bold ${className}`}
+                    spellCheck={false}
                 />
             </div>
         </div>

@@ -1,7 +1,7 @@
 import ImageGrid from '@/app/components/ui/image-grid'
 import { ImageGridOption } from '@/app/lib/utils'
-import Underline from '@/app/components/ui/underline'
 import dayjs from 'dayjs'
+import PageTitle from '@/app/components/ui/page-title'
 
 export default function Europe() {
     const startDate = dayjs(new Date()).format('YYYY-MM-DD')
@@ -25,18 +25,8 @@ export default function Europe() {
     )
 
     return (
-        <div className='py-4 lg:py-14 space-y-8'>
-            <div className='w-fit mx-auto text-center'>
-                <div className='text-center space-y-5'>
-                    <div className='text-4xl font-bold w-fit mx-auto'>
-                        <h1>Evropa 2025.</h1>
-                        <Underline className='mt-1' />
-                    </div>
-                    <p className='text-faint text-sm max-w-2xl'>
-                        Otkrijte najlepše destinacije za nezaboravno putovanje. Izdvojili smo najatraktivnije ponude za evropu 2025. godine.
-                    </p>
-                </div>
-            </div>
+        <div className='py-4 sm:py-6 xl:py-14 space-y-8'>
+            <PageTitle title='Evropa 2025.' description='Otkrijte najlepše destinacije za nezaboravno putovanje. Izdvojili smo najatraktivnije ponude za evropu 2025. godine.' />
             <ImageGrid images={images} />
         </div>
     )

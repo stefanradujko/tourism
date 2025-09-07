@@ -12,7 +12,7 @@ import Underline from '@/app/components/ui/underline'
 
 export default function Style({ posts, location, numAdults, childrenArray, startDate, numResults }: { posts: SearchResultsPost[], location: string, numAdults: string, childrenArray: string | undefined, startDate: string, numResults: number }) {
     return (
-        <main className='sm:flex py-4 lg:py-14 gap-6'>
+        <main className='sm:flex py-4 sm:py-6 xl:py-14 gap-6'>
             <aside>
                 <Suspense>
                     <Filters />

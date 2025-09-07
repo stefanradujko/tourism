@@ -1,4 +1,4 @@
-
+import 'server-only'
 
 import { validateUser } from '@/app/api/actions/auth'
 import Link from 'next/link'
@@ -12,7 +12,7 @@ export default async function Profile() {
         user ?
             <Style role={user.role} />
             :
-            <Link href='/pages/auth/login' className='h-full w-full flex justify-center items-center drop-shadow'>
+            <Link href='/pages/auth/login' className='h-full w-full flex justify-center items-center group'>
                 <div className='relative'>
                     Login
                     <MovingUnderline />

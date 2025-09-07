@@ -43,9 +43,9 @@ export default function Style() {
     return (
         <main className='h-full flex justify-center items-center'>
             <div className='w-full max-w-md rounded bg-white border p-8 md:px-10 py-9 transition-all duration-200' aria-label='Forma za registraciju'>
-                <form onSubmit={(e) => handleSubmit(e)} className='space-y-7'>
-                    <div className='text-center space-y-5'>
-                        <h1 className='text-4xl font-bold w-fit mx-auto'>
+                <form onSubmit={(e) => handleSubmit(e)} className='space-y-6'>
+                    <div className='text-center space-y-4'>
+                        <h1 className='text-3xl font-bold w-fit mx-auto'>
                             Registracija
                             <Underline className='mt-1' />
                         </h1>
@@ -76,7 +76,7 @@ function Email() {
                     id='email'
                     name='email'
                     type='text'
-                    className='w-full px-5 py-4 bg-gray-50/50 border hover:shadow-hover rounded transition-all duration-200 focus:bg-white'
+                    className='w-full px-5 py-4 bg-gray-50/50 border hover:shadow-hover rounded transition-all duration-300 focus:bg-white'
                     placeholder='Unesite Vašu email adresu'
                     required
                     aria-required='true'
@@ -100,7 +100,7 @@ function Password() {
                     id='password'
                     name='password'
                     type={showPassword ? 'text' : 'password'}
-                    className='w-full px-5 py-4 pr-14 bg-gray-50/50 border hover:shadow-hover rounded transition-all duration-200 focus:bg-white'
+                    className='w-full px-5 py-4 pr-14 bg-gray-50/50 border hover:shadow-hover rounded transition-all duration-300 focus:bg-white'
                     placeholder='Unesite vašu šifru'
                     required
                     aria-required='true'
@@ -108,7 +108,7 @@ function Password() {
                 />
                 <button
                     type='button'
-                    className='absolute top-1/2 -translate-y-1/2 right-5 text-icon hover:text-primary transition-colors duration-200'
+                    className='absolute top-1/2 -translate-y-1/2 right-5 text-icon hover:text-primary transition-colors duration-150'
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? 'Sakrij šifru' : 'Prikaži šifru'}
                 >
@@ -132,7 +132,7 @@ function RepeatedPassword() {
                     id='repeatedPassword'
                     name='repeatedPassword'
                     type={showPassword ? 'text' : 'password'}
-                    className='w-full px-5 py-4 pr-14 bg-gray-50/50 border hover:shadow-hover rounded transition-all duration-200 focus:bg-white'
+                    className='w-full px-5 py-4 pr-14 bg-gray-50/50 border hover:shadow-hover rounded transition-all duration-300 focus:bg-white'
                     placeholder='Ponovite vašu šifru'
                     required
                     aria-required='true'
@@ -140,7 +140,7 @@ function RepeatedPassword() {
                 />
                 <button
                     type='button'
-                    className='absolute top-1/2 -translate-y-1/2 right-5 text-icon hover:text-primary transition-colors duration-200'
+                    className='absolute top-1/2 -translate-y-1/2 right-5 text-icon hover:text-primary transition-colors duration-150'
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? 'Sakrij šifru' : 'Prikaži šifru'}
                 >
@@ -158,9 +158,7 @@ function Footer({ checked, pending }: { checked: Variable<boolean>, pending: boo
                 <Checkbox
                     id='terms'
                     option={new CheckboxOption(checked)}
-                    className='shadow-none hover:shadow-none !w-fit'
-                    paddingY='0'
-                    paddingX='0'
+                    className='shadow-none hover:shadow-none !w-fit !py-0 !px-0 !rounded-md'
                 />
                 <div className='text-sm text-faint'>
                     Prihvatam{' '}
@@ -187,8 +185,10 @@ function Footer({ checked, pending }: { checked: Variable<boolean>, pending: boo
                 type='submit'
                 disabled={pending || !checked.get}
             >
-                <span className='font-semibold'>{pending ? 'Registrovanje...' : 'Registruj se'}</span>
-                <LoginIcon aria-hidden='true' className='py-0.5 ml-1' />
+                <div className='flex items-center justify-center gap-1'>
+                    <span>{pending ? 'Registrovanje...' : 'Registruj se'}</span>
+                    <LoginIcon aria-hidden='true' fontSize='small' />
+                </div>
             </Button>
         </div>
     )

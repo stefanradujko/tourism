@@ -12,14 +12,14 @@ export async function GET() {
 
     const agencyReservations = Prisma.sql`
         INNER JOIN Agency ON Reservation.agency_id = Agency.id
-        WHERE (status = ${ReservationStatus.PENDING}::Reservation_Status
+        WHERE (status = ${ReservationStatus.PAYED}::Reservation_Status
         OR status = ${ReservationStatus.CANCELLED}::Reservation_Status)
-        AND seen = FALSE
+        AND seen_agency = FALSE
         AND Agency.user_id = ${user.id}::uuid
     `
     const userReservations = Prisma.sql`
         WHERE status != ${ReservationStatus.PENDING}::Reservation_Status
-        AND seen = FALSE
+        AND seen_user = FALSE
         AND user_id = ${user.id}::uuid
     `
 

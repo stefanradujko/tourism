@@ -17,8 +17,6 @@ export default function TextField<T extends string | number>({
     disabled = false,
     className,
     ariaLabel,
-    paddingX = '5',
-    paddingY = '4',
 }: {
     id?: string,
     name?: string,
@@ -34,8 +32,6 @@ export default function TextField<T extends string | number>({
     disabled?: boolean,
     className?: string,
     ariaLabel?: string,
-    paddingX?: string,
-    paddingY?: string,
 }) {
     const isValidNumber = (str: string) => /^\d+$/.test(str)
 
@@ -69,7 +65,7 @@ export default function TextField<T extends string | number>({
                 name={name}
                 autoComplete={autoComplete}
                 value={disabled ? '-' : localValue}
-                className={`w-full bg-white shadow rounded px-${paddingX} py-${paddingY} ${disabled ? 'bg-secondary' : 'hover:shadow-hover transition-all duration-200'} ${isError ? 'border-red-500 hover:border-red-500 focus:border-red-500' : ''} ${className}`}
+                className={`w-full bg-white border rounded px-5 py-4 ${disabled ? 'bg-secondary' : 'hover:shadow-hover transition-all duration-300'} ${isError ? 'border-red-500 hover:border-red-500 focus:border-red-500' : ''} ${className}`}
                 placeholder={placeholder}
                 onChange={handleChange}
                 disabled={disabled}

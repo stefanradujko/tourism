@@ -21,6 +21,7 @@ import ConfirmationDialog from '@/app/components/ui/confirmation-dialog'
 import FilterButton from '@/app/components/ui/filter-button'
 import Paging from '@/app/components/ui/paging'
 import Underline from '@/app/components/ui/underline'
+import PageTitle from '@/app/components/ui/page-title'
 
 export default function Style({ reservations, role, numPages }: { reservations: ReservationAggregate[], role: Role, numPages: number }) {
     const [allReservations, setAllReservations] = useState(reservations)
@@ -53,17 +54,9 @@ export default function Style({ reservations, role, numPages }: { reservations: 
     }
 
     return (
-        <main className='min-h-screen max-w-4xl mx-auto py-4 lg:py-14 space-y-8'>
+        <main className='min-h-screen max-w-4xl mx-auto py-4 sm:py-6 xl:py-14 space-y-8'>
             <div className='relative flex flex-col items-center justify-center gap-8'>
-                <div className='text-center space-y-5'>
-                    <h1 className='text-4xl font-bold w-fit mx-auto'>
-                        Rezervacije
-                        <Underline className='mt-1' />
-                    </h1>
-                    <p className='text-faint text-sm max-w-2xl'>
-                        {`Pregledajte i upravljajte ${role == Role.VENDOR ? 'rezervacijama svojih objekata.' : 'svojim rezervacijama.'}`}
-                    </p>
-                </div>
+                <PageTitle title='Rezervacije' description={`Pregledajte i upravljajte ${role == Role.VENDOR ? 'rezervacijama svojih objekata.' : 'svojim rezervacijama.'}`} />
                 <Filters currentFilter={new Variable(currentFilter, setCurrentFilter)} />
                 <Alert enabled={alert} message={alertMessage.current} onClose={() => setAlert(false)} />
                 {cancelReservationId &&
@@ -71,13 +64,15 @@ export default function Style({ reservations, role, numPages }: { reservations: 
                         onClose={() => setCancelReservationId(undefined)}
                         onConfirm={() => handleCancellation(cancelReservationId)}
                         title='Otkazivanje'
-                        message='Da li ste sigurni da želite da otkažete rezervaciju? Ukoliko ste platili podležete uslovima otkazivanja agencije!'
-                    />
+                    >
+                        <p className='text-center'>Da li ste sigurni da želite da otkažete rezervaciju?</p>
+                        <p className='font-semibold text-red-500 text-center mt-2'>Ukoliko ste platili podležete uslovima otkazivanja agencije!</p>
+                    </ConfirmationDialog>
                 }
             </div>
 
             {filteredReservations.length == 0 ? (
-                <div className='bg-white rounded shadow p-10 text-center'>
+                <div className='bg-white rounded border p-10 text-center'>
                     <span className='text-xl font-medium'>Nema rezervacija</span>
                 </div>
             ) : (
@@ -98,7 +93,7 @@ export default function Style({ reservations, role, numPages }: { reservations: 
 
 function Card({ reservation, role, handleCancellation, pending }: { reservation: ReservationAggregate, role: Role, handleCancellation: (reservationId: string) => void, pending: boolean }) {
     return (
-        <div className='bg-white rounded shadow hover:shadow-hover transition-shadow duration-200 flex flex-col px-10 py-7 gap-5'>
+        <div className='bg-white rounded border hover:shadow-hover transition-shadow duration-300 flex flex-col px-10 py-7 gap-5'>
             <CardHeader reservation={reservation} />
             <div className='flex flex-col sm:flex-row justify-between gap-5'>
                 <CardLeftColumn reservation={reservation} />
@@ -124,7 +119,7 @@ function CardHeader({ reservation }: { reservation: ReservationAggregate }) {
                 href={`/pages/search-results/${reservation.property_id}?startDate=${dayjs(reservation.start_date).format('YYYY-MM-DD')}&numAdults=${reservation.num_adults}&children=${reservation.num_children}`}
                 className='group'
             >
-                <h2 className='text-2xl font-bold leading-none group-hover:text-blue-600'>
+                <h2 className='text-2xl font-semibold leading-none group-hover:text-blue-600'>
                     {reservation.property_name}
                     <Underline className='group-hover:bg-none group-hover:bg-blue-600 mt-0.5' />
                 </h2>
@@ -234,8 +229,7 @@ function Filters({ currentFilter }: { currentFilter: Variable<string> }) {
                     label={filter.label}
                     selected={currentFilter.get == filter.key}
                     onClick={() => currentFilter.set(filter.key)}
-                    className='text-base'
-                    paddingY='2.5'
+                    className='text-base !py-2.5'
                 />
             ))}
         </div>

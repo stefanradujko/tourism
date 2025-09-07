@@ -193,7 +193,8 @@ model Reservation {
   user_id          String
   tour_room_id     String
   price            Float
-  seen             Boolean
+  seen_user        Boolean
+  seen_agency      Boolean
   transport        Transport
   agency_id        String
   reference_number String
@@ -269,9 +270,9 @@ model Country {
 }
 
 model Location {
-  id         String @id
+  id         String  @id
   name       String
-  country_id String
+  country_id String?
 
   @@map("location")
 }

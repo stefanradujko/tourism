@@ -7,9 +7,9 @@
   --primary-gradient: linear-gradient(to bottom, #ae174d, #c5145e );
   --secondary: rgb(249 250 251);
   --background: #ffffff;
-  --foreground: rgb(55 65 81);
+  --foreground: rgb(63 72 77);
   --border: rgb(229 231 235);
-  --border-faint: rgb(243 244 246);
+  --border-faint: rgb(240 241 243);
   --faint-gradient: linear-gradient(to bottom right, #ffffff,  #f9fafb);
   --highlight: #be185d;
   --highlight-gradient: linear-gradient(to bottom, #b91a5c, #cf1b66);
@@ -34,7 +34,8 @@ body {
   color: var(--foreground);
   background: var(--background);
   line-height: 1;
-  font-size: 0.9rem; 
+  font-size: 0.9rem;
+  font-family: var(--font-montserrat), 'Montserrat', sans-serif;
 }
 
 input:focus,

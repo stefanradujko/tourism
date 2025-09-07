@@ -40,10 +40,10 @@ export default function Style() {
                     type='success'
                 />
                 :
-                <div className='w-full max-w-md rounded bg-white shadow-hover p-8 md:px-10 py-9 transition-all duration-200' aria-label='Forma za promenu šifre'>
-                    <form onSubmit={(e) => handleSubmit(e)} className='space-y-7'>
+                <div className='w-full max-w-md rounded bg-white border p-8 md:px-10 py-9' aria-label='Forma za promenu šifre'>
+                    <form onSubmit={(e) => handleSubmit(e)} className='space-y-6'>
                         <div className='text-center space-y-4'>
-                            <h1 className='text-4xl font-bold w-fit mx-auto'>
+                            <h1 className='text-3xl font-bold w-fit mx-auto'>
                                 Zaboravljena Šifra
                                 <Underline className='mt-1' />
                             </h1>
@@ -52,13 +52,11 @@ export default function Style() {
 
                         <Email />
 
-                        <Button
-                            type='submit'
-                            disabled={pending}
-                            className='disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none'
-                        >
-                            <span className='font-semibold'>{pending ? 'Šalje se...' : 'Pošalji'}</span>
-                            <LoginIcon aria-hidden='true' className='pb-0.5 ml-1' />
+                        <Button type='submit' disabled={pending}>
+                            <div className='flex items-center justify-center gap-1'>
+                                <span>{pending ? 'Šalje se...' : 'Pošalji'}</span>
+                                <LoginIcon aria-hidden='true' fontSize='small' />
+                            </div>
                         </Button>
 
                         <Alert enabled={alert} message={alertMessage} onClose={() => setAlert(false)} />
@@ -80,7 +78,7 @@ function Email() {
                     id='email'
                     name='email'
                     type='text'
-                    className='w-full px-5 py-4 bg-gray-50/50 border hover:shadow-hover rounded transition-all duration-200 focus:bg-white'
+                    className='w-full px-5 py-4 bg-gray-50/50 border hover:shadow-hover rounded transition-all duration-300 focus:bg-white'
                     placeholder='Unesite Vašu email adresu'
                     required
                     aria-required='true'

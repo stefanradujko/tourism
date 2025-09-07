@@ -1,22 +1,30 @@
 import SearchBar from '@/app/components/search-bar/search-bar'
 import { Suspense } from 'react'
-import PersonIcon from '@mui/icons-material/Person'
+import EuroIcon from '@mui/icons-material/Euro'
 import Link from 'next/link'
 import BottomBar from '@/app/components/bottom-bar/bottom-bar'
-import Tooltip from '@/app/components/ui/tooltip'
 import AnimatedCounter from '@/app/components/ui/animated-counter'
+import ImageGrid from '@/app/components/ui/image-grid'
+import { ImageGridOption } from '@/app/lib/utils'
+import dayjs from 'dayjs'
+import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoff'
+import SearchIcon from '@mui/icons-material/Search'
+import StarIcon from '@mui/icons-material/Star'
+import EventIcon from '@mui/icons-material/Event'
+import VerifiedIcon from '@mui/icons-material/Verified'
+import Button from '@/app/components/ui/button'
+import ArrowRightAltIcon from '@mui/icons-material/ArrowRightAlt'
+import ScrollIndicator from '@/app/components/ui/scroll-indicator'
+import TopBar from './components/top-bar/top-bar'
 
 export default function Home() {
   return (
     <main>
-      <div className='relative h-screen'>
-        <BackgroundVideo />
-        <Header />
-        <Midsection />
-      </div>
-      <div>
-        <BottomBar />
-      </div>
+      <HeroSection />
+      <FeaturesSection />
+      <PopularDestinationsSection />
+      <HowItWorksSection />
+      <BottomBar />
     </main>
   )
 }
@@ -38,59 +46,58 @@ function BackgroundVideo() {
   )
 }
 
-function Header() {
+function HeroSection() {
   return (
-    <div className='relative z-20 p-5 md:p-10 xl:p-12 flex justify-between items-start'>
-      <img
-        src='/proprietery/logo.png'
-        alt='Pick and Travel Logo'
-        className='h-14 md:h-20 drop-shadow'
-      />
-      <LoginButton />
-    </div>
-  )
-}
-
-function Midsection() {
-  return (
-    <div className='absolute inset-0 z-10 flex flex-col items-center justify-center gap-8 sm:gap-14 xl:gap-20 px-6 h-full'>
-      <div className='text-center space-y-2 sm:space-y-4'>
-        <Title />
-        <Subtitle />
-      </div>
-      <div className='z-50'>
+    <div className='h-screen grid grid-rows-[80px_auto] sm:grid-rows-[100px_auto]'>
+      <TopBar hasSearchBar={false} />
+      <div className='relative flex flex-col items-center justify-center gap-10 sm:gap-16 xl:gap-24 xl:pt-10 px-6'>
+        <BackgroundVideo />
+        <div className='text-center space-y-5 sm:space-y-8'>
+          <Title />
+          <Subtitle />
+          <div className='w-32 h-1 bg-primary-gradient rounded-full mx-auto opacity-80' />
+        </div>
         <Suspense>
           <SearchBar />
         </Suspense>
+        <HeroFeatures />
+        <ScrollIndicator />
       </div>
-      <Features />
     </div>
   )
 }
 
 function Title() {
   return (
-    <h1 className='mt-7 text-5xl md:text-8xl xl:text-9xl font-extrabold text-center text-white drop-shadow'>
-      Pick
-      <span className='block sm:inline text-3xl md:text-5xl lg:text-7xl'> and </span>
-      Travel
-    </h1>
+    <div className='relative'>
+      <h1 className='text-5xl sm:text-7xl lg:text-8xl xl:text-9xl font-black text-center text-white drop-shadow leading-none'>
+        Pick
+        <span className='block sm:inline text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-extrabold mx-3'>
+          and
+        </span>
+        <span className='bg-primary-gradient text-transparent bg-clip-text'>
+          Travel
+        </span>
+      </h1>
+      <div className='absolute inset-0 blur-3xl opacity-15 bg-gradient-to-r from-primary via-white to-primary -z-10' />
+    </div>
   )
 }
 
 function Subtitle() {
   return (
-    <p className='text-lg md:text-2xl text-white font-bold text-center drop-shadow'>
+    <p className='text-lg sm:text-xl md:text-2xl text-white font-extrabold text-center drop-shadow'>
       Izaberite putovanje agencijom brže i lakše nego ikad
     </p>
   )
 }
 
-function Features() {
+function HeroFeatures() {
   return (
-    <div className='flex flex-wrap justify-center gap-6 lg:gap-10'>
+    <div className='hidden sm:flex flex-wrap justify-center gap-6 lg:gap-10'>
       <FeatureItem label='AGENCIJA' count={50} />
       <FeatureItem label='PONUDA' count={2000} />
+      <FeatureItem label='ZEMALJA' count={20} />
     </div>
   )
 }
@@ -101,36 +108,163 @@ function FeatureItem({ label, count }: { label: string; count: number }) {
       <div className='absolute inset-0 bg-white/15 rounded backdrop-blur-md border border-white/25' />
 
       <div className='relative px-6 py-4 sm:px-8 sm:py-6 flex flex-col items-center text-center space-y-2'>
-        <div className='text-2xl sm:text-3xl xl:text-4xl font-black text-white drop-shadow w-20 sm:w-28 flex items-center justify-center'>
+        <div className='text-2xl sm:text-3xl font-extrabold text-white drop-shadow w-20 sm:w-28 flex items-center justify-center'>
           <AnimatedCounter target={count} />
-          <span className='text-xl sm:text-2xl xl:text-3xl'>+</span>
+          <span>+</span>
         </div>
 
-        <div className='text-sm sm:text-base xl:text-lg font-bold text-white drop-shadow tracking-wide'>
+        <div className='text-sm sm:text-base xl:text-lg font-bold text-white drop-shadow'>
           {label}
         </div>
 
-        <div className='w-8 h-0.5 bg-primary rounded-full' />
+        <div className='w-8 h-[3px] bg-primary rounded-full' />
       </div>
     </div>
   )
 }
 
-function LoginButton() {
+function FeaturesSection() {
   return (
-    <Link
-      href='/pages/auth/login'
-      className='group relative'
-      aria-label='Login to your account'
-    >
-      <button className='p-3 sm:p-4 rounded-full bg-white/15 backdrop-blur-md text-white shadow border border-white/25 group-hover:bg-white/25 transition-all duration-100 ease-linear'>
-        <div className='sm:group-hover:scale-105 sm:group-active:scale-95 transition-all duration-100 ease-linear'>
-          <PersonIcon />
+    <section className='py-16 lg:py-24 bg-faint-gradient'>
+      <div className='max-w-7xl mx-auto px-6'>
+        <div className='text-center mb-16'>
+          <h2 className='text-4xl lg:text-5xl font-bold mb-4'>
+            Zašto Pick and Travel?
+          </h2>
+          <p className='text-lg text-faint max-w-2xl mx-auto'>
+            Nudimo jedinu platformu za pretragu i rezervaciju agencijskih putovanja
+          </p>
         </div>
-      </button>
-      <Tooltip position='center' ariaLabel='Login to your account' >
-        Login
-      </Tooltip>
-    </Link>
+        <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8'>
+          <FeatureCard
+            icon={<SearchIcon fontSize='large' />}
+            title='Lako Pretraživanje'
+            description='Pretražite hiljade ponuda svih agencija na jednom mestu.'
+          />
+          <FeatureCard
+            icon={<EuroIcon fontSize='large' />}
+            title='Ista Cena'
+            description='Ponude imaju istu cenu i popuste kao u agencijama, bez dodatnih troškova.'
+          />
+          <FeatureCard
+            icon={<EventIcon fontSize='large' />}
+            title='Instant Rezervacija'
+            description='Rezervišite putovanje u samo nekoliko klikova, bez odlaska u agenciju.'
+          />
+          <FeatureCard
+            icon={<FlightTakeoffIcon fontSize='large' />}
+            title='Svi Tipovi Putovanja'
+            description='Od letovanja do zimovanja, krstarenja i dalekih putovanja.'
+          />
+        </div>
+      </div>
+    </section>
   )
 }
+
+function FeatureCard({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
+  return (
+    <div className='text-center p-6 bg-white rounded shadow hover:shadow-hover transition-all duration-200 ease-linear group'>
+      <div className='mb-4 flex justify-center group-hover:scale-110 transition-transform duration-200 ease-linear will-change-transform text-primary'>
+        {icon}
+      </div>
+      <h3 className='text-xl font-semibold mb-2'>{title}</h3>
+      <p className='text-faint leading-relaxed tracking-wide'>{description}</p>
+    </div>
+  )
+}
+
+function PopularDestinationsSection() {
+  const startDate = dayjs(new Date()).format('DD.MMMM.YYYY')
+  const baseUrl = `/pages/search-results?startDate=${startDate}&numAdults=2&children=`
+
+  const destinations = [
+    new ImageGridOption('/proprietery/greece_summer.jpg', 'Grčka', `${baseUrl}&location=Grčka`),
+    new ImageGridOption('/proprietery/turkey_summer.jpg', 'Turska', `${baseUrl}&location=Turska`),
+    new ImageGridOption('/proprietery/spain_summer.jpg', 'Španija', `${baseUrl}&location=Španija`),
+  ]
+
+  return (
+    <section className='py-16 lg:py-24 bg-white'>
+      <div className='max-w-7xl mx-auto px-6'>
+        <div className='text-center mb-16'>
+          <h2 className='text-4xl lg:text-5xl font-bold mb-4 w-fit mx-auto'>
+            Popularne Destinacije
+          </h2>
+          <p className='text-lg text-faint max-w-2xl mx-auto'>
+            Otkrijte najtraženije destinacije za Vaše sledeće putovanje
+          </p>
+        </div>
+        <ImageGrid images={destinations} />
+        <Link
+          href='/pages/offers/summer'
+          className='block w-fit mx-auto mt-12'
+        >
+          <Button className='!px-6'>
+            <div className='flex items-center gap-1 text-base'>
+              Pogledajte Sve Destinacije
+              <ArrowRightAltIcon />
+            </div>
+          </Button>
+        </Link>
+      </div>
+    </section>
+  )
+}
+
+function HowItWorksSection() {
+  return (
+    <section className='py-16 lg:py-24 bg-gradient-to-br from-secondary to-white'>
+      <div className='max-w-7xl mx-auto px-6'>
+        <div className='text-center mb-16'>
+          <h2 className='text-4xl lg:text-5xl font-bold mb-4'>
+            Kako Funkcioniše?
+          </h2>
+          <p className='text-lg text-faint max-w-2xl mx-auto'>
+            Rezervišite putovanje u samo tri koraka
+          </p>
+        </div>
+        <div className='grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12'>
+          <StepCard
+            step={1}
+            title='Pretražite'
+            description='Unesite destinaciju, najraniji datum i broj putnika. Naš sistem će prikazati odgovarajuće ponude.'
+            icon={<SearchIcon />}
+          />
+          <StepCard
+            step={2}
+            title='Izaberite'
+            description='Filtrirajte ponude po vašim preferencama i odaberite  smeštaj, sobu i prevoz koji želite.'
+            icon={<StarIcon />}
+          />
+          <StepCard
+            step={3}
+            title='Rezervišite'
+            description='Rezervišite bez čekanja i platite brzo i lako skeniranjem QR koda.'
+            icon={<VerifiedIcon />}
+          />
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function StepCard({ step, title, description, icon }: { step: number; title: string; description: string; icon: React.ReactNode }) {
+  return (
+    <div className='text-center'>
+      <div className='relative mb-6 flex justify-center'>
+        <div className='group p-6 bg-primary-gradient rounded-full text-white'>
+          <div className='group-hover:scale-110 transition-all duration-200 ease-linear'>
+            {icon}
+          </div>
+        </div>
+        <div className='absolute -top-2 -right-2 w-8 h-8 bg-highlight rounded-full flex items-center justify-center text-white font-bold text-sm'>
+          {step}
+        </div>
+      </div>
+      <h3 className='text-2xl font-semibold mb-4'>{title}</h3>
+      <p className='text-faint leading-relaxed tracking-wide'>{description}</p>
+    </div>
+  )
+}
+

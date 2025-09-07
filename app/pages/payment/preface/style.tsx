@@ -9,9 +9,9 @@ import DatePicker from '@/app/components/ui/date-picker'
 import dayjs, { Dayjs } from 'dayjs'
 import TaskAltIcon from '@mui/icons-material/TaskAlt'
 import LoginIcon from '@mui/icons-material/Login'
-import Underline from '@/app/components/ui/underline'
 import Loading from '@/app/components/ui/loading'
 import { transportOptions } from '@/app/lib/options'
+import PageTitle from '@/app/components/ui/page-title'
 
 export default function Style({ userEmail }: { userEmail: string }) {
     const router = useRouter()
@@ -21,6 +21,7 @@ export default function Style({ userEmail }: { userEmail: string }) {
     const [isLoading, setIsLoading] = useState(true)
     const [status, setStatus] = useState<'pending' | 'valid' | 'invalid'>('pending')
     const [errorMessage, setErrorMessage] = useState<string>('')
+    const [isPending, setIsPending] = useState(false)
 
     useEffect(() => {
         const storedData = sessionStorage.getItem('checkoutData')
@@ -43,13 +44,14 @@ export default function Style({ userEmail }: { userEmail: string }) {
         } else {
             router.push('/')
         }
-    }, [])
+    }, [router, userEmail])
 
     const handleSubmit = () => {
         if (status != 'valid') {
             return
         }
 
+        setIsPending(true)
         sessionStorage.setItem('checkoutData', JSON.stringify(checkoutData.current))
         router.push('/pages/payment/checkout')
     }
@@ -150,8 +152,8 @@ export default function Style({ userEmail }: { userEmail: string }) {
         isLoading ? (
             <Loading />
         ) : (
-            <div className='py-4 lg:py-14 space-y-8'>
-                <Header />
+            <div className='py-4 sm:py-6 xl:py-14 space-y-8'>
+                <PageTitle title='Rezervacija' description='Unesite Vaše podatke i pregledajte detalje rezervacije pre nego što nastavite sa plaćanjem.' />
                 <div className='grid lg:grid-cols-2 gap-8'>
                     <PaymentForm
                         checkoutData={checkoutData as MutableRefObject<CheckoutData>}
@@ -162,22 +164,11 @@ export default function Style({ userEmail }: { userEmail: string }) {
                         status={status}
                         errorMessage={errorMessage}
                         handleSubmit={handleSubmit}
+                        isPending={isPending}
                     />
                 </div>
             </div>
         )
-    )
-}
-
-function Header() {
-    return (
-        <div className='text-center space-y-5'>
-            <h1 className='text-4xl font-bold w-fit mx-auto'>
-                Rezervacija
-                <Underline className='mt-1' />
-            </h1>
-            <p className='text-faint text-sm max-w-2xl mx-auto'>Unesite Vaše podatke i pregledajte detalje rezervacije pre nego što nastavite sa plaćanjem.</p>
-        </div>
     )
 }
 
@@ -194,7 +185,7 @@ function PaymentForm({ checkoutData, validationCallback }: { checkoutData: Mutab
 
     return (
         <div className='space-y-6'>
-            <div className='bg-white rounded px-8 py-7 shadow-sm border space-y-6'>
+            <div className='bg-white rounded px-8 py-7 border space-y-6'>
                 <SectionTitle title='Kontakt podaci' />
                 <p className='text-faint leading-snug'>
                     Unesite podatke osobe za kontakt.
@@ -225,13 +216,14 @@ function PaymentForm({ checkoutData, validationCallback }: { checkoutData: Mutab
 
                     <div className='grid sm:grid-cols-2 gap-6'>
                         <FormField label='Datum rođenja'>
-                            <div className='rounded px-2 shadow hover:shadow-hover transition-shadow duration-200'>
+                            <div className='rounded px-2 border hover:shadow-hover transition-shadow duration-300'>
                                 <DatePicker
                                     date={new Variable(checkoutData.current.guests[0].birthDate, (date) => setGuestData(0, 'birthDate', date))}
                                     ariaLabel='Datum rođenja'
                                     disablePast={false}
                                     disableFuture={true}
                                     iconPrimary={false}
+                                    className='[&_.MuiInputBase-input]:py-[0.95rem]'
                                 />
                             </div>
                         </FormField>
@@ -307,7 +299,7 @@ function PaymentForm({ checkoutData, validationCallback }: { checkoutData: Mutab
                 </div>
             </div>
 
-            <div className='bg-white rounded px-8 py-7 shadow-sm border space-y-5'>
+            <div className='bg-white rounded px-8 py-7 border space-y-5'>
                 <SectionTitle title='Podaci putnika' />
                 <p className='text-faint leading-snug'>
                     Unesite podatke za ostale putnike.
@@ -343,7 +335,7 @@ function PaymentForm({ checkoutData, validationCallback }: { checkoutData: Mutab
                                 </div>
                                 <div className='grid sm:grid-cols-2 gap-6'>
                                     <FormField label='Datum rođenja'>
-                                        <div className='rounded px-2 shadow hover:shadow-hover transition-shadow duration-200'>
+                                        <div className='rounded px-2 border hover:shadow-hover transition-shadow duration-300'>
                                             <DatePicker
                                                 date={new Variable(
                                                     checkoutData.current.guests[index + 1].birthDate,
@@ -353,6 +345,7 @@ function PaymentForm({ checkoutData, validationCallback }: { checkoutData: Mutab
                                                 disablePast={false}
                                                 disableFuture={true}
                                                 iconPrimary={false}
+                                                className='[&_.MuiInputBase-input]:py-[0.95rem]'
                                             />
                                         </div>
                                     </FormField>
@@ -381,16 +374,18 @@ function ReservationDetails({
     checkoutData,
     status,
     errorMessage,
-    handleSubmit
+    handleSubmit,
+    isPending
 }: {
     checkoutData: MutableRefObject<CheckoutData>,
     status: 'pending' | 'valid' | 'invalid',
     errorMessage: string,
-    handleSubmit: () => void
+    handleSubmit: () => void,
+    isPending: boolean
 }) {
     return (
         <div className='space-y-6'>
-            <div className='bg-white rounded px-8 py-7 shadow-sm border space-y-6'>
+            <div className='bg-white rounded px-8 py-7 border space-y-6'>
                 <SectionTitle title='Vaša rezervacija' />
                 <p className='text-faint leading-snug'>
                     Proverite detalje rezervacije.
@@ -441,9 +436,11 @@ function ReservationDetails({
 
             <ProcessExplanation />
 
-            <Button type='submit' disabled={status != 'valid'} onClick={handleSubmit}>
-                <span>Nastavite Plaćanje</span>
-                <LoginIcon className='py-0.5 ml-1' />
+            <Button type='submit' disabled={status != 'valid' || isPending} onClick={handleSubmit}>
+                <div className='flex items-center justify-center gap-1'>
+                    <span>{isPending ? 'Preusmeravanje...' : 'Nastavite Plaćanje'}</span>
+                    <LoginIcon fontSize='small' />
+                </div>
             </Button>
         </div>
     )
@@ -451,19 +448,20 @@ function ReservationDetails({
 
 function ProcessExplanation() {
     return (
-        <div className='bg-white rounded px-8 py-7 shadow-sm border space-y-6'>
+        <div className='bg-white rounded px-8 py-7 border space-y-6'>
             <SectionTitle title='Kako funkcioniše proces rezervisanja' />
             <ul className='space-y-3'>
                 {[
-                    'Klikom na dugme "Nastavite Plaćanje" bićete u mogćnosti da izaberete način plaćanja, nakon čega je rezervacija zaključena.',
+                    'Klikom na dugme "Nastavite Plaćanje" bićete u mogućnosti da izaberete način plaćanja, nakon čega je rezervacija zaključena.',
                     'Rezervacija važi do kraja narednog radnog dana. Ukoliko do tada ne uplatite avans, rezervacija se otkazuje.',
                     'Većina banaka obrađuje transakcije do 17h, stoga molimo izvršite uplatu do 15h kako bi zasigurno stigla tog dana.',
                     'Nakon što legne uplata dobićete email potvrdu rezervacije. Agencija će Vas potom kontaktirati o detaljima putovanja.',
                     'Ukoliko želite da otkažete rezervaciju, možete to učiniti klikom na dugme "Otkaži" u sekciji "Rezervacije", pri čemu podležete uslovima otkazivanja agencije.',
+                    'Ukoliko Vam agencija otkaže, dobijate 100% novca nazad i agencija snosi dodatne troškove.'
                 ].map((item, i) => (
                     <li key={i} className='flex items-start gap-3'>
                         <TaskAltIcon className='text-primary mt-0.5' fontSize='small' />
-                        <span className={`${i == 1 ? 'font-semibold' : ''} leading-relaxed`}>{item}</span>
+                        <span className={`${i == 1 || i == 2 ? 'font-medium' : ''} leading-relaxed`}>{item}</span>
                     </li>
                 ))}
             </ul>
@@ -474,7 +472,7 @@ function ProcessExplanation() {
 function InfoItem({ label, isHighlighted = false, children }: { label: string, isHighlighted?: boolean, children: React.ReactNode }) {
     return (
         <div className='flex justify-between gap-3 text-right'>
-            <span className={`${isHighlighted ? 'font-medium text-lg' : 'font-medium text-faint'}`}>
+            <span className={`${isHighlighted ? 'font-medium text-base' : 'text-faint'}`}>
                 {label}:
             </span>
             <span className='font-medium'>

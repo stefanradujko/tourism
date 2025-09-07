@@ -8,7 +8,7 @@ import Underline from '@/app/components/ui/underline'
 export default function BottomBar() {
     return (
         <footer className='w-full h-full bg-gradient-to-t from-[#1a1a22] via-[#272730] to-[#373746] p-12 grid items-center justify-items-center gap-10 text-center sm:text-left text-white'>
-            <nav className='grid sm:grid-cols-3 gap-8 md:gap-20 sm:gap-32 font-medium tracking-[0.015em]' aria-label='Navigacija u podnožju sajta'>
+            <nav className='grid sm:grid-cols-3 gap-8 sm:gap-20 xl:gap-36 font-medium tracking-[0.015em]' aria-label='Navigacija u podnožju sajta'>
                 <section className='flex flex-col gap-4 items-center sm:items-start'>
                     <Title>O NAMA</Title>
                     <div className='flex items-center gap-1.5'>
@@ -17,8 +17,7 @@ export default function BottomBar() {
                     </div>
                     <div className='flex items-center gap-1.5'>
                         <MailIcon className='bg-primary rounded-full p-1' />
-                        :
-                        <BottomBarLink href='mailto:info@runotech.com' className=' text-blue-600 inline'>info@runotech.com</BottomBarLink>
+                        <BottomBarLink href='mailto:info@runotech.com' className='inline'>info@runotech.com</BottomBarLink>
                     </div>
                     <div className='flex gap-4' aria-label='Linkovi društvenih mreža'>
                         <BottomBarLink href='https://www.instagram.com/runotech' className='inline'>

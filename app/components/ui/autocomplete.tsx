@@ -12,8 +12,6 @@ export default function Autocomplete({
     label,
     ariaLabel,
     centered = false,
-    paddingX = '6',
-    paddingY = '5',
     className,
     dropdownClassName,
     icon,
@@ -24,8 +22,6 @@ export default function Autocomplete({
     label?: string,
     ariaLabel?: string,
     centered?: boolean,
-    paddingX?: string,
-    paddingY?: string,
     className?: string,
     dropdownClassName?: string,
     icon?: React.ReactNode,
@@ -103,8 +99,6 @@ export default function Autocomplete({
                         onBlur={() => setIsFocused(false)}
                         className={`w-full mt-1 ${centered ? 'text-center' : ''} ${className}`}
                         ariaLabel={ariaLabel}
-                        paddingX={paddingX}
-                        paddingY={paddingY}
                     />
                 </div>
                 <div className='-ml-[2.7rem] z-10 cursor-pointer text-icon'>
@@ -112,7 +106,7 @@ export default function Autocomplete({
                 </div>
             </div>
             {isOpen && (
-                <div className={`absolute z-50 w-full mt-1 bg-white rounded shadow overflow-hidden ${dropdownClassName}`}>
+                <div className={`absolute z-50 w-full mt-1 bg-white rounded border overflow-hidden ${dropdownClassName}`}>
                     <ul role='listbox' className={`w-full min-h-14 max-h-52 overflow-y-auto`}>
                         {options.length == 0 ? (
                             <li className='flex justify-center items-center h-24'>

@@ -55,15 +55,15 @@ export default function Style() {
                 <div className='flex flex-col gap-5'>
                     <Message title='Uspeh!' message='Vaša šifra je uspešno promenjena!' type='success' />
                     <Link href='/pages/auth/login'>
-                        <Button type='button' className='flex items-center justify-center gap-2'>
+                        <Button type='button' className='flex items-center justify-center gap-1'>
                             <span>Prijavi Se</span>
-                            <LoginIcon aria-hidden='true' />
+                            <LoginIcon aria-hidden='true' fontSize='small' />
                         </Button>
                     </Link>
                 </div>
                 :
-                <div className='w-full max-w-md rounded bg-white border p-8 md:px-10 py-9 transition-all duration-200' aria-label='Forma za promenu šifre'>
-                    <form onSubmit={(e) => handleSubmit(e)} className='space-y-7'>
+                <div className='w-full max-w-md rounded bg-white border p-8 md:px-10 py-9' aria-label='Forma za promenu šifre'>
+                    <form onSubmit={(e) => handleSubmit(e)} className='space-y-6'>
                         <div className='text-center space-y-4'>
                             <h1 className='text-4xl font-bold w-fit mx-auto'>
                                 Promena Šifre
@@ -77,13 +77,11 @@ export default function Style() {
                             <RepeatedPassword />
                         </div>
 
-                        <Button
-                            type='submit'
-                            disabled={pending}
-                            className='disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none'
-                        >
-                            <span className='font-semibold'>{pending ? 'Menjanje...' : 'Promeni Šifru'}</span>
-                            <LoginIcon aria-hidden='true' className='pb-0.5 ml-1' />
+                        <Button type='submit' disabled={pending} >
+                            <div className='flex items-center justify-center gap-1'>
+                                <span>{pending ? 'Menjanje...' : 'Promeni Šifru'}</span>
+                                <LoginIcon aria-hidden='true' fontSize='small' />
+                            </div>
                         </Button>
 
                         <Alert enabled={alert} message={alertMessage} onClose={() => setAlert(false)} />
@@ -107,7 +105,7 @@ function Password() {
                     id='password'
                     name='password'
                     type={showPassword ? 'text' : 'password'}
-                    className='w-full px-5 py-4 pr-14 bg-gray-50/50 border hover:shadow-hover rounded transition-all duration-200 focus:bg-white'
+                    className='w-full px-5 py-4 pr-14 bg-gray-50/50 border hover:shadow-hover rounded transition-all duration-300 focus:bg-white'
                     placeholder='Unesite novu šifru'
                     required
                     aria-required='true'
@@ -115,7 +113,7 @@ function Password() {
                 />
                 <button
                     type='button'
-                    className='absolute top-1/2 -translate-y-1/2 right-5 text-icon hover:text-primary transition-colors duration-200'
+                    className='absolute top-1/2 -translate-y-1/2 right-5 text-icon hover:text-primary transition-colors duration-150'
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? 'Sakrij šifru' : 'Prikaži šifru'}
                 >
@@ -139,7 +137,7 @@ function RepeatedPassword() {
                     id='repeatedPassword'
                     name='repeatedPassword'
                     type={showPassword ? 'text' : 'password'}
-                    className='w-full px-5 py-4 pr-14 bg-gray-50/50 border hover:shadow-hover rounded transition-all duration-200 focus:bg-white'
+                    className='w-full px-5 py-4 pr-14 bg-gray-50/50 border hover:shadow-hover rounded transition-all duration-300 focus:bg-white'
                     placeholder='Ponovite novu šifru'
                     required
                     aria-required='true'
@@ -147,7 +145,7 @@ function RepeatedPassword() {
                 />
                 <button
                     type='button'
-                    className='absolute top-1/2 -translate-y-1/2 right-5 text-icon hover:text-primary transition-colors duration-200'
+                    className='absolute top-1/2 -translate-y-1/2 right-5 text-icon hover:text-primary transition-colors duration-150'
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? 'Sakrij šifru' : 'Prikaži šifru'}
                 >

@@ -9,8 +9,6 @@ export default function Select<T extends string | number>({
     options,
     selectedOption,
     selectedIcon,
-    paddingX = '6',
-    paddingY = '5',
     ariaLabel,
     disabled = false,
     className,
@@ -18,8 +16,6 @@ export default function Select<T extends string | number>({
     options: SelectOption<T>[],
     selectedOption: Variable<T>,
     selectedIcon?: React.ReactNode,
-    paddingX?: string,
-    paddingY?: string,
     ariaLabel?: string,
     disabled?: boolean,
     className?: string,
@@ -40,7 +36,7 @@ export default function Select<T extends string | number>({
 
     return (
         <div
-            className={`relative w-full cursor-pointer ${className}`}
+            className='relative w-full cursor-pointer'
             ref={dropdownRef}
             role='combobox'
             aria-expanded={isOpen}
@@ -51,7 +47,7 @@ export default function Select<T extends string | number>({
             <button
                 type='button'
                 onClick={() => setIsOpen(!isOpen)}
-                className={`w-full rounded shadow bg-white flex items-center justify-between px-${paddingX} py-${paddingY} ${disabled ? '' : 'hover:shadow-hover transition-all duration-200'} `}
+                className={`w-full rounded border bg-white flex items-center justify-between px-6 py-4 ${disabled ? '' : 'hover:shadow-hover transition-all duration-300'} ${className}`}
                 aria-controls='select-listbox'
                 disabled={disabled}
             >
@@ -70,7 +66,7 @@ export default function Select<T extends string | number>({
                 <ul
                     id='select-listbox'
                     role='listbox'
-                    className='absolute z-50 w-full mt-1 bg-white rounded shadow max-h-52 overflow-y-auto'
+                    className='absolute z-50 w-full mt-1 bg-white rounded border max-h-52 overflow-y-auto'
                 >
                     {options.map((option: SelectOption<T>, i) => (
                         <li
@@ -79,7 +75,7 @@ export default function Select<T extends string | number>({
                             onClick={() => handleSelect(option)}
                             aria-selected={localValue == option.value}
                             className={`text-center w-full px-6 flex items-center justify-center first:rounded-t last:rounded-b 
-                                ${localValue == option.value ? 'bg-pink-50 hover:bg-pink-100' : 'hover:bg-zinc-50'}
+                                ${localValue == option.value ? 'bg-pink-50' : 'hover:bg-zinc-50'}
                                 ${option.icon ? 'justify-between py-4' : 'py-5'}`}
                         >
                             {option.label}

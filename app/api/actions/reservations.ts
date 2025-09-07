@@ -41,22 +41,15 @@ export async function reserve(tourId: string, roomId: string, guests: ServerGues
         }
     }
 
-        // Check for existing pending reservations
-        try {
-            const response = await fetch('/api/check-pending-reservations')
-            if (!response.ok) {
-                throw new Error('Failed to check pending reservations')
-            }
-            
-            const data = await response.json()
-            if (data.hasPendingReservations) {
-                return 'Možete imati samo jednu rezervaciju u statusu čekanja.'
-            }
-        } catch (error) {
-            console.error('Error checking pending reservations:', error)
-            return 'Greška pri proveri postojećih rezervacija!'
+    try {
+        if (await hasPendingReservations()) {
+            return 'Možete imati samo jednu rezervaciju u statusu čekanja.'
         }
-    
+    } catch (error) {
+        console.error('Error checking pending reservations:', error)
+        return 'Greška pri proveri postojećih rezervacija!'
+    }
+
 
     const calculateAge = (birthDate: Dayjs): number => {
         return dayjs().diff(birthDate, 'year')
@@ -276,26 +269,47 @@ export async function markReservationsAsSeen(): Promise<string | undefined> {
         return 'Morate biti ulogovani!'
     }
 
-    const markAgencies = Prisma.sql`
-        EXISTS (
-            SELECT 1
-            FROM Reservation
-            INNER JOIN Agency ON Reservation.agency_id = Agency.id
-            WHERE Agency.user_id = ${user.id}::uuid
-        )
-    `
-    const markUsers = Prisma.sql`
-        user_id = ${user.id}::uuid
-    `
-
     try {
-        await prisma.$executeRaw`
-            UPDATE reservation
-            SET seen = TRUE
-            WHERE ${user.role == Role.USER ? markUsers : markAgencies}
-        `
+        await (user.role == Role.VENDOR ?
+            prisma.$executeRaw`
+                UPDATE reservation
+                SET seen_agency = TRUE
+                WHERE EXISTS (
+                    SELECT 1
+                    FROM Reservation
+                    INNER JOIN Agency ON Reservation.agency_id = Agency.id
+                    WHERE Agency.user_id = ${user.id}::uuid
+                )
+            `:
+            prisma.$executeRaw`
+                UPDATE reservation
+                SET seen_user = TRUE
+                WHERE user_id = ${user.id}::uuid
+            `)
     } catch (error) {
         console.error('Greška pri označavanju rezervacije kao vidljive:', error instanceof Error ? error.message : 'Unknown error')
         return 'Greška pri označavanju rezervacije kao vidljive!'
+    }
+}
+
+export async function hasPendingReservations(): Promise<string | boolean> {
+    try {
+        const user = await validateUser()
+        if (!user) {
+            return 'Unauthorized'
+        }
+
+        const pendingReservations = await prisma.$queryRaw<{ count: bigint }[]>`
+            SELECT COUNT(*) as count
+            FROM Reservation
+            WHERE user_id = ${user.id}::uuid
+            AND status = 'PENDING'
+        `
+
+        const count = Number(pendingReservations[0]?.count || 0)
+        return count > 0
+    } catch (error) {
+        console.error('Error checking pending reservations:', error)
+        throw new Error('Failed to check pending reservations')
     }
 }

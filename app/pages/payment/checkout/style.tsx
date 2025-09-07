@@ -4,7 +4,6 @@ import PaymentsIcon from '@mui/icons-material/Payments'
 import { generateIPSQRCode } from '@/app/lib/qr-payment'
 import { useEffect, useRef, useState, MutableRefObject } from 'react'
 import { useRouter } from 'next/navigation'
-import Underline from '@/app/components/ui/underline'
 import QrCodeIcon from '@mui/icons-material/QrCode'
 import PaymentIcon from '@mui/icons-material/Payment'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
@@ -18,6 +17,7 @@ import Checkbox from '@/app/components/ui/checkbox'
 import { reserve } from '@/app/api/actions/reservations'
 import Alert from '@/app/components/ui/alert'
 import Message from '@/app/components/ui/message'
+import PageTitle from '@/app/components/ui/page-title'
 
 
 export default function Style() {
@@ -29,12 +29,14 @@ export default function Style() {
     const [contractConfirmed, setContractConfirmed] = useState(false)
     const [alert, setAlert] = useState<boolean>(false)
     const [success, setSuccess] = useState<boolean>(false)
+    const [isPending, setIsPending] = useState<boolean>(false)
 
     const checkoutData = useRef<CheckoutData | null>(null)
     const paymentData = useRef<PaymentData | null>(null)
     const alertMessage = useRef<string>('')
 
     const handleReservation = async () => {
+        setIsPending(true)
         const payment = paymentMethod == 'INSTALLMENT' ? 'INSTALLMENT' : paymentType
 
         if (checkoutData.current && paymentData.current) {
@@ -49,9 +51,13 @@ export default function Style() {
             if (error) {
                 setAlert(true)
                 alertMessage.current = error
+                setIsPending(false)
             } else {
                 setSuccess(true)
+                setIsPending(false)
             }
+        } else {
+            setIsPending(false)
         }
     }
 
@@ -88,7 +94,7 @@ export default function Style() {
         }
 
         initializePaymentData()
-    }, [])
+    }, [router])
 
     return (
         isLoading ? (
@@ -101,8 +107,8 @@ export default function Style() {
                     type='success'
                 />
             ) : (
-                <div className='py-4 lg:py-14 space-y-8'>
-                    <Header />
+                <div className='py-4 sm:py-6 xl:py-14 space-y-8'>
+                    <PageTitle title='Plaćanje' description='Izaberite način plaćanja i dovršite rezervaciju' />
                     <div className='grid lg:grid-cols-2 gap-8'>
                         <div className='space-y-6'>
                             <PaymentMethodSelector
@@ -140,8 +146,8 @@ export default function Style() {
                             />
 
                             <div className='relative'>
-                                <Button disabled={!contractConfirmed} onClick={handleReservation}>
-                                    Završi rezervaciju
+                                <Button disabled={!contractConfirmed || isPending} onClick={handleReservation}>
+                                    {isPending ? 'Rezervisanje...' : 'Završi rezervaciju'}
                                 </Button>
                                 <Alert enabled={alert} message={alertMessage.current} onClose={() => setAlert(false)} />
                             </div>
@@ -150,18 +156,6 @@ export default function Style() {
                 </div>
             )
         )
-    )
-}
-
-function Header() {
-    return (
-        <div className='text-center space-y-5'>
-            <h1 className='text-4xl font-bold w-fit mx-auto'>
-                Plaćanje
-                <Underline className='mt-1' />
-            </h1>
-            <p className='text-faint text-sm max-w-2xl mx-auto'>Izaberite način plaćanja i dovršite rezervaciju</p>
-        </div>
     )
 }
 
@@ -216,7 +210,7 @@ function PaymentMethodSelector({ paymentMethod, checkoutData, paymentType }: {
     ]
 
     return (
-        <div className='bg-white rounded px-8 py-7 shadow-sm border space-y-6 h-min'>
+        <div className='bg-white rounded px-8 py-7 border space-y-6 h-min'>
             <SectionTitle title='Način plaćanja' />
             <div className='space-y-3'>
                 {paymentMethods.map((method) => (
@@ -279,7 +273,7 @@ function PaymentAmountSelector({ paymentData, checkoutData, paymentType, payment
     ]
 
     return (
-        <div className='bg-white rounded px-8 py-7 shadow-sm border space-y-6 h-min'>
+        <div className='bg-white rounded px-8 py-7 border space-y-6 h-min'>
             <SectionTitle title='Iznos plaćanja' />
             <div className='space-y-3'>
                 {amountOptions.map((option) => (
@@ -307,10 +301,11 @@ function QRCode({ paymentData }: { paymentData: MutableRefObject<PaymentData> })
             setQrCodeUrl(qrUrl)
         }
         generateQRCode()
-    }, [paymentData.current])
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [paymentData.current.amount])
 
     return (
-        <div className='bg-white rounded px-8 py-7 shadow-sm border space-y-6'>
+        <div className='bg-white rounded px-8 py-7 border space-y-6'>
             <SectionTitle title='QR kod za plaćanje' />
             <p className='text-faint leading-snug'>
                 Skenirajte QR kod Vašom bankarskom aplikacijom.
@@ -322,7 +317,7 @@ function QRCode({ paymentData }: { paymentData: MutableRefObject<PaymentData> })
                     </div>
                 ) : (
                     <div className='p-4 rounded border-2'>
-                        <img src={qrCodeUrl} className='w-56 h-56' />
+                        <img src={qrCodeUrl} alt='QR kod' className='w-56 h-56' />
                     </div>
                 )}
             </div>
@@ -356,7 +351,7 @@ function BankTransfer({ paymentData }: { paymentData: MutableRefObject<PaymentDa
     ]
 
     return (
-        <div className='bg-white rounded px-8 py-7 shadow-sm border space-y-6'>
+        <div className='bg-white rounded px-8 py-7 border space-y-6'>
             <SectionTitle title='Bankovni prenos' />
             <p className='text-faint leading-snug'>
                 Uplatite na račun koristeći Vašu bankarsku aplikaciju.
@@ -378,7 +373,7 @@ function BankTransfer({ paymentData }: { paymentData: MutableRefObject<PaymentDa
 
 function CardPayment() {
     return (
-        <div className='bg-white rounded px-8 py-7 shadow-sm border space-y-6'>
+        <div className='bg-white rounded px-8 py-7 border space-y-6'>
             <SectionTitle title='Plaćanje karticom' />
             <div className='bg-secondary p-10 rounded text-center space-y-6 border'>
                 <PaymentIcon className='text-gray-400' style={{ fontSize: 64 }} />
@@ -440,7 +435,7 @@ function Installment({ paymentData, checkoutData }: { paymentData: MutableRefObj
     ]
     return (
         <div className='space-y-6'>
-            <div className='bg-white rounded px-8 py-7 shadow-sm border space-y-6'>
+            <div className='bg-white rounded px-8 py-7 border space-y-6'>
                 <SectionTitle title='Plaćanje u ratama' />
                 <p className='text-faint leading-snug'>
                     Odložite plaćanje do {maxInstallments} mesečnih rata. Platite avans sada, ostatak u jednakim mesečnim ratama i to <b>bez kamate</b>.
@@ -468,7 +463,7 @@ function Installment({ paymentData, checkoutData }: { paymentData: MutableRefObj
                             title={option.title}
                             description={option.description}
                             disabled={false}
-                            selected={selectedMethod === option.id}
+                            selected={selectedMethod == option.id}
                             onClick={() => setSelectedMethod(option.id as 'qr' | 'bank')}
                             icon={option.icon}
                         />
@@ -492,9 +487,7 @@ function ContractConfirmation({ checked }: { checked: Variable<boolean> }) {
             <Checkbox
                 id='terms'
                 option={new CheckboxOption(checked)}
-                className='shadow-none hover:shadow-none !w-fit'
-                paddingY='0'
-                paddingX='0'
+                className='shadow-none hover:shadow-none !w-fit !py-0 !px-0 !rounded-md'
             />
             <div className='text-sm text-faint'>
                 Prihvatam{' '}
@@ -541,7 +534,7 @@ function PaymentOption({ id, title, description, disabled, selected, onClick, ic
         <div
             key={id}
             onClick={onClick}
-            className={`flex items-center gap-3 p-4 border group rounded transition-all duration-100 ${disabled ? 'bg-secondary opacity-60 cursor-not-allowed' : 'cursor-pointer'} ${selected ? 'border-primary' : ''}`}
+            className={`flex items-center gap-3.5 p-4 border group rounded transition-all duration-100 ${disabled ? 'bg-secondary opacity-60 cursor-not-allowed' : 'cursor-pointer'} ${selected ? 'border-primary' : ''}`}
         >
             {icon && (
                 <div className={`text-icon ${disabled ? '' : 'group-hover:text-primary transition-all duration-200'} ${selected ? 'text-primary' : ''}`}>

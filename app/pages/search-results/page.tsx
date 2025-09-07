@@ -67,8 +67,8 @@ export default async function SearchResults({ searchParams }: { searchParams: Pr
 
         const whereClause = Prisma.sql`
             WHERE (${paramLocation} = 'Sve lokacije' OR COALESCE(Country.name, '')=${paramLocation} OR Location.name=${paramLocation} OR Property.name=${paramLocation}) 
-                AND Tour.start_date>${paramStartDate} 
-                AND Tour.start_date<${endDate}
+                AND Tour.start_date>${paramStartDate.toDate()} 
+                AND Tour.start_date<${endDate.toDate()}
                 AND (${paramOffer}::text IS NULL OR ${paramOffer} = 'STANDARD' OR Tour.offer=${paramOffer}::Offer)
 
                 --Logic for showing Properties with Tours that have Rooms able to accomodate number of guests that user inputed

@@ -19,10 +19,12 @@ import LocationOnIcon from '@mui/icons-material/LocationOn'
 
 export default function SearchBar({ propertyPage = false }: { propertyPage?: boolean }) {
     const router = useRouter()
-    const params = new URLSearchParams(useSearchParams())
+    const searchParams = useSearchParams()
+    const params = new URLSearchParams(searchParams)
 
     const [alert, setAlert] = React.useState<boolean>(false)
     const [rerender, setRerender] = React.useState<number>(0)
+    const [isLoading, setIsLoading] = React.useState<boolean>(false)
     const baseParams = useRef<SearchBarParams>({ location: null, startDate: null, numAdults: 2, children: [] })
 
     useEffect(() => {
@@ -37,42 +39,60 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
+    // Reset loading state when search params change (indicating navigation/update completed)
+    useEffect(() => {
+        setIsLoading(false)
+    }, [searchParams])
+
     const handleSubmit = (): void => {
-        console.log(baseParams.current)
+        setIsLoading(true)
+
         const yesterday = new Date()
         yesterday.setDate(yesterday.getDate() - 1)
         if (baseParams.current.startDate == null || !baseParams.current.startDate.isValid() || baseParams.current.startDate <= dayjs(yesterday) || (!propertyPage && baseParams.current.location == null)) {
             setAlert(true)
+            setIsLoading(false)
             return
         }
         setAlert(false)
 
+        // Build new search parameters
+        const newParams = new URLSearchParams()
         if (baseParams.current.location != null) {
-            params.set('location', baseParams.current.location)
+            newParams.set('location', baseParams.current.location)
         }
-        params.set('startDate', baseParams.current.startDate.format('YYYY-MM-DD'))
-        params.set('numAdults', baseParams.current.numAdults.toString())
-        params.set('children', baseParams.current.children.join(','))
+        newParams.set('startDate', baseParams.current.startDate.format('YYYY-MM-DD'))
+        newParams.set('numAdults', baseParams.current.numAdults.toString())
+        newParams.set('children', baseParams.current.children.join(','))
 
         const pathname = window.location.pathname
+        let targetUrl: string
         if (propertyPage && pathname.startsWith(`/pages/search-results/`)) {
             const propertyId = pathname.split('/').pop()
-            router.push(`/pages/search-results/${propertyId}?${params.toString()}`)
+            targetUrl = `/pages/search-results/${propertyId}?${newParams.toString()}`
         } else {
-            router.push(`/pages/search-results?${params.toString()}`)
+            targetUrl = `/pages/search-results?${newParams.toString()}`
         }
+
+        const currentUrl = window.location.pathname + window.location.search
+        if (currentUrl == targetUrl) {
+            setIsLoading(false)
+            return
+        }
+
+        router.push(targetUrl)
     }
 
     return (
         <section className='relative z-40' role='search' aria-label='Pretraga putovanja'>
-            <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }} className='sm:h-[74px] flex flex-col sm:flex-row rounded-xl sm:rounded-[27px] bg-white backdrop-blur-md shadow p-2 sm:p-1 gap-1.5'>
+            <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }} className='sm:h-[76px] flex flex-col sm:flex-row rounded-xl sm:rounded-[32px] bg-white shadow p-2 sm:p-1.5 gap-1.5'>
                 <h2 className='sr-only'>Pretraga turističkih ponuda</h2>
                 {!propertyPage &&
-                    <fieldset className='sm:w-48 sm:rounded-l-[24px] rounded hover:shadow-hover sm:pl-0.5 flex items-center bg-white transition-all duration-300'>
+                    <fieldset className='sm:w-48 sm:rounded-l-[27px] rounded hover:shadow-hover sm:pl-0.5 flex items-center bg-white transition-all duration-300'>
                         <Location baseParams={baseParams} />
                     </fieldset>
                 }
-                <fieldset className='sm:w-48 rounded hover:shadow-hover sm:p-1.5 flex items-center bg-white transition-all duration-300'>
+                <fieldset className={`sm:w-48 rounded ${propertyPage ? 'rounded-l-[27px]' : ''} hover:shadow-hover pr-0.5 sm:p-1.5 flex items-center bg-white transition-all duration-300`}>
                     <StartDatePicker baseParams={baseParams} />
                 </fieldset>
                 <fieldset className='sm:w-40 h-full rounded hover:shadow-hover sm:pl-1 bg-white transition-all duration-300'>
@@ -81,15 +101,21 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
                 <div className='sm:h-full'>
                     <Button
                         type='submit'
+                        disabled={isLoading}
                         ariaLabel='Pretraži putovanja'
-                        className='h-14 sm:h-full sm:rounded-r-[24px] rounded px-5 hover:shadow'
+                        className='h-14 sm:h-full sm:rounded-r-[27px] rounded px-5 hover:shadow'
                     >
                         <SearchIcon className='mr-2 sm:mr-0' />
                         <span className='sm:hidden'>Pretraži</span>
                     </Button>
                 </div>
             </form>
-            <Alert enabled={alert} message='Unesite lokaciju i datum u budućnosti!' onClose={() => setAlert(false)} />
+            <Alert
+                enabled={alert}
+                message='Unesite lokaciju i datum u budućnosti!'
+                onClose={() => setAlert(false)}
+                className='text-nowrap'
+            />
         </section >
     )
 }
@@ -114,16 +140,16 @@ function Location({ baseParams }: { baseParams: MutableRefObject<SearchBarParams
                 propertiesRes.json(),
                 cruisesRes.json(),
             ])
-            
+
             // Extract values from different API response formats and filter out invalid data
             const locationValues = locations?.map((loc: { id: string, value: string, country_id: string }) => loc.value) || []
-            
+
             const countryValues = countries?.map((country: { id: string, value: string }) => country.value) || []
-            
+
             const propertyValues = properties || []
-            
+
             const cruiseValues = cruises?.map((cruise: { id: string, value: string, country_id: string | null }) => cruise.value) || []
-            
+
             // Combine all options
             const allOptions = [
                 ...countryValues,
@@ -131,7 +157,7 @@ function Location({ baseParams }: { baseParams: MutableRefObject<SearchBarParams
                 ...cruiseValues,
                 ...propertyValues
             ]
-            
+
             const optionsArray = ['Sve lokacije', ...allOptions]
             setOptions(optionsArray)
         }
@@ -146,10 +172,8 @@ function Location({ baseParams }: { baseParams: MutableRefObject<SearchBarParams
             label='Gde Idete?'
             ariaLabel='Izaberite lokaciju putovanja'
             icon={<LocationOnIcon className='text-primary' />}
-            className='border-none shadow-none hover:shadow-none h-full tracking-wide'
+            className='!border-none !shadow-none !hover:shadow-none h-full tracking-wide !py-[16px] !px-4 sm:!rounded-l-[27px]'
             dropdownClassName='!mt-3'
-            paddingX='4'
-            paddingY='4'
         />
     )
 }
@@ -160,7 +184,7 @@ function StartDatePicker({ baseParams }: { baseParams: MutableRefObject<SearchBa
     }
 
     return (
-        <div className='relative group' aria-label='Izaberite datum putovanja'>
+        <div className='relative w-full group' aria-label='Izaberite datum putovanja'>
             <DatePicker
                 date={new Variable(baseParams.current.startDate, handleDateChange)}
                 label='Kada Idete?'
@@ -226,13 +250,13 @@ function People({ baseParams }: { baseParams: MutableRefObject<SearchBarParams> 
             <button
                 type='button'
                 onClick={() => setIsOpen(!isOpen)}
-                className='relative h-full w-full flex items-center justify-between px-4 py-2.5'
+                className='relative h-full w-full flex items-center justify-between px-4'
                 aria-expanded={isOpen}
                 aria-controls='travelers-dropdown'
             >
-                <div className='tracking-wide'>{numAdults + numChildren} putnika</div>
+                <div className='tracking-wide mt-[1px]'>{numAdults + numChildren} putnika</div>
                 <HailIcon className='text-primary' aria-hidden='true' />
-                <div className='absolute left-4 top-[5px] text-xs text-strong font-semibold'>
+                <div className='absolute left-4 top-0 sm:top-[4px] text-xs text-strong font-semibold'>
                     Koliko Putnika?
                 </div>
             </button>
@@ -267,8 +291,7 @@ function People({ baseParams }: { baseParams: MutableRefObject<SearchBarParams> 
                                         options={ages}
                                         selectedOption={new Variable(child, (value: number) => changeChildAge(value, index))}
                                         selectedIcon={<div className='ml-1'>god.</div>}
-                                        paddingX='3'
-                                        paddingY='3'
+                                        className='!py-3 !px-3'
                                         ariaLabel={`Izaberite starost deteta ${index + 1}`}
                                     />
                                 </div>
