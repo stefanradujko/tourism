@@ -9,13 +9,13 @@ import { sendForgotPasswordEmail, sendVerificationEmail } from './email'
 import { randomBytes } from 'crypto'
 import { User_Verification } from '@prisma/client'
 import bcrypt from 'bcryptjs'
+import validator from 'validator'
 
 export async function register(registerData: RegisterData): Promise<string | undefined> {
     const email = registerData.email
     const password = registerData.password
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(registerData.email)) {
+    if (!validator.isEmail(registerData.email)) {
         return 'Neispravan email!'
     }
 
@@ -44,12 +44,13 @@ export async function register(registerData: RegisterData): Promise<string | und
         const hashedToken = bcrypt.hashSync(verificationToken, 10)
 
         await prisma.$executeRaw`
-        INSERT INTO User_Verification (email, password, token)
-        VALUES (${email}, ${hashedPassword}, ${hashedToken})
+        INSERT INTO User_Verification (email, password, token, created_at)
+        VALUES (${email}, ${hashedPassword}, ${hashedToken}, NOW())
         ON CONFLICT (email) 
         DO UPDATE SET 
             password = EXCLUDED.password,
-            token = EXCLUDED.token
+            token = EXCLUDED.token,
+            created_at = NOW()
         `
 
         const link = `http://pickandtravel.com/pages/auth/verify?email=${email}&token=${verificationToken}`
@@ -63,14 +64,22 @@ export async function register(registerData: RegisterData): Promise<string | und
 
 export async function verifyEmail(verifyEmailData: VerifyEmailData): Promise<string | undefined> {
     try {
-        const user: User_Verification[] = await prisma.$queryRaw`
+        // Check if token exists and is not expired (1 hour) in one query
+        const user: (User_Verification & { created_at: Date })[] = await prisma.$queryRaw`
         SELECT * 
         FROM User_Verification
         WHERE email = ${verifyEmailData.email}
+        AND created_at > NOW() - INTERVAL '1 hour'
         `
 
         if (user.length == 0) {
-            return 'Neispravan email!'
+            // Delete any expired tokens for this email
+            await prisma.$executeRaw`
+            DELETE FROM User_Verification
+            WHERE email = ${verifyEmailData.email}
+            AND created_at <= NOW() - INTERVAL '1 hour'
+            `
+            return 'Token je istekao! Molimo registrujte se ponovo.'
         }
 
         const isValidToken = await bcrypt.compare(verifyEmailData.token, user[0].token)
@@ -78,15 +87,17 @@ export async function verifyEmail(verifyEmailData: VerifyEmailData): Promise<str
             return 'Neispravan token!'
         }
 
-        await prisma.$executeRaw`
-        INSERT INTO public.User (email, password, role)
-        VALUES (${user[0].email}, ${user[0].password}, 'USER')
-        `
+        await prisma.$transaction(async (tx) => {
+            await tx.$executeRaw`
+            INSERT INTO public.User (email, password, role)
+            VALUES (${user[0].email}, ${user[0].password}, 'USER')
+            `
 
-        await prisma.$executeRaw`
-        DELETE FROM User_Verification
-        WHERE email = ${verifyEmailData.email}
-        `
+            await tx.$executeRaw`
+            DELETE FROM User_Verification
+            WHERE email = ${verifyEmailData.email}
+            `
+        })
     } catch (error) {
         console.error('Greška pri verifikaciji korisnika:', error instanceof Error ? error.message : 'Unknown error')
         return 'Greška pri verifikaciji korisnika!'
@@ -98,8 +109,7 @@ export async function login(loginData: LoginData): Promise<string | undefined> {
         return 'Greška pri logovanju!'
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(loginData.email)) {
+    if (!validator.isEmail(loginData.email)) {
         return 'Neispravan email!'
     }
 
@@ -118,7 +128,7 @@ export async function login(loginData: LoginData): Promise<string | undefined> {
         if (!isValidPassword) {
             return 'Pogrešan email ili šifra!'
         }
-
+        
         await createSession(user[0].id, user[0].role)
     } catch (error) {
         console.error('Greška pri logovanju:', error instanceof Error ? error.message : 'Unknown error')
@@ -142,8 +152,7 @@ export async function validateUser(): Promise<UserRole | undefined> {
 }
 
 export async function forgotPassword(email: string): Promise<string | undefined> {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(email)) {
+    if (!validator.isEmail(email)) {
         return 'Neispravan email!'
     }
 
@@ -162,11 +171,12 @@ export async function forgotPassword(email: string): Promise<string | undefined>
         const hashedToken = bcrypt.hashSync(verificationToken, 10)
 
         await prisma.$executeRaw`
-        INSERT INTO Password_Reset (email, token)
-        VALUES (${email}, ${hashedToken})
+        INSERT INTO Password_Reset (email, token, created_at)
+        VALUES (${email}, ${hashedToken}, NOW())
         ON CONFLICT (email) 
         DO UPDATE SET 
-            token = EXCLUDED.token
+            token = EXCLUDED.token,
+            created_at = NOW()
         `
 
         const link = `http://pickandtravel.com/pages/auth/reset-password?email=${email}&token=${verificationToken}`
@@ -188,14 +198,22 @@ export async function resetPassword(resetPasswordData: ResetPasswordData): Promi
     }
 
     try {
+        // Check if token exists and is not expired (1 hour) in one query
         const token: { token: string, created_at: Date }[] = await prisma.$queryRaw`
         SELECT token, created_at
         FROM Password_Reset
         WHERE email = ${resetPasswordData.email}
+        AND created_at > NOW() - INTERVAL '1 hour'
         `
 
         if (token.length == 0) {
-            return 'Neispravan email!'
+            // Delete any expired tokens for this email
+            await prisma.$executeRaw`
+            DELETE FROM Password_Reset
+            WHERE email = ${resetPasswordData.email}
+            AND created_at <= NOW() - INTERVAL '1 hour'
+            `
+            return 'Token je istekao! Molimo zatražite novi link za resetovanje šifre.'
         }
 
         const isValidToken = await bcrypt.compare(resetPasswordData.token, token[0].token)
@@ -203,28 +221,20 @@ export async function resetPassword(resetPasswordData: ResetPasswordData): Promi
             return 'Neispravan token!'
         }
 
-        const tokenCreatedAt = new Date(token[0].created_at).getTime()
-        const twoDaysAgo = Date.now() - 1000 * 60 * 60 * 48
-        if (tokenCreatedAt < twoDaysAgo) {
-            await prisma.$executeRaw`
+        const hashedPassword = bcrypt.hashSync(resetPasswordData.password, 10)
+
+        await prisma.$transaction(async (tx) => {
+            await tx.$executeRaw`
+            UPDATE public.User
+            SET password = ${hashedPassword}
+            WHERE email = ${resetPasswordData.email}
+            `
+
+            await tx.$executeRaw`
             DELETE FROM Password_Reset
             WHERE email = ${resetPasswordData.email}
             `
-            return 'Token je istekao!'
-        }
-
-        const hashedPassword = bcrypt.hashSync(resetPasswordData.password, 10)
-
-        await prisma.$executeRaw`
-        UPDATE public.User
-        SET password = ${hashedPassword}
-        WHERE email = ${resetPasswordData.email}
-        `
-
-        await prisma.$executeRaw`
-        DELETE FROM Password_Reset
-        WHERE email = ${resetPasswordData.email}
-        `
+        })
     } catch (error) {
         console.error('Greška pri promeni šifre:', error instanceof Error ? error.message : 'Unknown error')
         return 'Greška pri promeni šifre!'
