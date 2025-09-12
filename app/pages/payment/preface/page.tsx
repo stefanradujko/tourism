@@ -6,6 +6,8 @@ import prisma from '@/app/lib/db'
 import Message from '@/app/components/ui/message'
 import { hasPendingReservations } from '@/app/api/actions/reservations'
 
+export const dynamic = 'force-dynamic'
+
 export default async function PaymentPreface() {
     const [user, hasReservations] = await Promise.all([validateUser(), hasPendingReservations()])
 

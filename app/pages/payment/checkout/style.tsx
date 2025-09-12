@@ -492,7 +492,7 @@ function ContractConfirmation({ checked }: { checked: Variable<boolean> }) {
             <div className='text-sm text-faint'>
                 Prihvatam{' '}
                 <a
-                    href='/terms'
+                    href='/pages/legal/terms-and-conditions'
                     className='text-primary hover:underline'
                     target='_blank'
                     rel='noopener noreferrer'
@@ -501,7 +501,7 @@ function ContractConfirmation({ checked }: { checked: Variable<boolean> }) {
                 </a>
                 {' '}i{' '}
                 <a
-                    href='/privacy'
+                    href='/pages/legal/privacy-policy'
                     className='text-primary hover:underline'
                     target='_blank'
                     rel='noopener noreferrer'

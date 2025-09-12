@@ -457,7 +457,8 @@ function ProcessExplanation() {
                     'Većina banaka obrađuje transakcije do 17h, stoga molimo izvršite uplatu do 15h kako bi zasigurno stigla tog dana.',
                     'Nakon što legne uplata dobićete email potvrdu rezervacije. Agencija će Vas potom kontaktirati o detaljima putovanja.',
                     'Ukoliko želite da otkažete rezervaciju, možete to učiniti klikom na dugme "Otkaži" u sekciji "Rezervacije", pri čemu podležete uslovima otkazivanja agencije.',
-                    'Ukoliko Vam agencija otkaže, dobijate 100% novca nazad i agencija snosi dodatne troškove.'
+                    'Ukoliko Vam agencija otkaže, dobijate 100% novca nazad i agencija snosi dodatne troškove.',
+                    'Cena aranžmana mora biti ista kao i u agenciji. Ukoliko nije molimo Vas da prijavite oglas slanjem maila na info@runotech.com.'
                 ].map((item, i) => (
                     <li key={i} className='flex items-start gap-3'>
                         <TaskAltIcon className='text-primary mt-0.5' fontSize='small' />

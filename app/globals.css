@@ -35,7 +35,6 @@ body {
   background: var(--background);
   line-height: 1;
   font-size: 0.9rem;
-  font-family: var(--font-montserrat), 'Montserrat', sans-serif;
 }
 
 input:focus,

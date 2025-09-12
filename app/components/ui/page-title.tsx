@@ -7,7 +7,7 @@ export default function PageTitle({ title, description }: { title: string, descr
                 {title}
                 <Underline className='mt-1' />
             </h1>
-            <p className='text-faint leading-normal max-w-2xl mx-auto'>
+            <p className='text-faint leading-normal tracking-wide max-w-2xl mx-auto'>
                 {description}
             </p>
         </div>

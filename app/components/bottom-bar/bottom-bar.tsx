@@ -35,14 +35,15 @@ export default function BottomBar() {
                     <Title>PONUDE</Title>
                     <BottomBarLink href='/pages/offers/summer' icon={<Icon />}>Leto 2025.</BottomBarLink>
                     <BottomBarLink href='/pages/offers/winter' icon={<Icon />}>Zima 2025.</BottomBarLink>
-                    <BottomBarLink href='/pages/offers/cruises' icon={<Icon />}>Krstarenja 2025.</BottomBarLink>
+                    <BottomBarLink href='/pages/offers/europe' icon={<Icon />}>Evropa 2025.</BottomBarLink>
+                    <BottomBarLink href='/pages/offers/world-wide' icon={<Icon />}>Daleka Putovanja 2025.</BottomBarLink>
+                    <BottomBarLink href='/pages/offers/cruise' icon={<Icon />}>Krstarenja 2025.</BottomBarLink>
                 </section>
                 <section className='flex flex-col gap-4 items-center sm:items-start'>
                     <Title>INFORMACIJE</Title>
-                    <BottomBarLink href='/pages/terms-of-payment' icon={<Icon />}>Uslovi plaćanja</BottomBarLink>
-                    <BottomBarLink href='/pages/terms-of-use' icon={<Icon />}>Uslovi korišćenja</BottomBarLink>
-                    <BottomBarLink href='/pages/privacy-policy' icon={<Icon />}>Politika privatnosti</BottomBarLink>
-                    <BottomBarLink href='/pages/for-agencies' icon={<Icon />}>Za agencije</BottomBarLink>
+                    <BottomBarLink href='/pages/legal/terms-and-conditions' icon={<Icon />}>Uslovi korišćenja</BottomBarLink>
+                    <BottomBarLink href='/pages/legal/privacy-policy' icon={<Icon />}>Politika privatnosti</BottomBarLink>
+                    <BottomBarLink href='/pages/legal/for-agencies' icon={<Icon />}>Za agencije</BottomBarLink>
                 </section>
             </nav>
             <div className='mb-14 sm:mb-0' role='contentinfo'>

@@ -70,14 +70,12 @@ function HeroSection() {
 function Title() {
   return (
     <div className='relative'>
-      <h1 className='text-5xl sm:text-7xl lg:text-8xl xl:text-9xl font-black text-center text-white drop-shadow leading-none'>
+      <h1 className='text-5xl sm:text-7xl lg:text-8xl xl:text-9xl font-black text-center drop-shadow leading-none bg-primary-gradient text-transparent bg-clip-text'>
         Pick
         <span className='block sm:inline text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-extrabold mx-3'>
           and
         </span>
-        <span className='bg-primary-gradient text-transparent bg-clip-text'>
-          Travel
-        </span>
+        Travel
       </h1>
       <div className='absolute inset-0 blur-3xl opacity-15 bg-gradient-to-r from-primary via-white to-primary -z-10' />
     </div>
@@ -113,7 +111,7 @@ function FeatureItem({ label, count }: { label: string; count: number }) {
           <span>+</span>
         </div>
 
-        <div className='text-sm sm:text-base xl:text-lg font-bold text-white drop-shadow'>
+        <div className='text-sm sm:text-base xl:text-lg font-bold text-white drop-shadow opacity-95'>
           {label}
         </div>
 
@@ -139,22 +137,22 @@ function FeaturesSection() {
           <FeatureCard
             icon={<SearchIcon fontSize='large' />}
             title='Lako Pretraživanje'
-            description='Pretražite hiljade ponuda svih agencija na jednom mestu.'
+            description='Pretražite hiljade ponuda svih agencija na jednom mestu'
           />
           <FeatureCard
             icon={<EuroIcon fontSize='large' />}
             title='Ista Cena'
-            description='Ponude imaju istu cenu i popuste kao u agencijama, bez dodatnih troškova.'
+            description='Ponude imaju istu cenu i popuste kao u agencijama, bez dodatnih troškova'
           />
           <FeatureCard
             icon={<EventIcon fontSize='large' />}
             title='Instant Rezervacija'
-            description='Rezervišite putovanje u samo nekoliko klikova, bez odlaska u agenciju.'
+            description='Rezervišite putovanje u samo nekoliko klikova, bez odlaska u agenciju'
           />
           <FeatureCard
             icon={<FlightTakeoffIcon fontSize='large' />}
             title='Svi Tipovi Putovanja'
-            description='Od letovanja do zimovanja, krstarenja i dalekih putovanja.'
+            description='Od letovanja do zimovanja, krstarenja i dalekih putovanja'
           />
         </div>
       </div>
