@@ -256,7 +256,7 @@ function StepCard({ step, title, description, icon }: { step: number; title: str
             {icon}
           </div>
         </div>
-        <div className='absolute -top-2 -right-2 w-8 h-8 bg-highlight rounded-full flex items-center justify-center text-white font-bold text-sm'>
+        <div className='absolute -top-2 right-4 w-8 h-8 bg-highlight rounded-full flex items-center justify-center text-white font-bold text-sm'>
           {step}
         </div>
       </div>
