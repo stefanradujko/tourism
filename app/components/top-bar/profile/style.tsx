@@ -11,17 +11,37 @@ import DropdownMenu from '@/app/components/ui/dropdown-menu'
 import AutoStoriesIcon from '@mui/icons-material/AutoStories'
 import MeetingRoomIcon from '@mui/icons-material/MeetingRoom'
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong'
+import { OverridableComponent } from '@mui/material/OverridableComponent'
+import { SvgIconTypeMap } from '@mui/material'
+import React from 'react'
 
 export default function Style({ role }: { role: Role }) {
     const [isOpen, setIsOpen] = useState(false)
-    const dropdownRef = useRef<HTMLDivElement>(null)
     const [numReservations, setNumReservations] = useState<number>(0)
+    const [loadingHref, setLoadingHref] = useState<string | null>(null)
+
+    const dropdownRef = useRef<HTMLDivElement>(null)
+
     const pathname = usePathname()
+
     const signOut = async () => {
         await logout()
     }
 
+    const handleItemClick = (href: string) => {
+        if (pathname == href) {
+            setIsOpen(false)
+            return
+        }
+        setLoadingHref(href)
+        setIsOpen(false)
+    }
+
+
     useEffect(() => {
+        // Reset loading state when navigation completes
+        setLoadingHref(null)
+
         const fetchNumReservations = async () => {
             const response = await fetch('/api/num-reservations')
             if (!response.ok) {
@@ -36,8 +56,6 @@ export default function Style({ role }: { role: Role }) {
         return handleClickOutside(dropdownRef, () => setIsOpen(false))
     }, [])
 
-    const dropDropdownCSS = 'h-full w-full px-6 flex flex-col text-center items-center justify-center gap-3'
-
     return (
         <div className='group h-full relative' ref={dropdownRef}>
             <button
@@ -51,20 +69,11 @@ export default function Style({ role }: { role: Role }) {
                 </span>
             </button>
             <DropdownMenu className='left-1/2 -translate-x-1/2' isOpen={isOpen} items={[
-                <Link key='reservations' href='/pages/reservations' className={dropDropdownCSS}>
-                    <ReceiptLongIcon className='text-primary' fontSize='large' />
-                    <span> Rezervacije </span>
-                </Link>,
+                <Item key='reservations' href='/pages/reservations' icon={ReceiptLongIcon} text='Rezervacije' onClick={handleItemClick} isLoading={loadingHref === '/pages/reservations'} />,
                 role == Role.VENDOR && (
-                    <Link key='manage-posts' href='/pages/manage-posts' className={dropDropdownCSS}>
-                        <AutoStoriesIcon className='text-primary' fontSize='large' />
-                        <span> Aranžmani </span>
-                    </Link>
+                    <Item key='manage-posts' href='/pages/manage-posts' icon={AutoStoriesIcon} text='Aranžmani' onClick={handleItemClick} isLoading={loadingHref === '/pages/manage-posts'} />
                 ),
-                <button key='sign-out' onClick={signOut} className={dropDropdownCSS}>
-                    <MeetingRoomIcon className='text-primary' fontSize='large' />
-                    <span> Odjavi Se </span>
-                </button>
+                <Item key='sign-out' href='/pages/auth/logout' icon={MeetingRoomIcon} text='Odjavi Se' onClick={signOut} isLoading={false} />,
             ]} />
         </div>
     )
@@ -75,5 +84,23 @@ function NotificationBanner({ numReservations }: { numReservations: number }) {
         <div className='absolute -top-4 -right-7 bg-primary text-white w-7 h-7 flex items-center justify-center rounded-full text-sm font-bold animate-bounce group-hover/topbar:bg-white group-hover/topbar:text-primary transition-colors duration-300 ease-in shadow pt-[3px]' style={{ animationDuration: '1s' }}>
             {numReservations}
         </div>
+    )
+}
+
+function Item({ href, icon, text, className, onClick, isLoading, }: { href: string, icon: OverridableComponent<SvgIconTypeMap<unknown, 'svg'>>, text: string, className?: string, onClick: (href: string) => void, isLoading: boolean, }) {
+    return (
+        <Link
+            href={href}
+            className={`h-full w-full px-6 flex flex-col text-center items-center justify-center gap-3 relative ${className} ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+            onClick={() => onClick(href)}
+        >
+            {isLoading && (
+                <div className='absolute inset-0 flex items-center justify-center'>
+                    <div className='animate-spin rounded-full h-6 w-6 border-b-2 border-primary'></div>
+                </div>
+            )}
+            {React.createElement(icon, { className: `text-primary ${isLoading ? 'opacity-30' : ''}`, fontSize: 'large' })}
+            <span className={`${isLoading ? 'opacity-30' : ''}`}>{text}</span>
+        </Link>
     )
 }

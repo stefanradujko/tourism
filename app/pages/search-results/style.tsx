@@ -10,7 +10,7 @@ import { propertyTypeOptions } from '@/app/lib/options'
 import { Suspense } from 'react'
 import Underline from '@/app/components/ui/underline'
 
-export default function Style({ posts, location, numAdults, childrenArray, startDate, numResults }: { posts: SearchResultsPost[], location: string, numAdults: string, childrenArray: string | undefined, startDate: string, numResults: number }) {
+export default function Style({ posts, location, numAdults, childrenArray, startDate, numResults, endDate }: { posts: SearchResultsPost[], location: string, numAdults: string, childrenArray: string | undefined, startDate: string, numResults: number, endDate?: string }) {
     return (
         <main className='sm:flex py-4 sm:py-6 xl:py-14 gap-6'>
             <aside>
@@ -33,7 +33,7 @@ export default function Style({ posts, location, numAdults, childrenArray, start
                         <Card
                             key={i}
                             post={post}
-                            href={`/pages/search-results/${post.id}?startDate=${startDate}&numAdults=${numAdults}&children=${childrenArray || ''}&location=${location}`}
+                            href={`/pages/search-results/${post.id}?startDate=${startDate}&${endDate ? `endDate=${endDate}&` : ''}numAdults=${numAdults}&children=${childrenArray || ''}&location=${location}`}
                         />
                     ))}
                 </div>

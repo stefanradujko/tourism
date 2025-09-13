@@ -1,7 +1,6 @@
 import SearchBar from '@/app/components/search-bar/search-bar'
 import { Suspense } from 'react'
 import EuroIcon from '@mui/icons-material/Euro'
-import Link from 'next/link'
 import BottomBar from '@/app/components/bottom-bar/bottom-bar'
 import AnimatedCounter from '@/app/components/ui/animated-counter'
 import ImageGrid from '@/app/components/ui/image-grid'
@@ -12,10 +11,9 @@ import SearchIcon from '@mui/icons-material/Search'
 import StarIcon from '@mui/icons-material/Star'
 import EventIcon from '@mui/icons-material/Event'
 import VerifiedIcon from '@mui/icons-material/Verified'
-import Button from '@/app/components/ui/button'
-import ArrowRightAltIcon from '@mui/icons-material/ArrowRightAlt'
 import ScrollIndicator from '@/app/components/ui/scroll-indicator'
 import TopBar from './components/top-bar/top-bar'
+import DestinationButtons from '@/app/components/ui/destination-buttons'
 
 export default function Home() {
   return (
@@ -34,7 +32,7 @@ function BackgroundVideo() {
     <div className='absolute inset-0'>
       <video
         className='absolute inset-0 w-full h-full object-cover'
-        src='/proprietery/summer.mp4'
+        src='/proprietery/new_year.mp4'
         autoPlay
         loop
         muted
@@ -129,7 +127,7 @@ function FeaturesSection() {
           <h2 className='text-4xl lg:text-5xl font-bold mb-4'>
             Zašto Pick and Travel?
           </h2>
-          <p className='text-lg text-faint max-w-2xl mx-auto'>
+          <p className='text-lg text-faint max-w-2xl mx-auto tracking-wide'>
             Nudimo jedinu platformu za pretragu i rezervaciju agencijskih putovanja
           </p>
         </div>
@@ -173,38 +171,33 @@ function FeatureCard({ icon, title, description }: { icon: React.ReactNode; titl
 }
 
 function PopularDestinationsSection() {
-  const startDate = dayjs(new Date()).format('DD.MMMM.YYYY')
-  const baseUrl = `/pages/search-results?startDate=${startDate}&numAdults=2&children=`
+  const newYearStartDate = dayjs(new Date() > new Date('2025-12-29') ? new Date() : '2025-12-29').format('YYYY-MM-DD')
+  const newYearEndDate = dayjs('2025-12-31').format('YYYY-MM-DD')
+  const newYearBaseUrl = `/pages/search-results?startDate=${newYearStartDate}&endDate=${newYearEndDate}&numAdults=2&children=`
+
+  const winterStartDate = dayjs(new Date() > new Date('2025-12-01') ? new Date() : '2025-12-01').format('YYYY-MM-DD')
+  const winterEndDate = dayjs('2026-03-15').format('YYYY-MM-DD')
+  const winterBaseUrl = `/pages/search-results?startDate=${winterStartDate}&endDate=${winterEndDate}&numAdults=2&children=`
 
   const destinations = [
-    new ImageGridOption('/proprietery/greece_summer.jpg', 'Grčka', `${baseUrl}&location=Grčka`),
-    new ImageGridOption('/proprietery/turkey_summer.jpg', 'Turska', `${baseUrl}&location=Turska`),
-    new ImageGridOption('/proprietery/spain_summer.jpg', 'Španija', `${baseUrl}&location=Španija`),
+    new ImageGridOption('/proprietery/czech_new_year.jpg', 'Češka Nova Godina', `${newYearBaseUrl}&location=Češka`),
+    new ImageGridOption('/proprietery/italy_new_year.jpg', 'Italija Nova Godina', `${newYearBaseUrl}&location=Italija`),
+    new ImageGridOption('/proprietery/austria_winter.jpg', 'Austrija Zimovanje', `${winterBaseUrl}&location=Austrija`),
   ]
 
   return (
     <section className='py-16 lg:py-24 bg-white'>
-      <div className='max-w-7xl mx-auto px-6'>
-        <div className='text-center mb-16'>
+      <div className='max-w-7xl mx-auto px-6 space-y-16'>
+        <div className='text-center'>
           <h2 className='text-4xl lg:text-5xl font-bold mb-4 w-fit mx-auto'>
             Popularne Destinacije
           </h2>
-          <p className='text-lg text-faint max-w-2xl mx-auto'>
+          <p className='text-lg text-faint max-w-2xl mx-auto tracking-wide'>
             Otkrijte najtraženije destinacije za Vaše sledeće putovanje
           </p>
         </div>
         <ImageGrid images={destinations} />
-        <Link
-          href='/pages/offers/summer'
-          className='block w-fit mx-auto mt-12'
-        >
-          <Button className='!px-6'>
-            <div className='flex items-center gap-1 text-base'>
-              Pogledajte Sve Destinacije
-              <ArrowRightAltIcon />
-            </div>
-          </Button>
-        </Link>
+        <DestinationButtons />
       </div>
     </section>
   )
@@ -218,7 +211,7 @@ function HowItWorksSection() {
           <h2 className='text-4xl lg:text-5xl font-bold mb-4'>
             Kako Funkcioniše?
           </h2>
-          <p className='text-lg text-faint max-w-2xl mx-auto'>
+          <p className='text-lg text-faint max-w-2xl mx-auto tracking-wide'>
             Rezervišite putovanje u samo tri koraka
           </p>
         </div>

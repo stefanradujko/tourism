@@ -36,8 +36,7 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
 
         baseParams.current = newBaseParams
         setRerender(rerender + 1)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+    }, [searchParams])
 
     // Reset loading state when search params change (indicating navigation/update completed)
     useEffect(() => {
@@ -89,14 +88,14 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
                 <h2 className='sr-only'>Pretraga turističkih ponuda</h2>
                 {!propertyPage &&
                     <fieldset className='sm:w-48 sm:rounded-l-[27px] rounded hover:shadow-hover sm:pl-0.5 flex items-center bg-white transition-all duration-300'>
-                        <Location baseParams={baseParams} />
+                        <Location key={rerender} baseParams={baseParams} />
                     </fieldset>
                 }
                 <fieldset className={`sm:w-48 rounded ${propertyPage ? 'rounded-l-[27px]' : ''} hover:shadow-hover pr-0.5 sm:p-1.5 flex items-center bg-white transition-all duration-300`}>
-                    <StartDatePicker baseParams={baseParams} />
+                    <StartDatePicker key={rerender} baseParams={baseParams} />
                 </fieldset>
                 <fieldset className='sm:w-40 h-full rounded hover:shadow-hover sm:pl-1 bg-white transition-all duration-300'>
-                    <People baseParams={baseParams} />
+                    <People key={rerender} baseParams={baseParams} />
                 </fieldset>
                 <div className='sm:h-full'>
                     <Button

@@ -9,9 +9,9 @@ export default function Cruise() {
     const url = '/pages/search-results?startDate=' + startDate + '&numAdults=2&children=0'
 
     const countries = [
-        { eng: 'mediterranean', srb: 'Mediteran' },
-        { eng: 'atlantic', srb: 'Atlantik' },
-        { eng: 'pacific', srb: 'Pacifik' },
+        { eng: 'mediterranean', srb: 'Krstarenje Mediteranom' },
+        { eng: 'atlantic', srb: 'Krstarenje severna Evropa' },
+        { eng: 'pacific', srb: 'Krstarenje Atlantik i Pacifik' },
     ]
 
     const images = countries.map(({ eng, srb }) =>

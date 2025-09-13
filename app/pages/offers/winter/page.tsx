@@ -5,7 +5,7 @@ import PageTitle from '@/app/components/ui/page-title'
 
 export default function Winter() {
     const startDate = dayjs(new Date() > new Date('2025-12-01') ? new Date() : '2025-12-01').format('YYYY-MM-DD')
-    const endDate = dayjs('2026-03-31').format('YYYY-MM-DD')
+    const endDate = dayjs('2026-03-15').format('YYYY-MM-DD')
 
     const url = '/pages/search-results?startDate=' + startDate + '&endDate=' + endDate + '&numAdults=2&children=0'
 
