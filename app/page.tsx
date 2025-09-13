@@ -29,7 +29,7 @@ export default function Home() {
 
 function BackgroundVideo() {
   return (
-    <div className='fixed inset-0 top-[80px] sm:top-[100px] -z-10'>
+    <div className='fixed inset-0 -z-10'>
       <video
         className='w-full h-full object-cover'
         src='/proprietery/new_year.mp4'
