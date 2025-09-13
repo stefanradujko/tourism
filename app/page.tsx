@@ -29,9 +29,9 @@ export default function Home() {
 
 function BackgroundVideo() {
   return (
-    <div className='absolute inset-0'>
+    <div className='fixed inset-0 top-[80px] sm:top-[100px] -z-10'>
       <video
-        className='absolute inset-0 w-full h-full object-cover'
+        className='w-full h-full object-cover'
         src='/proprietery/new_year.mp4'
         autoPlay
         loop
@@ -39,7 +39,6 @@ function BackgroundVideo() {
         playsInline
         aria-hidden='true'
       />
-      <div className='absolute inset-0 bg-faint-gradientblack/20 to-black/30' />
     </div>
   )
 }
@@ -48,7 +47,7 @@ function HeroSection() {
   return (
     <div className='h-screen grid grid-rows-[80px_auto] sm:grid-rows-[100px_auto]'>
       <TopBar hasSearchBar={false} />
-      <div className='relative flex flex-col items-center justify-center gap-10 sm:gap-16 xl:gap-24 xl:pt-10 px-6'>
+      <div className='flex flex-col items-center justify-center gap-10 sm:gap-16 xl:gap-24 xl:pt-10 px-6'>
         <BackgroundVideo />
         <div className='text-center space-y-5 sm:space-y-8'>
           <Title />
