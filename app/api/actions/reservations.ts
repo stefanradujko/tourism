@@ -21,6 +21,11 @@ import { ContactData, ServerGuestData } from '@/app/lib/utils'
 import validator from 'validator'
 import dayjs, { Dayjs } from 'dayjs'
 
+// Helper function for age calculation
+const calculateAge = (birthDate: Date | Dayjs): number => {
+    return dayjs().diff(dayjs(birthDate), 'year')
+}
+
 export async function reserve(tourId: string, roomId: string, guests: ServerGuestData[], contactData: ContactData, transport: Transport, referenceNumber: string, paymentType: PaymentType): Promise<string | undefined> {
     const user = await validateUser()
     if (!user || user.role != Role.USER) {
@@ -63,10 +68,6 @@ export async function reserve(tourId: string, roomId: string, guests: ServerGues
         return 'Greška pri proveri postojećih rezervacija!'
     }
 
-
-    const calculateAge = (birthDate: Dayjs): number => {
-        return dayjs().diff(birthDate, 'year')
-    }
 
     const calculateExpirationTime = (): Date => {
         const createdAt = new Date()
@@ -132,7 +133,8 @@ export async function reserve(tourId: string, roomId: string, guests: ServerGues
         WHERE Tour.id = ${tourId}::uuid AND Room_Type.id = ${roomId}::uuid
     `
 
-    if (reservation[0].num_rooms <= 0) {
+    const reservationData = reservation[0]
+    if (reservationData.num_rooms <= 0) {
         return 'Nema dostupnih soba za ovaj termin!'
     }
 
@@ -143,7 +145,7 @@ export async function reserve(tourId: string, roomId: string, guests: ServerGues
             // Create reservation
             await tx.$executeRaw`
                 INSERT INTO Reservation (id, created_at, expires_at, status, user_id, tour_room_id, price, transport, agency_id, reference_number, contact_name, email, phone, address, city, postal_code, payment_type)
-                VALUES (${id}::uuid, NOW(), ${expirationTime}, ${ReservationStatus.PENDING}::Reservation_Status, ${user.id}::uuid, ${reservation[0].tour_room_id}::uuid, ${price}, ${transport}::Transport, ${reservation[0].agency_id}::uuid, ${referenceNumber}, ${contactName}, ${contactData.email}, ${contactData.phone}, ${contactData.address}, ${contactData.city}, ${contactData.postalCode}, ${paymentType}::Payment_Type)
+                VALUES (${id}::uuid, NOW(), ${expirationTime}, ${ReservationStatus.PENDING}::Reservation_Status, ${user.id}::uuid, ${reservationData.tour_room_id}::uuid, ${price}, ${transport}::Transport, ${reservationData.agency_id}::uuid, ${referenceNumber}, ${contactName}, ${contactData.email}, ${contactData.phone}, ${contactData.address}, ${contactData.city}, ${contactData.postalCode}, ${paymentType}::Payment_Type)
             `
 
             // Add guests
@@ -161,30 +163,30 @@ export async function reserve(tourId: string, roomId: string, guests: ServerGues
             await tx.$executeRaw`
                 UPDATE Tour_Room
                 SET num_rooms = num_rooms - 1
-                WHERE id = ${reservation[0].tour_room_id}::uuid
+                WHERE id = ${reservationData.tour_room_id}::uuid
             `
         })
 
-        const priceToPay = await convertToRSD(paymentType == 'ADVANCE' || paymentType == 'INSTALLMENT' ? price * reservation[0].advance_payment_percentage : price)
+        const priceToPay = await convertToRSD(paymentType == 'ADVANCE' || paymentType == 'INSTALLMENT' ? price * reservationData.advance_payment_percentage : price)
 
         const qrCodeUrl = await generateIPSQRCode({
-            accountNumber: reservation[0].account_number,
+            accountNumber: reservationData.account_number,
             amount: priceToPay,
             referenceNumber: referenceNumber,
             payerName: contactName,
-            payeeName: reservation[0].agency_name,
-            advancePaymentPercentage: reservation[0].advance_payment_percentage
+            payeeName: reservationData.agency_name,
+            advancePaymentPercentage: reservationData.advance_payment_percentage
         })
 
         sendReservationUserEmail(
             contactData.email,
-            reservation[0].property_name,
-            reservation[0].start_date,
-            reservation[0].room_name,
+            reservationData.property_name,
+            reservationData.start_date,
+            reservationData.room_name,
             priceToPay,
-            reservation[0].account_number,
+            reservationData.account_number,
             referenceNumber,
-            reservation[0].agency_name,
+            reservationData.agency_name,
             qrCodeUrl,
             numAdults,
             numChildren
@@ -206,10 +208,13 @@ export async function updateReservation(reservationStatus: { reservationId: stri
     }
 
     try {
+        let prevStatus!: ReservationStatus
+        let tourRoomId: string = ''
+
         await prisma.$transaction(async (tx) => {
-            // Check authorization
-            const reservationCheck = await tx.$queryRaw<{ user_id: string, agency_id: string }[]>`
-                SELECT user_id, agency_id 
+            // Check authorization and get reservation details
+            const reservationCheck = await tx.$queryRaw<{ user_id: string, agency_id: string, status: ReservationStatus, tour_room_id: string }[]>`
+                SELECT user_id, agency_id, status, tour_room_id
                 FROM reservation 
                 WHERE id = ${reservationStatus.reservationId}::uuid
             `
@@ -218,21 +223,8 @@ export async function updateReservation(reservationStatus: { reservationId: stri
                 throw new Error('Unauthorized')
             }
 
-            // Get reservation details for status update
-            const reservationArray = await tx.$queryRaw<{ status: ReservationStatus, property: string, start_date: Date, user_email: string, agency_email: string, room: string, reference_number: string, contact_name: string, agency_name: string, price: number, email: string, phone: string, address: string, city: string, postal_code: string, tour_room_id: string }[]>`
-                SELECT Reservation.status, Property.name AS property, Tour.start_date, Reservation.email AS user_email, Agency.email AS agency_email, Room_Type.name AS room, Reservation.reference_number, Reservation.contact_name, Agency.name as agency_name, Reservation.price, Reservation.email, Reservation.phone, Reservation.address, Reservation.city, Reservation.postal_code, Reservation.tour_room_id
-                FROM reservation 
-                INNER JOIN Tour_Room ON reservation.tour_room_id = Tour_Room.id
-                INNER JOIN Tour ON Tour_Room.tour_id = Tour.id
-                INNER JOIN Property ON Tour.property_id = Property.id
-                INNER JOIN Room_Type ON Tour_Room.room_id = Room_Type.id
-                INNER JOIN Agency ON Property.agency_id = Agency.id
-                WHERE reservation.id = ${reservationStatus.reservationId}::uuid
-                GROUP BY Reservation.id, Reservation.status, Property.name, Tour.start_date, Reservation.email, Agency.email, Room_Type.name, Reservation.reference_number, Reservation.contact_name, Agency.name, Reservation.price, Reservation.email, Reservation.phone, Reservation.postal_code, Reservation.tour_room_id
-            `
-
-            const reservation = reservationArray[0]
-            const prevStatus = reservation.status
+            prevStatus = reservationCheck[0].status
+            tourRoomId = reservationCheck[0].tour_room_id
 
             // Update reservation status
             await tx.$executeRaw`
@@ -246,7 +238,7 @@ export async function updateReservation(reservationStatus: { reservationId: stri
                 await tx.$executeRaw`
                     UPDATE Tour_Room
                     SET num_rooms = num_rooms + 1
-                    WHERE id = ${reservation.tour_room_id}::uuid
+                    WHERE id = ${tourRoomId}::uuid
                 `
             }
         })
@@ -270,11 +262,18 @@ export async function updateReservation(reservationStatus: { reservationId: stri
             `
         ])
 
-        const numAdults = guests.filter(guest => dayjs().diff(dayjs(guest.birth_date), 'year') >= 18).length
-        const numChildren = guests.filter(guest => dayjs().diff(dayjs(guest.birth_date), 'year') < 18).length
+        let numAdults = 0
+        let numChildren = 0
+        
+        for (const guest of guests) {
+            if (calculateAge(guest.birth_date) >= 18) {
+                numAdults++
+            } else {
+                numChildren++
+            }
+        }
 
         const reservation = reservationArray[0]
-        const prevStatus = reservation.status
         const contactData = {
             email: reservation.email,
             phone: reservation.phone,
@@ -289,11 +288,8 @@ export async function updateReservation(reservationStatus: { reservationId: stri
             sendReservationPayedVendorEmail(reservation.agency_email, reservation.property, reservation.start_date, contactData, guests, reservation.reference_number, reservation.room, priceRSD)
         }
         else if (reservationStatus.newStatus === ReservationStatus.CANCELLED) {
-            if (prevStatus === ReservationStatus.PENDING) {
-                sendReservationCancellationUserEmail(reservation.user_email, reservation.property, reservation.start_date)
-            }
-            else {
-                sendReservationCancellationUserEmail(reservation.user_email, reservation.property, reservation.start_date)
+            sendReservationCancellationUserEmail(reservation.user_email, reservation.property, reservation.start_date)
+            if (prevStatus && prevStatus === ReservationStatus.PAYED) {
                 sendReservationCancellationVendorEmail(reservation.agency_email, reservation.property, reservation.start_date, reservation.contact_name, reservation.reference_number, reservation.room)
             }
         }
