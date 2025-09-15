@@ -47,7 +47,7 @@ export async function encrypt(payload: SessionPayload): Promise<string> {
     return new SignJWT(payload)
         .setProtectedHeader({ alg: 'HS256' })
         .setIssuedAt()
-        .setExpirationTime('7d')
+        .setExpirationTime(Math.floor(Date.now() / 1000) + (7 * 24 * 60 * 60))
         .sign(encodedKey)
 }
 

@@ -107,38 +107,37 @@ export async function reserve(tourId: string, roomId: string, guests: ServerGues
     const priceCTEs = getChildPriceCalculationsSQL({ childrenAgeArray, babyPresent })
     const totalPriceExpr = getTotalPriceSQL({ numAdults, numChildren })
 
+    // Get price calculation and reservation details (outside transaction for better performance)
+    const priceResult = await prisma.$queryRaw<{ total_price: number }[]>`
+        ${priceCTEs}
+        SELECT ${Prisma.raw(totalPriceExpr)} as total_price
+        FROM Room_Type
+        JOIN Tour_Room ON Room_Type.id = Tour_Room.room_id
+        JOIN Tour ON Tour_Room.tour_id = Tour.id
+        JOIN Price ON Price.tour_room_id = Tour_Room.id
+        LEFT JOIN child_prices ON child_prices.tour_room_id = Tour_Room.id AND child_prices.transport = Price.transport_type
+        JOIN child_counts ON child_counts.id = Room_Type.property_id
+        WHERE Tour.id = ${tourId}::uuid AND Room_Type.id = ${roomId}::uuid AND Price.transport_type = ${transport}::Transport
+        LIMIT 1
+    `
+    const price = priceResult[0].total_price
+
+    const reservation = await prisma.$queryRaw<{ num_rooms: number, tour_room_id: string, property_name: string, start_date: Date, room_name: string, agency_id: string, agency_name: string, account_number: string, advance_payment_percentage: number }[]>`
+        SELECT Tour_Room.num_rooms, Tour_Room.id as tour_room_id, Property.name AS property_name, Tour.start_date, Room_Type.name AS room_name, Agency.id as agency_id, Agency.name AS agency_name, Agency.account_number, Agency.advance_payment_percentage
+        FROM Tour_Room
+        JOIN Room_Type ON Tour_Room.room_id = Room_Type.id
+        JOIN Tour ON Tour_Room.tour_id = Tour.id
+        JOIN Property ON Room_Type.property_id = Property.id
+        JOIN Agency ON Property.agency_id = Agency.id
+        WHERE Tour.id = ${tourId}::uuid AND Room_Type.id = ${roomId}::uuid
+    `
+
+    if (reservation[0].num_rooms <= 0) {
+        return 'Nema dostupnih soba za ovaj termin!'
+    }
+
     try {
         await prisma.$transaction(async (tx) => {
-            // Get price calculation
-            const priceResult = await tx.$queryRaw<{ total_price: number }[]>`
-                ${priceCTEs}
-                SELECT ${Prisma.raw(totalPriceExpr)} as total_price
-                FROM Room_Type
-                JOIN Tour_Room ON Room_Type.id = Tour_Room.room_id
-                JOIN Tour ON Tour_Room.tour_id = Tour.id
-                JOIN Price ON Price.tour_room_id = Tour_Room.id
-                LEFT JOIN child_prices ON child_prices.tour_room_id = Tour_Room.id AND child_prices.transport = Price.transport_type
-                JOIN child_counts ON child_counts.id = Room_Type.property_id
-                WHERE Tour.id = ${tourId}::uuid AND Room_Type.id = ${roomId}::uuid AND Price.transport_type = ${transport}::Transport
-                LIMIT 1
-            `
-            const price = priceResult[0].total_price
-
-            // Get reservation details and check room availability
-            const reservation = await tx.$queryRaw<{ num_rooms: number, tour_room_id: string, property_name: string, start_date: Date, room_name: string, agency_id: string, agency_name: string, account_number: string, advance_payment_percentage: number }[]>`
-                SELECT Tour_Room.num_rooms, Tour_Room.id as tour_room_id, Property.name AS property_name, Tour.start_date, Room_Type.name AS room_name, Agency.id as agency_id, Agency.name AS agency_name, Agency.account_number, Agency.advance_payment_percentage
-                FROM Tour_Room
-                JOIN Room_Type ON Tour_Room.room_id = Room_Type.id
-                JOIN Tour ON Tour_Room.tour_id = Tour.id
-                JOIN Property ON Room_Type.property_id = Property.id
-                JOIN Agency ON Property.agency_id = Agency.id
-                WHERE Tour.id = ${tourId}::uuid AND Room_Type.id = ${roomId}::uuid
-            `
-
-            if (reservation[0].num_rooms <= 0) {
-                throw new Error('Nema dostupnih soba za ovaj termin!')
-            }
-
             const id = crypto.randomUUID()
 
             // Create reservation
@@ -165,31 +164,6 @@ export async function reserve(tourId: string, roomId: string, guests: ServerGues
                 WHERE id = ${reservation[0].tour_room_id}::uuid
             `
         })
-
-        // Generate payment details and send email (outside transaction for better performance)
-        const priceResult = await prisma.$queryRaw<{ total_price: number }[]>`
-            ${priceCTEs}
-            SELECT ${Prisma.raw(totalPriceExpr)} as total_price
-            FROM Room_Type
-            JOIN Tour_Room ON Room_Type.id = Tour_Room.room_id
-            JOIN Tour ON Tour_Room.tour_id = Tour.id
-            JOIN Price ON Price.tour_room_id = Tour_Room.id
-            LEFT JOIN child_prices ON child_prices.tour_room_id = Tour_Room.id AND child_prices.transport = Price.transport_type
-            JOIN child_counts ON child_counts.id = Room_Type.property_id
-            WHERE Tour.id = ${tourId}::uuid AND Room_Type.id = ${roomId}::uuid AND Price.transport_type = ${transport}::Transport
-            LIMIT 1
-        `
-        const price = priceResult[0].total_price
-
-        const reservation = await prisma.$queryRaw<{ num_rooms: number, tour_room_id: string, property_name: string, start_date: Date, room_name: string, agency_id: string, agency_name: string, account_number: string, advance_payment_percentage: number }[]>`
-            SELECT Tour_Room.num_rooms, Tour_Room.id as tour_room_id, Property.name AS property_name, Tour.start_date, Room_Type.name AS room_name, Agency.id as agency_id, Agency.name AS agency_name, Agency.account_number, Agency.advance_payment_percentage
-            FROM Tour_Room
-            JOIN Room_Type ON Tour_Room.room_id = Room_Type.id
-            JOIN Tour ON Tour_Room.tour_id = Tour.id
-            JOIN Property ON Room_Type.property_id = Property.id
-            JOIN Agency ON Property.agency_id = Agency.id
-            WHERE Tour.id = ${tourId}::uuid AND Room_Type.id = ${roomId}::uuid
-        `
 
         const priceToPay = await convertToRSD(paymentType == 'ADVANCE' || paymentType == 'INSTALLMENT' ? price * reservation[0].advance_payment_percentage : price)
 
@@ -268,7 +242,7 @@ export async function updateReservation(reservationStatus: { reservationId: stri
             `
 
             // Update room availability if needed
-            if ((reservationStatus.newStatus === 'CANCELLED' || reservationStatus.newStatus === 'EXPIRED' || reservationStatus.newStatus === 'NOT_PAYED') && (prevStatus === 'PENDING' || prevStatus === 'PAYED')) {
+            if ((reservationStatus.newStatus === ReservationStatus.CANCELLED || reservationStatus.newStatus === ReservationStatus.EXPIRED || reservationStatus.newStatus === ReservationStatus.NOT_PAYED) && (prevStatus === ReservationStatus.PENDING || prevStatus === ReservationStatus.PAYED)) {
                 await tx.$executeRaw`
                     UPDATE Tour_Room
                     SET num_rooms = num_rooms + 1
@@ -309,13 +283,13 @@ export async function updateReservation(reservationStatus: { reservationId: stri
             postalCode: reservation.postal_code
         }
 
-        if (reservationStatus.newStatus === 'PAYED') {
+        if (reservationStatus.newStatus === ReservationStatus.PAYED) {
             const priceRSD = await convertToRSD(reservation.price)
             sendReservationPayedUserEmail(reservation.user_email, reservation.property, reservation.start_date, reservation.room, reservation.agency_name, numAdults, numChildren)
             sendReservationPayedVendorEmail(reservation.agency_email, reservation.property, reservation.start_date, contactData, guests, reservation.reference_number, reservation.room, priceRSD)
         }
-        else if (reservationStatus.newStatus === 'CANCELLED') {
-            if (prevStatus === 'PENDING') {
+        else if (reservationStatus.newStatus === ReservationStatus.CANCELLED) {
+            if (prevStatus === ReservationStatus.PENDING) {
                 sendReservationCancellationUserEmail(reservation.user_email, reservation.property, reservation.start_date)
             }
             else {
@@ -323,7 +297,7 @@ export async function updateReservation(reservationStatus: { reservationId: stri
                 sendReservationCancellationVendorEmail(reservation.agency_email, reservation.property, reservation.start_date, reservation.contact_name, reservation.reference_number, reservation.room)
             }
         }
-        else if (reservationStatus.newStatus === 'EXPIRED' || reservationStatus.newStatus === 'NOT_PAYED') {
+        else if (reservationStatus.newStatus === ReservationStatus.EXPIRED || reservationStatus.newStatus === ReservationStatus.NOT_PAYED) {
             sendReservationNotPayedUserEmail(reservation.user_email, reservation.property, reservation.start_date, reservation.room, reservation.agency_name, numAdults, numChildren)
         }
     } catch (error) {
@@ -377,7 +351,7 @@ export async function hasPendingReservations(): Promise<string | boolean> {
             SELECT COUNT(*) as count
             FROM Reservation
             WHERE user_id = ${user.id}::uuid
-            AND status = 'PENDING'
+            AND status = ${ReservationStatus.PENDING}::Reservation_Status
         `
 
         const count = Number(pendingReservations[0]?.count || 0)

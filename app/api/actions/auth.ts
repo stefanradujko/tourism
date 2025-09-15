@@ -65,7 +65,7 @@ export async function register(registerData: RegisterData): Promise<string | und
 export async function verifyEmail(verifyEmailData: VerifyEmailData): Promise<string | undefined> {
     try {
         // Check if token exists and is not expired (1 hour) in one query
-        const user: (User_Verification & { created_at: Date })[] = await prisma.$queryRaw`
+        const user: User_Verification[] = await prisma.$queryRaw`
         SELECT * 
         FROM User_Verification
         WHERE email = ${verifyEmailData.email}

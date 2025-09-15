@@ -240,7 +240,7 @@ model User_Verification {
   email      String   @id
   password   String
   token      String
-  created_at DateTime @default(now())
+  created_at DateTime
 
   @@map("user_verification")
 }
@@ -248,7 +248,7 @@ model User_Verification {
 model Password_Reset {
   email      String   @id
   token      String
-  created_at DateTime @default(now())
+  created_at DateTime
 
   @@map("password_reset")
 }
