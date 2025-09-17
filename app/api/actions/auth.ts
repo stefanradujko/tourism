@@ -44,13 +44,12 @@ export async function register(registerData: RegisterData): Promise<string | und
         const hashedToken = bcrypt.hashSync(verificationToken, 10)
 
         await prisma.$executeRaw`
-        INSERT INTO User_Verification (email, password, token, created_at)
-        VALUES (${email}, ${hashedPassword}, ${hashedToken}, NOW())
+        INSERT INTO User_Verification (email, password, token)
+        VALUES (${email}, ${hashedPassword}, ${hashedToken})
         ON CONFLICT (email) 
         DO UPDATE SET 
             password = EXCLUDED.password,
-            token = EXCLUDED.token,
-            created_at = NOW()
+            token = EXCLUDED.token
         `
 
         const link = `http://pickandtravel.com/pages/auth/verify?email=${email}&token=${verificationToken}`
@@ -171,12 +170,11 @@ export async function forgotPassword(email: string): Promise<string | undefined>
         const hashedToken = bcrypt.hashSync(verificationToken, 10)
 
         await prisma.$executeRaw`
-        INSERT INTO Password_Reset (email, token, created_at)
-        VALUES (${email}, ${hashedToken}, NOW())
+        INSERT INTO Password_Reset (email, token)
+        VALUES (${email}, ${hashedToken})
         ON CONFLICT (email) 
         DO UPDATE SET 
-            token = EXCLUDED.token,
-            created_at = NOW()
+            token = EXCLUDED.token
         `
 
         const link = `http://pickandtravel.com/pages/auth/reset-password?email=${email}&token=${verificationToken}`
