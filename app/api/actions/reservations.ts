@@ -2,12 +2,18 @@
 
 import { validateUser } from '@/app/api/actions/auth'
 import prisma from '@/app/lib/db'
-import { Guest, PaymentType, Prisma, ReservationStatus, Role, Transport } from '@prisma/client'
+import { Prisma, ReservationStatus, Role, Transport, Guest, PaymentType } from '@prisma/client'
 import { convertToRSD, getChildPriceCalculationsSQL, getTotalPriceSQL } from '@/app/lib/price'
 import { sendReservationCancellationUserEmail, sendReservationCancellationVendorEmail, sendReservationNotPayedUserEmail, sendReservationPayedUserEmail, sendReservationPayedVendorEmail, sendReservationUserEmail } from './email'
 import { generateIPSQRCode } from '@/app/lib/qr-payment'
 import { ContactData, ServerGuestData } from '@/app/lib/utils'
+import validator from 'validator'
 import dayjs, { Dayjs } from 'dayjs'
+
+// Helper function for age calculation
+const calculateAge = (birthDate: Date | Dayjs): number => {
+    return dayjs().diff(dayjs(birthDate), 'year')
+}
 
 export async function reserve(tourId: string, roomId: string, guests: ServerGuestData[], contactData: ContactData, transport: Transport, referenceNumber: string, paymentType: PaymentType): Promise<string | undefined> {
     const user = await validateUser()
@@ -23,9 +29,8 @@ export async function reserve(tourId: string, roomId: string, guests: ServerGues
         return 'Mora postojati najmanje jedan gost!'
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     const cleanPhone = contactData.phone.replace(/[\s\-\(\)]/g, '')
-    if (!contactData || !contactData.address || !contactData.city || !contactData.email || !contactData.phone || !/^\d{5}$/.test(contactData.postalCode) || !emailRegex.test(contactData.email) || !/^(06\d{7,8}|(\+381)\d{8,9})$/.test(cleanPhone)) {
+    if (!contactData || !contactData.address || !contactData.city || !contactData.email || !contactData.phone || !/^\d{5}$/.test(contactData.postalCode) || !validator.isEmail(contactData.email) || !/^(06\d{7,8}|(\+381)\d{8,9})$/.test(cleanPhone)) {
         return 'Kontakt podaci nisu validni!'
     }
 
@@ -50,10 +55,6 @@ export async function reserve(tourId: string, roomId: string, guests: ServerGues
         return 'Greška pri proveri postojećih rezervacija!'
     }
 
-
-    const calculateAge = (birthDate: Dayjs): number => {
-        return dayjs().diff(birthDate, 'year')
-    }
 
     const calculateExpirationTime = (): Date => {
         const createdAt = new Date()
@@ -94,6 +95,7 @@ export async function reserve(tourId: string, roomId: string, guests: ServerGues
     const priceCTEs = getChildPriceCalculationsSQL({ childrenAgeArray, babyPresent })
     const totalPriceExpr = getTotalPriceSQL({ numAdults, numChildren })
 
+    // Get price calculation and reservation details (outside transaction for better performance)
     try {
         const priceResult = await prisma.$queryRaw<{ total_price: number }[]>`
             ${priceCTEs}
@@ -119,59 +121,69 @@ export async function reserve(tourId: string, roomId: string, guests: ServerGues
             WHERE Tour.id = ${tourId}::uuid AND Room_Type.id = ${roomId}::uuid
         `
 
-        if (reservation[0].num_rooms <= 0) {
+        if (reservation.length == 0 || reservation[0].num_rooms <= 0) {
             return 'Nema dostupnih soba za ovaj termin!'
         }
 
-        const id = crypto.randomUUID()
+        const reservationData = reservation[0]
 
-        await prisma.$executeRaw`
-            INSERT INTO Reservation (id, created_at, expires_at, status, user_id, tour_room_id, price, transport, agency_id, reference_number, contact_name, email, phone, address, city, postal_code, payment_type)
-            VALUES (${id}::uuid, NOW(), ${expirationTime}, ${ReservationStatus.PENDING}::Reservation_Status, ${user.id}::uuid, ${reservation[0].tour_room_id}::uuid, ${price}, ${transport}::Transport, ${reservation[0].agency_id}::uuid, ${referenceNumber}, ${contactName}, ${contactData.email}, ${contactData.phone}, ${contactData.address}, ${contactData.city}, ${contactData.postalCode}, ${paymentType}::Payment_Type)
-        `
+        await prisma.$transaction(async (tx) => {
+            const id = crypto.randomUUID()
 
-        const guestValues = guests.map(guest => {
-            const guestName = `${guest.firstName} ${guest.lastName}`;
-            return Prisma.sql`(${id}::uuid, ${guestName}, ${guest.birthDate}, ${guest.nationality})`
+            // Create reservation
+            await tx.$executeRaw`
+                INSERT INTO Reservation (id, created_at, expires_at, status, user_id, tour_room_id, price, transport, agency_id, reference_number, contact_name, email, phone, address, city, postal_code, payment_type)
+                VALUES (${id}::uuid, NOW(), ${expirationTime}, ${ReservationStatus.PENDING}::Reservation_Status, ${user.id}::uuid, ${reservationData.tour_room_id}::uuid, ${price}, ${transport}::Transport, ${reservationData.agency_id}::uuid, ${referenceNumber}, ${contactName}, ${contactData.email}, ${contactData.phone}, ${contactData.address}, ${contactData.city}, ${contactData.postalCode}, ${paymentType}::Payment_Type)
+            `
+
+            // Add guests
+            const guestValues = guests.map(guest => {
+                const guestName = `${guest.firstName} ${guest.lastName}`;
+                return Prisma.sql`(${id}::uuid, ${guestName}, ${guest.birthDate}, ${guest.nationality})`
+            })
+
+            await tx.$executeRaw`
+                INSERT INTO Guest (reservation_id, name, birth_date, nationality)
+                VALUES ${Prisma.join(guestValues, ', ')}
+            `
+
+            // Update room availability
+            await tx.$executeRaw`
+                UPDATE Tour_Room
+                SET num_rooms = num_rooms - 1
+                WHERE id = ${reservationData.tour_room_id}::uuid
+            `
         })
 
-        await prisma.$executeRaw`
-            INSERT INTO Guest (reservation_id, name, birth_date, nationality)
-            VALUES ${Prisma.join(guestValues, ', ')}
-        `
-
-        await prisma.$executeRaw`
-            UPDATE Tour_Room
-            SET num_rooms = num_rooms - 1
-            WHERE id = ${reservation[0].tour_room_id}::uuid
-        `
-
-        const priceToPay = await convertToRSD(paymentType == 'ADVANCE' || paymentType == 'INSTALLMENT' ? price * reservation[0].advance_payment_percentage : price)
+        const priceToPay = await convertToRSD(paymentType == 'ADVANCE' || paymentType == 'INSTALLMENT' ? price * reservationData.advance_payment_percentage : price)
 
         const qrCodeUrl = await generateIPSQRCode({
-            accountNumber: reservation[0].account_number,
+            accountNumber: reservationData.account_number,
             amount: priceToPay,
             referenceNumber: referenceNumber,
             payerName: contactName,
-            payeeName: reservation[0].agency_name,
-            advancePaymentPercentage: reservation[0].advance_payment_percentage
+            payeeName: reservationData.agency_name,
+            advancePaymentPercentage: reservationData.advance_payment_percentage
         })
 
         sendReservationUserEmail(
             contactData.email,
-            reservation[0].property_name,
-            reservation[0].start_date,
-            reservation[0].room_name,
+            reservationData.property_name,
+            reservationData.start_date,
+            reservationData.room_name,
             priceToPay,
-            reservation[0].account_number,
+            reservationData.account_number,
             referenceNumber,
-            reservation[0].agency_name,
+            reservationData.agency_name,
             qrCodeUrl,
             numAdults,
             numChildren
         )
     } catch (error) {
         console.error('Greška pri rezervaciji:', error)
+        if (error instanceof Error && error.message === 'Nema dostupnih soba za ovaj termin!') {
+            return error.message
+        }
         return 'Greška pri rezervaciji'
     }
 }
@@ -184,40 +196,65 @@ export async function updateReservation(reservationStatus: { reservationId: stri
     }
 
     try {
-        const reservationCheck = await prisma.$queryRaw<{ user_id: string, agency_id: string }[]>`
-            SELECT user_id, agency_id 
-            FROM reservation 
-            WHERE id = ${reservationStatus.reservationId}::uuid
-        `
+        let prevStatus!: ReservationStatus
+        let guests: Guest[] = []
+        let reservationData: { user_id: string, agency_id: string, status: ReservationStatus, tour_room_id: string, property: string, start_date: Date, user_email: string, agency_email: string, room: string, reference_number: string, contact_name: string, agency_name: string, price: number, email: string, phone: string, address: string, city: string, postal_code: string }[] = []
 
-        if (reservationCheck.length == 0 || (reservationCheck[0].user_id != user.id && reservationCheck[0].agency_id != user.id)) {
-            return 'Unauthorized'
+        await prisma.$transaction(async (tx) => {
+            // Check authorization and get reservation details
+            [guests, reservationData] = await Promise.all([
+                tx.$queryRaw<Guest[]>`
+                    SELECT * FROM Guest
+                    WHERE reservation_id = ${reservationStatus.reservationId}::uuid
+                `,
+                tx.$queryRaw<{ user_id: string, agency_id: string, status: ReservationStatus, tour_room_id: string, property: string, start_date: Date, user_email: string, agency_email: string, room: string, reference_number: string, contact_name: string, agency_name: string, price: number, email: string, phone: string, address: string, city: string, postal_code: string }[]>`
+                    SELECT Reservation.user_id, Reservation.agency_id, Reservation.status, Reservation.tour_room_id, Property.name AS property, Tour.start_date, Reservation.email AS user_email, Agency.email AS agency_email, Room_Type.name AS room, Reservation.reference_number, Reservation.contact_name, Agency.name as agency_name, Reservation.price, Reservation.email, Reservation.phone, Reservation.address, Reservation.city, Reservation.postal_code
+                    FROM reservation 
+                    INNER JOIN Tour_Room ON reservation.tour_room_id = Tour_Room.id
+                    INNER JOIN Tour ON Tour_Room.tour_id = Tour.id
+                    INNER JOIN Property ON Tour.property_id = Property.id
+                    INNER JOIN Room_Type ON Tour_Room.room_id = Room_Type.id
+                    INNER JOIN Agency ON Property.agency_id = Agency.id
+                    WHERE reservation.id = ${reservationStatus.reservationId}::uuid
+                    GROUP BY Reservation.id, Reservation.user_id, Reservation.agency_id, Reservation.status, Reservation.tour_room_id, Property.name, Tour.start_date, Reservation.email, Agency.email, Room_Type.name, Reservation.reference_number, Reservation.contact_name, Agency.name, Reservation.price, Reservation.phone, Reservation.address, Reservation.city, Reservation.postal_code
+                `
+            ])
+
+            if (reservationData.length == 0 || (reservationData[0].user_id != user.id && reservationData[0].agency_id != user.id)) {
+                throw new Error('Unauthorized')
+            }
+
+            prevStatus = reservationData[0].status
+
+            // Update reservation status
+            await tx.$executeRaw`
+                UPDATE reservation
+                SET status = ${reservationStatus.newStatus}::Reservation_Status, updated_at = NOW()
+                WHERE id = ${reservationStatus.reservationId}::uuid
+            `
+
+            // Update room availability if needed
+            if ((reservationStatus.newStatus === ReservationStatus.CANCELLED || reservationStatus.newStatus === ReservationStatus.EXPIRED || reservationStatus.newStatus === ReservationStatus.NOT_PAYED) && (prevStatus === ReservationStatus.PENDING || prevStatus === ReservationStatus.PAYED)) {
+                await tx.$executeRaw`
+                    UPDATE Tour_Room
+                    SET num_rooms = num_rooms + 1
+                    WHERE id = ${reservationData[0].tour_room_id}::uuid
+                `
+            }
+        })
+
+        let numAdults = 0
+        let numChildren = 0
+
+        for (const guest of guests) {
+            if (calculateAge(guest.birth_date) >= 18) {
+                numAdults++
+            } else {
+                numChildren++
+            }
         }
 
-        // Execute guests and reservation queries in parallel
-        const [guests, reservationArray] = await Promise.all([
-            prisma.$queryRaw<Guest[]>`
-                SELECT * FROM Guest
-                WHERE reservation_id = ${reservationStatus.reservationId}::uuid
-            `,
-            prisma.$queryRaw<{ status: ReservationStatus, property: string, start_date: Date, user_email: string, agency_email: string, room: string, reference_number: string, contact_name: string, agency_name: string, price: number, email: string, phone: string, address: string, city: string, postal_code: string, tour_room_id: string }[]>`
-                SELECT Reservation.status, Property.name AS property, Tour.start_date, Reservation.email AS user_email, Agency.email AS agency_email, Room_Type.name AS room, Reservation.reference_number, Reservation.contact_name, Agency.name as agency_name, Reservation.price, Reservation.email, Reservation.phone, Reservation.address, Reservation.city, Reservation.postal_code, Reservation.tour_room_id
-                FROM reservation 
-                INNER JOIN Tour_Room ON reservation.tour_room_id = Tour_Room.id
-                INNER JOIN Tour ON Tour_Room.tour_id = Tour.id
-                INNER JOIN Property ON Tour.property_id = Property.id
-                INNER JOIN Room_Type ON Tour_Room.room_id = Room_Type.id
-                INNER JOIN Agency ON Property.agency_id = Agency.id
-                WHERE reservation.id = ${reservationStatus.reservationId}::uuid
-                GROUP BY Reservation.id, Reservation.status, Property.name, Tour.start_date, Reservation.email, Agency.email, Room_Type.name, Reservation.reference_number, Reservation.contact_name, Agency.name, Reservation.price, Reservation.email, Reservation.phone, Reservation.postal_code, Reservation.tour_room_id
-            `
-        ])
-
-        const numAdults = guests.filter(guest => dayjs().diff(dayjs(guest.birth_date), 'year') >= 18).length
-        const numChildren = guests.filter(guest => dayjs().diff(dayjs(guest.birth_date), 'year') < 18).length
-
-        const reservation = reservationArray[0]
-        const prevStatus = reservation.status
+        const reservation = reservationData[0]
         const contactData = {
             email: reservation.email,
             phone: reservation.phone,
@@ -226,39 +263,25 @@ export async function updateReservation(reservationStatus: { reservationId: stri
             postalCode: reservation.postal_code
         }
 
-        await prisma.$executeRaw`
-            UPDATE reservation
-            SET status = ${reservationStatus.newStatus}::Reservation_Status, updated_at = NOW()
-            WHERE id = ${reservationStatus.reservationId}::uuid
-        `
-
-        if ((reservationStatus.newStatus == ReservationStatus.CANCELLED || reservationStatus.newStatus == ReservationStatus.EXPIRED || reservationStatus.newStatus == ReservationStatus.NOT_PAYED) && (prevStatus == ReservationStatus.PENDING || prevStatus == ReservationStatus.PAYED)) {
-            await prisma.$executeRaw`
-                UPDATE Tour_Room
-                SET num_rooms = num_rooms + 1
-                WHERE id = ${reservation.tour_room_id}::uuid
-            `
-        }
-
-        if (reservationStatus.newStatus == ReservationStatus.PAYED) {
+        if (reservationStatus.newStatus === ReservationStatus.PAYED) {
             const priceRSD = await convertToRSD(reservation.price)
             sendReservationPayedUserEmail(reservation.user_email, reservation.property, reservation.start_date, reservation.room, reservation.agency_name, numAdults, numChildren)
             sendReservationPayedVendorEmail(reservation.agency_email, reservation.property, reservation.start_date, contactData, guests, reservation.reference_number, reservation.room, priceRSD)
         }
-        else if (reservationStatus.newStatus == ReservationStatus.CANCELLED) {
-            if (prevStatus == ReservationStatus.PENDING) {
-                sendReservationCancellationUserEmail(reservation.user_email, reservation.property, reservation.start_date)
-            }
-            else {
-                sendReservationCancellationUserEmail(reservation.user_email, reservation.property, reservation.start_date)
+        else if (reservationStatus.newStatus === ReservationStatus.CANCELLED) {
+            sendReservationCancellationUserEmail(reservation.user_email, reservation.property, reservation.start_date)
+            if (prevStatus && prevStatus === ReservationStatus.PAYED) {
                 sendReservationCancellationVendorEmail(reservation.agency_email, reservation.property, reservation.start_date, reservation.contact_name, reservation.reference_number, reservation.room)
             }
         }
-        else if (reservationStatus.newStatus == ReservationStatus.EXPIRED || reservationStatus.newStatus == ReservationStatus.NOT_PAYED) {
+        else if (reservationStatus.newStatus === ReservationStatus.EXPIRED || reservationStatus.newStatus === ReservationStatus.NOT_PAYED) {
             sendReservationNotPayedUserEmail(reservation.user_email, reservation.property, reservation.start_date, reservation.room, reservation.agency_name, numAdults, numChildren)
         }
     } catch (error) {
         console.error('Greška pri ažuriranju rezervacije:', error instanceof Error ? error.message : 'Unknown error')
+        if (error instanceof Error && error.message === 'Unauthorized') {
+            return error.message
+        }
         return 'Greška pri ažuriranju rezervacije!'
     }
 }
@@ -303,7 +326,7 @@ export async function hasPendingReservations(): Promise<string | boolean> {
             SELECT COUNT(*) as count
             FROM Reservation
             WHERE user_id = ${user.id}::uuid
-            AND status = 'PENDING'
+            AND status = ${ReservationStatus.PENDING}::Reservation_Status
         `
 
         const count = Number(pendingReservations[0]?.count || 0)

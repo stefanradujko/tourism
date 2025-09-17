@@ -11,18 +11,16 @@ const encodedKey = new TextEncoder().encode(secretKey)
 type SessionPayload = {
     userId: string
     role: string
-    expiresAt: Date
 }
 
 export async function createSession(userId: string, role: string): Promise<void> {
-    const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 7)
-    const session = await encrypt({ userId, role, expiresAt })
+    const session = await encrypt({ userId, role })
     const cookieStore = await cookies()
 
     cookieStore.set('session', session, {
         httpOnly: true,
         secure: true,
-        expires: expiresAt,
+        maxAge: 60 * 60 * 24 * 7, // 7 days in seconds
         sameSite: 'lax',
         path: '/'
     })
@@ -34,7 +32,7 @@ export async function validateSession(): Promise<UserRole | undefined> {
         return
     }
     const session = await decrypt(sessionCookie.value) as SessionPayload
-    if (!session || session.expiresAt < new Date()) {
+    if (!session) {
         return
     }
     return { id: session.userId, role: session.role as Role }
@@ -49,7 +47,7 @@ export async function encrypt(payload: SessionPayload): Promise<string> {
     return new SignJWT(payload)
         .setProtectedHeader({ alg: 'HS256' })
         .setIssuedAt()
-        .setExpirationTime('7d')
+        .setExpirationTime(Math.floor(Date.now() / 1000) + (7 * 24 * 60 * 60))
         .sign(encodedKey)
 }
 

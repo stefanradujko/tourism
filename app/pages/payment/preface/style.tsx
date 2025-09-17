@@ -12,6 +12,7 @@ import LoginIcon from '@mui/icons-material/Login'
 import Loading from '@/app/components/ui/loading'
 import { transportOptions } from '@/app/lib/options'
 import PageTitle from '@/app/components/ui/page-title'
+import validator from 'validator'
 
 export default function Style({ userEmail }: { userEmail: string }) {
     const router = useRouter()
@@ -62,8 +63,7 @@ export default function Style({ userEmail }: { userEmail: string }) {
         }
 
         const isValidEmail = (email: string) => {
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-            return emailRegex.test(email)
+            return validator.isEmail(email)
         }
 
         const isValidPhone = (phone: string) => {

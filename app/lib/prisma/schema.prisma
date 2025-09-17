@@ -237,16 +237,18 @@ model User {
 }
 
 model User_Verification {
-  email    String @id
-  password String
-  token    String
+  email      String   @id
+  password   String
+  token      String
+  created_at DateTime
 
   @@map("user_verification")
 }
 
 model Password_Reset {
-  email String @id
-  token String
+  email      String   @id
+  token      String
+  created_at DateTime
 
   @@map("password_reset")
 }
