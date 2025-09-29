@@ -48,6 +48,7 @@ export default function Style({ agencies }: { agencies: Agency[] }) {
                             onClick={() => expandCard(i)}
                         />
                     ))}
+                    <ComingSoonSection />
                 </div>
             </main>
             {expandedCard != null && (
@@ -165,5 +166,19 @@ function CloseButton({ onClose }: { onClose: () => void }) {
         >
             <CloseIcon fontSize='small' />
         </button>
+    )
+}
+
+function ComingSoonSection() {
+    return (
+        <div className='mt-8 sm:mt-16 text-center space-y-6 max-w-3xl mx-auto'>
+            <h2 className='text-2xl md:text-3xl font-bold'>
+                Uskoro stiže još agencija!
+            </h2>
+            <p className='text-faint text-base'>
+                Radimo na tome da proširimo našu mrežu partnera i dovedemo Vam još više kvalitetnih turističkih agencija.
+                Pratite nas za najnovije ažuriranja i ne propustite priliku da istražite nova putovanja.
+            </p>
+        </div >
     )
 }

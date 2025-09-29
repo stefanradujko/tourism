@@ -28,6 +28,9 @@ async function getAgencies(): Promise<Agency[]> {
     return agencies
 }
 
+export const dynamic = 'force-static'
+export const revalidate = 86400 // Revalidate once per day (24 hours)
+
 export default async function Agencies() {
     const agencies = await getAgencies()
 
