@@ -195,7 +195,7 @@ function PopularDestinationsSection() {
             Otkrijte najtraženije destinacije za Vaše sledeće putovanje
           </p>
         </div>
-        <ImageGrid images={destinations} />
+        <ImageGrid images={destinations} lazyLoading={true} />
         <DestinationButtons />
       </div>
     </section>

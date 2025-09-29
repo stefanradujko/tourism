@@ -4,9 +4,11 @@ import ArrowRightAltIcon from '@mui/icons-material/ArrowRightAlt'
 import ExploreIcon from '@mui/icons-material/Explore'
 
 export default function ImageGrid({
-    images
+    images,
+    lazyLoading = false
 }: {
     images: ImageGridOption[]
+    lazyLoading?: boolean
 }) {
     return (
         <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-8'>
@@ -23,6 +25,7 @@ export default function ImageGrid({
                     <img
                         src={image.imageUrl}
                         alt={image.title}
+                        loading={lazyLoading ? 'lazy' : 'eager'}
                         className='w-full h-full object-cover transition-all duration-500 ease-out group-hover:scale-105 group-hover:brightness-110 will-change-transform'
                     />
 

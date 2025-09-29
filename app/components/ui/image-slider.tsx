@@ -97,6 +97,7 @@ function Thumbnail({ image, onClick, selected, index }: { image: ImageBasics, on
         >
             <img
                 src={image.image_url}
+                alt={`Thumbnail ${index + 1}`}
                 className='w-full h-full object-cover'
             />
         </button>
