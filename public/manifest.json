@@ -9,17 +9,12 @@
     "icons": [
         {
             "src": "/favicon.ico",
-            "sizes": "any",
+            "sizes": "48x48",
             "type": "image/x-icon"
         },
         {
             "src": "/proprietery/logo.png",
-            "sizes": "192x192",
-            "type": "image/png"
-        },
-        {
-            "src": "/proprietery/logo.png",
-            "sizes": "512x512",
+            "sizes": "499x319",
             "type": "image/png"
         }
     ],

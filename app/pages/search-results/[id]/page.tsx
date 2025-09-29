@@ -8,6 +8,7 @@ import { Tour, Prisma, Agency } from '@prisma/client'
 import { getChildPriceCalculationsSQL, getTotalPriceSQL } from '@/app/lib/price'
 import dayjs from 'dayjs'
 import { Metadata } from 'next'
+import { getLodgingBusinessSchema } from '@/app/lib/structured-data'
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
     const id: string = (await params).id
@@ -179,15 +180,32 @@ export default async function SearchResult({ params, searchParams }: { params: P
             notFound()
         }
 
+        const imageUrls = images.map(img => img.image_url)
+
+        const lodgingSchema = getLodgingBusinessSchema(
+            property[0],
+            imageUrls
+        )
+
+
         return (
-            <Style
-                property={property[0]}
-                agency={agency[0]}
-                images={images}
-                tours={tours}
-                rooms={rooms}
-                numAdults={numAdults}
-                childrenArray={childrenAgeArray} />
+            <>
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{
+                        __html: JSON.stringify(lodgingSchema)
+                    }}
+                />
+
+                <Style
+                    property={property[0]}
+                    agency={agency[0]}
+                    images={images}
+                    tours={tours}
+                    rooms={rooms}
+                    numAdults={numAdults}
+                    childrenArray={childrenAgeArray} />
+            </>
         )
     } catch (error) {
         console.error('Error in SearchResult: ', error instanceof Error ? error.message : 'Unknown error')

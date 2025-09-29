@@ -2,6 +2,7 @@ import '@/app/globals.css'
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter'
 import { Montserrat } from 'next/font/google'
 import type { Metadata, Viewport } from 'next'
+import { getMainOrganizationSchema } from './lib/structured-data'
 
 const montserrat = Montserrat({
   subsets: ['latin'],
@@ -156,8 +157,18 @@ export const viewport: Viewport = {
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const organizationSchema = getMainOrganizationSchema()
+
   return (
     <html lang="sr" className={montserrat.variable}>
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationSchema)
+          }}
+        />
+      </head>
       <body className={montserrat.className}>
         <AppRouterCacheProvider>
           {children}

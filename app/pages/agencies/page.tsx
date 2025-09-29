@@ -4,6 +4,7 @@ import prisma from '@/app/lib/db'
 import Style from './style'
 import { Agency } from '@prisma/client'
 import { Metadata } from 'next'
+import { getTravelAgencySchema } from '@/app/lib/structured-data'
 
 export const metadata: Metadata = {
     title: 'Turističke Agencije',
@@ -30,7 +31,21 @@ async function getAgencies(): Promise<Agency[]> {
 export default async function Agencies() {
     const agencies = await getAgencies()
 
+    const agencySchemas = agencies.map(agency => getTravelAgencySchema(agency))
+
     return (
-        <Style agencies={agencies} />
+        <>
+            {agencySchemas.map((schema, index) => (
+                <script
+                    key={index}
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{
+                        __html: JSON.stringify(schema)
+                    }}
+                />
+            ))}
+
+            <Style agencies={agencies} />
+        </>
     )
 }
