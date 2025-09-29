@@ -2,6 +2,16 @@ import ImageGrid from '@/app/components/ui/image-grid'
 import { ImageGridOption } from '@/app/lib/utils'
 import dayjs from 'dayjs'
 import PageTitle from '@/app/components/ui/page-title'
+import { Metadata } from 'next'
+
+export const metadata: Metadata = {
+    title: 'Evropa',
+    description: 'Putovanja gradovima Evrope 2025. godine, Italija, Španija, Francuska, Mađarska, Češka, Turska, Malta, Portugal, Island',
+    keywords: [
+        'gradovi evrope',
+        'jeftina putovanja evropski gradovi',
+    ]
+}
 
 export default function Europe() {
     const startDate = dayjs(new Date()).format('YYYY-MM-DD')

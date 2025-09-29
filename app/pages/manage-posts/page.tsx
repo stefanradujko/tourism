@@ -6,6 +6,11 @@ import { DashboardPost, NumRoomsPerTour } from '@/app/lib/utils'
 import Style from './style'
 import { Role } from '@prisma/client'
 import { redirect } from 'next/navigation'
+import { Metadata } from 'next'
+
+export const metadata: Metadata = {
+    title: 'Vaši Oglasi',
+}
 
 export default async function ManagePosts({ searchParams }: { searchParams: Promise<{ page: string }> | undefined }) {
     const params = await searchParams

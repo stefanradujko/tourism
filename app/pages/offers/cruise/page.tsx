@@ -2,6 +2,20 @@ import ImageGrid from '@/app/components/ui/image-grid'
 import { ImageGridOption } from '@/app/lib/utils'
 import dayjs from 'dayjs'
 import PageTitle from '@/app/components/ui/page-title'
+import { Metadata } from 'next'
+
+export const metadata: Metadata = {
+    title: 'Krstarenje',
+    description: 'Krstarenje 2025. i 2026. godine Mediteranom, Dunavom, Atlantikom i Pacifikom',
+    keywords: [
+        'krstarenje',
+        'krstarenje 2025',
+        'krstarenje 2026',
+        'krstarenje mediteranom',
+        'krstarenje dunavom',
+        'krstarenje srbija',
+    ]
+}
 
 export default function Cruise() {
     const startDate = dayjs(new Date()).format('YYYY-MM-DD')

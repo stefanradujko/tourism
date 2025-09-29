@@ -82,7 +82,7 @@ function Title() {
 function Subtitle() {
   return (
     <p className='text-lg sm:text-xl md:text-2xl text-white font-extrabold text-center drop-shadow'>
-      Izaberite putovanje agencijom brže i lakše nego ikad
+      Izaberite agencijsko putovanje brže i lakše nego ikad
     </p>
   )
 }

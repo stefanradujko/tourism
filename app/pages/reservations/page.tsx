@@ -8,6 +8,12 @@ import { Prisma } from '@prisma/client'
 import { ReservationAggregate } from '@/app/lib/utils'
 import { updateReservation } from '@/app/api/actions/reservations'
 import { redirect } from 'next/navigation'
+import { Metadata } from 'next'
+
+export const metadata: Metadata = {
+    title: 'Vaše Rezervacije',
+}
+
 
 export default async function Reservations({ searchParams }: { searchParams: Promise<{ page: string }> | undefined }) {
     const params = await searchParams

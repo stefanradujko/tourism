@@ -2,6 +2,33 @@ import ImageGrid from '@/app/components/ui/image-grid'
 import { ImageGridOption } from '@/app/lib/utils'
 import dayjs from 'dayjs'
 import PageTitle from '@/app/components/ui/page-title'
+import { Metadata } from 'next'
+
+export const metadata: Metadata = {
+    title: 'Zimovanje',
+    description: 'Zimovanje 2025/2026. godine, Italija, Francuska, Austrija, Švajcarska, Srbija, Bugarska, Slovenija, Bosna i Hercegovina',
+    keywords: [
+        'zimovanje',
+        'zimovanje 2025',
+        'zimovanje 2026',
+        'skijanje 2025',
+        'skijanje 2026',
+        'last minute zimovanje',
+        'last minute skijanje',
+        'skijanje kopaonik',
+        'last minute kopaonik',
+        'skijanje alpi',
+        'italija skijanje',
+        'francuska skijanje',
+        'austrija skijanje',
+        'švajcarska skijanje',
+        'srbija skijanje',
+        'bugarska skijanje',
+        'bansko skijanje',
+        'slovenija skijanje',
+        'jahorina skijanje'
+    ]
+}
 
 export default function Winter() {
     const startDate = dayjs(new Date() > new Date('2025-12-01') ? new Date() : '2025-12-01').format('YYYY-MM-DD')

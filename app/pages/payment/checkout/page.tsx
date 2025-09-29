@@ -3,6 +3,11 @@ import 'server-only'
 import Style from './style'
 import { validateUser } from '@/app/api/actions/auth'
 import Message from '@/app/components/ui/message'
+import { Metadata } from 'next'
+
+export const metadata: Metadata = {
+    title: 'Plaćanje',
+}
 
 export default async function Checkout() {
     const user = await validateUser()

@@ -4,6 +4,11 @@ import React from 'react'
 import { validateUser } from '@/app/api/actions/auth'
 import Message from '@/app/components/ui/message'
 import Style from './style'
+import { Metadata } from 'next'
+
+export const metadata: Metadata = {
+    title: 'Prijava',
+}
 
 export default async function Login() {
     const user = await validateUser()

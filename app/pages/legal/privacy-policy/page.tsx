@@ -1,4 +1,9 @@
 import PageTitle from "@/app/components/ui/page-title"
+import { Metadata } from "next"
+
+export const metadata: Metadata = {
+    title: 'Politika Privatnosti',
+}
 
 export default function PrivacyPolicyPage() {
     return (
@@ -65,14 +70,10 @@ export default function PrivacyPolicyPage() {
             </Section>
 
             <Section title='5. Kolačići i Slične Tehnologije'>
-                <SubSection title='5.1 Trenutna upotreba kolačića' />
-                <p>
-                    Trenutno koristimo kolačiće za čuvanje session tokena koji omogućavaju održavanje
-                    vaše prijave na sajt tokom sesije. Ovi kolačići su neophodni za funkcionisanje sajta.
-                </p>
-                <SubSection title='5.2 Buduća upotreba kolačića' className='mt-8' />
+                <SubSection title='Upotreba kolačića' />
                 <p className='mb-1'>
-                    U budućnosti možemo proširiti upotrebu kolačića za:
+                    Koristimo kolačiće za čuvanje session tokena koji omogućavaju održavanje
+                    vaše prijave na sajt tokom sesije. Ovi kolačići su neophodni za funkcionisanje sajta. Takođe koristimo kolačiće za:
                 </p>
                 <ul className='list-disc pl-3.5 space-y-1'>
                     <li>Analitiku i praćenje korišćenja sajta</li>

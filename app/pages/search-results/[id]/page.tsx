@@ -7,6 +7,50 @@ import { notFound } from 'next/navigation'
 import { Tour, Prisma, Agency } from '@prisma/client'
 import { getChildPriceCalculationsSQL, getTotalPriceSQL } from '@/app/lib/price'
 import dayjs from 'dayjs'
+import { Metadata } from 'next'
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+    const id: string = (await params).id
+
+    try {
+        const [property, agency] = await Promise.all([
+            prisma.$queryRaw<{ name: string }[]>`
+                SELECT Property.name
+                FROM Property
+                WHERE Property.id=${id}::uuid
+            `,
+            prisma.$queryRaw<{ name: string }[]>`
+                SELECT Agency.name
+                FROM Agency
+                INNER JOIN Property ON Property.agency_id=Agency.id
+                WHERE Property.id=${id}::uuid
+            `
+        ])
+
+        if (!property.length) {
+            return {
+                title: 'Smeštaj Nije Pronađen',
+                description: 'Traženi smeštaj nije pronađen na našoj platformi.'
+            }
+        }
+
+        return {
+            title: `${property[0].name} - ${agency[0].name}`,
+            description: `${property[0].name} - ${agency[0].name}. Pogledajte dostupne termine, cene i sobe.`,
+            keywords: [
+                property[0].name.toLowerCase(),
+                `${property[0].name.toLowerCase()} ${agency[0].name.toLowerCase()}`,
+            ]
+        }
+    } catch (error) {
+        console.error('Error generating metadata:', error)
+        return {
+            title: 'Smeštaj',
+            description: 'Pogledajte detalje smeštaja i rezervišite putovanje.'
+        }
+    }
+}
+
 
 export default async function SearchResult({ params, searchParams }: { params: Promise<{ id: string }>, searchParams: Promise<PropertyParams> | undefined }) {
     const id: string = (await params).id

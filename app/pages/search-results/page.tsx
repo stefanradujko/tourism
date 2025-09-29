@@ -6,6 +6,11 @@ import { SearchResultsPost, SearchResultsParams } from '@/app/lib/utils'
 import Style from './style'
 import { getChildPriceCalculationsSQL, getTotalPriceSQL } from '@/app/lib/price'
 import dayjs from 'dayjs'
+import { Metadata } from 'next'
+
+export const metadata: Metadata = {
+    title: 'Rezultati Pretrage',
+}
 
 export default async function SearchResults({ searchParams }: { searchParams: Promise<SearchResultsParams> | undefined }) {
     const params: SearchResultsParams | undefined = await searchParams

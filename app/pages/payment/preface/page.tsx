@@ -5,8 +5,13 @@ import { validateUser } from '@/app/api/actions/auth'
 import prisma from '@/app/lib/db'
 import Message from '@/app/components/ui/message'
 import { hasPendingReservations } from '@/app/api/actions/reservations'
+import { Metadata } from 'next'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+    title: 'Rezervacija Smeštaja',
+}
 
 export default async function PaymentPreface() {
     const [user, hasReservations] = await Promise.all([validateUser(), hasPendingReservations()])

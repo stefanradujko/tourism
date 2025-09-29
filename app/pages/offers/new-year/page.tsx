@@ -2,6 +2,26 @@ import ImageGrid from '@/app/components/ui/image-grid'
 import PageTitle from '@/app/components/ui/page-title'
 import { ImageGridOption } from '@/app/lib/utils'
 import dayjs from 'dayjs'
+import { Metadata } from 'next'
+
+export const metadata: Metadata = {
+    title: 'Nova Godina',
+    description: 'Nova Godina 2026. godine, doček Budimpešta, Rim, Prag, Amsterdam, Beč, Malta, Solun',
+    keywords: [
+        'nova godina 2026',
+        'docek nove godine',
+        'docek nove godine 2026',
+        'nova godina 2026 putovanja',
+        'nova godina last minute',
+        'nova godina budimpešta',
+        'nova godina rim',
+        'nova godina prag',
+        'nova godina amsterdam',
+        'nova godina beč',
+        'malta nova godina',
+        'solun nova godina'
+    ]
+}
 
 export default function NewYear() {
     const startDate = dayjs(new Date() > new Date('2025-12-29') ? new Date() : '2025-12-29').format('YYYY-MM-DD')
@@ -30,7 +50,7 @@ export default function NewYear() {
 
     return (
         <div className='py-4 sm:py-6 xl:py-14 space-y-8'>
-            <PageTitle title='Nova Godina 2025./2026.' description='Otkrijte najlepše destinacije za nezaboravno putovanje. Izdvojili smo najatraktivnije ponude za novu godinu 2025./2026. godine.' />
+            <PageTitle title='Nova Godina 2026.' description='Otkrijte najlepše destinacije za nezaboravno putovanje. Izdvojili smo najatraktivnije ponude za proslavu nove godine 2026. godine.' />
             <ImageGrid images={images} />
         </div>
     )

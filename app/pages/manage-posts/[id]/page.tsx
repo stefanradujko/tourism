@@ -6,6 +6,11 @@ import { validateUser } from '@/app/api/actions/auth'
 import { Role, Room_Type, Tour, Image, Tour_Room, Price, Child_Price } from '@prisma/client'
 import { createEmptyProperty, PropertyWithLocationData } from '@/app/lib/utils'
 import { notFound, redirect } from 'next/navigation'
+import { Metadata } from 'next/types'
+
+export const metadata: Metadata = {
+    title: 'Upravljanje Oglasom',
+}
 
 export default async function ManagePost({ params }: { params: Promise<{ id: string }> }) {
     const id = (await params).id

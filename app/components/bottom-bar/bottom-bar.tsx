@@ -2,6 +2,7 @@ import Link from 'next/link'
 import MailIcon from '@mui/icons-material/Mail'
 import InstagramIcon from '@mui/icons-material/Instagram'
 import Underline from '@/app/components/ui/underline'
+import PhoneIcon from '@mui/icons-material/Phone'
 
 export default function BottomBar() {
     return (
@@ -12,6 +13,10 @@ export default function BottomBar() {
                     <div className='flex items-center gap-1.5'>
                         <img src='/proprietery/company_logo.png' alt='Runo Technologies logo' className='h-10 -mb-1' />
                         <span>Runo Technologies</span>
+                    </div>
+                    <div className='flex items-center gap-1.5'>
+                        <PhoneIcon className='bg-primary rounded-full p-1' />
+                        <BottomBarLink href='tel:+381607071019' className='inline'>+381 60 707 1019</BottomBarLink>
                     </div>
                     <div className='flex items-center gap-1.5'>
                         <MailIcon className='bg-primary rounded-full p-1' />
@@ -28,12 +33,12 @@ export default function BottomBar() {
                 </section>
                 <section className='flex flex-col gap-4 items-center sm:items-start'>
                     <Title>PONUDE</Title>
-                    <BottomBarLink href='/pages/offers/summer' icon={<Icon />}>Leto 2025.</BottomBarLink>
-                    <BottomBarLink href='/pages/offers/winter' icon={<Icon />}>Zima 2025.</BottomBarLink>
+                    <BottomBarLink href='/pages/offers/summer' icon={<Icon />}>Leto 2026.</BottomBarLink>
+                    <BottomBarLink href='/pages/offers/winter' icon={<Icon />}>Zima 2026.</BottomBarLink>
                     <BottomBarLink href='/pages/offers/new-year' icon={<Icon />}>Nova Godina 2026.</BottomBarLink>
-                    <BottomBarLink href='/pages/offers/europe' icon={<Icon />}>Evropa 2025.</BottomBarLink>
-                    <BottomBarLink href='/pages/offers/world-wide' icon={<Icon />}>Daleka Putovanja 2025.</BottomBarLink>
-                    <BottomBarLink href='/pages/offers/cruise' icon={<Icon />}>Krstarenja 2025.</BottomBarLink>
+                    <BottomBarLink href='/pages/offers/europe' icon={<Icon />}>Evropa 2026.</BottomBarLink>
+                    <BottomBarLink href='/pages/offers/world-wide' icon={<Icon />}>Daleka Putovanja 2026.</BottomBarLink>
+                    <BottomBarLink href='/pages/offers/cruise' icon={<Icon />}>Krstarenja 2026.</BottomBarLink>
                 </section>
                 <section className='flex flex-col gap-4 items-center sm:items-start'>
                     <Title>INFORMACIJE</Title>

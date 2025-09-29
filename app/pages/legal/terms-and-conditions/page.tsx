@@ -1,4 +1,9 @@
 import PageTitle from "@/app/components/ui/page-title"
+import { Metadata } from "next"
+
+export const metadata: Metadata = {
+    title: 'Uslovi Korišćenja',
+}
 
 export default function TermsAndConditionsPage() {
     return (

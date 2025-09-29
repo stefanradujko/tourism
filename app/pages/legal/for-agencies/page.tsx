@@ -13,6 +13,11 @@ import SpeedIcon from '@mui/icons-material/Speed'
 import SecurityIcon from '@mui/icons-material/Security'
 import AnalyticsIcon from '@mui/icons-material/Analytics'
 import StarIcon from '@mui/icons-material/Star'
+import { Metadata } from 'next'
+
+export const metadata: Metadata = {
+    title: 'Za Turističke Agencije',
+}
 
 export default function ForAgenciesPage() {
     return (
