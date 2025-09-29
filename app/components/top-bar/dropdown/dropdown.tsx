@@ -44,9 +44,9 @@ export default function Dropdown() {
     const items = [
         { href: '/pages/offers/new-year', icon: CelebrationIcon, text: 'Nova Godina' },
         { href: '/pages/offers/winter', icon: DownhillSkiingIcon, text: 'Zimovanje' },
+        { href: '/pages/offers/summer', icon: BeachAccessIcon, text: 'Letovanje' },
         { href: '/pages/offers/europe', icon: AccountBalanceIcon, text: 'Evropa' },
         { href: '/pages/offers/world-wide', icon: PublicIcon, text: 'Daleka Putovanja' },
-        { href: '/pages/offers/summer', icon: BeachAccessIcon, text: 'Letovanje' },
         { href: '/pages/offers/cruise', icon: SailingIcon, text: 'Krstarenje' },
     ]
 

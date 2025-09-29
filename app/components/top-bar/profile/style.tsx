@@ -73,7 +73,7 @@ export default function Style({ role }: { role: Role }) {
                 role == Role.VENDOR && (
                     <Item key='manage-posts' href='/pages/manage-posts' icon={AutoStoriesIcon} text='Aranžmani' onClick={handleItemClick} isLoading={loadingHref === '/pages/manage-posts'} />
                 ),
-                <Item key='sign-out' href='/pages/auth/logout' icon={MeetingRoomIcon} text='Odjavi Se' onClick={signOut} isLoading={false} />,
+                <SignOutItem key='sign-out' onClick={signOut} isLoading={false} />,
             ]} />
         </div>
     )
@@ -102,5 +102,22 @@ function Item({ href, icon, text, className, onClick, isLoading, }: { href: stri
             {React.createElement(icon, { className: `text-primary ${isLoading ? 'opacity-30' : ''}`, fontSize: 'large' })}
             <span className={`${isLoading ? 'opacity-30' : ''}`}>{text}</span>
         </Link>
+    )
+}
+
+function SignOutItem({ onClick, isLoading }: { onClick: () => void, isLoading: boolean }) {
+    return (
+        <button
+            className={`h-full w-full px-6 flex flex-col text-center items-center justify-center gap-3 relative ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+            onClick={onClick}
+        >
+            {isLoading && (
+                <div className='absolute inset-0 flex items-center justify-center'>
+                    <div className='animate-spin rounded-full h-6 w-6 border-b-2 border-primary'></div>
+                </div>
+            )}
+            {React.createElement(MeetingRoomIcon, { className: `text-primary ${isLoading ? 'opacity-30' : ''}`, fontSize: 'large' })}
+            <span className={`${isLoading ? 'opacity-30' : ''}`}>Odjavi Se</span>
+        </button>
     )
 }

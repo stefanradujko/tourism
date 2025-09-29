@@ -24,6 +24,7 @@ export default function Cruise() {
 
     const countries = [
         { eng: 'mediterranean', srb: 'Krstarenje Mediteranom' },
+        { eng: 'danube', srb: 'Krstarenje Dunavom' },
         { eng: 'atlantic', srb: 'Krstarenje severna Evropa' },
         { eng: 'pacific', srb: 'Krstarenje Atlantik i Pacifik' },
     ]
