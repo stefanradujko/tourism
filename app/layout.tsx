@@ -3,6 +3,7 @@ import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter'
 import { Montserrat } from 'next/font/google'
 import type { Metadata, Viewport } from 'next'
 import { getMainOrganizationSchema } from './lib/structured-data'
+import { Analytics } from '@vercel/analytics/next'
 
 const montserrat = Montserrat({
   subsets: ['latin'],
@@ -20,6 +21,11 @@ export const metadata: Metadata = {
   description: 'Izaberite agencijsko putovanje brže i lakše nego ikad',
   manifest: '/manifest.json',
   keywords: [
+    // Brand variations
+    'pick and travel',
+    'pickandtravel',
+    'pick & travel',
+
     // Core travel services
     'putovanja',
     'turizam',
@@ -172,6 +178,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={montserrat.className}>
         <AppRouterCacheProvider>
           {children}
+          <Analytics />
         </AppRouterCacheProvider>
       </body>
     </html>

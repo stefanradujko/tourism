@@ -205,7 +205,7 @@ function CardRightColumn({ reservation, role, handleCancellation, pending }: { r
                     <span>Rok za uplatu: {dayjs(reservation.expires_at).format('DD.MM.YYYY')}</span>
                 </div>
             }
-            {(role == Role.USER && (reservation.status == ReservationStatus.PENDING || reservation.status == ReservationStatus.PAYED)) &&
+            {(role == Role.USER && (reservation.status == ReservationStatus.PENDING || (reservation.status == ReservationStatus.PAYED && dayjs(reservation.start_date).isAfter(dayjs())))) &&
                 <div
                     className='ml-1 flex items-center gap-2 text-red-600 hover:text-red-500 font-semibold cursor-pointer'
                     onClick={() => !pending && handleCancellation(reservation.id)}

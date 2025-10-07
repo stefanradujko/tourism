@@ -575,7 +575,8 @@ function Images({ property, images }: { property: MutableRefObject<PropertyWithL
             <div className='relative grid sm:grid-cols-3 xl:grid-cols-4 gap-6 p-10 pt-9'>
                 {images.current.map((image, i) => (
                     <div key={i} className='relative h-36 hover:shadow-hover rounded overflow-hidden transition-shadow duration-300'>
-                        <img src={image.image_url} className='object-cover' />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={image.image_url} alt='Slika objekta' className='object-cover' />
                         <RemoveButton onClick={() => setImageToDelete(image.id)} />
                     </div>
                 ))}

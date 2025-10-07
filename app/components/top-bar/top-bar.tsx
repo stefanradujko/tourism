@@ -52,6 +52,7 @@ function Logo({ className }: { className?: string }) {
     return (
         <Link href='/' className={`xl:w-[296px] flex justify-center items-center gap-3 group relative ${className}`}>
             <div className='absolute inset-0 bg-white/10 rounded opacity-0 transition-opacity duration-150 ease-linear group-hover:opacity-100' />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src='/proprietery/logo.png' alt='Logo' className='h-12' />
             <div className='hidden xl:block text-xl font-bold bg-primary-gradient bg-clip-text text-transparent'>
                 Pick and Travel

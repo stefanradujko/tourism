@@ -317,6 +317,7 @@ function QRCode({ paymentData }: { paymentData: MutableRefObject<PaymentData> })
                     </div>
                 ) : (
                     <div className='p-4 rounded border-2'>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={qrCodeUrl} alt='QR kod' className='w-56 h-56' />
                     </div>
                 )}

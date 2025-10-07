@@ -214,6 +214,7 @@ function AgencyFilter({ filters }: { filters: MutableRefObject<SearchFilters> })
             }
             const agencies: AgencyBasics[] = await response.json()
             setOptions([new SelectOption('Sve', 'Sve'), ...agencies.map((agency) => new SelectOption(agency.name, agency.name,
+                // eslint-disable-next-line @next/next/no-img-element
                 <img
                     src={agency.logo_url}
                     alt={agency.name}

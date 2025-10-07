@@ -11,6 +11,7 @@ export default function BottomBar() {
                 <section className='flex flex-col gap-4 items-center sm:items-start'>
                     <Title>O NAMA</Title>
                     <div className='flex items-center gap-1.5'>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src='/proprietery/company_logo.png' alt='Runo Technologies logo' className='h-10 -mb-1' />
                         <span>Runo Technologies</span>
                     </div>

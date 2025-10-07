@@ -35,7 +35,8 @@ export default function SearchBar({ propertyPage = false }: { propertyPage?: boo
         const newBaseParams: SearchBarParams = { location: paramLocation, startDate: paramStartDate, numAdults: paramNumAdults, children: paramChildren }
 
         baseParams.current = newBaseParams
-        setRerender(rerender + 1)
+        setRerender(r => r + 1)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [searchParams])
 
     // Reset loading state when search params change (indicating navigation/update completed)

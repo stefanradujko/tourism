@@ -22,6 +22,7 @@ export default function ImageGrid({
                         animationFillMode: 'forwards',
                     }}
                 >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                         src={image.imageUrl}
                         alt={image.title}

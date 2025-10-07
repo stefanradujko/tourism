@@ -56,6 +56,7 @@ function Card({ post, numRoomsPerTour, navigatingButtonId }: { post: DashboardPo
     return (
         <div className='group/card bg-white rounded border hover:shadow-hover transition-shadow duration-300 flex flex-col overflow-hidden' >
             <div className='relative h-40 w-full'>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                     src={post.image_url}
                     alt={post.name}

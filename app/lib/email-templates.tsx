@@ -15,7 +15,7 @@ export function VerificationEmail({ link }: { link: string }) {
                         <Img
                             src={logoUrl}
                             width={200}
-                            height={200}
+                            height={128}
                             alt='Logo kompanije'
                             style={logo}
                         />
@@ -49,7 +49,7 @@ export function ForgotPasswordEmail({ link }: { link: string }) {
                         <Img
                             src={logoUrl}
                             width={200}
-                            height={200}
+                            height={128}
                             alt='Logo kompanije'
                             style={logo}
                         />
@@ -80,7 +80,7 @@ export function ReservationCancellationUserEmail({ propertyName, date }: { prope
                         <Img
                             src={logoUrl}
                             width={200}
-                            height={200}
+                            height={128}
                             alt='Logo kompanije'
                             style={logo}
                         />
@@ -114,7 +114,7 @@ export function ReservationCancellationVendorEmail({ propertyName, date, guestNa
                         <Img
                             src={logoUrl}
                             width={200}
-                            height={200}
+                            height={128}
                             alt='Logo kompanije'
                             style={logo}
                         />
@@ -159,7 +159,7 @@ export function ReservationConfirmationUserEmail({ propertyName, date, price, ac
                         <Img
                             src={logoUrl}
                             width={200}
-                            height={200}
+                            height={128}
                             alt='Logo kompanije'
                             style={logo}
                         />
@@ -214,7 +214,7 @@ export function ReservationPayedUserEmail({ propertyName, date, agencyName, adul
                         <Img
                             src={logoUrl}
                             width={200}
-                            height={200}
+                            height={128}
                             alt='Logo kompanije'
                             style={logo}
                         />
@@ -253,7 +253,7 @@ export function ReservationPayedVendorEmail({ propertyName, date, price, referen
                         <Img
                             src={logoUrl}
                             width={200}
-                            height={200}
+                            height={128}
                             alt='Logo kompanije'
                             style={logo}
                         />
@@ -309,7 +309,7 @@ export function ReservationNotPayedUserEmail({ propertyName, date, room, adults,
                         <Img
                             src={logoUrl}
                             width={200}
-                            height={200}
+                            height={128}
                             alt='Logo kompanije'
                             style={logo}
                         />

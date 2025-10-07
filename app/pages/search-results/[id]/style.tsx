@@ -110,6 +110,7 @@ function PropertyHeader({ property, agency }: { property: Property, agency: Agen
                 <Rating value={property.stars} readOnly={true} size='large' />
             </div>
             <div className='mx-auto lg:mx-0 bg-white rounded p-4 border border-border-faint bg-faint-gradient shadow-sm'>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                     className='h-12 w-auto'
                     src={agency.logo_url}

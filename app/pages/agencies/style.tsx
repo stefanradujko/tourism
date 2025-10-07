@@ -77,6 +77,7 @@ function Card({
             style={{ transitionDelay: isLoaded ? `${index * 100}ms` : '0ms', }}
         >
             <div className='relative h-48 rounded-t flex items-center justify-center overflow-hidden bg-faint-gradient'>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                     src={agency.logo_url}
                     className='max-w-full max-h-full object-contain p-8 transition-transform duration-500 group-hover:scale-110'
@@ -124,6 +125,7 @@ function ExpandedCard({ agency, onClose }: { agency: Agency, onClose: () => void
                 >
                     <CloseButton onClose={onClose} />
                     <div className='h-24 w-32 sm:h-32 sm:w-48 mx-auto p-5 mb-2 rounded bg-white shadow'>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                             src={agency.logo_url}
                             className='h-full w-full object-contain'

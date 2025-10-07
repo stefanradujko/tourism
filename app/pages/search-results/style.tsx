@@ -57,6 +57,7 @@ function Card({ post, href }: { post: SearchResultsPost, href: string }) {
             <Link href={href} className='block' target='_blank' rel='noopener noreferrer'>
                 <div className='flex flex-col lg:flex-row'>
                     <div className='relative lg:w-2/5 aspect-[4/3] h-44 lg:h-auto overflow-hidden'>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                             src={post.image_url}
                             alt={`${post.name}`}
@@ -110,6 +111,7 @@ function CardMidsection({ post }: { post: SearchResultsPost }) {
                     {propertyTypeOptions.find(option => option.key == post.type)?.label}
                 </span>
             </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
                 className='h-8 w-auto'
                 src={post.agency_logo_url}

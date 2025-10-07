@@ -71,6 +71,7 @@ export default function ImageSlider({
 function CurrentImage({ currentIndex, images, slideDirection }: { currentIndex: number, images: ImageBasics[], slideDirection: 'left' | 'right' | undefined }) {
     return (
         <div className='relative w-full h-64 md:h-96 rounded sm:rounded-none'>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
                 key={currentIndex}
                 src={images[currentIndex].image_url}
@@ -95,6 +96,7 @@ function Thumbnail({ image, onClick, selected, index }: { image: ImageBasics, on
             onClick={onClick}
             className={`h-16 sm:h-20 xl:h-24 max-w-52 overflow-hidden w-full rounded hover:opacity-85 transition-all duration-150 ease-linear ${selected ? 'border-4 border-transparent' : ''} ${index >= 3 ? 'hidden sm:block' : ''}`}
         >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
                 src={image.image_url}
                 alt={`Thumbnail ${index + 1}`}
