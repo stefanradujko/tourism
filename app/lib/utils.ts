@@ -278,6 +278,7 @@ export type CheckoutData = {
     guests: GuestData[]
     numAdults: number
     children: number[]
+    discountCode?: string
 }
 
 export type PaymentData = {

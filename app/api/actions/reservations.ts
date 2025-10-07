@@ -9,13 +9,14 @@ import { generateIPSQRCode } from '@/app/lib/qr-payment'
 import { ContactData, ServerGuestData } from '@/app/lib/utils'
 import validator from 'validator'
 import dayjs, { Dayjs } from 'dayjs'
+import { validateDiscountCode } from './discount'
 
 // Helper function for age calculation
 const calculateAge = (birthDate: Date | Dayjs): number => {
     return dayjs().diff(dayjs(birthDate), 'year')
 }
 
-export async function reserve(tourId: string, roomId: string, guests: ServerGuestData[], contactData: ContactData, transport: Transport, referenceNumber: string, paymentType: PaymentType): Promise<string | undefined> {
+export async function reserve(tourId: string, roomId: string, guests: ServerGuestData[], contactData: ContactData, transport: Transport, referenceNumber: string, paymentType: PaymentType, discountCode?: string): Promise<string | undefined> {
     const user = await validateUser()
     if (!user || user.role != Role.USER) {
         return 'Morate biti ulogovani!'
@@ -92,6 +93,11 @@ export async function reserve(tourId: string, roomId: string, guests: ServerGues
     const numChildren = childrenAgeArray.length
     const contactName = guests[0].firstName + ' ' + guests[0].lastName
 
+    const discount = discountCode ? await validateDiscountCode(discountCode) : { id: '', discount: 0, error: undefined }
+    if (discount.error) {
+        return discount.error
+    }
+
     const priceCTEs = getChildPriceCalculationsSQL({ childrenAgeArray, babyPresent })
     const totalPriceExpr = getTotalPriceSQL({ numAdults, numChildren })
 
@@ -109,7 +115,7 @@ export async function reserve(tourId: string, roomId: string, guests: ServerGues
             WHERE Tour.id = ${tourId}::uuid AND Room_Type.id = ${roomId}::uuid AND Price.transport_type = ${transport}::Transport
             LIMIT 1
         `
-        const price = priceResult[0].total_price
+        const price = priceResult[0].total_price * (1 - discount.discount)
 
         const reservation = await prisma.$queryRaw<{ num_rooms: number, tour_room_id: string, property_name: string, start_date: Date, room_name: string, agency_id: string, agency_name: string, account_number: string, advance_payment_percentage: number }[]>`
             SELECT Tour_Room.num_rooms, Tour_Room.id as tour_room_id, Property.name AS property_name, Tour.start_date, Room_Type.name AS room_name, Agency.id as agency_id, Agency.name AS agency_name, Agency.account_number, Agency.advance_payment_percentage
@@ -153,6 +159,15 @@ export async function reserve(tourId: string, roomId: string, guests: ServerGues
                 SET num_rooms = num_rooms - 1
                 WHERE id = ${reservationData.tour_room_id}::uuid
             `
+
+            // Update discount code if provided
+            if (discountCode) {
+                await tx.$executeRaw`
+                UPDATE Discount_Code
+                SET used = TRUE
+                WHERE id = ${discount.id}::uuid
+                `
+            }
         })
 
         const priceToPay = await convertToRSD(paymentType == 'ADVANCE' || paymentType == 'INSTALLMENT' ? price * reservationData.advance_payment_percentage : price)

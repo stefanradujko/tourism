@@ -46,7 +46,7 @@ export default function Style() {
                 birthDate: guest.birthDate ? guest.birthDate.toDate() : null
             }))
 
-            const error = await reserve(checkoutData.current.tourId, checkoutData.current.roomId, guestsWithPlainDates, checkoutData.current.contactData, checkoutData.current.transport, paymentData.current.referenceNumber, payment)
+            const error = await reserve(checkoutData.current.tourId, checkoutData.current.roomId, guestsWithPlainDates, checkoutData.current.contactData, checkoutData.current.transport, paymentData.current.referenceNumber, payment, checkoutData.current.discountCode)
 
             if (error) {
                 setAlert(true)

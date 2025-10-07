@@ -13,16 +13,20 @@ import Loading from '@/app/components/ui/loading'
 import { transportOptions } from '@/app/lib/options'
 import PageTitle from '@/app/components/ui/page-title'
 import validator from 'validator'
+import { validateDiscountCode } from '@/app/api/actions/discount'
+import SellIcon from '@mui/icons-material/Sell'
 
 export default function Style({ userEmail }: { userEmail: string }) {
     const router = useRouter()
 
     const checkoutData = useRef<CheckoutData | null>(null)
+    const originalPrice = useRef<number>(0)
 
-    const [isLoading, setIsLoading] = useState(true)
+    const [isLoading, setIsLoading] = useState<boolean>(true)
     const [status, setStatus] = useState<'pending' | 'valid' | 'invalid'>('pending')
     const [errorMessage, setErrorMessage] = useState<string>('')
-    const [isPending, setIsPending] = useState(false)
+    const [isPending, setIsPending] = useState<boolean>(false)
+    const [rerender, setRerender] = useState<number>(0)
 
     useEffect(() => {
         const storedData = sessionStorage.getItem('checkoutData')
@@ -38,6 +42,7 @@ export default function Style({ userEmail }: { userEmail: string }) {
                 parsedData.contactData.email = userEmail
 
                 checkoutData.current = parsedData
+                originalPrice.current = parsedData.totalPrice
                 setIsLoading(false)
             } catch {
                 router.push('/')
@@ -45,6 +50,7 @@ export default function Style({ userEmail }: { userEmail: string }) {
         } else {
             router.push('/')
         }
+        validationCallback()
     }, [router, userEmail])
 
     const handleSubmit = () => {
@@ -55,6 +61,23 @@ export default function Style({ userEmail }: { userEmail: string }) {
         setIsPending(true)
         sessionStorage.setItem('checkoutData', JSON.stringify(checkoutData.current))
         router.push('/pages/payment/checkout')
+    }
+
+    const handleDiscountCode = async (discountCode: string): Promise<string | undefined> => {
+        if (checkoutData.current == null) {
+            return
+        }
+        if (checkoutData.current.discountCode != undefined) {
+            return 'Kod za popust je već primenjen.'
+        }
+
+        const discountResult = await validateDiscountCode(discountCode)
+        if (discountResult.error) {
+            return discountResult.error
+        }
+        checkoutData.current.totalPrice = parseFloat((checkoutData.current.totalPrice * (1 - discountResult.discount)).toFixed(2))
+        checkoutData.current.discountCode = discountCode
+        setRerender(rerender + 1)
     }
 
     const validationCallback = () => {
@@ -158,6 +181,7 @@ export default function Style({ userEmail }: { userEmail: string }) {
                     <PaymentForm
                         checkoutData={checkoutData as MutableRefObject<CheckoutData>}
                         validationCallback={validationCallback}
+                        handleDiscountCode={handleDiscountCode}
                     />
                     <ReservationDetails
                         checkoutData={checkoutData as MutableRefObject<CheckoutData>}
@@ -165,6 +189,7 @@ export default function Style({ userEmail }: { userEmail: string }) {
                         errorMessage={errorMessage}
                         handleSubmit={handleSubmit}
                         isPending={isPending}
+                        originalPrice={originalPrice.current}
                     />
                 </div>
             </div>
@@ -172,7 +197,12 @@ export default function Style({ userEmail }: { userEmail: string }) {
     )
 }
 
-function PaymentForm({ checkoutData, validationCallback }: { checkoutData: MutableRefObject<CheckoutData>, validationCallback: () => void }) {
+function PaymentForm({ checkoutData, validationCallback, handleDiscountCode }: { checkoutData: MutableRefObject<CheckoutData>, validationCallback: () => void, handleDiscountCode: (value: string) => Promise<string | undefined> }) {
+    const [status, setStatus] = useState<'pending' | 'valid' | 'invalid'>('pending')
+    const [loading, setLoading] = useState(false)
+    const errorMessage = useRef<string>('')
+    const discountCode = useRef<string>(checkoutData.current.discountCode || '')
+
     const setContactData = <T extends keyof ContactData>(key: T, value: ContactData[T]) => {
         checkoutData.current.contactData[key] = value
         validationCallback()
@@ -181,6 +211,19 @@ function PaymentForm({ checkoutData, validationCallback }: { checkoutData: Mutab
     const setGuestData = <T extends keyof GuestData>(index: number, key: T, value: GuestData[T]) => {
         checkoutData.current.guests[index][key] = value
         validationCallback()
+    }
+
+    const setDiscountCode = async () => {
+        setLoading(true)
+        const error = await handleDiscountCode(discountCode.current)
+        if (error) {
+            setStatus('invalid')
+            errorMessage.current = error
+        }
+        else {
+            setStatus('valid')
+        }
+        setLoading(false)
     }
 
     return (
@@ -366,6 +409,26 @@ function PaymentForm({ checkoutData, validationCallback }: { checkoutData: Mutab
                     ))}
                 </div>
             </div>
+
+            <div className='relative bg-white rounded px-8 py-7 border space-y-5'>
+                <SectionTitle title='Kod za popust' />
+                <div className='grid grid-cols-2 gap-6'>
+                    <TextField
+                        name='discountCode'
+                        type='text'
+                        value={checkoutData.current.discountCode || ''}
+                        onChange={(value) => { discountCode.current = value }}
+                        placeholder='Unesite kod za popust'
+                    />
+                    <Button
+                        disabled={loading || status == 'valid'}
+                        onClick={() => setDiscountCode()}
+                    >
+                        {loading ? 'Primenjivanje...' : 'Primeni'}
+                    </Button>
+                </div>
+                <DiscountStatusBar status={status} errorMessage={errorMessage.current} />
+            </div>
         </div >
     )
 }
@@ -375,13 +438,15 @@ function ReservationDetails({
     status,
     errorMessage,
     handleSubmit,
-    isPending
+    isPending,
+    originalPrice
 }: {
     checkoutData: MutableRefObject<CheckoutData>,
     status: 'pending' | 'valid' | 'invalid',
     errorMessage: string,
     handleSubmit: () => void,
-    isPending: boolean
+    isPending: boolean,
+    originalPrice: number
 }) {
     return (
         <div className='space-y-6'>
@@ -424,9 +489,17 @@ function ReservationDetails({
 
                 <div className='border-t pt-5'>
                     <InfoItem label='Ukupna cena' isHighlighted={true}>
-                        <div className='flex text-xl gap-1'>
-                            <span className='font-bold'> {`${checkoutData.current.totalPrice}`} </span>
-                            <span className='font-semibold text-primary'> € </span>
+                        <div className='flex items-start gap-2'>
+                            <div className='flex text-xl gap-1'>
+                                <span className='font-bold'> {`${checkoutData.current.totalPrice}`} </span>
+                                <span className='font-semibold text-primary'> € </span>
+                            </div>
+                            {checkoutData.current.discountCode && (
+                                <div className='flex font-medium text-base gap-1 text-faint line-through'>
+                                    <span> {`${originalPrice}`} </span>
+                                    <span> € </span>
+                                </div>
+                            )}
                         </div>
                     </InfoItem>
                 </div>
@@ -527,7 +600,7 @@ function StatusBar({ status, errorMessage }: { status: 'pending' | 'valid' | 'in
                     borderColor: 'border-red-200',
                     iconColor: 'text-red-600',
                     textColor: 'text-red-800',
-                    title: 'Greška u podacima',
+                    title: 'Greška u podacima!',
                     message: errorMessage
                 }
         }
@@ -546,4 +619,19 @@ function StatusBar({ status, errorMessage }: { status: 'pending' | 'valid' | 'in
             </div>
         </div>
     )
+}
+
+function DiscountStatusBar({ status, errorMessage }: { status: 'pending' | 'valid' | 'invalid', errorMessage: string }) {
+    return (
+        status != 'pending' && (
+            <div className={`${status == 'valid' ? 'bg-green-50' : 'bg-red-50'} border ${status == 'valid' ? 'border-green-200' : 'border-red-200'} p-4 rounded`}>
+                <div className='flex items-start gap-3'>
+                    <SellIcon className={status == 'valid' ? 'text-green-600' : 'text-red-600'} fontSize='small' />
+                    <div className={`text-sm ${status == 'valid' ? 'text-green-800' : 'text-red-800'}`}>
+                        <p className='font-medium'>{status == 'valid' ? 'Uspeh!' : 'Greška!'}</p>
+                        <p>{status == 'valid' ? 'Kod za popust je primenjen.' : errorMessage}</p>
+                    </div>
+                </div>
+            </div>
+        ))
 }

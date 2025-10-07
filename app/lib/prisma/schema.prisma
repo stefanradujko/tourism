@@ -278,3 +278,13 @@ model Location {
 
   @@map("location")
 }
+
+model Discount_Code {
+  id         String   @id
+  code       String
+  expires_at DateTime
+  used       Boolean
+  discount   Float
+
+  @@map("discount_code")
+}
