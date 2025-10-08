@@ -204,7 +204,7 @@ export function ReservationConfirmationUserEmail({ propertyName, date, price, ac
     )
 }
 
-export function ReservationPayedUserEmail({ propertyName, date, agencyName, adults, children, room }: { propertyName: string, date: string, agencyName: string, adults: number, children: number, room: string }) {
+export function ReservationPayedUserEmail({ propertyName, date, agencyName, adults, children, room, price }: { propertyName: string, date: string, agencyName: string, adults: number, children: number, room: string, price: number }) {
     return (
         <Html>
             <Preview>Potvrđena Rezervacija</Preview>
@@ -229,6 +229,7 @@ export function ReservationPayedUserEmail({ propertyName, date, agencyName, adul
                             Soba: {room} <br />
                             Broj odraslih: {adults} <br />
                             Broj dece: {children} <br />
+                            Cena: {price} RSD <br />
                         </Text>
                         <Text style={paragraph}>
                             <strong>Agencija {agencyName} će Vas kontaktirati u najkraćem roku.</strong>

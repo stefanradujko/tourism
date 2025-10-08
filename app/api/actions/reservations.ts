@@ -280,7 +280,7 @@ export async function updateReservation(reservationStatus: { reservationId: stri
 
         if (reservationStatus.newStatus === ReservationStatus.PAYED) {
             const priceRSD = await convertToRSD(reservation.price)
-            sendReservationPayedUserEmail(reservation.user_email, reservation.property, reservation.start_date, reservation.room, reservation.agency_name, numAdults, numChildren)
+            sendReservationPayedUserEmail(reservation.user_email, reservation.property, reservation.start_date, reservation.room, reservation.agency_name, numAdults, numChildren, priceRSD)
             sendReservationPayedVendorEmail(reservation.agency_email, reservation.property, reservation.start_date, contactData, guests, reservation.reference_number, reservation.room, priceRSD)
         }
         else if (reservationStatus.newStatus === ReservationStatus.CANCELLED) {

@@ -48,16 +48,16 @@ export async function sendReservationUserEmail(receiverEmail: string, propertyNa
     await resendService.sendEmailWithRetry(email)
 }
 
-export async function sendReservationPayedUserEmail(receiverEmail: string, propertyName: string, startDate: Date, room: string, agencyName: string, adults: number, children: number) {
+export async function sendReservationPayedUserEmail(receiverEmail: string, propertyName: string, startDate: Date, room: string, agencyName: string, adults: number, children: number, price: number) {
     const date = format(startDate, 'dd.MM.yyyy')
 
     const email: EmailData = {
         from: 'noreply@notifications.runotech.com',
         to: receiverEmail,
         subject: 'Rezervacija Plaćena',
-        react: ReservationPayedUserEmail({ propertyName, date, agencyName, adults, children, room }),
-        html: await render(ReservationPayedUserEmail({ propertyName, date, agencyName, adults, children, room })),
-        text: await render(ReservationPayedUserEmail({ propertyName, date, agencyName, adults, children, room }), { plainText: true })
+        react: ReservationPayedUserEmail({ propertyName, date, agencyName, adults, children, room, price }),
+        html: await render(ReservationPayedUserEmail({ propertyName, date, agencyName, adults, children, room, price })),
+        text: await render(ReservationPayedUserEmail({ propertyName, date, agencyName, adults, children, room, price }), { plainText: true })
     }
 
     await resendService.sendEmailWithRetry(email)
