@@ -1,0 +1,100 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { getEnvGmailClient } from '@/app/lib/gmail'
+
+const REQUIRED_HEADER = 'x-cron-secret'
+
+export async function GET(req: NextRequest) {
+    const secret = req.headers.get(REQUIRED_HEADER)
+    if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    const q = 'label:bank-statements -label:processed has:attachment filename:pdf newer_than:2d'
+    try {
+        const client = getEnvGmailClient()
+        const labels = await client.ensureLabels(['processed', 'processing-failed'])
+        const messages = await client.searchMessages(q, 20)
+
+        const items: Array<{
+            messageId: string
+            threadId?: string
+            subject?: string
+            from?: string
+            date?: string
+            pdfAttachments: { attachmentId: string, filename: string, mimeType: string }[]
+        }> = []
+
+        for (const m of messages) {
+            const headers = m.payload?.headers ?? []
+            const find = (name: string): string | undefined => {
+                const v = headers.find(h => h.name?.toLowerCase() === name)?.value
+                return v ?? undefined
+            }
+            const pdfAttachments = await client.listPdfAttachments(m)
+            if (pdfAttachments.length === 0) continue
+            
+            const messageId = m.id!
+            const subject = find('subject')
+            const from = find('from')
+            const date = find('date')
+            
+            console.log(`\n=== Processing Email ===`)
+            console.log(`Message ID: ${messageId}`)
+            console.log(`Subject: ${subject}`)
+            console.log(`From: ${from}`)
+            console.log(`Date: ${date}`)
+            console.log(`PDF Attachments: ${pdfAttachments.length}`)
+            
+            // Process each PDF attachment
+            for (const attachment of pdfAttachments) {
+                console.log(`\n--- Processing PDF: ${attachment.filename} ---`)
+                try {
+                    // Download the PDF attachment
+                    const pdfBuffer = await client.downloadAttachment(messageId, attachment.attachmentId)
+                    if (!pdfBuffer) {
+                        console.log(`❌ Failed to download PDF: ${attachment.filename}`)
+                        continue
+                    }
+                    
+                    console.log(`✅ Downloaded PDF: ${attachment.filename} (${pdfBuffer.length} bytes)`)
+                    
+                    // Parse the PDF content
+                    const pdfText = await client.parsePdf(pdfBuffer)
+                    console.log(`✅ Parsed PDF: ${attachment.filename}`)
+                    console.log(`📄 PDF Content Preview (first 500 chars):`)
+                    console.log('─'.repeat(50))
+                    console.log(pdfText.substring(0, 500))
+                    console.log('─'.repeat(50))
+                    console.log(`📊 Total PDF text length: ${pdfText.length} characters`)
+                    
+                } catch (error) {
+                    console.log(`❌ Error processing PDF ${attachment.filename}:`, error)
+                }
+            }
+            
+            items.push({
+                messageId,
+                threadId: m.threadId ?? undefined,
+                subject,
+                from,
+                date,
+                pdfAttachments
+            })
+        }
+
+        console.log(`\n=== Processing Summary ===`)
+        console.log(`✅ Total emails processed: ${items.length}`)
+        console.log(`📧 Total PDF attachments found: ${items.reduce((sum, item) => sum + item.pdfAttachments.length, 0)}`)
+        console.log(`🏷️  Available labels:`, Object.keys(labels))
+
+        return NextResponse.json({
+            count: items.length,
+            labelIds: labels,
+            items
+        })
+    } catch (error: any) {
+        return NextResponse.json({ error: error?.message ?? 'Internal error' }, { status: 500 })
+    }
+}
+
+
