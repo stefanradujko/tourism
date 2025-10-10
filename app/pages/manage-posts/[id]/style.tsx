@@ -1933,7 +1933,7 @@ function ChildPrices({ childPrices, tourRooms, tour, maxChildAge, tourRoomId, tr
         if (fromAge <= maxChildAge) {
             const newChildPrice: Child_Price = createEmptyChildPrice(tourRoomId, lastPrice?.transport_type || transport)
             newChildPrice.age_from = fromAge
-            newChildPrice.age_to = fromAge // Start as a single year, user can expand
+            newChildPrice.age_to = maxChildAge // Set to max age so slider shows full range
             childPrices.current = [...childPrices.current, newChildPrice]
             setRerender(rerender + 1)
         }
