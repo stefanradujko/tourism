@@ -244,7 +244,7 @@ export function ReservationPayedUserEmail({ propertyName, date, agencyName, adul
     )
 }
 
-export function ReservationPayedVendorEmail({ propertyName, date, price, referenceNumber, room, contactData, guests }: { propertyName: string, date: string, price: number, referenceNumber: string, room: string, contactData: ContactData, guests: Guest[] }) {
+export function ReservationPayedVendorEmail({ propertyName, date, price, referenceNumber, room, contactData, guests, paymentType }: { propertyName: string, date: string, price: number, referenceNumber: string, room: string, contactData: ContactData, guests: Guest[], paymentType: string }) {
     return (
         <Html>
             <Preview>Rezervacija Kreirana</Preview>
@@ -273,7 +273,7 @@ export function ReservationPayedVendorEmail({ propertyName, date, price, referen
                                 <div key={guest.id}>
                                     Ime: {guest.name} <br />
                                     Datum rođenja: {dayjs(guest.birth_date).format('DD.MM.YYYY')} <br />
-                                    Država: {guest.nationality} <br />
+                                    Nacionalnost: {guest.nationality} <br />
                                     <br />
                                 </div>
                             ))}
@@ -284,6 +284,7 @@ export function ReservationPayedVendorEmail({ propertyName, date, price, referen
                             Adresa: {contactData.address} <br />
                             Poštanski broj: {contactData.postalCode} <br />
 
+                            Način plaćanja: {paymentType} <br />
                             Poziv na broj: {referenceNumber} <br />
                             Cena: {price} RSD
                         </Text>

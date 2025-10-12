@@ -31,7 +31,11 @@ export async function GET() {
         `
 
         const numReservations: bigint = dbNumReservations[0].count
-        return NextResponse.json(Number(numReservations))
+        return NextResponse.json(Number(numReservations), {
+            headers: {
+                'Cache-Control': 'private, max-age=600, stale-while-revalidate=60'
+            }
+        })
     } catch (error) {
         console.error('Error fetching num reservations: ' + error)
         return NextResponse.json({ error: 'Failed to fetch num reservations' }, { status: 500 })

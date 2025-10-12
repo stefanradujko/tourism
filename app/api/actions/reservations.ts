@@ -213,7 +213,7 @@ export async function updateReservation(reservationStatus: { reservationId: stri
     try {
         let prevStatus!: ReservationStatus
         let guests: Guest[] = []
-        let reservationData: { user_id: string, agency_id: string, status: ReservationStatus, tour_room_id: string, property: string, start_date: Date, user_email: string, agency_email: string, room: string, reference_number: string, contact_name: string, agency_name: string, price: number, email: string, phone: string, address: string, city: string, postal_code: string }[] = []
+        let reservationData: { user_id: string, agency_id: string, status: ReservationStatus, tour_room_id: string, property: string, start_date: Date, user_email: string, agency_email: string, room: string, reference_number: string, contact_name: string, agency_name: string, price: number, email: string, phone: string, address: string, city: string, postal_code: string, payment_type: PaymentType }[] = []
 
         await prisma.$transaction(async (tx) => {
             // Check authorization and get reservation details
@@ -222,7 +222,7 @@ export async function updateReservation(reservationStatus: { reservationId: stri
                     SELECT * FROM Guest
                     WHERE reservation_id = ${reservationStatus.reservationId}::uuid
                 `,
-                tx.$queryRaw<{ user_id: string, agency_id: string, status: ReservationStatus, tour_room_id: string, property: string, start_date: Date, user_email: string, agency_email: string, room: string, reference_number: string, contact_name: string, agency_name: string, price: number, email: string, phone: string, address: string, city: string, postal_code: string }[]>`
+                tx.$queryRaw<{ user_id: string, agency_id: string, status: ReservationStatus, tour_room_id: string, property: string, start_date: Date, user_email: string, agency_email: string, room: string, reference_number: string, contact_name: string, agency_name: string, price: number, email: string, phone: string, address: string, city: string, postal_code: string, payment_type: PaymentType }[]>`
                     SELECT Reservation.user_id, Reservation.agency_id, Reservation.status, Reservation.tour_room_id, Property.name AS property, Tour.start_date, Reservation.email AS user_email, Agency.email AS agency_email, Room_Type.name AS room, Reservation.reference_number, Reservation.contact_name, Agency.name as agency_name, Reservation.price, Reservation.email, Reservation.phone, Reservation.address, Reservation.city, Reservation.postal_code
                     FROM reservation 
                     INNER JOIN Tour_Room ON reservation.tour_room_id = Tour_Room.id
@@ -231,7 +231,7 @@ export async function updateReservation(reservationStatus: { reservationId: stri
                     INNER JOIN Room_Type ON Tour_Room.room_id = Room_Type.id
                     INNER JOIN Agency ON Property.agency_id = Agency.id
                     WHERE reservation.id = ${reservationStatus.reservationId}::uuid
-                    GROUP BY Reservation.id, Reservation.user_id, Reservation.agency_id, Reservation.status, Reservation.tour_room_id, Property.name, Tour.start_date, Reservation.email, Agency.email, Room_Type.name, Reservation.reference_number, Reservation.contact_name, Agency.name, Reservation.price, Reservation.phone, Reservation.address, Reservation.city, Reservation.postal_code
+                    GROUP BY Reservation.id, Reservation.user_id, Reservation.agency_id, Reservation.status, Reservation.tour_room_id, Property.name, Tour.start_date, Reservation.email, Agency.email, Room_Type.name, Reservation.reference_number, Reservation.contact_name, Agency.name, Reservation.price, Reservation.phone, Reservation.address, Reservation.city, Reservation.postal_code, Reservation.payment_type
                 `
             ])
 
@@ -281,7 +281,7 @@ export async function updateReservation(reservationStatus: { reservationId: stri
         if (reservationStatus.newStatus === ReservationStatus.PAYED) {
             const priceRSD = await convertToRSD(reservation.price)
             sendReservationPayedUserEmail(reservation.user_email, reservation.property, reservation.start_date, reservation.room, reservation.agency_name, numAdults, numChildren, priceRSD)
-            sendReservationPayedVendorEmail(reservation.agency_email, reservation.property, reservation.start_date, contactData, guests, reservation.reference_number, reservation.room, priceRSD)
+            sendReservationPayedVendorEmail(reservation.agency_email, reservation.property, reservation.start_date, contactData, guests, reservation.reference_number, reservation.room, priceRSD, reservation.payment_type)
         }
         else if (reservationStatus.newStatus === ReservationStatus.CANCELLED) {
             sendReservationCancellationUserEmail(reservation.user_email, reservation.property, reservation.start_date)

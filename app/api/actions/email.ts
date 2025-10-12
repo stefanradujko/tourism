@@ -5,7 +5,7 @@ import { ContactData, EmailData } from '@/app/lib/utils'
 import { resendService } from '@/app/lib/resend'
 import { ForgotPasswordEmail, ReservationCancellationUserEmail, ReservationCancellationVendorEmail, ReservationConfirmationUserEmail, ReservationNotPayedUserEmail, ReservationPayedUserEmail, ReservationPayedVendorEmail, VerificationEmail } from '@/app/lib/email-templates'
 import { format } from 'date-fns'
-import { Guest } from '@prisma/client'
+import { Guest, PaymentType } from '@prisma/client'
 
 export async function sendVerificationEmail(link: string, receiverEmail: string) {
     const email: EmailData = {
@@ -63,16 +63,17 @@ export async function sendReservationPayedUserEmail(receiverEmail: string, prope
     await resendService.sendEmailWithRetry(email)
 }
 
-export async function sendReservationPayedVendorEmail(receiverEmail: string, propertyName: string, startDate: Date, contactData: ContactData, guests: Guest[], referenceNumber: string, room: string, price: number) {
+export async function sendReservationPayedVendorEmail(receiverEmail: string, propertyName: string, startDate: Date, contactData: ContactData, guests: Guest[], referenceNumber: string, room: string, price: number, paymentType: PaymentType) {
+    const paymentTypeString = paymentType === PaymentType.ADVANCE ? 'Avans' : paymentType === PaymentType.FULL ? 'Ceo iznos' : 'Rate'
     const date = format(startDate, 'dd.MM.yyyy')
 
     const email: EmailData = {
         from: 'noreply@notifications.runotech.com',
         to: receiverEmail,
         subject: 'Nova Rezervacija',
-        react: ReservationPayedVendorEmail({ propertyName, date, price, referenceNumber, room, contactData, guests }),
-        html: await render(ReservationPayedVendorEmail({ propertyName, date, price, referenceNumber, room, contactData, guests })),
-        text: await render(ReservationPayedVendorEmail({ propertyName, date, price, referenceNumber, room, contactData, guests }), { plainText: true })
+        react: ReservationPayedVendorEmail({ propertyName, date, price, referenceNumber, room, contactData, guests, paymentType: paymentTypeString }),
+        html: await render(ReservationPayedVendorEmail({ propertyName, date, price, referenceNumber, room, contactData, guests, paymentType: paymentTypeString })),
+        text: await render(ReservationPayedVendorEmail({ propertyName, date, price, referenceNumber, room, contactData, guests, paymentType: paymentTypeString }), { plainText: true })
     }
 
     await resendService.sendEmailWithRetry(email)
