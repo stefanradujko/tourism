@@ -143,7 +143,7 @@ export default async function SearchResult({ params, searchParams }: { params: P
                     JOIN child_counts ON child_counts.id = Room_Type.property_id
                     WHERE Room_Type.property_id = ${id}::uuid
                     AND Tour.start_date>=${startDate.toDate()}
-                    AND Tour.end_date < ${endDate.toDate()}
+                    AND Tour.start_date < ${endDate.toDate()}
                     AND Tour_Room.num_rooms > 0
                     AND (Room_Type.min_adults <= ${numAdults} + child_counts.exceeding_count AND Room_Type.max_adults >= ${numAdults} + child_counts.exceeding_count)
                     AND (Room_Type.max_children >= ${numChildren} - child_counts.exceeding_count OR (Room_Type.max_children + 1 = ${numChildren} - child_counts.exceeding_count AND Room_Type.additional_baby AND ${babyPresent}))
