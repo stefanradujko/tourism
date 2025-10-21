@@ -8,6 +8,7 @@ const REQUIRED_HEADER = 'x-cron-secret'
 // Try to extract a numeric value from the column named "Isplate" in a simple
 // one-row table. We assume columns are separated by 2+ spaces once text is
 // linearized. If found, returns both the raw string and a normalized number.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function extractIsplateAmount(pdfText: string): { raw: string, amount: number } | undefined {
     if (!pdfText) return undefined
 
@@ -19,11 +20,17 @@ function extractIsplateAmount(pdfText: string): { raw: string, amount: number } 
         .filter(l => l.length > 0)
     if (lines.length === 0) return undefined
 
-    // Find header block: lines that contain either Isplate/Debit and/or Uplate/Credit
+    // Find transaction table header: must contain date + description + amount columns
+    // This skips summary lines like "Ukupno isplata" and balance lines like "Prethodno stanje"
     let headerStart = -1
     for (let i = 0; i < lines.length; i++) {
         const l = lines[i]
-        if (/\bIsplate\b|\bDebit\b/i.test(l) || /\bUplate\b|\bCredit\b/i.test(l)) {
+        const hasDateColumn = /Datum|Date/i.test(l)
+        const hasDescColumn = /Opis|Description/i.test(l)
+        const hasAmountColumns = /\bIsplate\b|\bDebit\b|\bUplate\b|\bCredit\b/i.test(l)
+        
+        // Transaction table header must have all three
+        if (hasDateColumn && hasDescColumn && hasAmountColumns) {
             headerStart = i
             break
         }
@@ -42,6 +49,11 @@ function extractIsplateAmount(pdfText: string): { raw: string, amount: number } 
         const l = lines[i]
         // Skip any repeated header lines
         if (/\bIsplate\b|\bDebit\b|\bUplate\b|\bCredit\b/i.test(l)) {
+            continue
+        }
+        
+        // Skip balance and summary lines
+        if (/Prethodno|Previous|Balance|Novo stanje|New Balance|Ukupno|Total|Stanje/i.test(l)) {
             continue
         }
 
@@ -63,8 +75,12 @@ function extractIsplateAmount(pdfText: string): { raw: string, amount: number } 
         }
     }
 
-    // Fallback A: scan entire text for the first two-number pattern at a line end
+    // Fallback A: scan entire text for the first two-number pattern at a line end, skipping balance lines
     for (const l of lines) {
+        // Skip balance and summary lines
+        if (/Prethodno|Previous|Balance|Novo stanje|New Balance|Ukupno|Total|Stanje/i.test(l)) {
+            continue
+        }
         const m = l.match(numberPairRegex)
         if (m) {
             const debitRaw = m[1]
@@ -102,6 +118,45 @@ function extractIsplateAmount(pdfText: string): { raw: string, amount: number } 
     return undefined
 }
 
+// Extract the first number that appears after a specific transaction description
+function extractPaymentByDescription(pdfText: string, searchDescription: string): { raw: string, amount: number } | undefined {
+    if (!pdfText) return undefined
+
+    // Find the search description in the text
+    const idx = pdfText.indexOf(searchDescription)
+    if (idx === -1) {
+        console.log(`🔍 Description not found: "${searchDescription}"`)
+        return undefined
+    }
+
+    // Get everything after the description
+    const afterDesc = pdfText.substring(idx + searchDescription.length)
+    console.log(`🔍 Found description. Text after it: "${afterDesc.substring(0, 100)}"`)
+
+    // Extract monetary number: digits and commas, then first dot, then exactly 2 digits
+    // Matches: "11,717.67" from "11,717.670.00"
+    // Only the FIRST dot is treated as decimal separator
+    const numberMatch = afterDesc.match(/([0-9,]+\.[0-9]{2})/)
+    
+    if (!numberMatch) {
+        console.log(`🔍 No number found after description`)
+        return undefined
+    }
+
+    const raw = numberMatch[1]
+    console.log(`🔍 Extracted raw number: "${raw}"`)
+    
+    const amount = normalizeLocalizedNumber(raw)
+    
+    if (amount === undefined) {
+        console.log(`🔍 Could not normalize number: "${raw}"`)
+        return undefined
+    }
+
+    console.log(`🔍 Normalized amount: ${amount}`)
+    return { raw, amount }
+}
+
 // Convert localized numeric strings (e.g., "1.234,56" or "1,234.56") to Number.
 function normalizeLocalizedNumber(input: string): number | undefined {
     // Remove spaces and unicode spaces inside numbers, then keep digits, separators, and sign
@@ -136,16 +191,9 @@ function normalizeLocalizedNumber(input: string): number | undefined {
     return Number.isFinite(n) ? n : undefined
 }
 
-// Assemble readable text from pdf2json output by grouping glyphs into words/lines
-function buildTextFromPdf2Json(pdfData: any): string {
+// Simple text extraction from pdf2json output
+function buildTextFromPdf2Json(pdfData: { Pages: Array<{ Texts?: Array<{ R?: Array<{ T?: string }> }> }> }): string {
     if (!pdfData?.Pages || pdfData.Pages.length === 0) return ''
-
-    // Tunable thresholds (pdf2json coords are roughly in PDF units)
-    const yLineThreshold = 1.5
-    // Fallback minimal gap to consider a space if width info is unavailable
-    const minSpaceGap = 0.6
-    // Threshold to detect line wrap when x jumps back to the left
-    const wrapBackThreshold = 1.2
 
     let result = ''
     for (const page of pdfData.Pages) {
@@ -153,72 +201,27 @@ function buildTextFromPdf2Json(pdfData: any): string {
             result += '\n'
             continue
         }
-        let currentLineY: number | null = null
-        let prevX: number | null = null
-        let prevEndX: number | null = null
-        let prevEndedWithAlpha: boolean = false
-        for (const t of page.Texts) {
-            if (!t?.R) continue
-            const x = typeof t.x === 'number' ? t.x : 0
-            const y = typeof t.y === 'number' ? t.y : 0
-            const w = typeof t.w === 'number' ? t.w : undefined
-
-            // New line detection
-            if (currentLineY === null || Math.abs(y - currentLineY) > yLineThreshold) {
-                // Start a new line
-                if (result.length > 0 && !result.endsWith('\n')) result += '\n'
-                currentLineY = y
-                prevX = null
-                prevEndX = null
-                prevEndedWithAlpha = false
-            } else {
-                // Detect soft line wrap: same visual line height but x jumps back to the left
-                if (prevX !== null && x < prevX - wrapBackThreshold) {
-                    if (!result.endsWith('\n')) result += '\n'
-                    prevX = null
-                    prevEndX = null
-                    prevEndedWithAlpha = false
-                }
-            }
-
-            // Stitch runs inside this text block
-            for (const run of t.R) {
+        
+        for (const textBlock of page.Texts) {
+            if (!textBlock?.R) continue
+            
+            for (const run of textBlock.R) {
                 if (!run?.T) continue
                 const text = decodeURIComponent(run.T)
-                if (!text) continue
-
-                // Compute gap from the end of the previous glyph/block when possible
-                if (prevX !== null) {
-                    const referenceEnd = prevEndX ?? prevX
-                    const gap = x - referenceEnd
-                    // Dynamic threshold: if width is available, use a fraction of it; otherwise fallback
-                    const dynamicThreshold = Math.max(minSpaceGap, (w ?? 0) * 0.15)
-
-                    // Add space if gap exceeds dynamic threshold and we're joining alphanumerics
-                    if (gap > dynamicThreshold && !result.endsWith(' ') && !result.endsWith('\n')) {
-                        const startsWithAlpha = /[A-Za-z0-9]/.test(text.charAt(0))
-                        if (prevEndedWithAlpha || startsWithAlpha) {
-                            result += ' '
-                        }
-                    }
+                if (text) {
+                    result += text
                 }
-
-                result += text
-                // Track end X using width if present, else fall back to current x
-                prevX = x
-                prevEndX = typeof w === 'number' ? x + w : x
-                const lastChar = text.charAt(text.length - 1)
-                prevEndedWithAlpha = /[A-Za-z0-9]/.test(lastChar)
             }
         }
-        if (!result.endsWith('\n')) result += '\n'
+        result += '\n'
     }
+    
     return result.replace(/[\t\f\v]+/g, ' ').replace(/ +/g, ' ').trim()
 }
 
-type ParsedPdf = { text: string, isplate?: { raw: string, amount: number } }
+type ParsedPdf = { text: string }
 
-// PDF parsing function using pdf2json, returning both linearized text and Isplate via x-coordinate column mapping
+// PDF parsing function using pdf2json, returning linearized text
 async function parsePdfContent(pdfBuffer: Buffer): Promise<ParsedPdf> {
     try {
         // Validate PDF header
@@ -231,19 +234,18 @@ async function parsePdfContent(pdfBuffer: Buffer): Promise<ParsedPdf> {
         const pdfParser = new PDFParser.default()
 
         return new Promise((resolve, reject) => {
-            pdfParser.on('pdfParser_dataError', (errData: any) => {
+            pdfParser.on('pdfParser_dataError', (errData: unknown) => {
                 reject(new Error(typeof errData === 'string' ? errData : 'PDF parsing error'))
             })
 
-            pdfParser.on('pdfParser_dataReady', (pdfData: any) => {
+            pdfParser.on('pdfParser_dataReady', (pdfData: unknown) => {
                 try {
-                    if (!pdfData?.Pages || pdfData.Pages.length === 0) {
+                    if (!pdfData || typeof pdfData !== 'object' || !('Pages' in pdfData) || !Array.isArray((pdfData as { Pages: unknown[] }).Pages) || (pdfData as { Pages: unknown[] }).Pages.length === 0) {
                         resolve({ text: '' })
                         return
                     }
-                    const extractedText = buildTextFromPdf2Json(pdfData)
-                    const isplate = extractIsplateByCoordinates(pdfData)
-                    resolve({ text: extractedText, isplate: isplate ?? undefined })
+                    const extractedText = buildTextFromPdf2Json(pdfData as { Pages: Array<{ Texts?: Array<{ R?: Array<{ T?: string }> }> }> })
+                    resolve({ text: extractedText })
                 } catch (err) {
                     reject(err)
                 }
@@ -251,135 +253,11 @@ async function parsePdfContent(pdfBuffer: Buffer): Promise<ParsedPdf> {
 
             pdfParser.parseBuffer(pdfBuffer)
         })
-    } catch (error) {
+    } catch {
         return { text: '' }
     }
 }
 
-// Map columns using header token x-positions and read Debit (Isplate) amounts on subsequent lines
-function extractIsplateByCoordinates(pdfData: any): { raw: string, amount: number } | null {
-    const yLineThreshold = 1.5
-
-    type Token = { x: number, y: number, w?: number, text: string }
-    const pages: Token[][] = []
-
-    for (const page of pdfData.Pages) {
-        const tokens: Token[] = []
-        for (const t of page.Texts ?? []) {
-            const x = typeof t.x === 'number' ? t.x : 0
-            const y = typeof t.y === 'number' ? t.y : 0
-            const w = typeof t.w === 'number' ? t.w : undefined
-            for (const run of t.R ?? []) {
-                if (run?.T) {
-                    const text = decodeURIComponent(run.T).trim()
-                    if (text) tokens.push({ x, y, w, text })
-                }
-            }
-        }
-        pages.push(tokens)
-    }
-
-    // Build lines per page
-    type Line = { y: number, tokens: Token[] }
-    const pageLines: Line[][] = pages.map(tokens => {
-        const lines: Line[] = []
-        for (const tk of tokens.sort((a, b) => a.y - b.y || a.x - b.x)) {
-            const last = lines[lines.length - 1]
-            if (!last || Math.abs(tk.y - last.y) > yLineThreshold) {
-                lines.push({ y: tk.y, tokens: [tk] })
-            } else {
-                last.tokens.push(tk)
-            }
-        }
-        // sort tokens within line by x
-        for (const l of lines) l.tokens.sort((a, b) => a.x - b.x)
-        return lines
-    })
-
-    // Header detection and column positions using token center x
-    const headerRegexDebit = /(Isplate|Debit)/i
-    const headerRegexCredit = /(Uplate|Credit)/i
-
-    let debitColX: number | null = null
-    let creditColX: number | null = null
-    let headerPageIdx = -1
-    let headerLineIdx = -1
-
-    outer: for (let p = 0; p < pageLines.length; p++) {
-        const lines = pageLines[p]
-        for (let li = 0; li < lines.length; li++) {
-            const line = lines[li]
-            const text = line.tokens.map(t => t.text).join(' ')
-            if (headerRegexDebit.test(text) || headerRegexCredit.test(text)) {
-                // look at this and next one or two lines to aggregate bilingual headers
-                const headerWindow = [line, lines[li + 1], lines[li + 2]].filter(Boolean) as Line[]
-                const debitXs: number[] = []
-                const creditXs: number[] = []
-                for (const hl of headerWindow) {
-                    for (const tk of hl.tokens) {
-                        const centerX = tk.x + (typeof tk.w === 'number' ? tk.w / 2 : 0)
-                        if (headerRegexDebit.test(tk.text)) debitXs.push(centerX)
-                        if (headerRegexCredit.test(tk.text)) creditXs.push(centerX)
-                    }
-                }
-                if (debitXs.length > 0 || creditXs.length > 0) {
-                    const avg = (arr: number[]) => arr.reduce((a, b) => a + b, 0) / arr.length
-                    debitColX = debitXs.length ? avg(debitXs) : null
-                    creditColX = creditXs.length ? avg(creditXs) : null
-                    headerPageIdx = p
-                    headerLineIdx = li
-                    break outer
-                }
-            }
-        }
-    }
-
-    if (headerPageIdx === -1 || (debitColX === null && creditColX === null)) return null
-
-    // Scan subsequent lines for values in debit/credit columns
-    const lines = pageLines[headerPageIdx]
-    const numberLike = /[0-9][0-9\s\.,]*/
-    const windowDx = 12 // wider column capture window in x units
-
-    const collectColumnText = (line: Line, colX: number | null): string | null => {
-        if (colX === null) return null
-        const within = line.tokens.filter(tk => {
-            const centerX = tk.x + (typeof tk.w === 'number' ? tk.w / 2 : 0)
-            return Math.abs(centerX - colX) <= windowDx
-        })
-        if (within.length === 0) return null
-        // Merge adjacent tokens and collapse spaces
-        return within.map(t => t.text).join(' ').replace(/\s+/g, ' ').trim()
-    }
-
-    for (let li = headerLineIdx + 1; li < lines.length; li++) {
-        const line = lines[li]
-        // Skip pure index rows like "1", "2"
-        const joined = line.tokens.map(t => t.text).join(' ').trim()
-        if (/^\d{1,3}$/.test(joined)) continue
-
-        const debitRaw = collectColumnText(line, debitColX)
-        const creditRaw = collectColumnText(line, creditColX)
-
-        if (debitRaw && numberLike.test(debitRaw)) {
-            const amount = normalizeLocalizedNumber(debitRaw)
-            if (amount !== undefined) return { raw: debitRaw, amount }
-        }
-
-        // If line wraps, peek the next two lines for numbers in the same columns
-        for (let look = 1; look <= 2; look++) {
-            const next = lines[li + look]
-            if (!next) break
-            const debitRaw2 = collectColumnText(next, debitColX)
-            if (debitRaw2 && numberLike.test(debitRaw2)) {
-                const amount2 = normalizeLocalizedNumber(debitRaw2)
-                if (amount2 !== undefined) return { raw: debitRaw2, amount: amount2 }
-            }
-        }
-    }
-
-    return null
-}
 
 export async function GET(req: NextRequest) {
     const secret = req.headers.get(REQUIRED_HEADER)
@@ -449,20 +327,23 @@ export async function GET(req: NextRequest) {
                     console.log(pdfText)
                     console.log('===== FULL PARSED TEXT END =====')
                     
-                    // Attempt to extract the Isplate column value (single-row table assumption)
-                    const isplate = parsed.isplate ?? extractIsplateAmount(pdfText)
-                    if (isplate) {
-                        console.log(`💰 Isplate detected: raw='${isplate.raw}', amount=${isplate.amount}`)
+                    // Extract payment by searching for specific transaction description
+                    const searchDescription = 'Prenos u korist 325934170327014471'
+                    const payment = extractPaymentByDescription(pdfText, searchDescription)
+                    
+                    if (payment) {
+                        console.log(`💰 Payment found for "${searchDescription}":`)
+                        console.log(`   Amount: ${payment.raw} = ${payment.amount}`)
                     } else {
-                        console.log('ℹ️  Isplate column not found or value not parsable')
+                        console.log(`⚠️  Transaction not found: "${searchDescription}"`)
                     }
 
-                    // Include extracted text (snippet) and parsed Isplate info in response
+                    // Include extracted text (snippet) and parsed payment info in response
                     processedAttachments.push({ 
                         ...attachment, 
                         extractedText: pdfText, // Return full parsed text for inspection
-                        isplateRaw: isplate?.raw,
-                        isplateAmount: isplate?.amount
+                        paymentRaw: payment?.raw,
+                        paymentAmount: payment?.amount
                     })
                     
                 } catch (error) {
@@ -491,8 +372,9 @@ export async function GET(req: NextRequest) {
             labelIds: labels,
             items
         })
-    } catch (error: any) {
-        return NextResponse.json({ error: error?.message ?? 'Internal error' }, { status: 500 })
+    } catch (error: unknown) {
+        const errorMessage = error instanceof Error ? error.message : 'Internal error'
+        return NextResponse.json({ error: errorMessage }, { status: 500 })
     }
 }
 
