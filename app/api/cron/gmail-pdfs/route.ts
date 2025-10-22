@@ -5,119 +5,6 @@ export const dynamic = 'force-dynamic'
 
 const REQUIRED_HEADER = 'x-cron-secret'
 
-// Try to extract a numeric value from the column named "Isplate" in a simple
-// one-row table. We assume columns are separated by 2+ spaces once text is
-// linearized. If found, returns both the raw string and a normalized number.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-function extractIsplateAmount(pdfText: string): { raw: string, amount: number } | undefined {
-    if (!pdfText) return undefined
-
-    // Normalize lines and unicode spaces (NBSP, thin space, etc.)
-    const normalizeSpaces = (s: string) => s.replace(/[\u00A0\u2000-\u200B\u202F\u205F\u3000]/g, ' ')
-    const lines = normalizeSpaces(pdfText.replace(/\r/g, ''))
-        .split('\n')
-        .map(l => l.trim())
-        .filter(l => l.length > 0)
-    if (lines.length === 0) return undefined
-
-    // Find transaction table header: must contain date + description + amount columns
-    // This skips summary lines like "Ukupno isplata" and balance lines like "Prethodno stanje"
-    let headerStart = -1
-    for (let i = 0; i < lines.length; i++) {
-        const l = lines[i]
-        const hasDateColumn = /Datum|Date/i.test(l)
-        const hasDescColumn = /Opis|Description/i.test(l)
-        const hasAmountColumns = /\bIsplate\b|\bDebit\b|\bUplate\b|\bCredit\b/i.test(l)
-        
-        // Transaction table header must have all three
-        if (hasDateColumn && hasDescColumn && hasAmountColumns) {
-            headerStart = i
-            break
-        }
-    }
-    if (headerStart === -1) return undefined
-
-    // After the header block, rows may span multiple lines. We accumulate until we see
-    // a line ending with two localized numbers (Debit and Credit). Example: "13,800.00 0.00".
-    // Based on provided samples, the order appears to be: Debit (Isplate) first, then Credit (Uplate).
-    // Match two monetary numbers at line end, allowing optional whitespace between them and requiring decimals
-    // Handles cases like "13,800.000.00" (no space) or "13 800,00 0,00"
-    const numberPairRegex = /([0-9][0-9\s\.,]*?[\.,][0-9]{2})\s*([0-9][0-9\s\.,]*?[\.,][0-9]{2})\s*$/
-
-    let buffer = ''
-    for (let i = headerStart + 1; i < lines.length; i++) {
-        const l = lines[i]
-        // Skip any repeated header lines
-        if (/\bIsplate\b|\bDebit\b|\bUplate\b|\bCredit\b/i.test(l)) {
-            continue
-        }
-        
-        // Skip balance and summary lines
-        if (/Prethodno|Previous|Balance|Novo stanje|New Balance|Ukupno|Total|Stanje/i.test(l)) {
-            continue
-        }
-
-        // Reset buffer when a pure index line is encountered (e.g., "1", "2", ...)
-        if (/^\d{1,3}$/.test(l)) {
-            buffer = ''
-            continue
-        }
-        buffer = buffer.length ? `${buffer} ${l}` : l
-        const match = buffer.match(numberPairRegex)
-        if (match) {
-            const debitRaw = match[1]
-            const debit = normalizeLocalizedNumber(debitRaw)
-            if (debit !== undefined) {
-                return { raw: debitRaw, amount: debit }
-            }
-            // Reset buffer if parse failed, continue scanning next lines/rows
-            buffer = ''
-        }
-    }
-
-    // Fallback A: scan entire text for the first two-number pattern at a line end, skipping balance lines
-    for (const l of lines) {
-        // Skip balance and summary lines
-        if (/Prethodno|Previous|Balance|Novo stanje|New Balance|Ukupno|Total|Stanje/i.test(l)) {
-            continue
-        }
-        const m = l.match(numberPairRegex)
-        if (m) {
-            const debitRaw = m[1]
-            const debit = normalizeLocalizedNumber(debitRaw)
-            if (debit !== undefined) {
-                return { raw: debitRaw, amount: debit }
-            }
-        }
-    }
-
-    // Fallback B: if header and first row are on the same physical line (e.g., "IsplateDebit1...13,800.000.00"),
-    // search the entire normalized text starting from the first header keyword occurrence.
-    const wholeText = lines.join('\n')
-    const headerKeyword = /(Isplate|Debit)/i
-    const idx = wholeText.search(headerKeyword)
-    if (idx >= 0) {
-        const after = wholeText.slice(idx)
-        // Try strict (line-end) first
-        const m1 = after.match(numberPairRegex)
-        if (m1) {
-            const debitRaw = m1[1]
-            const debit = normalizeLocalizedNumber(debitRaw)
-            if (debit !== undefined) return { raw: debitRaw, amount: debit }
-        }
-        // Then try anywhere in the subsequent text (no end anchor)
-        const anywherePairRegex = /([0-9][0-9\s\.,]*?[\.,][0-9]{2})\s*([0-9][0-9\s\.,]*?[\.,][0-9]{2})/
-        const m2 = after.match(anywherePairRegex)
-        if (m2) {
-            const debitRaw = m2[1]
-            const debit = normalizeLocalizedNumber(debitRaw)
-            if (debit !== undefined) return { raw: debitRaw, amount: debit }
-        }
-    }
-
-    return undefined
-}
-
 // Extract the first number that appears after a specific transaction description
 function extractPaymentByDescription(pdfText: string, searchDescription: string): { raw: string, amount: number } | undefined {
     if (!pdfText) return undefined
@@ -280,6 +167,7 @@ export async function GET(req: NextRequest) {
             from?: string
             date?: string
             pdfAttachments: { attachmentId: string, filename: string, mimeType: string, extractedText?: string }[]
+            processingStatus?: 'success' | 'failed' | 'no_payment_found'
         }> = []
 
         for (const m of messages) {
@@ -305,6 +193,8 @@ export async function GET(req: NextRequest) {
             
             // Process each PDF attachment (download and parse)
             const processedAttachments = []
+            let emailProcessingStatus: 'success' | 'failed' | 'no_payment_found' = 'no_payment_found'
+            
             for (const attachment of pdfAttachments) {
                 console.log(`\n--- Processing PDF: ${attachment.filename} ---`)
                 try {
@@ -328,12 +218,39 @@ export async function GET(req: NextRequest) {
                     console.log('===== FULL PARSED TEXT END =====')
                     
                     // Extract payment by searching for specific transaction description
-                    const searchDescription = 'Prenos u korist 325934170327014471'
+                    const searchDescription = 'Prenos u korist 325934170327014471' //@TODO: Change to exact description from bank statement
                     const payment = extractPaymentByDescription(pdfText, searchDescription)
+                    
+                    let paymentProcessed = false
+                    let paymentResult = null
                     
                     if (payment) {
                         console.log(`💰 Payment found for "${searchDescription}":`)
                         console.log(`   Amount: ${payment.raw} = ${payment.amount}`)
+                        
+                        // Process the payment through the reservation system
+                        try {
+                            const { findAndUpdateReservation } = await import('@/app/api/actions/payments')
+                            paymentResult = await findAndUpdateReservation(
+                                payment.amount,
+                                '325934170327014471' // @TODO: Reference number will be extracted the same way as payment amount, depending on the bank statement
+                            )
+                            
+                            if (paymentResult.success) {
+                                console.log(`✅ Payment processed successfully:`, paymentResult.message)
+                                console.log(`   Reservation ID: ${paymentResult.reservationId}`)
+                                console.log(`   Payment Type: ${paymentResult.paymentType}`)
+                                paymentProcessed = true
+                                emailProcessingStatus = 'success'
+                            } else {
+                                console.log(`❌ Payment processing failed:`, paymentResult.message)
+                                emailProcessingStatus = 'failed'
+                            }
+                        } catch (error) {
+                            console.log(`❌ Error processing payment:`, error)
+                            paymentResult = { success: false, message: `Error: ${error}` }
+                            emailProcessingStatus = 'failed'
+                        }
                     } else {
                         console.log(`⚠️  Transaction not found: "${searchDescription}"`)
                     }
@@ -343,13 +260,29 @@ export async function GET(req: NextRequest) {
                         ...attachment, 
                         extractedText: pdfText, // Return full parsed text for inspection
                         paymentRaw: payment?.raw,
-                        paymentAmount: payment?.amount
+                        paymentAmount: payment?.amount,
+                        paymentProcessed,
+                        paymentResult
                     })
                     
                 } catch (error) {
                     console.log(`❌ Error processing PDF ${attachment.filename}:`, error)
                     processedAttachments.push({ ...attachment })
+                    emailProcessingStatus = 'failed'
                 }
+            }
+            
+            // Apply Gmail labels based on processing status
+            try {
+                if (emailProcessingStatus === 'success') {
+                    await client.addLabels(messageId, [labels.processed])
+                    console.log(`🏷️  Added 'processed' label to message ${messageId}`)
+                } else if (emailProcessingStatus === 'failed') {
+                    await client.addLabels(messageId, [labels['processing-failed']])
+                    console.log(`🏷️  Added 'processing-failed' label to message ${messageId}`)
+                }
+            } catch (labelError) {
+                console.log(`❌ Error applying labels to message ${messageId}:`, labelError)
             }
             
             items.push({
@@ -358,18 +291,33 @@ export async function GET(req: NextRequest) {
                 subject,
                 from,
                 date,
-                pdfAttachments: processedAttachments
+                pdfAttachments: processedAttachments,
+                processingStatus: emailProcessingStatus
             })
         }
 
+        // Calculate processing statistics
+        const successCount = items.filter(item => item.processingStatus === 'success').length
+        const failedCount = items.filter(item => item.processingStatus === 'failed').length
+        const noPaymentCount = items.filter(item => item.processingStatus === 'no_payment_found').length
+        
         console.log(`\n=== Processing Summary ===`)
         console.log(`✅ Total emails processed: ${items.length}`)
         console.log(`📧 Total PDF attachments found: ${items.reduce((sum, item) => sum + item.pdfAttachments.length, 0)}`)
+        console.log(`💰 Payments successfully processed: ${successCount}`)
+        console.log(`❌ Processing failures: ${failedCount}`)
+        console.log(`⚠️  No payments found: ${noPaymentCount}`)
         console.log(`🏷️  Available labels:`, Object.keys(labels))
 
         return NextResponse.json({
             count: items.length,
             labelIds: labels,
+            statistics: {
+                total: items.length,
+                success: successCount,
+                failed: failedCount,
+                noPaymentFound: noPaymentCount
+            },
             items
         })
     } catch (error: unknown) {

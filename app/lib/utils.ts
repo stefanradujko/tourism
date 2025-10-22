@@ -190,7 +190,7 @@ export type ReservationAggregate = {
     offer: string
     num_adults: number
     num_children: number
-    price: number
+    price_eur: number
     transport: string
     property_name: string
     room_name: string

@@ -192,7 +192,8 @@ model Reservation {
   status           ReservationStatus
   user_id          String
   tour_room_id     String
-  price            Float
+  price_eur        Float
+  price_rsd        Float
   seen_user        Boolean
   seen_agency      Boolean
   transport        Transport

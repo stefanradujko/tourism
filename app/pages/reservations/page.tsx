@@ -44,11 +44,11 @@ export default async function Reservations({ searchParams }: { searchParams: Pro
                 ${commonClause}
             `,
             prisma.$queryRaw<ReservationAggregate[]>`
-                SELECT Reservation.id, Reservation.created_at, Reservation.updated_at, Reservation.expires_at, Reservation.status, Tour.offer, COUNT(Guest.id) FILTER (WHERE Guest.birth_date <= CURRENT_DATE - INTERVAL '18 years') as num_adults, COUNT(Guest.id) FILTER (WHERE Guest.birth_date > CURRENT_DATE - INTERVAL '18 years') as num_children, Reservation.price, Reservation.transport, Property.name AS property_name, Room_Type.name AS room_name, Tour.start_date, Tour.end_date, Property.id AS property_id, Agency.name AS agency_name
+                SELECT Reservation.id, Reservation.created_at, Reservation.updated_at, Reservation.expires_at, Reservation.status, Tour.offer, COUNT(Guest.id) FILTER (WHERE Guest.birth_date <= CURRENT_DATE - INTERVAL '18 years') as num_adults, COUNT(Guest.id) FILTER (WHERE Guest.birth_date > CURRENT_DATE - INTERVAL '18 years') as num_children, Reservation.price_eur, Reservation.transport, Property.name AS property_name, Room_Type.name AS room_name, Tour.start_date, Tour.end_date, Property.id AS property_id, Agency.name AS agency_name
                 FROM Reservation
-                INNER JOIN Guest ON Reservation.id = Guest.reservation_id
+                LEFT JOIN Guest ON Reservation.id = Guest.reservation_id
                 ${commonClause}
-                GROUP BY Reservation.id, Reservation.created_at, Reservation.updated_at, Reservation.expires_at, Reservation.status, Tour.offer, Reservation.price, Reservation.transport, Property.name, Room_Type.name, Tour.start_date, Tour.end_date, Property.id, Agency.name
+                GROUP BY Reservation.id, Reservation.created_at, Reservation.updated_at, Reservation.expires_at, Reservation.status, Tour.offer, Reservation.price_eur, Reservation.transport, Property.name, Room_Type.name, Tour.start_date, Tour.end_date, Property.id, Agency.name
                 ORDER BY Reservation.updated_at DESC, Reservation.created_at DESC
                         OFFSET 15 * ${page - 1} LIMIT 15
             `

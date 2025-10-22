@@ -179,7 +179,7 @@ function CardMiddleColumn({ reservation, role }: { reservation: ReservationAggre
             <div className='flex items-center gap-2'>
                 <ReceiptIcon className='text-primary' />
                 <div className='flex items-center gap-1 font-semibold text-lg'>
-                    <span className='tracking-wide'> {reservation.price} </span>
+                    <span className='tracking-wide'> {reservation.price_eur} </span>
                     <span className='text-primary'>€</span>
                 </div>
             </div>

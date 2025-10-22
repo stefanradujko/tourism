@@ -24,21 +24,15 @@ export async function findAndUpdateReservation(
     referenceNumber: string
 ): Promise<PaymentMatchResult> {
     try {
-        // Validate user authentication
-        const user = await validateUser()
-        if (!user) {
-            return {
-                success: false,
-                message: 'Morate biti ulogovani!'
-            }
-        }
-
+        // Note: No user authentication needed - this is called by server-side Vercel Cron
+        // The cron endpoint itself is protected by CRON_SECRET header validation
+        
         // Find the specific reservation by reference number
         const reservation = await prisma.$queryRaw<{
             id: string
             user_id: string
             reference_number: string
-            price: number
+            price_rsd: number
             payment_amount: number
             payment_type: string
             status: string
@@ -58,7 +52,7 @@ export async function findAndUpdateReservation(
                 r.id,
                 r.user_id,
                 r.reference_number,
-                r.price,
+                r.price_rsd,
                 r.payment_amount,
                 r.payment_type,
                 r.status,
@@ -91,19 +85,43 @@ export async function findAndUpdateReservation(
 
         const reservationData = reservation[0]
 
-        // Check if user has permission to access this reservation
-        if (user.role !== Role.VENDOR && user.id !== reservationData.user_id) {
-            return {
-                success: false,
-                message: 'Nemate dozvolu za pristup ovoj rezervaciji!'
-            }
-        }
+        // Duplicate payment check: prevent same reference+amount within 24h
+        // const recentUpdate = await prisma.$queryRaw<{ updated_at: Date, payment_amount: number }[]>`
+        //     SELECT updated_at, payment_amount
+        //     FROM Reservation
+        //     WHERE reference_number = ${referenceNumber}
+        //     AND updated_at >= NOW() - INTERVAL '24 hours'
+        //     AND payment_amount IS NOT NULL
+        //     ORDER BY updated_at DESC
+        //     LIMIT 1
+        // `
 
-        // Check if reservation is in NOT_PAYED status
-        if (reservationData.status !== ReservationStatus.NOT_PAYED) {
+        // if (recentUpdate.length > 0) {
+        //     const previousPayment = recentUpdate[0].payment_amount
+        //     const amountDifference = Math.abs(previousPayment - paymentAmount)
+            
+        //     if (amountDifference < 0.01) {
+        //         console.log(`⚠️  Duplicate payment detected:`)
+        //         console.log(`   Reference: ${referenceNumber}`)
+        //         console.log(`   Amount: ${paymentAmount}`)
+        //         console.log(`   Previous payment: ${previousPayment}`)
+        //         console.log(`   Last updated: ${recentUpdate[0].updated_at}`)
+                
+        //         return {
+        //             success: false,
+        //             message: `Ista referenca (${referenceNumber}) i iznos (${paymentAmount}) su obrađeni u poslednja 24h.`,
+        //             reservationId: reservationData.id,
+        //             amount: paymentAmount,
+        //             referenceNumber: referenceNumber
+        //         }
+        //     }
+        // }
+
+        // Check if reservation is in PENDING status
+        if (reservationData.status !== ReservationStatus.PENDING) {
             return {
                 success: false,
-                message: `Rezervacija nije u statusu NOT_PAYED. Trenutni status: ${reservationData.status}`,
+                message: `Rezervacija nije u statusu PENDING. Trenutni status: ${reservationData.status}`,
                 reservationId: reservationData.id,
                 amount: reservationData.payment_amount,
                 referenceNumber: reservationData.reference_number
@@ -113,8 +131,8 @@ export async function findAndUpdateReservation(
         console.log(`🔍 Found reservation ${reservationData.id} with reference ${referenceNumber} and status ${reservationData.status}`)
 
         // Check if payment amount is valid (full amount or >= 10% of full amount)
-        const fullAmount = reservationData.price
-        const advanceAmount = fullAmount * reservationData.advance_payment_percentage
+        const fullAmount = reservationData.price_rsd
+        const advanceAmount = (reservationData.advance_payment_percentage && reservationData.advance_payment_percentage !=0) ? fullAmount * reservationData.advance_payment_percentage : fullAmount
 
         let reservationStatus: ReservationStatus = ReservationStatus.PAYED
         
@@ -126,7 +144,7 @@ export async function findAndUpdateReservation(
             paymentType = PaymentType.ADVANCE
         } else {
             paymentType = PaymentType.INSTALLMENT
-            reservationStatus = ReservationStatus.NOT_PAYED
+            reservationStatus = ReservationStatus.PENDING
         }
         
         console.log(`💰 Payment analysis:`)
@@ -222,7 +240,7 @@ export async function getReservationById(reservationId: string) {
             id: string
             user_id: string
             reference_number: string
-            price: number
+            price_rsd: number
             payment_amount: number
             payment_type: string
             status: string
@@ -240,7 +258,7 @@ export async function getReservationById(reservationId: string) {
                 r.id,
                 r.user_id,
                 r.reference_number,
-                r.price,
+                r.price_rsd,
                 r.payment_amount,
                 r.payment_type,
                 r.status,
@@ -301,7 +319,7 @@ export async function getNotPaidReservations(userId: string) {
         const reservations = await prisma.$queryRaw<{
             id: string
             reference_number: string
-            price: number
+            price_rsd: number
             payment_amount: number
             payment_type: string
             created_at: Date
@@ -317,7 +335,7 @@ export async function getNotPaidReservations(userId: string) {
             SELECT 
                 r.id,
                 r.reference_number,
-                r.price,
+                r._price_rsd,
                 r.payment_amount,
                 r.payment_type,
                 r.created_at,
@@ -336,7 +354,7 @@ export async function getNotPaidReservations(userId: string) {
             INNER JOIN Room_Type rt ON tr.room_id = rt.id
             INNER JOIN Agency a ON p.agency_id = a.id
             WHERE r.user_id = ${userId}::uuid
-            AND r.status = ${ReservationStatus.NOT_PAYED}::Reservation_Status
+            AND r.status = ${ReservationStatus.PENDING}::Reservation_Status
             ORDER BY r.created_at DESC
         `
 
