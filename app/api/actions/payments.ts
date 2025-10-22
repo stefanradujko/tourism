@@ -86,36 +86,36 @@ export async function findAndUpdateReservation(
         const reservationData = reservation[0]
 
         // Duplicate payment check: prevent same reference+amount within 24h
-        // const recentUpdate = await prisma.$queryRaw<{ updated_at: Date, payment_amount: number }[]>`
-        //     SELECT updated_at, payment_amount
-        //     FROM Reservation
-        //     WHERE reference_number = ${referenceNumber}
-        //     AND updated_at >= NOW() - INTERVAL '24 hours'
-        //     AND payment_amount IS NOT NULL
-        //     ORDER BY updated_at DESC
-        //     LIMIT 1
-        // `
+        const recentUpdate = await prisma.$queryRaw<{ updated_at: Date, payment_amount: number }[]>`
+            SELECT updated_at, payment_amount
+            FROM Reservation
+            WHERE reference_number = ${referenceNumber}
+            AND updated_at >= NOW() - INTERVAL '24 hours'
+            AND payment_amount IS NOT NULL
+            ORDER BY updated_at DESC
+            LIMIT 1
+        `
 
-        // if (recentUpdate.length > 0) {
-        //     const previousPayment = recentUpdate[0].payment_amount
-        //     const amountDifference = Math.abs(previousPayment - paymentAmount)
+        if (recentUpdate.length > 0) {
+            const previousPayment = recentUpdate[0].payment_amount
+            const amountDifference = Math.abs(previousPayment - paymentAmount)
             
-        //     if (amountDifference < 0.01) {
-        //         console.log(`⚠️  Duplicate payment detected:`)
-        //         console.log(`   Reference: ${referenceNumber}`)
-        //         console.log(`   Amount: ${paymentAmount}`)
-        //         console.log(`   Previous payment: ${previousPayment}`)
-        //         console.log(`   Last updated: ${recentUpdate[0].updated_at}`)
+            if (amountDifference < 0.01) {
+                console.log(`⚠️  Duplicate payment detected:`)
+                console.log(`   Reference: ${referenceNumber}`)
+                console.log(`   Amount: ${paymentAmount}`)
+                console.log(`   Previous payment: ${previousPayment}`)
+                console.log(`   Last updated: ${recentUpdate[0].updated_at}`)
                 
-        //         return {
-        //             success: false,
-        //             message: `Ista referenca (${referenceNumber}) i iznos (${paymentAmount}) su obrađeni u poslednja 24h.`,
-        //             reservationId: reservationData.id,
-        //             amount: paymentAmount,
-        //             referenceNumber: referenceNumber
-        //         }
-        //     }
-        // }
+                return {
+                    success: false,
+                    message: `Ista referenca (${referenceNumber}) i iznos (${paymentAmount}) su obrađeni u poslednja 24h.`,
+                    reservationId: reservationData.id,
+                    amount: paymentAmount,
+                    referenceNumber: referenceNumber
+                }
+            }
+        }
 
         // Check if reservation is in PENDING status
         if (reservationData.status !== ReservationStatus.PENDING) {
